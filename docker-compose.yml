@@ -3,11 +3,21 @@ services:
     image: mariadb:12.3.3
     container_name: ${COMPOSE_PROJECT_NAME:-blast-arena}-db
     restart: unless-stopped
+    security_opt: ["no-new-privileges:true"]
+    # The entrypoint starts as root, chowns the data directory and drops to mysql (uid 999)
+    # with gosu. That needs four capabilities; the rest of Docker's default set is gone.
+    cap_drop: [ALL]
+    cap_add:
+      - CHOWN            # chown of the data directory
+      - DAC_READ_SEARCH  # root walks a directory it does not own
+      - SETGID           # gosu: drop to mysql
+      - SETUID
     deploy:
       resources:
         limits:
           memory: 2G
           cpus: '2'
+          pids: 512  # threads count: max_connections plus InnoDB's background threads fit
     environment:
       MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?DB_ROOT_PASSWORD is required}
       MYSQL_DATABASE: ${DB_NAME:-blast_arena}
@@ -36,6 +46,21 @@ services:
     image: redis:8.10.3-alpine3.23
     container_name: ${COMPOSE_PROJECT_NAME:-blast-arena}-redis
     restart: unless-stopped
+    security_opt: ["no-new-privileges:true"]
+    # Same idea as db: the entrypoint chowns /data as root and drops to redis (uid 999).
+    cap_drop: [ALL]
+    cap_add:
+      - CHOWN            # chown of /data
+      - DAC_READ_SEARCH  # root walks a directory it does not own
+      - FOWNER           # the entrypoint's chmod of files redis owns
+      - SETGID           # drop to redis
+      - SETUID
+    deploy:
+      resources:
+        limits:
+          # maxmemory is 256mb; an AOF rewrite forks and copies the pages that change meanwhile.
+          memory: 512M
+          pids: 64
     command: redis-server --appendonly yes --maxmemory 256mb --maxmemory-policy volatile-lru
     volumes:
       - ./data/redis:/data
@@ -58,11 +83,14 @@ services:
       dockerfile: docker/backend/Dockerfile
     container_name: ${COMPOSE_PROJECT_NAME:-blast-arena}-backend
     restart: unless-stopped
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]  # runs as node (uid 1000) from the start; nothing to add back
     deploy:
       resources:
         limits:
           memory: 2G
           cpus: '2'
+          pids: 512  # node, isolated-vm and the esbuild child of the bot compiler
     environment:
       NODE_ENV: production
       DB_HOST: db
@@ -126,6 +154,15 @@ services:
       dockerfile: docker/nginx/Dockerfile
     container_name: ${COMPOSE_PROJECT_NAME:-blast-arena}-nginx
     restart: unless-stopped
+    security_opt: ["no-new-privileges:true"]
+    # Runs as nginx (uid 101) from the start and binds port 80 without a capability
+    # (docker/nginx/Dockerfile); nothing to add back.
+    cap_drop: [ALL]
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+          pids: 128
     ports:
       - "127.0.0.1:8280:80"
     depends_on:

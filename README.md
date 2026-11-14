@@ -22,8 +22,8 @@ Every screen, with a sentence each: [screenshot gallery](docs/screenshots/README
 ## Quick Start
 
 ```bash
-# Clone and configure
-cp .env.example .env
+# Clone and configure (.env holds secrets: readable by you only)
+install -m 600 .env.example .env
 # Edit .env — production requires DB_PASSWORD, DB_ROOT_PASSWORD, JWT_SECRET,
 # EMAIL_PEPPER (each >=32 chars) and TOTP_ENCRYPTION_KEY (exactly 64 hex chars,
 # because it is an aes-256-gcm key). Generate any of them with: openssl rand -hex 32
@@ -422,7 +422,7 @@ All 12 are complete: English `en`, German `de`, French `fr`, Spanish `es`, Itali
 | Auth | JWT + bcrypt + httpOnly cookies, HMAC-SHA256 email hashing, email verification enforcement (max 3 resends), email enumeration prevention, optional TOTP 2FA |
 | Security | CSP + HSTS + COOP + Trusted Types + upgrade-insecure-requests, parameterized queries, nginx + Express + socket rate limiting, Zod validation on REST + socket events, DOMPurify, email verification on REST + socket, atomic token operations, role-from-DB socket auth |
 | Validation | Zod |
-| Container | Docker Compose |
+| Container | Docker Compose; every service without new privileges or Linux capabilities (the database and Redis keep the few their entrypoints need), with memory and pid limits |
 
 ## Project Structure
 

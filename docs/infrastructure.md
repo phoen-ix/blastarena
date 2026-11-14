@@ -133,6 +133,12 @@ All data persists in `./data/` via bind mounts:
 - `./data/enemy-ai:/app/enemy-ai`
 - `./data/db` (MariaDB) and `./data/redis` (Redis)
 
+### Container hardening
+- Every service runs with `no-new-privileges` and `cap_drop: [ALL]`, and with memory and pid limits.
+- The backend (uid 1000) and Nginx (uid 101) need no capability. MariaDB adds back `CHOWN`, `DAC_READ_SEARCH`, `SETGID`, `SETUID`, Redis those plus `FOWNER`: their entrypoints chown the data directory as root and then drop to uid 999.
+- The development stack runs its backend, Vite and Nginx as root, so `docker-compose.dev.yml` gives them back `DAC_OVERRIDE` (bind mounts owned by the host user) and, for Nginx, `CHOWN`, `SETGID`, `SETUID`.
+- Nginx does not send its version (`server_tokens off`).
+
 ### Other
 - Nginx serves `no-cache` headers for `index.html` to prevent stale frontend after deploys
 - `prepare` script uses `husky || true` to avoid failures in Docker builds
