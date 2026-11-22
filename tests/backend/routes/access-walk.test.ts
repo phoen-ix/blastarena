@@ -14,6 +14,10 @@ import type { AddressInfo } from 'net';
  *
  * Only the role lookup is answered; every other query returns nothing, so a handler that is let
  * through may fail behind the gate - the walk only asks whether the gate let the person in.
+ *
+ * Every route that needs a sign-in, the players' too, is also called with a token issued before
+ * an admin deactivated, deleted or demoted the account or its password was reset or changed: it
+ * kept working for the rest of its 15 minutes (owner decision X2, 2026-11-22).
  */
 
 const SECRET = vi.hoisted(() => {
@@ -35,6 +39,9 @@ const PEOPLE = vi.hoisted(
       demotedAdmin: { id: 4, token: 'admin', row: { role: 'user', is_deactivated: 0 } },
       deactivatedAdmin: { id: 5, token: 'admin', row: { role: 'admin', is_deactivated: 1 } },
       deletedAdmin: { id: 6, token: 'admin', row: null },
+      // An admin whose token was issued before the change (revokeAccess in beforeAll); the
+      // database lets them in, so only the revocation can refuse them.
+      tokenBeforeChange: { id: 7, token: 'admin', row: { role: 'admin', is_deactivated: 0 } },
     }) as Record<string, { id: number; token: string; row: object | null }>,
 );
 
@@ -51,10 +58,17 @@ vi.mock('../../../backend/src/db/connection', () => ({
   createPool: vi.fn(async () => undefined),
   getPool: vi.fn(() => ({})),
 }));
-vi.mock('../../../backend/src/db/redis', () => ({
-  getRedis: vi.fn(() => ({})),
-  createRedisClient: vi.fn(async () => undefined),
-}));
+// Redis as a key-value store, for the revocation mark. The rate limiters' counter stays at one:
+// a limit tripped by the walk itself would answer before the gate it asks about.
+vi.mock('../../../backend/src/db/redis', () => {
+  const store = new Map<string, string>();
+  const redis = {
+    get: async (key: string) => store.get(key) ?? null,
+    set: async (key: string, value: unknown) => void store.set(key, String(value)),
+    eval: async () => 1,
+  };
+  return { getRedis: vi.fn(() => redis), createRedisClient: vi.fn(async () => undefined) };
+});
 
 import express, { type Router } from 'express';
 import jwt from 'jsonwebtoken';
@@ -62,6 +76,7 @@ import { loadConfig } from '../../../backend/src/config';
 import { registerRoutes } from '../../../backend/src/routes';
 import { errorHandler } from '../../../backend/src/middleware/errorHandler';
 import { adminOnlyMiddleware, staffMiddleware } from '../../../backend/src/middleware/admin';
+import { revokeAccess } from '../../../backend/src/services/auth';
 
 /** What moderators may do (docs/admin-guide.md, "Roles and what they unlock"): read the user
  * list, matches and replays, list rooms, read the staff docs. Everything else behind the staff
@@ -102,6 +117,8 @@ const PUBLIC_ADMIN_ROUTES = [
 
 type Person = 'anonymous' | keyof typeof PEOPLE;
 const PERSONS: Person[] = ['anonymous', ...(Object.keys(PEOPLE) as (keyof typeof PEOPLE)[])];
+/** Who calls the routes outside the staff walk: the token decides there, not the role. */
+const BEARERS: Person[] = ['anonymous', 'user', 'tokenBeforeChange'];
 
 /** Which gate refused the person, or 'in' when none did. */
 type Outcome = 'in' | 'sign in' | 'staff only' | 'admin only' | 'deactivated' | 'gone';
@@ -114,6 +131,7 @@ const STAFF_ROW: Record<Person, Outcome> = {
   demotedAdmin: 'staff only',
   deactivatedAdmin: 'deactivated',
   deletedAdmin: 'gone',
+  tokenBeforeChange: 'sign in',
 };
 const ADMIN_ROW: Record<Person, Outcome> = { ...STAFF_ROW, moderator: 'admin only' };
 
@@ -147,8 +165,10 @@ const { all: SERVED, walked: ROUTES } = servedRoutes();
 function tokenOf(person: Person): string | undefined {
   if (person === 'anonymous') return undefined;
   const p = PEOPLE[person];
+  // Issued now, or for the token from before the change a minute ago.
+  const iat = Math.floor(Date.now() / 1000) - (person === 'tokenBeforeChange' ? 60 : 0);
   return jwt.sign(
-    { userId: p.id, username: person, role: p.token, emailVerified: true, typ: 'access' },
+    { userId: p.id, username: person, role: p.token, emailVerified: true, typ: 'access', iat },
     SECRET,
     { expiresIn: '15m' },
   );
@@ -179,6 +199,8 @@ describe('access at the served routes', () => {
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },
       body: method === 'GET' ? undefined : '{}',
+      // The mail links answer with a redirect to the app, which is not being served here.
+      redirect: 'manual',
     });
     const text = await res.text();
     let body = {};
@@ -199,9 +221,12 @@ describe('access at the served routes', () => {
     server = http.createServer(app);
     await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
     base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
-    for (const route of ROUTES) {
+    await revokeAccess(PEOPLE.tokenBeforeChange.id);
+    for (const route of SERVED) {
       const row = {} as Record<Person, Outcome>;
-      for (const person of PERSONS) row[person] = await call(route, person);
+      for (const person of ROUTES.includes(route) ? PERSONS : BEARERS) {
+        row[person] = await call(route, person);
+      }
       seen.set(route, row);
     }
   }, 120_000);
@@ -230,6 +255,17 @@ describe('access at the served routes', () => {
     expect(admin.filter((r) => !open.includes(r)).sort()).toEqual(
       admin.filter((r) => staffGated().includes(r)).sort(),
     );
+  });
+
+  it('every route behind the sign-in refuses a token issued before the change', () => {
+    // The routes where the token decides: anonymous is sent to sign in, the user is not.
+    const signedIn = SERVED.filter(
+      (r) => seen.get(r)!.anonymous === 'sign in' && seen.get(r)!.user !== 'sign in',
+    );
+    expect(signedIn.filter((r) => !ROUTES.includes(r)).length).toBeGreaterThan(40);
+    expect(signedIn).toContain('GET /api/user/profile');
+    expect(signedIn).toContain('POST /api/user/email');
+    expect(signedIn.filter((r) => seen.get(r)!.tokenBeforeChange !== 'sign in')).toEqual([]);
   });
 
   it('moderators reach exactly the staff routes', () => {

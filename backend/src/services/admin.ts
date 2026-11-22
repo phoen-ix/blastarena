@@ -17,6 +17,7 @@ import {
   AdminActionRow,
 } from '../db/types';
 import * as cosmeticsService from './cosmetics';
+import { revokeAccess } from './auth';
 
 export async function createUser(
   adminId: number,
@@ -127,14 +128,6 @@ export async function listUsers(page: number = 1, limit: number = 20, search?: s
  * Drop every live socket of the user (each one joins `user:{userId}`). Without the socket server
  * (tests, or a CLI context) the DB change stands and the sockets lapse on their own. (audit B17)
  */
-function disconnectUserSockets(userId: number, why: string): void {
-  try {
-    getIO().in(`user:${userId}`).disconnectSockets(true);
-  } catch (err) {
-    logger.warn({ err: getErrorMessage(err), userId }, `Could not disconnect ${why} user`);
-  }
-}
-
 /** Role changes and (de)activation used to accept an unknown id: 200, and an audit entry. */
 async function assertUserExists(userId: number): Promise<void> {
   const rows = await query<IdRow[]>('SELECT id FROM users WHERE id = ?', [userId]);
@@ -155,9 +148,9 @@ export async function changeUserRole(
 
   await logAdminAction(adminId, 'role_change', 'user', userId, role);
 
-  // Sockets carry the role they authenticated with (staff rooms, admin events): a demoted user
-  // kept receiving staff broadcasts until they reconnected. Reconnecting reads the new role.
-  disconnectUserSockets(userId, 'role-changed');
+  // The access token and the sockets carry the old role (staff rooms, admin events): a demoted
+  // user kept them until the token expired or they reconnected. A new token reads the new role.
+  await revokeAccess(userId);
 }
 
 export async function deactivateUser(
@@ -180,7 +173,7 @@ export async function deactivateUser(
 
   if (deactivated) {
     await execute('UPDATE refresh_tokens SET revoked = TRUE WHERE user_id = ?', [userId]);
-    disconnectUserSockets(userId, 'deactivated');
+    await revokeAccess(userId);
   }
 }
 
@@ -250,9 +243,9 @@ export async function deleteUser(adminId: number, userId: number): Promise<void>
 
   await logAdminAction(adminId, 'delete', 'user', userId, username);
 
-  // Live sockets outlived the account: an open game or lobby went on acting for a user id that no
-  // longer exists, and writes keyed on it failed the foreign keys.
-  disconnectUserSockets(userId, 'deleted');
+  // Live sockets and the access token outlived the account: an open game or lobby went on acting
+  // for a user id that no longer exists, and writes keyed on it failed the foreign keys.
+  await revokeAccess(userId);
 
   // Hard delete — FK cascades handle refresh_tokens, user_stats, match_players
   await execute('DELETE FROM users WHERE id = ?', [userId]);
@@ -273,6 +266,7 @@ export async function resetUserPassword(
 
   // Revoke all refresh tokens so user must re-login
   await execute('UPDATE refresh_tokens SET revoked = TRUE WHERE user_id = ?', [userId]);
+  await revokeAccess(userId);
 
   await logAdminAction(adminId, 'reset_password', 'user', userId, rows[0].username);
 }

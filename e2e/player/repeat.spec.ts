@@ -25,8 +25,8 @@ import {
  * checking that nothing is left over from the first time. The other specs mostly did each once,
  * on a fresh page (test audit 2026-11-22). */
 
-async function settings(page: Page, u: User): Promise<void> {
-  await openLobby(page, u);
+async function settings(page: Page, u: User, password = PASSWORD): Promise<void> {
+  await openLobby(page, u, password);
   await openView(page, 'settings');
   await expect(page.getByRole('heading', { name: 'Two-Factor Authentication' })).toBeVisible();
 }
@@ -251,9 +251,14 @@ test('rename twice and change the password twice', async ({ page }) => {
     await expect(page.getByLabel('Username')).toHaveValue(name);
   }
 
-  const status = page.locator('#acct-password-status');
+  // Each change signs out every session, this one too, and says why; the second is made after
+  // signing in with the first new password.
+  const changed = page.locator('.toast', {
+    hasText: 'Password changed. Sign in with your new password.',
+  });
   let current = PASSWORD;
   for (const next of ['Changed-2026a', 'Changed-2026b']) {
+    if (current !== PASSWORD) await settings(page, { ...u, username: name }, current);
     for (const field of ['Current password', 'New password (min 8 characters)']) {
       await expect(page.getByLabel(field)).toHaveValue('');
     }
@@ -261,8 +266,9 @@ test('rename twice and change the password twice', async ({ page }) => {
     await page.getByLabel('New password (min 8 characters)').fill(next);
     await page.getByLabel('Confirm new password').fill(next);
     await page.getByRole('button', { name: 'Change Password' }).click();
-    await expect(status.locator('.text-success')).toBeVisible();
-    await expect(page.getByLabel('Current password')).toHaveValue('');
+    await expect(changed).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Login' })).toBeVisible();
+    await expect(changed).toHaveCount(0);
     current = next;
   }
   await login(name, current);

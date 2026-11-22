@@ -173,7 +173,7 @@
       "passwordFieldsRequired": "Udfyld venligst begge adgangskodefelter.",
       "passwordTooShort": "Ny adgangskode skal være mindst 8 tegn.",
       "passwordMismatch": "De nye adgangskoder matcher ikke.",
-      "passwordChanged": "Adgangskoden er ændret!",
+      "passwordChanged": "Adgangskoden er ændret. Log ind med din nye adgangskode.",
       "dangerZone": "Farezone",
       "deleteAccount": "Slet konto",
       "deleteWarning": "Dette vil permanent slette din konto og alle tilknyttede data. Denne handling kan ikke fortrydes.",

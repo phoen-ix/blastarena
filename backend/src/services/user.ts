@@ -12,8 +12,7 @@ import {
 import { getConfig } from '../config';
 import { sendEmailChangeEmail, sendEmailTakenChangeWarning } from './email';
 import { logger } from '../utils/logger';
-import { getIO } from '../game/registry';
-import { getErrorMessage } from '@blast-arena/shared';
+import { revokeAccess } from './auth';
 import {
   UserRow,
   UserProfileRow,
@@ -239,6 +238,9 @@ export async function changePassword(
   // 7-day window, which is the opposite of what a user changing their password expects.
   // (audit PWCHANGE-REVOKE-1)
   await execute('UPDATE refresh_tokens SET revoked = TRUE WHERE user_id = ?', [userId]);
+  // The stolen session's access token and sockets end now too, and so does this one: the client
+  // signs in again with the new password.
+  await revokeAccess(userId);
 }
 
 export async function cancelEmailChange(userId: number): Promise<void> {
@@ -290,13 +292,9 @@ export async function deleteAccount(userId: number, password: string): Promise<v
     throw new AppError('Password is incorrect', 401, 'INVALID_PASSWORD');
   }
 
-  // Live sockets outlived the account: an open game or lobby went on acting for a user id that no
-  // longer exists. Without the socket server (tests, a CLI context) the delete goes ahead.
-  try {
-    getIO().in(`user:${userId}`).disconnectSockets(true);
-  } catch (err) {
-    logger.warn({ err: getErrorMessage(err), userId }, 'Could not disconnect deleted user');
-  }
+  // Live sockets and access tokens outlived the account: an open game or lobby went on acting for
+  // a user id that no longer exists.
+  await revokeAccess(userId);
 
   // Hard delete — FK cascades handle all related data
   await execute('DELETE FROM users WHERE id = ?', [userId]);

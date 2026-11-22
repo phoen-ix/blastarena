@@ -51,10 +51,9 @@ vi.mock('../../../backend/src/services/email', () => ({
   sendEmailTakenChangeWarning: mockSendEmailTakenChangeWarning,
 }));
 
-const mockGetIO = vi.hoisted(() => vi.fn<AnyFn>());
-vi.mock('../../../backend/src/game/registry', () => ({
-  getIO: mockGetIO,
-}));
+// Ends the access token and the sockets of the account (services/auth.test.ts tests it).
+const mockRevokeAccess = vi.hoisted(() => vi.fn<AnyFn>().mockResolvedValue(undefined));
+vi.mock('../../../backend/src/services/auth', () => ({ revokeAccess: mockRevokeAccess }));
 
 vi.mock('../../../backend/src/utils/logger', () => ({
   logger: {
@@ -464,6 +463,8 @@ describe('user service', () => {
         expect.stringContaining('UPDATE refresh_tokens SET revoked = TRUE'),
         [7],
       );
+      // and their access tokens and sockets, at once
+      expect(mockRevokeAccess).toHaveBeenCalledWith(7);
     });
 
     it('does not revoke anything when the current password is wrong', async () => {
@@ -472,6 +473,7 @@ describe('user service', () => {
 
       await expect(changePassword(7, 'wrong', 'newPass')).rejects.toThrow();
       expect(mockExecute).not.toHaveBeenCalled();
+      expect(mockRevokeAccess).not.toHaveBeenCalled();
     });
 
     it('updates password hash on success', async () => {
@@ -531,45 +533,26 @@ describe('user service', () => {
   });
 
   describe('deleteAccount', () => {
-    it('disconnects the live sockets before deleting the account', async () => {
-      const disconnectSockets = vi.fn();
-      const inRoom = vi.fn().mockReturnValue({ disconnectSockets });
-      mockGetIO.mockImplementation(() => ({ in: inRoom }));
+    it('ends the access token and the live sockets before deleting the account', async () => {
       mockQuery.mockResolvedValueOnce([{ password_hash: 'h', role: 'user' }]);
       mockComparePassword.mockResolvedValueOnce(true);
       mockExecute.mockResolvedValueOnce({});
 
       await deleteAccount(7, 'pw');
 
-      expect(inRoom).toHaveBeenCalledWith('user:7');
-      expect(disconnectSockets).toHaveBeenCalledWith(true);
+      expect(mockRevokeAccess).toHaveBeenCalledWith(7);
       expect(mockExecute).toHaveBeenCalledWith('DELETE FROM users WHERE id = ?', [7]);
-      expect(disconnectSockets.mock.invocationCallOrder[0]).toBeLessThan(
+      expect(mockRevokeAccess.mock.invocationCallOrder[0]).toBeLessThan(
         mockExecute.mock.invocationCallOrder[0],
       );
     });
 
-    it('deletes the account even without a socket server', async () => {
-      mockGetIO.mockImplementation(() => {
-        throw new Error('Socket.io server not initialized');
-      });
-      mockQuery.mockResolvedValueOnce([{ password_hash: 'h', role: 'user' }]);
-      mockComparePassword.mockResolvedValueOnce(true);
-      mockExecute.mockResolvedValueOnce({});
-
-      await deleteAccount(7, 'pw');
-
-      expect(mockExecute).toHaveBeenCalledWith('DELETE FROM users WHERE id = ?', [7]);
-    });
-
-    it('keeps the sockets when the password is wrong', async () => {
-      const inRoom = vi.fn();
-      mockGetIO.mockImplementation(() => ({ in: inRoom }));
+    it('keeps the access and sockets when the password is wrong', async () => {
       mockQuery.mockResolvedValueOnce([{ password_hash: 'h', role: 'user' }]);
       mockComparePassword.mockResolvedValueOnce(false);
 
       await expect(deleteAccount(7, 'bad')).rejects.toMatchObject({ statusCode: 401 });
-      expect(inRoom).not.toHaveBeenCalled();
+      expect(mockRevokeAccess).not.toHaveBeenCalled();
       expect(mockExecute).not.toHaveBeenCalled();
     });
   });

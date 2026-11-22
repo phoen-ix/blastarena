@@ -189,6 +189,8 @@ test.describe('password reset', () => {
 
   test('forgot password, new password from the mail link, sign in with it', async ({ page }) => {
     const user = await createUser();
+    // Signed in somewhere else, before the reset.
+    const before = await token(user.username);
     await requestReset(page, user.email);
     const mail = await mailTo(user.email, /Reset your BlastArena password/);
     await page.goto(firstLink(mail.html));
@@ -208,6 +210,8 @@ test.describe('password reset', () => {
     resetRateLimits();
     await form.getByRole('button', { name: 'Set New Password' }).click();
     await expect(page.locator('.toast').filter({ hasText: /password/i })).toBeVisible();
+    // That session ends with the reset, not when its access token runs out.
+    expect((await api('GET', '/user/profile', before)).status).toBe(401);
 
     resetRateLimits();
     expect((await api('POST', '/auth/login', undefined, user)).status).toBe(401);
@@ -367,6 +371,8 @@ test.describe('settings: account', () => {
 
   test('change password', async ({ page }) => {
     const user = await createUser();
+    // Signed in somewhere else, before the change.
+    const before = await token(user.username);
     await lobby(page, user);
     await openAccount(page);
     const current = page.getByLabel('Current password');
@@ -391,7 +397,12 @@ test.describe('settings: account', () => {
     await expect(status.locator('.text-danger')).toBeVisible();
     await current.fill(PASSWORD);
     await save.click();
-    await expect(status).toHaveText('Password changed!');
+    // Every session ends at once, this one and the other one too.
+    await expect(
+      page.locator('.toast', { hasText: 'Password changed. Sign in with your new password.' }),
+    ).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Login' })).toBeVisible();
+    expect((await api('GET', '/user/profile', before)).status).toBe(401);
     expect(await token(user.username, 'Second-Pass-2026')).toBeTruthy();
   });
 

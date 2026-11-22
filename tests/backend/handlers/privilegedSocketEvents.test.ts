@@ -7,6 +7,10 @@ import type { AddressInfo } from 'net';
  * Socket.io connection - through the real connect middleware, which reads the role from the
  * database. The role checks were only ever read as source text (socket-audit-fixes.test.ts);
  * no user or moderator socket had emitted one (test audit 2026-11-22).
+ *
+ * An admin's socket opened before the account was deactivated, deleted or demoted, or its password
+ * reset or changed, kept its role and events until it reconnected, and its token opened new ones
+ * for the rest of its 15 minutes (owner decision X2).
  */
 
 const SECRET = vi.hoisted(() => {
@@ -27,6 +31,8 @@ const PEOPLE = vi.hoisted(
       demotedAdmin: { id: 4, token: 'admin', row: { role: 'user', is_deactivated: 0 } },
       deactivatedAdmin: { id: 5, token: 'admin', row: { role: 'admin', is_deactivated: 1 } },
       deletedAdmin: { id: 6, token: 'admin', row: null },
+      // Signed in a minute before the change that the last test makes.
+      tokenBeforeChange: { id: 7, token: 'admin', row: { role: 'admin', is_deactivated: 0 } },
     }) as Record<string, { id: number; token: string; row: object | null }>,
 );
 
@@ -40,6 +46,15 @@ vi.mock('../../../backend/src/db/connection', () => ({
   }),
   execute: vi.fn(async () => ({ affectedRows: 0, insertId: 0 })),
 }));
+// Redis as a key-value store, for the revocation mark.
+vi.mock('../../../backend/src/db/redis', () => {
+  const store = new Map<string, string>();
+  const redis = {
+    get: async (key: string) => store.get(key) ?? null,
+    set: async (key: string, value: unknown) => void store.set(key, String(value)),
+  };
+  return { getRedis: () => redis };
+});
 vi.mock('../../../backend/src/utils/logger', () => ({
   logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn() },
 }));
@@ -98,6 +113,8 @@ import jwt from 'jsonwebtoken';
 import { io as connect, type Socket } from 'socket.io-client';
 import { loadConfig } from '../../../backend/src/config';
 import { createSocketServer } from '../../../backend/src/socket';
+import { getIO } from '../../../backend/src/game/registry';
+import { revokeAccess } from '../../../backend/src/services/auth';
 
 type Person = 'guest' | keyof typeof PEOPLE;
 const PERSONS: Person[] = ['guest', ...(Object.keys(PEOPLE) as (keyof typeof PEOPLE)[])];
@@ -138,6 +155,7 @@ describe('privileged socket events, as each person', () => {
                 username: person,
                 role: PEOPLE[person].token,
                 typ: 'access',
+                iat: Math.floor(Date.now() / 1000) - (person === 'tokenBeforeChange' ? 60 : 0),
               },
               SECRET,
               { expiresIn: '15m' },
@@ -169,7 +187,9 @@ describe('privileged socket events, as each person', () => {
 
   it('answers each event for the people it is for and refuses everyone else', async () => {
     const wrong: string[] = [];
-    for (const person of PERSONS.filter((p) => !['deactivatedAdmin', 'deletedAdmin'].includes(p))) {
+    for (const person of PERSONS.filter(
+      (p) => !['deactivatedAdmin', 'deletedAdmin', 'tokenBeforeChange'].includes(p),
+    )) {
       const s = (await socketOf(person)) as Socket;
       for (const [event, payload, forWhom] of EVENTS) {
         const ack = await s.timeout(5_000).emitWithAck(event, payload);
@@ -185,7 +205,9 @@ describe('privileged socket events, as each person', () => {
 
   it('admin:unspectate takes staff out of a watched room, and nobody else', async () => {
     const wrong: string[] = [];
-    for (const person of PERSONS.filter((p) => !['deactivatedAdmin', 'deletedAdmin'].includes(p))) {
+    for (const person of PERSONS.filter(
+      (p) => !['deactivatedAdmin', 'deletedAdmin', 'tokenBeforeChange'].includes(p),
+    )) {
       const s = (await socketOf(person)) as Socket;
       io.in(s.id!).socketsJoin('room:ABCDEF');
       s.emit('admin:unspectate', { roomCode: 'ABCDEF' });
@@ -196,5 +218,16 @@ describe('privileged socket events, as each person', () => {
       s.disconnect();
     }
     expect(wrong).toEqual([]);
+  });
+
+  it('a change closes the sockets opened before it, and their token opens no other', async () => {
+    const s = (await socketOf('tokenBeforeChange')) as Socket;
+    const closed = new Promise((resolve) => s.once('disconnect', resolve));
+    vi.mocked(getIO).mockReturnValue(io as never);
+
+    await revokeAccess(PEOPLE.tokenBeforeChange.id);
+
+    expect(await closed).toBe('io server disconnect');
+    expect(await socketOf('tokenBeforeChange')).toBe('Invalid token');
   });
 });

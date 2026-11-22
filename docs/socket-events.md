@@ -18,7 +18,7 @@ Every connection passes through JWT verification middleware before the `connecti
 
 1. Verify `socket.handshake.auth.token` with `JWT_SECRET`
 2. Query database for the user row (`email_verified`, `is_deactivated`, `role`)
-3. Reject if: no token, invalid token, user not found, account deactivated, email not verified (`EMAIL_NOT_VERIFIED`)
+3. Reject if: no token, invalid token or one issued before the account's access was revoked (`Invalid token`), user not found, account deactivated, email not verified (`EMAIL_NOT_VERIFIED`)
 4. On success, populate `socket.data` fields from the JWT payload and DB row
 
 ### Auto-Join Rooms on Connect

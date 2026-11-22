@@ -173,7 +173,7 @@
       "passwordFieldsRequired": "Por favor, preencha ambos os campos de senha.",
       "passwordTooShort": "A nova senha deve ter pelo menos 8 caracteres.",
       "passwordMismatch": "As novas senhas não coincidem.",
-      "passwordChanged": "Senha alterada!",
+      "passwordChanged": "Palavra-passe alterada. Inicia sessão com a nova palavra-passe.",
       "dangerZone": "Zona de Perigo",
       "deleteAccount": "Excluir Conta",
       "deleteWarning": "Isso excluirá permanentemente sua conta e todos os dados associados. Esta ação não pode ser desfeita.",

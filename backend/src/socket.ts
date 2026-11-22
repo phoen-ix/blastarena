@@ -60,7 +60,7 @@ import {
 } from './utils/socketValidation';
 import { query } from './db/connection';
 import { AppError } from './middleware/errorHandler';
-import { verifyAccessToken } from './middleware/auth';
+import { verifyAccessToken, issuedBeforeRevocation } from './middleware/auth';
 import { UserRow } from './db/types';
 import { verifyLocalCoopSocketToken } from './services/auth';
 import { openWorldManager } from './game/OpenWorldManager';
@@ -205,6 +205,9 @@ export function createSocketServer(httpServer: HttpServer): TypedServer {
 
     try {
       const payload = verifyAccessToken(token);
+      // Issued before an admin deactivated, deleted or demoted the account, or its password was
+      // reset or changed: refused like an expired one, so the client refreshes or signs out.
+      if (await issuedBeforeRevocation(payload)) return next(new Error('Invalid token'));
 
       // Check email verification status from database
       const rows = await query<UserRow[]>(

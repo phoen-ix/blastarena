@@ -364,13 +364,9 @@ export class SettingsUI {
 
       try {
         await ApiClient.post('/user/password', { currentPassword, newPassword });
-        setHtml(
-          statusEl,
-          `<span class="text-success">${t('settings.account.passwordChanged')}</span>`,
-        );
-        (this.contentEl!.querySelector('#acct-current-password') as HTMLInputElement).value = '';
-        (this.contentEl!.querySelector('#acct-new-password') as HTMLInputElement).value = '';
-        (this.contentEl!.querySelector('#acct-confirm-password') as HTMLInputElement).value = '';
+        // A password change ends every session of the account at once, this one too.
+        this.notifications.success(t('settings.account.passwordChanged'));
+        void this.authManager.logout();
       } catch (err: unknown) {
         setHtml(statusEl, `<span class="text-danger">${escapeHtml(getErrorMessage(err))}</span>`);
       }

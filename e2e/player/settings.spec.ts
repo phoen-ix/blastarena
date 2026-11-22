@@ -51,7 +51,11 @@ test('account: rename, change password', async ({ page }) => {
   await expect(pw.locator('.text-danger')).toBeVisible();
   await page.getByLabel('Current password').fill(PASSWORD);
   await page.getByRole('button', { name: 'Change Password' }).click();
-  await expect(pw.locator('.text-success')).toBeVisible();
+  // The change ends every session at once, this one too, and says why.
+  await expect(
+    page.locator('.toast', { hasText: 'Password changed. Sign in with your new password.' }),
+  ).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Login' })).toBeVisible();
   await login(renamed, 'Changed-2026a');
 });
 

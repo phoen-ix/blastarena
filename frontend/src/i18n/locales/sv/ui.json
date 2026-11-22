@@ -173,7 +173,7 @@
       "passwordFieldsRequired": "Vänligen fyll i båda lösenordsfälten.",
       "passwordTooShort": "Nytt lösenord måste vara minst 8 tecken.",
       "passwordMismatch": "De nya lösenorden matchar inte.",
-      "passwordChanged": "Lösenordet har ändrats!",
+      "passwordChanged": "Lösenordet har ändrats. Logga in med ditt nya lösenord.",
       "dangerZone": "Farozon",
       "deleteAccount": "Ta bort konto",
       "deleteWarning": "Detta kommer permanent ta bort ditt konto och all tillhörande data. Denna åtgärd kan inte ångras.",

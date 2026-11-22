@@ -254,8 +254,8 @@ export async function signInContext(ctx: BrowserContext, u: User, password = PAS
 }
 
 /** Landing on the site signed in: the lobby auto-joins the open world first; leave it. */
-export async function openLobby(page: Page, u: User): Promise<void> {
-  await signInContext(page.context(), u);
+export async function openLobby(page: Page, u: User, password = PASSWORD): Promise<void> {
+  await signInContext(page.context(), u, password);
   await page.goto('/');
   // Boot, auto-login and the world join take a while on a busy machine.
   await expect(page.locator('.hud-ow-board')).toBeVisible({ timeout: 60_000 });

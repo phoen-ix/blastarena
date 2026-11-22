@@ -10,6 +10,7 @@ import {
   resetRateLimits,
   sql,
   test,
+  token,
   uid,
 } from './support';
 import type { Page } from '@playwright/test';
@@ -33,6 +34,10 @@ const loginStatus = async (username: string, password = PASSWORD) => {
   resetRateLimits();
   return (await api('POST', '/auth/login', undefined, { username, password })).status;
 };
+
+/** A player page with an access token: one issued before a change is refused at once. */
+const profileStatus = async (accessToken: string) =>
+  (await api('GET', '/user/profile', accessToken)).status;
 
 test('search and create a user', async ({ page }) => {
   await asAdmin(page);
@@ -71,6 +76,7 @@ test('search and create a user', async ({ page }) => {
 
 test('change a role, with confirmation', async ({ page }) => {
   const user = await createUser();
+  const asUser = await token(user.username);
   await asAdmin(page);
   const row = await find(page, user.username);
   await row.getByRole('combobox').selectOption('moderator');
@@ -84,10 +90,21 @@ test('change a role, with confirmation', async ({ page }) => {
     page.locator('.toast').filter({ hasText: 'Role changed to moderator' }),
   ).toBeVisible();
   expect(sql(`SELECT role FROM users WHERE id = ${user.id}`).trim()).toBe('moderator');
+  expect(await profileStatus(asUser)).toBe(401);
+
+  // Demoted again: the moderator's token loses the staff routes and the player's alike, at once.
+  const asModerator = await token(user.username);
+  expect((await api('GET', '/admin/users', asModerator)).status).toBe(200);
+  await row.getByRole('combobox').selectOption('user');
+  await confirm.getByRole('button', { name: 'Confirm' }).click();
+  await expect(page.locator('.toast').filter({ hasText: 'Role changed to user' })).toBeVisible();
+  expect((await api('GET', '/admin/users', asModerator)).status).toBe(401);
+  expect(await profileStatus(asModerator)).toBe(401);
 });
 
 test('deactivate and reactivate', async ({ page }) => {
   const user = await createUser();
+  const before = await token(user.username);
   await asAdmin(page);
   let row = await find(page, user.username);
   await row.getByRole('button', { name: 'Deactivate' }).click();
@@ -98,6 +115,7 @@ test('deactivate and reactivate', async ({ page }) => {
   await expect(page.locator('.toast').filter({ hasText: 'User deactivated' })).toBeVisible();
   row = await find(page, user.username);
   await expect(row).toContainText('Deactivated');
+  expect(await profileStatus(before)).toBe(401);
   expect(await loginStatus(user.username)).toBe(403);
   await row.getByRole('button', { name: 'Reactivate' }).click();
   await expect(page.locator('.toast').filter({ hasText: 'User reactivated' })).toBeVisible();
@@ -124,6 +142,7 @@ test('reset a password and revoke sessions', async ({ page, browser }) => {
   await expect(player.getByRole('button', { name: 'Login' })).toBeVisible();
   await ctx.close();
 
+  const before = await token(user.username);
   await row.getByRole('button', { name: 'Reset PW' }).click();
   const dialog = page.getByRole('dialog', { name: 'Reset Password' });
   await dialog.getByLabel('New Password').fill('Admin-Set-2026');
@@ -135,6 +154,7 @@ test('reset a password and revoke sessions', async ({ page, browser }) => {
   await expect(
     page.locator('.toast').filter({ hasText: `Password reset for "${user.username}"` }),
   ).toBeVisible();
+  expect(await profileStatus(before)).toBe(401);
   expect(await loginStatus(user.username)).toBe(401);
   expect(await loginStatus(user.username, 'Admin-Set-2026')).toBe(200);
 });
@@ -157,6 +177,7 @@ test('reset 2FA from the users table', async ({ page }) => {
 
 test('delete a user', async ({ page }) => {
   const user = await createUser();
+  const before = await token(user.username);
   await asAdmin(page);
   const row = await find(page, user.username);
   await row.getByRole('button', { name: 'Delete' }).click();
@@ -170,6 +191,7 @@ test('delete a user', async ({ page }) => {
   ).toBeVisible();
   await expect(page.getByRole('row').filter({ hasText: user.username })).toHaveCount(0);
   expect(sql(`SELECT COUNT(*) FROM users WHERE id = ${user.id}`).trim()).toBe('0');
+  expect(await profileStatus(before)).toBe(401);
 });
 
 test('account cleanup previews and deletes old unverified accounts', async ({ page }) => {

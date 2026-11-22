@@ -281,7 +281,7 @@ Part a (player side: landing, lobby views, rooms, matches, open world, social, s
 | Verification screen: resend (empty address, countdown, second mail), back to login (logout) | ✅ | account.spec.ts › register and verify › resend the verification mail, then go back to login |
 | Register with a taken email: same answer, warning mail to the owner | ✅ | account.spec.ts › register and verify › registering a taken email looks the same and warns the owner |
 | Registration closed: no Register on landing, guest HUD bar or login form; API 403 | ✅ | account.spec.ts › register and verify › with registration off there is no way to register |
-| Reset: mail link, validation, mismatch, new password works, old fails | ✅ | account.spec.ts › password reset › forgot password, new password from the mail link, sign in with it |
+| Reset: mail link, validation, mismatch, new password works, old fails, a session from before ends at once | ✅ | account.spec.ts › password reset › forgot password, new password from the mail link, sign in with it |
 | Reset link used twice: refused, offers a new link | ✅ | account.spec.ts › password reset › a used reset link offers a new one |
 | Registration race for one name: one 200, the rest 409 (no 500) | ✅ | account.spec.ts › register and verify › three registrations racing for one name: one wins, the others hear it is taken |
 | Reset for an unknown address: same answer, no mail | ✅ | account.spec.ts › password reset › an unknown address gets the same answer and no mail |

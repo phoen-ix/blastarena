@@ -227,8 +227,11 @@ describe('User routes', () => {
 
   describe('POST /user/email', () => {
     const handler = getHandler('post', '/user/email');
+    // The account's role as the database has it now.
+    beforeEach(() => mockGetUserProfile.mockResolvedValue({ role: 'user' }));
 
     it('admin: calls updateEmailDirect and returns direct update message', async () => {
+      mockGetUserProfile.mockResolvedValue({ role: 'admin' });
       mockUpdateEmailDirect.mockResolvedValue(undefined);
 
       const req = mockReq({
@@ -241,6 +244,21 @@ describe('User routes', () => {
       expect(mockUpdateEmailDirect).toHaveBeenCalledWith(1, 'new@example.com');
       expect(mockRequestEmailChange).not.toHaveBeenCalled();
       expect(res._json).toEqual({ message: 'Email address updated.' });
+    });
+
+    it('a demoted admin whose token still says admin gets the confirmation mail', async () => {
+      mockRequestEmailChange.mockResolvedValue(undefined);
+
+      const req = mockReq({
+        user: { userId: 1, username: 'admin', role: 'admin' },
+        body: { email: 'new@example.com' },
+      });
+      const res = mockRes();
+      await handler(req, res, vi.fn());
+
+      expect(mockGetUserProfile).toHaveBeenCalledWith(1);
+      expect(mockUpdateEmailDirect).not.toHaveBeenCalled();
+      expect(mockRequestEmailChange).toHaveBeenCalledWith(1, 'new@example.com', 'en');
     });
 
     it('non-admin: calls requestEmailChange and returns confirmation message', async () => {

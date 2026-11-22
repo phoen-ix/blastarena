@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const mockQuery = vi.hoisted(() => vi.fn<(...args: any[]) => Promise<any>>());
@@ -69,12 +69,23 @@ vi.mock('../../../backend/src/utils/logger', () => ({
     debug: vi.fn(),
   },
 }));
+
+// Redis as a key-value store: revokeAccess writes the mark, issuedBeforeRevocation reads it.
+const redisStore = vi.hoisted(() => new Map<string, string>());
+const mockRedisSet = vi.hoisted(() =>
+  vi.fn(async (key: string, value: unknown) => void redisStore.set(key, String(value))),
+);
+vi.mock('../../../backend/src/db/redis', () => ({
+  getRedis: () => ({ set: mockRedisSet, get: async (key: string) => redisStore.get(key) ?? null }),
+}));
+const mockGetIO = vi.hoisted(() => vi.fn<(...args: any[]) => any>());
+vi.mock('../../../backend/src/game/registry', () => ({ getIO: mockGetIO }));
 /* eslint-enable @typescript-eslint/no-explicit-any */
 
 import jwt from 'jsonwebtoken';
 import * as authService from '../../../backend/src/services/auth';
 import { AppError } from '../../../backend/src/middleware/errorHandler';
-import { verifyAccessToken } from '../../../backend/src/middleware/auth';
+import { verifyAccessToken, issuedBeforeRevocation } from '../../../backend/src/middleware/auth';
 
 describe('Auth Service', () => {
   beforeEach(() => {
@@ -528,6 +539,69 @@ describe('Auth Service', () => {
       );
       expect(revokeCall).toBeDefined();
       expect(revokeCall![1]).toEqual([10]);
+      // and the access tokens, at once
+      expect(redisStore.has('auth:revokedAt:10')).toBe(true);
+    });
+  });
+
+  describe('revokeAccess', () => {
+    const userRow = {
+      id: 10,
+      username: 'testuser',
+      password_hash: 'hashed',
+      role: 'user',
+      language: 'en',
+      is_deactivated: false,
+      email_verified: true,
+      totp_enabled: false,
+    };
+    async function signIn(): Promise<string> {
+      mockQuery.mockResolvedValue([userRow]);
+      mockExecute.mockResolvedValue({ affectedRows: 1 });
+      const result = await authService.login('testuser', 'password');
+      if (!('auth' in result)) throw new Error('expected a session');
+      return result.auth.accessToken;
+    }
+
+    beforeEach(() => redisStore.clear());
+    afterEach(() => vi.useRealTimers());
+
+    it('refuses the tokens issued before it and none issued after, within the same second', async () => {
+      vi.useFakeTimers({ toFake: ['Date'] });
+      vi.setSystemTime(1_763_800_000_400);
+      const before = await signIn();
+      vi.setSystemTime(1_763_800_000_500);
+      await authService.revokeAccess(10);
+      vi.setSystemTime(1_763_800_000_600);
+      const after = await signIn();
+
+      expect(await issuedBeforeRevocation(verifyAccessToken(before))).toBe(true);
+      expect(await issuedBeforeRevocation(verifyAccessToken(after))).toBe(false);
+    });
+
+    it('keeps the mark as long as an access token lives, and closes the sockets', async () => {
+      const disconnectSockets = vi.fn();
+      const inRoom = vi.fn().mockReturnValue({ disconnectSockets });
+      mockGetIO.mockReturnValue({ in: inRoom });
+
+      await authService.revokeAccess(10);
+
+      expect(mockRedisSet).toHaveBeenCalledWith('auth:revokedAt:10', expect.any(Number), 'EX', 900);
+      expect(inRoom).toHaveBeenCalledWith('user:10');
+      expect(disconnectSockets).toHaveBeenCalledWith(true);
+    });
+
+    it('refuses the tokens even without a socket server', async () => {
+      vi.useFakeTimers({ toFake: ['Date'] });
+      const before = await signIn();
+      mockGetIO.mockImplementation(() => {
+        throw new Error('Socket.io server not initialized');
+      });
+      vi.setSystemTime(Date.now() + 1);
+
+      await authService.revokeAccess(10);
+
+      expect(await issuedBeforeRevocation(verifyAccessToken(before))).toBe(true);
     });
   });
 

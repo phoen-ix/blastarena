@@ -145,7 +145,7 @@ Roles: G guest, U user, M moderator, A admin. ✅ = `spec › test`; ❌ = not d
 | language: settings, saved for the account | U | ✅ `settings.spec.ts › preferences: language switches the UI and is kept for the account` |
 | theme, art style, quality, switches, volume, lobby-chat toggle | U | ✅ `settings.spec.ts › preferences: theme, art style, graphics, audio, lobby chat stick across reloads` |
 | email change via mailed confirmation | U | ✅ `settings.spec.ts › account: email change confirmed through the mailed link` |
-| change password: empty, mismatch, wrong current, success | U | ✅ `settings.spec.ts › account: rename, change password` |
+| change password: empty, mismatch, wrong current, success signs out with a toast | U | ✅ `settings.spec.ts › account: rename, change password` |
 | delete account (password required, cancel, confirm) | U | ✅ `settings.spec.ts › account: delete asks for the password, then the account is gone` |
 | guest plays behind the landing; HUD login/register over the game | G | ✅ `openworld.spec.ts › a guest plays behind the landing and signs in from the HUD bar` |
 | open world AFK kick | U | ✅ `openworld.spec.ts › an idle player is kicked out of the world after the AFK timeout` |
@@ -184,6 +184,6 @@ Roles: G guest, U user, M moderator, A admin. ✅ = `spec › test`; ❌ = not d
 | repeated: two spectator chat messages, Escape from the chat box opens the leave menu | U | ✅ `rooms.spec.ts › spectating after death: banner, spectator chat and actions` |
 | repeated: results screen Play Again, then Next Level | U | ✅ `repeat.spec.ts › the results screen: Play Again, then Next Level` |
 | repeated: 2FA on, off, on (new secret) | U | ✅ `repeat.spec.ts › two-factor on, off and on again: a new secret, no leftovers` |
-| repeated: rename twice, password change twice | U | ✅ `repeat.spec.ts › rename twice and change the password twice` |
+| repeated: rename twice, password change twice (signed in again between) | U | ✅ `repeat.spec.ts › rename twice and change the password twice` |
 | repeated: delete-account dialog reopened without the old error | U | ✅ `repeat.spec.ts › the delete-account dialog opened again shows no error from before` |
 | the open lobby chat leaves Create Room and Start clickable | U | ✅ `rooms.spec.ts › the open lobby chat leaves Create Room and Start within reach` |

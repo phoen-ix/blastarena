@@ -173,7 +173,7 @@
       "passwordFieldsRequired": "Compila entrambi i campi della password.",
       "passwordTooShort": "La nuova password deve avere almeno 8 caratteri.",
       "passwordMismatch": "Le nuove password non corrispondono.",
-      "passwordChanged": "Password modificata!",
+      "passwordChanged": "Password modificata. Accedi con la nuova password.",
       "dangerZone": "Zona pericolosa",
       "deleteAccount": "Elimina account",
       "deleteWarning": "Questo eliminerà permanentemente il tuo account e tutti i dati associati. Questa azione è irreversibile.",

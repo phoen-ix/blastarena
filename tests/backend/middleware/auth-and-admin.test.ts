@@ -22,6 +22,10 @@ vi.mock('../../../backend/src/utils/logger', () => ({
   logger: { error: vi.fn(), warn: vi.fn(), info: vi.fn() },
 }));
 
+// The revocation mark (services/auth revokeAccess): none unless a test sets one.
+const mockRedisGet = vi.hoisted(() => vi.fn<(key: string) => Promise<string | null>>());
+vi.mock('../../../backend/src/db/redis', () => ({ getRedis: () => ({ get: mockRedisGet }) }));
+
 import { authMiddleware } from '../../../backend/src/middleware/auth';
 import { staffMiddleware, adminOnlyMiddleware } from '../../../backend/src/middleware/admin';
 
@@ -46,25 +50,26 @@ describe('Auth & Admin Middleware', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    mockRedisGet.mockResolvedValue(null);
     mockReq = { headers: {} };
     mockRes = createMockRes();
     mockNext = vi.fn();
   });
 
   describe('authMiddleware', () => {
-    it('should set req.user and call next() on valid Bearer token', () => {
+    it('should set req.user and call next() on valid Bearer token', async () => {
       const payload = { userId: 1, username: 'admin', role: 'admin' };
       mockVerify.mockReturnValue(payload);
       mockReq.headers.authorization = 'Bearer valid-token';
 
-      authMiddleware(mockReq, mockRes as any, mockNext);
+      await authMiddleware(mockReq, mockRes as any, mockNext);
 
       expect(mockReq.user).toEqual(payload);
       expect(mockNext).toHaveBeenCalled();
       expect(mockRes.status).not.toHaveBeenCalled();
     });
 
-    it('accepts an access token and a legacy token without typ', () => {
+    it('accepts an access token and a legacy token without typ', async () => {
       for (const payload of [
         { userId: 1, username: 'a', role: 'user', typ: 'access' },
         { userId: 1, username: 'a', role: 'user' },
@@ -72,12 +77,12 @@ describe('Auth & Admin Middleware', () => {
         mockVerify.mockReturnValue(payload);
         mockReq.headers.authorization = 'Bearer t';
         mockNext.mockClear();
-        authMiddleware(mockReq, mockRes as any, mockNext);
+        await authMiddleware(mockReq, mockRes as any, mockNext);
         expect(mockNext).toHaveBeenCalled();
       }
     });
 
-    it('refuses tokens issued for another purpose', () => {
+    it('refuses tokens issued for another purpose', async () => {
       for (const payload of [
         { userId: 1, username: 'a', role: 'user', purpose: 'totp-challenge' },
         { userId: 1, username: 'a', purpose: 'local-coop-socket' },
@@ -87,52 +92,92 @@ describe('Auth & Admin Middleware', () => {
         mockReq.headers.authorization = 'Bearer t';
         mockNext.mockClear();
         mockRes.status.mockClear();
-        authMiddleware(mockReq, mockRes as any, mockNext);
+        await authMiddleware(mockReq, mockRes as any, mockNext);
         expect(mockNext).not.toHaveBeenCalled();
         expect(mockRes.status).toHaveBeenCalledWith(401);
       }
     });
 
-    it('should return 401 when Authorization header is missing', () => {
-      authMiddleware(mockReq, mockRes as any, mockNext);
+    it('should return 401 when Authorization header is missing', async () => {
+      await authMiddleware(mockReq, mockRes as any, mockNext);
 
       expect(mockRes.status).toHaveBeenCalledWith(401);
       expect(mockRes.json).toHaveBeenCalledWith(expect.objectContaining({ code: 'UNAUTHORIZED' }));
       expect(mockNext).not.toHaveBeenCalled();
     });
 
-    it('should return 401 on malformed token without Bearer prefix', () => {
+    it('should return 401 on malformed token without Bearer prefix', async () => {
       mockReq.headers.authorization = 'Basic some-token';
 
-      authMiddleware(mockReq, mockRes as any, mockNext);
+      await authMiddleware(mockReq, mockRes as any, mockNext);
 
       expect(mockRes.status).toHaveBeenCalledWith(401);
       expect(mockNext).not.toHaveBeenCalled();
     });
 
-    it('should return 401 when jwt.verify throws (expired/invalid)', () => {
+    it('should return 401 when jwt.verify throws (expired/invalid)', async () => {
       mockReq.headers.authorization = 'Bearer expired-token';
       mockVerify.mockImplementation(() => {
         throw new Error('jwt expired');
       });
 
-      authMiddleware(mockReq, mockRes as any, mockNext);
+      await authMiddleware(mockReq, mockRes as any, mockNext);
 
       expect(mockRes.status).toHaveBeenCalledWith(401);
       expect(mockRes.json).toHaveBeenCalledWith(expect.objectContaining({ code: 'INVALID_TOKEN' }));
       expect(mockNext).not.toHaveBeenCalled();
     });
 
-    it('should call next() on success without sending a response', () => {
+    it('should call next() on success without sending a response', async () => {
       const payload = { userId: 5, username: 'player', role: 'user' };
       mockVerify.mockReturnValue(payload);
       mockReq.headers.authorization = 'Bearer good-token';
 
-      authMiddleware(mockReq, mockRes as any, mockNext);
+      await authMiddleware(mockReq, mockRes as any, mockNext);
 
       expect(mockNext).toHaveBeenCalledTimes(1);
       expect(mockRes.status).not.toHaveBeenCalled();
       expect(mockRes.json).not.toHaveBeenCalled();
+    });
+
+    it("refuses a token issued before its user's access was revoked, not one issued after", async () => {
+      // Revoked at 1_763_800_000.500 s; the tokens carry iat in seconds with a millisecond fraction.
+      mockRedisGet.mockImplementation(async (key) =>
+        key === 'auth:revokedAt:5' ? '1763800000500' : null,
+      );
+      for (const [iat, letIn] of [
+        [1_763_800_000.4, false],
+        [1_763_800_000.6, true],
+      ] as const) {
+        mockVerify.mockReturnValue({ userId: 5, username: 'p', role: 'user', iat });
+        mockReq.headers.authorization = 'Bearer t';
+        mockNext.mockClear();
+        mockRes.status.mockClear();
+        await authMiddleware(mockReq, mockRes as any, mockNext);
+        expect(mockNext.mock.calls.length).toBe(letIn ? 1 : 0);
+        if (!letIn) {
+          expect(mockRes.status).toHaveBeenCalledWith(401);
+          expect(mockRes.json).toHaveBeenCalledWith(
+            expect.objectContaining({ code: 'INVALID_TOKEN' }),
+          );
+        }
+      }
+      // Another user's mark is not this one's.
+      mockVerify.mockReturnValue({ userId: 6, username: 'q', role: 'user', iat: 1_763_800_000 });
+      mockNext.mockClear();
+      await authMiddleware(mockReq, mockRes as any, mockNext);
+      expect(mockNext).toHaveBeenCalled();
+    });
+
+    it('answers 500 and lets nobody in when the revocation mark cannot be read', async () => {
+      mockRedisGet.mockRejectedValue(new Error('Redis down'));
+      mockVerify.mockReturnValue({ userId: 5, username: 'p', role: 'user', iat: 1 });
+      mockReq.headers.authorization = 'Bearer t';
+
+      await authMiddleware(mockReq, mockRes as any, mockNext);
+
+      expect(mockRes.status).toHaveBeenCalledWith(500);
+      expect(mockNext).not.toHaveBeenCalled();
     });
   });
 

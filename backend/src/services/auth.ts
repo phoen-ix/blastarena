@@ -17,7 +17,9 @@ import {
   sendEmailTakenRegistrationWarning,
 } from './email';
 import { AppError } from '../middleware/errorHandler';
-import { ACCESS_TOKEN_TYPE } from '../middleware/auth';
+import { ACCESS_TOKEN_TYPE, revokedAtKey } from '../middleware/auth';
+import { getRedis } from '../db/redis';
+import { getIO } from '../game/registry';
 import {
   AuthPayload,
   PublicUser,
@@ -25,6 +27,7 @@ import {
   RegisterResponse,
   UserRole,
   TotpChallengeResponse,
+  getErrorMessage,
 } from '@blast-arena/shared';
 import * as totpService from './totp';
 import { logger } from '../utils/logger';
@@ -44,9 +47,30 @@ function toPublicUser(row: UserRow | RefreshTokenJoinRow): PublicUser {
 
 function generateAccessToken(payload: AuthPayload): string {
   const config = getConfig();
-  return jwt.sign({ ...payload, typ: ACCESS_TOKEN_TYPE }, config.JWT_SECRET, {
-    expiresIn: config.JWT_EXPIRES_IN,
-  } as jwt.SignOptions);
+  // `iat` to the millisecond, not jsonwebtoken's whole second: a token issued in the same second
+  // as a revocation, but after it, must not be taken for one from before (issuedBeforeRevocation).
+  return jwt.sign(
+    { ...payload, typ: ACCESS_TOKEN_TYPE, iat: Date.now() / 1000 },
+    config.JWT_SECRET,
+    { expiresIn: config.JWT_EXPIRES_IN } as jwt.SignOptions,
+  );
+}
+
+/**
+ * End the user's access at once: every access token issued before now is refused (authMiddleware
+ * and the socket handshake, issuedBeforeRevocation) and the sockets they opened are closed. For an
+ * admin's deactivate, delete and role change, and a password reset or change, which used to leave
+ * the access token working for up to its lifetime. The mark lives as long as such a token can.
+ */
+export async function revokeAccess(userId: number): Promise<void> {
+  const ttlSeconds = Math.ceil(parseExpiresIn(getConfig().JWT_EXPIRES_IN) / 1000);
+  await getRedis().set(revokedAtKey(userId), Date.now(), 'EX', ttlSeconds);
+  try {
+    getIO().in(`user:${userId}`).disconnectSockets(true);
+  } catch (err) {
+    // No socket server (a CLI context): the tokens are refused regardless.
+    logger.warn({ err: getErrorMessage(err), userId }, 'Could not disconnect revoked user');
+  }
 }
 
 export function generateLocalCoopToken(
@@ -586,4 +610,5 @@ export async function resetPassword(token: string, newPassword: string): Promise
 
   // Revoke all refresh tokens for security
   await execute('UPDATE refresh_tokens SET revoked = TRUE WHERE user_id = ?', [userId]);
+  await revokeAccess(userId);
 }

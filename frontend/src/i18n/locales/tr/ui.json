@@ -173,7 +173,7 @@
       "passwordFieldsRequired": "Lütfen her iki şifre alanını da doldurun.",
       "passwordTooShort": "Yeni şifre en az 8 karakter olmalıdır.",
       "passwordMismatch": "Yeni şifreler uyuşmuyor.",
-      "passwordChanged": "Şifre değiştirildi!",
+      "passwordChanged": "Şifre değiştirildi. Yeni şifrenle giriş yap.",
       "dangerZone": "Tehlikeli Bölge",
       "deleteAccount": "Hesabı Sil",
       "deleteWarning": "Bu işlem hesabınızı ve tüm ilişkili verileri kalıcı olarak silecektir. Bu işlem geri alınamaz.",

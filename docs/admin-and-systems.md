@@ -152,10 +152,10 @@ Users manage their account from the lobby Account modal:
 - Migration `003_user_profile.sql` adds `pending_email`, `email_change_token`, `email_change_expires` columns
 
 ### Password Change
-`POST /api/user/password` with `currentPassword` and `newPassword`; bcrypt compare before updating.
+`POST /api/user/password` with `currentPassword` and `newPassword`; bcrypt compare before updating. Ends every session of the account at once (refresh tokens, access tokens, sockets), the one that changed it too: the client signs out with a toast.
 
 ### Admin Password Reset
-`PUT /admin/users/:id/password` (admin-only) — sets new password, revokes all refresh tokens (forces re-login), audit-logged as `reset_password`. Frontend: "Reset PW" button with new password + confirm fields (min 8 chars).
+`PUT /admin/users/:id/password` (admin-only) — sets new password, ends every refresh token, access token and socket of the account at once (forces re-login), audit-logged as `reset_password`. Frontend: "Reset PW" button with new password + confirm fields (min 8 chars).
 
 ### Forgot Password
 `POST /api/auth/forgot-password` sends reset link (rate limited: 3/15min); response intentionally vague ("If the email exists...") to prevent enumeration. `POST /api/auth/reset-password` accepts token + new password. Tokens stored in `users.password_reset_token`/`users.password_reset_expires`. AuthUI `forgot` mode: email input -> POST -> returns to login with success message.

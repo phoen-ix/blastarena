@@ -173,7 +173,7 @@
       "passwordFieldsRequired": "Wypełnij oba pola hasła.",
       "passwordTooShort": "Nowe hasło musi mieć co najmniej 8 znaków.",
       "passwordMismatch": "Nowe hasła nie są zgodne.",
-      "passwordChanged": "Hasło zmienione!",
+      "passwordChanged": "Hasło zmienione. Zaloguj się nowym hasłem.",
       "dangerZone": "Strefa zagrożenia",
       "deleteAccount": "Usuń konto",
       "deleteWarning": "To trwale usunie twoje konto i wszystkie powiązane dane. Tej operacji nie można cofnąć.",

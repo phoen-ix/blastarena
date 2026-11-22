@@ -79,7 +79,9 @@ router.post(
       const emailError = validateEmailFn(req.body.email);
       if (emailError) return res.status(400).json({ error: emailError });
 
-      if (req.user!.role === 'admin') {
+      // The role now, not the token's: a demoted admin's token said admin until it expired.
+      const { role } = await userService.getUserProfile(req.user!.userId);
+      if (role === 'admin') {
         await userService.updateEmailDirect(req.user!.userId, req.body.email);
         res.json({ message: 'Email address updated.' });
       } else {

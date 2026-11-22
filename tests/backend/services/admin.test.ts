@@ -60,6 +60,10 @@ vi.mock('../../../backend/src/services/cosmetics', () => ({
   unlockDefaultCosmetics: mockUnlockDefaultCosmetics,
 }));
 
+// Ends the access token and the sockets of the account (services/auth.test.ts tests it).
+const mockRevokeAccess = vi.hoisted(() => vi.fn<AnyFn>().mockResolvedValue(undefined));
+vi.mock('../../../backend/src/services/auth', () => ({ revokeAccess: mockRevokeAccess }));
+
 vi.mock('../../../backend/src/utils/logger', () => ({
   logger: {
     error: vi.fn(),
@@ -261,6 +265,7 @@ describe('admin service', () => {
       mockQuery.mockResolvedValueOnce([]);
       await expect(changeUserRole(1, 99, 'moderator')).rejects.toMatchObject({ statusCode: 404 });
       expect(mockExecute).not.toHaveBeenCalled();
+      expect(mockRevokeAccess).not.toHaveBeenCalled();
     });
 
     it('throws 400 SELF_ACTION when admin tries to change own role', async () => {
@@ -295,6 +300,8 @@ describe('admin service', () => {
       expect(mockExecute.mock.calls[1][1][1]).toBe('deactivate');
       // Verify token revocation
       expect(mockExecute.mock.calls[2][1]).toEqual([5]);
+      // and the access token's, at once
+      expect(mockRevokeAccess).toHaveBeenCalledWith(5);
     });
 
     it('reactivates a user without revoking tokens', async () => {
@@ -310,6 +317,7 @@ describe('admin service', () => {
       expect(mockExecute.mock.calls[0][1][1]).toBeNull();
       // Verify audit action is 'reactivate'
       expect(mockExecute.mock.calls[1][1][1]).toBe('reactivate');
+      expect(mockRevokeAccess).not.toHaveBeenCalled();
     });
 
     it('answers 404 for an unknown user, changing and logging nothing', async () => {
@@ -394,6 +402,8 @@ describe('admin service', () => {
       expect(mockExecute.mock.calls[1][1]).toEqual([5]);
       // Audit log includes username
       expect(mockExecute.mock.calls[2][1]).toEqual([1, 'reset_password', 'user', 5, 'alice']);
+      // The access token too, at once: a reset ends the sessions that had the old password
+      expect(mockRevokeAccess).toHaveBeenCalledWith(5);
     });
 
     it('throws 404 NOT_FOUND if user does not exist', async () => {
@@ -1078,47 +1088,32 @@ describe('admin service', () => {
       return { inRoom, disconnectSockets };
     }
 
-    it('a role change disconnects the user so the sockets reconnect with the new role', async () => {
-      const { inRoom, disconnectSockets } = ioSpy();
+    it('a role change ends the access token and the sockets so they come back with the new role', async () => {
       mockQuery.mockResolvedValueOnce([{ id: 5 }]);
       mockExecute.mockResolvedValue({});
 
       await changeUserRole(1, 5, 'user');
 
-      expect(inRoom).toHaveBeenCalledWith('user:5');
-      expect(disconnectSockets).toHaveBeenCalledWith(true);
-      // After the UPDATE: a reconnect before it would read the old role
-      expect(disconnectSockets.mock.invocationCallOrder[0]).toBeGreaterThan(
+      expect(mockRevokeAccess).toHaveBeenCalledWith(5);
+      // After the UPDATE: a token or socket renewed before it would read the old role
+      expect(mockRevokeAccess.mock.invocationCallOrder[0]).toBeGreaterThan(
         mockExecute.mock.invocationCallOrder[0],
       );
     });
 
-    it('deleting a user disconnects their sockets before the row goes', async () => {
-      const { inRoom, disconnectSockets } = ioSpy();
+    it('deleting a user ends their access token and sockets before the row goes', async () => {
       mockQuery.mockResolvedValueOnce([{ id: 5, username: 'victim' }]);
       mockExecute.mockResolvedValue({});
 
       await deleteUser(1, 5);
 
-      expect(inRoom).toHaveBeenCalledWith('user:5');
+      expect(mockRevokeAccess).toHaveBeenCalledWith(5);
       const deleteCall = mockExecute.mock.calls.findIndex((c) =>
         String(c[0]).startsWith('DELETE FROM users'),
       );
-      expect(disconnectSockets.mock.invocationCallOrder[0]).toBeLessThan(
+      expect(mockRevokeAccess.mock.invocationCallOrder[0]).toBeLessThan(
         mockExecute.mock.invocationCallOrder[deleteCall],
       );
-    });
-
-    it('deletes the user even without a socket server', async () => {
-      mockGetIO.mockImplementation(() => {
-        throw new Error('Socket.io server not initialized');
-      });
-      mockQuery.mockResolvedValueOnce([{ id: 5, username: 'victim' }]);
-      mockExecute.mockResolvedValue({});
-
-      await deleteUser(1, 5);
-
-      expect(mockExecute).toHaveBeenCalledWith('DELETE FROM users WHERE id = ?', [5]);
     });
 
     it('revoking the sessions of an unknown user answers 404 and logs nothing', async () => {

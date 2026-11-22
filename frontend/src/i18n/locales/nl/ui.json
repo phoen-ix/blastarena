@@ -173,7 +173,7 @@
       "passwordFieldsRequired": "Vul beide wachtwoordvelden in.",
       "passwordTooShort": "Nieuw wachtwoord moet minimaal 8 tekens bevatten.",
       "passwordMismatch": "Nieuwe wachtwoorden komen niet overeen.",
-      "passwordChanged": "Wachtwoord gewijzigd!",
+      "passwordChanged": "Wachtwoord gewijzigd. Log in met je nieuwe wachtwoord.",
       "dangerZone": "Gevarenzone",
       "deleteAccount": "Account verwijderen",
       "deleteWarning": "Dit verwijdert je account en alle bijbehorende gegevens permanent. Deze actie kan niet ongedaan worden gemaakt.",
