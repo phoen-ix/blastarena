@@ -252,9 +252,10 @@ export class GameOverScene extends Phaser.Scene {
       actionBtn.on('pointerover', () => actionBtn.setColor('#cccccc'));
       actionBtn.on('pointerout', () => actionBtn.setColor(colors.textHex));
       actionBtn.on('pointerdown', () => {
+        // On success the room:state listener above navigates; a refusal is shown, not dropped.
         socketClient.emit('room:restart', (response) => {
-          // Response handled silently — room:state listener navigates on success
-          void response;
+          if (!response.success)
+            this.registry.get('notifications')?.error(response.error || t('ui:friends.failed'));
         });
       });
 
@@ -277,13 +278,19 @@ export class GameOverScene extends Phaser.Scene {
       actionBtn.on('pointerout', () =>
         actionBtn.setColor(this.hasVoted ? colors.successHex : colors.textHex),
       );
+      // The button shows the vote the server accepted, never one it refused.
       actionBtn.on('pointerdown', () => {
-        this.hasVoted = !this.hasVoted;
-        socketClient.emit('rematch:vote', { vote: this.hasVoted }, () => {});
-        actionBtn.setText(
-          this.hasVoted ? t('ui:gameOver.rematchVoted') : t('ui:gameOver.voteRematch'),
-        );
-        actionBtn.setColor(this.hasVoted ? colors.successHex : colors.textHex);
+        const vote = !this.hasVoted;
+        socketClient.emit('rematch:vote', { vote }, (response) => {
+          if (!response.success) {
+            this.registry.get('notifications')?.error(response.error || t('ui:friends.failed'));
+            return;
+          }
+          if (!actionBtn.active) return;
+          this.hasVoted = vote;
+          actionBtn.setText(vote ? t('ui:gameOver.rematchVoted') : t('ui:gameOver.voteRematch'));
+          actionBtn.setColor(vote ? colors.successHex : colors.textHex);
+        });
       });
 
       // Vote tally text

@@ -460,18 +460,20 @@ export class GameRoom {
   private async onGameOver(): Promise<void> {
     // Everything here runs after GameLoop has stopped, from a fire-and-forget callback; nothing may
     // escape as an unhandled rejection, and the room must reach 'finished' in Redis whatever the DB
-    // did. (audit GAME-OVER-ASYNC-1)
-    try {
-      await this.persistGameOver();
-    } catch (err) {
-      logger.error({ err, code: this.code }, 'Failed to save match results');
-    }
+    // does. (audit GAME-OVER-ASYNC-1) It is 'finished' before game:over goes out: marked after the
+    // DB writes, the solo "Play Again" and the rematch vote a player sent on seeing the results
+    // were refused as "not finished". (test audit 2026-11-22)
     try {
       await lobbyService.updateRoomStatus(this.code, 'finished');
     } catch (err) {
       logger.error({ err, code: this.code }, 'Failed to mark room finished');
     }
     this.onFinished?.();
+    try {
+      await this.persistGameOver();
+    } catch (err) {
+      logger.error({ err, code: this.code }, 'Failed to save match results');
+    }
     logger.info({ code: this.code, winnerId: this.gameState.winnerId }, 'Game over');
   }
 
@@ -777,7 +779,7 @@ export class GameRoom {
     this.onBotsOnly = cb;
   }
 
-  /** Runs once the match is over and persisted (e.g. to reset the players' presence). */
+  /** Runs once the room is 'finished', before the results are saved (e.g. to reset presence). */
   setFinishedCallback(cb: () => void): void {
     this.onFinished = cb;
   }

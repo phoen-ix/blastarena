@@ -284,6 +284,13 @@ export async function expectScene(page: Page, key: string, timeout = 30_000): Pr
   await expect.poll(() => scenes(page), { timeout, message: `scene ${key}` }).toContain(key);
 }
 
+/** The match has started: the 3-2-1-GO the GameScene shows from its first state is over. Pause
+ * and emotes wait for it, as a player does. */
+export async function countdownOver(page: Page): Promise<void> {
+  await expectScene(page, 'GameScene');
+  await expect(page.locator('.countdown-overlay')).toHaveCount(0);
+}
+
 /** Clicks a canvas-drawn button: `dx` from the centre, `up` CSS px above the bottom edge. */
 export async function clickCanvas(page: Page, dx: number, up: number): Promise<void> {
   const box = (await page.locator('#game-container > canvas').boundingBox())!;

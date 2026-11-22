@@ -2,6 +2,7 @@ import {
   test,
   expect,
   clickCanvas,
+  countdownOver,
   createRoom,
   createUser,
   expectScene,
@@ -40,6 +41,17 @@ test('create room form: cancel, then create a room with bots and leave it', asyn
   await expect(page.locator('#room-list')).not.toContainText(name);
 });
 
+test('the open lobby chat leaves Create Room and Start within reach', async ({ page }) => {
+  const u = await createUser('dock');
+  await openLobby(page, u);
+  await page.locator('.lobby-chat-toggle').click();
+  await expect(page.getByRole('textbox', { name: /lobby chat/i })).toBeVisible();
+  const name = uniq('Dock ');
+  await createRoom(page, { name, bots: '1' });
+  await page.getByRole('button', { name: 'Start Game' }).click();
+  await expect(page.locator('.hud-players')).toContainText(u.username);
+});
+
 test('a solo match against a bot: HUD, bomb, game over, play again', async ({ page }) => {
   test.setTimeout(240_000);
   const u = await createUser('solo');
@@ -58,11 +70,9 @@ test('a solo match against a bot: HUD, bomb, game over, play again', async ({ pa
   await expectScene(page, 'GameOverScene');
   await expect(page.locator('.hud-container')).toHaveCount(0);
 
-  // Solo: Play Again restarts without a vote and lands in the waiting room again.
-  await expect(async () => {
-    await gameOver.action(page);
-    await expect(page.getByRole('heading', { name })).toBeVisible({ timeout: 3_000 });
-  }).toPass({ timeout: 30_000 });
+  // Solo: one click on Play Again restarts without a vote and lands in the waiting room again.
+  await gameOver.action(page);
+  await expect(page.getByRole('heading', { name })).toBeVisible();
   await page.getByRole('button', { name: 'Start Game' }).click();
   await expect(page.locator('.hud-players')).toBeVisible();
 
@@ -117,10 +127,9 @@ test('two players: live list, join, ready, start, rematch vote', async ({
   }
 
   // Emote wheel (backtick): pick one; it reaches the other player.
-  await expect(async () => {
-    await page.keyboard.press('Backquote');
-    await expect(page.locator('.emote-wheel-overlay')).toBeVisible({ timeout: 1_000 });
-  }).toPass({ timeout: 20_000 });
+  await countdownOver(page);
+  await page.keyboard.press('Backquote');
+  await expect(page.locator('.emote-wheel-overlay')).toBeVisible();
   await page.locator('.emote-wheel-item').first().click();
   await expect(page.locator('.emote-wheel-overlay')).toHaveCount(0);
   await expect.poll(() => frames.some((f) => f.includes('"game:emote"'))).toBe(true);
@@ -163,12 +172,8 @@ for (const [mode, label] of MODES) {
       await expect(page.locator('#stat-fire')).toHaveText('8');
       await expect(page.locator('#stat-kick')).toHaveCSS('opacity', '1');
     }
-    const leave = page.getByRole('button', { name: 'Leave Game' });
-    await expect(async () => {
-      if (!(await leave.isVisible())) await page.keyboard.press('Escape');
-      await expect(leave).toBeVisible({ timeout: 1_000 });
-    }).toPass({ timeout: 10_000 });
-    await leave.click();
+    await page.keyboard.press('Escape');
+    await page.getByRole('button', { name: 'Leave Game' }).click();
     await expect(page.locator('#nav-rooms')).toBeVisible();
   });
 }
@@ -237,11 +242,14 @@ test('spectating after death: banner, spectator chat and actions', async ({
   await selfDestruct(page);
   await expect(page.locator('#hud-spectator')).toBeVisible();
 
+  // Typed and sent with Enter; Escape from the chat box still opens the leave menu.
   await page.getByRole('button', { name: 'Spectator Chat' }).click();
   await page.getByPlaceholder('Type a message...').fill('gg bots');
-  await page.locator('#spec-chat-send').click();
+  await page.getByPlaceholder('Type a message...').press('Enter');
   await expect(page.locator('#spec-chat-messages')).toContainText('gg bots');
-  await page.locator('#spec-chat-input').blur();
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Cancel', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Leave Game' })).toHaveCount(0);
 
   const bar = page.locator('#spectator-action-bar');
   await expect(bar).toBeVisible();
@@ -253,13 +261,9 @@ test('spectating after death: banner, spectator chat and actions', async ({
   await clickCanvas(page, 0, 400);
   await expect(bar).not.toContainText('100 / 100');
 
-  // Escape asks to leave (it drops a pending placement first, if there is one).
-  const leave = page.getByRole('button', { name: 'Leave Game' });
-  await expect(async () => {
-    if (!(await leave.isVisible())) await page.keyboard.press('Escape');
-    await expect(leave).toBeVisible({ timeout: 1_000 });
-  }).toPass({ timeout: 10_000 });
-  await leave.click();
+  // Escape asks to leave.
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Leave Game' }).click();
   await expect(page.locator('#nav-rooms')).toBeVisible();
   for (const p of others) await p.context().close();
 });

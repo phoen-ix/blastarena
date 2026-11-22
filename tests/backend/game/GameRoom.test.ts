@@ -528,6 +528,28 @@ describe('GameRoom', () => {
       expect(mockUpdateRoomStatus).toHaveBeenCalledWith('ABC123', 'finished');
     });
 
+    // A player who clicks Play Again or votes on seeing the results must find the room finished:
+    // marked after the DB writes, that click was refused as "Game is not finished".
+    it('marks the room finished before game:over goes out and before the DB writes', async () => {
+      const gameRoom = new GameRoom(mockIo, createMockRoom() as any);
+      await gameRoom.start();
+      const order: string[] = [];
+      mockUpdateRoomStatus.mockImplementation(async (_code: string, status: string) => {
+        order.push(status);
+      });
+      mockEmit.mockImplementation((event: string) => {
+        if (event === 'game:over') order.push('game:over');
+      });
+      mockWithTransaction.mockImplementation(async (fn: AnyFn) => {
+        order.push('tx');
+        return fn({ execute: mockConnExecute });
+      });
+
+      await finishGame(gameRoom);
+
+      expect(order.slice(0, 3)).toEqual(['finished', 'game:over', 'tx']);
+    });
+
     it('still marks the room finished when the DB writes fail, and never rejects', async () => {
       mockWithTransaction.mockRejectedValueOnce(new Error('db down'));
       const gameRoom = new GameRoom(mockIo, createMockRoom() as any);
