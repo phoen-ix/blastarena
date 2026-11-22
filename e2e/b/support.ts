@@ -96,11 +96,16 @@ export async function token(username: string, password = PASSWORD): Promise<stri
   ).accessToken;
 }
 
-let admin: { account: Account; token: string } | null = null;
+let admin: { account: Account; token: string; at: number } | null = null;
 
-/** This suite's admin: registered, then verified and promoted in SQL (no API for either). */
+/** This suite's admin: registered, then verified and promoted in SQL (no API for either).
+ * Access tokens live 15 min; a worker signs in again after 10 (as player/lib.ts admin()). */
 export async function adminSession(): Promise<{ account: Account; token: string }> {
-  if (admin) return admin;
+  if (admin && Date.now() - admin.at < 600_000) return admin;
+  if (admin) {
+    admin = { ...admin, token: await token(ADMIN_NAME), at: Date.now() };
+    return admin;
+  }
   resetRateLimits();
   const account: Account = {
     id: 0,
@@ -113,7 +118,7 @@ export async function adminSession(): Promise<{ account: Account; token: string 
   sql(`UPDATE users SET email_verified = TRUE, role = 'admin' WHERE username = '${ADMIN_NAME}'`);
   const t = await token(ADMIN_NAME);
   account.id = Number(sql(`SELECT id FROM users WHERE username = '${ADMIN_NAME}'`).trim());
-  admin = { account, token: t };
+  admin = { account, token: t, at: Date.now() };
   return admin;
 }
 
