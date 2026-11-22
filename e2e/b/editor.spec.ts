@@ -193,7 +193,7 @@ test('undo, redo, eraser and resize', async ({ page }) => {
 test('leaving with unsaved changes: cancel, discard, save and exit', async ({ page }) => {
   const user = await createUser();
   const t = await token(user.username);
-  const tiles = Array.from({ length: 11 }, (_, y) =>
+  const tiles: string[][] = Array.from({ length: 11 }, (_, y) =>
     Array.from({ length: 11 }, (_, x) =>
       x === 0 || y === 0 || x === 10 || y === 10 || (x % 2 === 0 && y % 2 === 0) ? 'wall' : 'empty',
     ),

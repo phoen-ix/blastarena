@@ -48,6 +48,10 @@ jobs:
       - name: Install
         run: npm ci --no-audit --no-fund
 
+      # The lint step typechecks and lints e2e/ too; it needs the Playwright types.
+      - name: Install the e2e package
+        run: npm ci --prefix e2e --no-audit --no-fund
+
       - name: Build (every workspace, shared first)
         run: npm run build --workspaces --if-present
 

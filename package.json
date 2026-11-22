@@ -15,8 +15,8 @@
     "prod": "docker compose up --build -d",
     "down": "docker compose down",
     "test": "npm run test --workspaces --if-present",
-    "lint": "eslint shared/src backend/src frontend/src",
-    "lint:fix": "eslint --fix shared/src backend/src frontend/src",
+    "lint": "eslint shared/src backend/src frontend/src e2e && tsc -p e2e/tsconfig.json",
+    "lint:fix": "eslint --fix shared/src backend/src frontend/src e2e",
     "format": "prettier --write \"**/*.ts\"",
     "format:check": "prettier --check \"**/*.ts\"",
     "prepare": "husky || true"

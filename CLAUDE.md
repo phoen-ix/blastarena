@@ -8,7 +8,7 @@ npm ci                                          # install all workspaces
 npm test                                        # all tests (Vitest: backend + shared, frontend)
 npx vitest run --config tests/backend/vitest.config.mts  # backend + shared only (from the repo root)
 cd frontend && npx vitest run                   # frontend only
-npm run lint && npm run format:check            # ESLint, Prettier
+npm run lint && npm run format:check            # ESLint (+ e2e/: lint and tsc), Prettier
 docker compose up --build -d                    # production (nginx on 127.0.0.1:8280)
 npm run dev                                     # dev stack, hot reload (see Invariants: -p)
 bash scripts/docs-screenshots.sh [outdir]       # docs tour: stack -> seed -> PNGs (default docs/screenshots)
@@ -80,7 +80,7 @@ bash scripts/e2e.sh [playwright args]           # e2e suite: stack + Mailpit -> 
 - **Replays**: gzipped JSON with tile diffs; campaign replays in `campaign_replays`. Admin tabs start them via `startReplay()` (`ui/admin/replayLauncher.ts`); closing returns to the tab via registry `returnToAdmin`. See [docs/replay-system.md](docs/replay-system.md).
 - **i18n**: i18next, namespaces `common`, `game` (shared), `ui`, `auth`, `admin`, `campaign`, `errors` (frontend, at boot), `help`, `editor` (loaded on demand), `server`, `email` (backend). Locale files `{workspace}/src/i18n/locales/{lng}/*.json`; emails use `getFixedT(language)`.
 - **Migrations**: `runMigrations()` runs on startup under the advisory lock `GET_LOCK('blast_arena_migrations_<DB_NAME>')`.
-- **Tooling**: ESLint 10 + typescript-eslint (`no-explicit-any` warn, `no-unused-vars` error, type-aware `no-floating-promises`/`no-misused-promises` error: mark intentional fire-and-forget with `void`), Prettier (single quotes, trailing commas, width 100), Husky + lint-staged on staged `.ts`.
+- **Tooling**: ESLint 10 + typescript-eslint (`no-explicit-any` warn, `no-unused-vars` error, type-aware `no-floating-promises`/`no-misused-promises` error: mark intentional fire-and-forget with `void`; also over `e2e/`, which `npm run lint` typechecks with `e2e/tsconfig.json` and needs `e2e/node_modules`), Prettier (single quotes, trailing commas, width 100), Husky + lint-staged on staged `.ts`.
 
 ## Documentation
 - [docs/campaign.md](docs/campaign.md), [docs/replay-system.md](docs/replay-system.md), [docs/bot-ai-guide.md](docs/bot-ai-guide.md), [docs/enemy-ai-guide.md](docs/enemy-ai-guide.md) — player/creator guides (also shown in-game)

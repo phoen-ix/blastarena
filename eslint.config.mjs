@@ -41,8 +41,9 @@ export default tseslint.config(
   // 118). Type-aware, so it runs on the source only, with each workspace's tsconfig.
   // checksVoidReturn is relaxed for callback arguments and JSX-like attributes: async event
   // handlers are the norm in the DOM UI and handle their own errors.
+  // e2e/ too (its own tsconfig): an un-awaited Playwright action or expect races the next step.
   {
-    files: ['shared/src/**/*.ts', 'backend/src/**/*.ts', 'frontend/src/**/*.ts'],
+    files: ['shared/src/**/*.ts', 'backend/src/**/*.ts', 'frontend/src/**/*.ts', 'e2e/**/*.ts'],
     languageOptions: {
       parserOptions: {
         projectService: true,

@@ -116,7 +116,7 @@ async function shoot(
     animations: 'disabled',
     caret: 'hide',
   });
-  await hideChat?.evaluate((el) => el.remove());
+  await hideChat?.evaluate((el) => (el as Element).remove());
   if (opts.tall) await page.setViewportSize(vp);
   if (opts.canvas) await page.clock.resume();
 }
