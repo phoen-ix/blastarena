@@ -187,14 +187,15 @@ test('a played match: details, watch its replay, back to Matches', async ({ page
     socket.emit('room:start');
     await started;
     socket.emit('room:leave');
+    // Still connected until the match is over: the leave, not the disconnect, ends it.
+    await expect
+      .poll(() => sql(`SELECT status FROM matches WHERE room_code = '${code}'`).trim(), {
+        timeout: 30_000,
+      })
+      .toMatch(/^(finished|aborted)$/);
   } finally {
     socket.disconnect();
   }
-  await expect
-    .poll(() => sql(`SELECT status FROM matches WHERE room_code = '${code}'`).trim(), {
-      timeout: 30_000,
-    })
-    .toMatch(/^(finished|aborted)$/);
 
   await lobby(page, await createUser('admin', 'a'));
   await adminTab(page, 'Matches');

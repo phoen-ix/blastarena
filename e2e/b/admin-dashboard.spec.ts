@@ -31,18 +31,21 @@ const toast = (page: Page, text: string | RegExp) =>
 test('toggles and chat modes save and survive a reload', { tag: '@global' }, async ({ page }) => {
   const { token } = await adminSession();
   await dashboard(page);
+  const recordings = page.getByLabel('Match Recordings');
+  const was = await recordings.isChecked();
+  const spectator = page.getByLabel('Spectator Game Master (global)');
+  const spectatorWas = await spectator.isChecked();
   try {
-    const recordings = page.getByLabel('Match Recordings');
-    const was = await recordings.isChecked();
     await recordings.setChecked(!was);
     await toast(page, `Match recordings ${was ? 'disabled' : 'enabled'}`);
     await expect(page.getByText('Total Users')).toBeVisible();
     await recordings.setChecked(was);
+    await toast(page, `Match recordings ${was ? 'enabled' : 'disabled'}`);
 
-    const spectator = page.getByLabel('Spectator Game Master (global)');
     await spectator.click();
-    await toast(page, /Spectator Game Master (enabled|disabled)/);
+    await toast(page, `Spectator Game Master ${spectatorWas ? 'disabled' : 'enabled'}`);
     await spectator.click();
+    await toast(page, `Spectator Game Master ${spectatorWas ? 'enabled' : 'disabled'}`);
 
     // Registration off and on again (account.spec checks what players see while it is off).
     const registration = page.getByLabel('User Registration');
@@ -62,15 +65,19 @@ test('toggles and chat modes save and survive a reload', { tag: '@global' }, asy
 
     await page.getByRole('combobox', { name: 'Party Chat' }).selectOption('staff');
     await toast(page, 'Party chat set to: Staff Only');
-    for (const name of ['Lobby Chat', 'Direct Messages', 'In-Game Emotes', 'Spectator Chat']) {
+    // Each save is confirmed by its own toast, not the previous one's.
+    const modes = ['Lobby Chat', 'Direct Messages', 'In-Game Emotes', 'Spectator Chat'];
+    for (const name of modes) {
       await page.getByRole('combobox', { name }).selectOption('admin_only');
-      await toast(page, /set to: Admin Only/);
+      await toast(page, `${name[0]}${name.slice(1).toLowerCase()} set to: Admin Only`);
     }
     await page.reload();
     await leaveWorld(page);
     await adminTab(page, 'Dashboard');
     await expect(page.getByRole('combobox', { name: 'Party Chat' })).toHaveValue('staff');
-    await expect(page.getByRole('combobox', { name: 'Spectator Chat' })).toHaveValue('admin_only');
+    for (const name of modes) {
+      await expect(page.getByRole('combobox', { name })).toHaveValue('admin_only');
+    }
     expect((await api<{ mode: string }>('GET', '/admin/settings/dm_mode')).data.mode).toBe(
       'admin_only',
     );
@@ -86,6 +93,10 @@ test('toggles and chat modes save and survive a reload', { tag: '@global' }, asy
     }
     await ok('PUT', '/admin/settings/registration_enabled', token, { enabled: true });
     await ok('PUT', '/admin/settings/default_art_style', token, { style: 'classic' });
+    await ok('PUT', '/admin/settings/recordings_enabled', token, { enabled: was });
+    await ok('PUT', '/admin/settings/spectator_actions_enabled', token, {
+      enabled: spectatorWas,
+    });
   }
 });
 

@@ -26,10 +26,8 @@ test('replay a recorded match: play, pause, speed, seek, log, back', async ({ pa
   await expect(page.locator('.hud-players')).toBeVisible();
   await selfDestruct(page);
   await expectScene(page, 'GameOverScene');
-  await expect(async () => {
-    await gameOver.back(page);
-    await expect(page.locator('#nav-rooms')).toBeVisible({ timeout: 3_000 });
-  }).toPass({ timeout: 30_000 });
+  await gameOver.back(page);
+  await expect(page.locator('#nav-rooms')).toBeVisible();
 
   // The replay file is written when the match ends.
   let matchId = '';

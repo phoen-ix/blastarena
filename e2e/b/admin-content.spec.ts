@@ -98,7 +98,7 @@ test(
   { tag: '@global' },
   async ({ page }) => {
     const owner = await createUser();
-    const tiles = Array.from({ length: 9 }, (_, y) =>
+    const tiles: string[][] = Array.from({ length: 9 }, (_, y) =>
       Array.from({ length: 9 }, (_, x) =>
         x === 0 || y === 0 || x === 8 || y === 8 || (x % 2 === 0 && y % 2 === 0) ? 'wall' : 'empty',
       ),
@@ -124,15 +124,22 @@ test(
     const toggle = page.getByRole('switch', { name: 'Challenges Enabled' });
     await expect(toggle).toBeChecked();
     // The checkbox is drawn by its label (a slider): click that.
-    await toggle.locator('xpath=..').click();
-    await toast(page, 'Challenge setting saved');
-    expect(
+    const enabled = async () =>
       (await api<{ enabled: boolean }>('GET', '/admin/settings/challenges_enabled', adminToken))
-        .data.enabled,
-    ).toBe(false);
+        .data.enabled;
+    const saved = page.locator('.toast', { hasText: 'Challenge setting saved' });
     await toggle.locator('xpath=..').click();
-    await toast(page, 'Challenge setting saved');
-    await expect(toggle).toHaveAttribute('aria-checked', 'true');
+    try {
+      await expect(saved).toBeVisible();
+      expect(await enabled()).toBe(false);
+      // The second save is confirmed by its own toast, once the first has gone.
+      await expect(saved).toHaveCount(0);
+      await toggle.locator('xpath=..').click();
+      await expect(saved).toBeVisible();
+      expect(await enabled()).toBe(true);
+    } finally {
+      await ok('PUT', '/admin/settings/challenges_enabled', adminToken, { enabled: true });
+    }
 
     await page.getByRole('button', { name: 'Create Challenge' }).first().click();
     const title = `Weekend Cup ${uid()}`;

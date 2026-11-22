@@ -6,6 +6,7 @@ import {
   admin,
   befriend,
   clickCanvas,
+  countdownOver,
   createUser,
   expectScene,
   newPage,
@@ -70,15 +71,11 @@ async function openWorld(page: Page, world: string): Promise<void> {
 
 const level = (page: Page, name: string) => page.locator('.campaign-level-card', { hasText: name });
 
-/** Escape during the start countdown does nothing; retry until the pause menu shows. A second
- * Escape while the server's pause ack is on its way would resume, so press only while it is not
- * shown. */
+/** Once the start countdown is over, one Escape opens the pause menu. */
 async function pause(page: Page): Promise<void> {
-  const overlay = page.locator('.pause-overlay');
-  await expect(async () => {
-    if (!(await overlay.isVisible())) await page.keyboard.press('Escape');
-    await expect(overlay).toBeVisible({ timeout: 2_000 });
-  }).toPass({ timeout: 30_000 });
+  await countdownOver(page);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.pause-overlay')).toBeVisible();
 }
 
 test('solo level: HUD, pause, continue, restart, exit', async ({ page }) => {
@@ -100,6 +97,8 @@ test('solo level: HUD, pause, continue, restart, exit', async ({ page }) => {
   await pause(page);
   await page.getByRole('button', { name: 'Restart Level' }).click();
   await expect(page.locator('.pause-overlay')).toHaveCount(0);
+  // The level starts over with its countdown.
+  await expect(page.locator('.countdown-overlay')).toBeVisible();
   await expect(page.locator('.hud-campaign')).toBeVisible();
 
   await pause(page);
@@ -124,10 +123,8 @@ test('a completed level unlocks the next one', async ({ page }) => {
   // Survive 3 s: the results screen (canvas) follows.
   await expectScene(page, 'GameOverScene', 60_000);
   // Campaign (right-hand button; with a next level the buttons sit at -160 / 0 / +160).
-  await expect(async () => {
-    await clickCanvas(page, 160, 40);
-    await expect(page.locator('.campaign-world-header').first()).toBeVisible({ timeout: 3_000 });
-  }).toPass({ timeout: 30_000 });
+  await clickCanvas(page, 160, 40);
+  await expect(page.locator('.campaign-world-header').first()).toBeVisible();
 
   await openWorld(page, world);
   await expect(page.locator('.campaign-world-header', { hasText: world })).toContainText('1/2');
@@ -195,6 +192,9 @@ test('online co-op: a party of two plays a level together', async ({ page, brows
   // The partner's pause menu has no Restart (only the leader restarts).
   await pause(pageB);
   await expect(pageB.getByRole('button', { name: 'Restart Level' })).toHaveCount(0);
+  // The pause reaches the leader; Continue lifts it for both.
+  await expect(page.locator('.pause-overlay')).toBeVisible();
   await pageB.getByRole('button', { name: 'Continue' }).click();
+  for (const p of [page, pageB]) await expect(p.locator('.pause-overlay')).toHaveCount(0);
   await pageB.context().close();
 });
