@@ -79,16 +79,5 @@ describe('route mounting', () => {
     expect([401, 403]).not.toContain(res.status);
   });
 
-  // Positive control: the gate must still protect the admin surface it was written for.
-  const guardedPaths = [
-    '/api/admin/users',
-    '/api/admin/replays',
-    '/api/admin/simulations',
-    '/api/admin/settings/simulation_defaults',
-  ];
-
-  it.each(guardedPaths)('%s still requires auth', async (path) => {
-    const res = await fetch(`${base}${path}`);
-    expect([401, 403]).toContain(res.status);
-  });
+  // The gate itself, route by route and person by person: access-walk.test.ts.
 });

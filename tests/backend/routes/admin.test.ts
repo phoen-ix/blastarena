@@ -232,12 +232,6 @@ function getRouteStack(method: string, path: string) {
   return layer.route!.stack;
 }
 
-/** Check if a route has adminOnlyMiddleware in its inline stack. */
-function hasAdminOnly(method: string, path: string): boolean {
-  const routeStack = getRouteStack(method, path);
-  return routeStack.some((entry) => entry.handle === mockAdminOnlyMiddleware);
-}
-
 function mockRes() {
   const data: {
     _status: number;
@@ -479,10 +473,6 @@ describe('GET /admin/settings/default_art_style (public)', () => {
       expect(res._json).toEqual({ style: 'classic' });
     }
   });
-
-  it('is registered before the staff guard', () => {
-    expect(hasAdminOnly('get', '/admin/settings/default_art_style')).toBe(false);
-  });
 });
 
 describe('PUT /admin/settings/default_art_style', () => {
@@ -502,10 +492,6 @@ describe('PUT /admin/settings/default_art_style', () => {
       value: 'neon',
     });
     expect(res._json).toEqual({ message: 'Default art style updated' });
-  });
-
-  it('has adminOnlyMiddleware in route stack', () => {
-    expect(hasAdminOnly('put', '/admin/settings/default_art_style')).toBe(true);
   });
 
   it('passes error to next() on failure', async () => {
@@ -551,10 +537,6 @@ describe('PUT /admin/settings/registration_enabled', () => {
     });
   });
 
-  it('has adminOnlyMiddleware in route stack', () => {
-    expect(hasAdminOnly('put', '/admin/settings/registration_enabled')).toBe(true);
-  });
-
   it('passes error to next() on failure', async () => {
     const err = new Error('DB error');
     mockSetSetting.mockRejectedValue(err);
@@ -598,10 +580,6 @@ describe('PUT /admin/settings/recordings_enabled', () => {
       key: 'recordings_enabled',
       value: false,
     });
-  });
-
-  it('has adminOnlyMiddleware in route stack', () => {
-    expect(hasAdminOnly('put', '/admin/settings/recordings_enabled')).toBe(true);
   });
 
   it('passes error to next() on failure', async () => {
@@ -677,10 +655,6 @@ describe('PUT /admin/settings/game_defaults', () => {
     });
   });
 
-  it('has adminOnlyMiddleware in route stack', () => {
-    expect(hasAdminOnly('put', '/admin/settings/game_defaults')).toBe(true);
-  });
-
   it('passes error to next() on failure', async () => {
     const err = new Error('DB error');
     mockSetGameDefaults.mockRejectedValue(err);
@@ -727,10 +701,6 @@ describe('PUT /admin/settings/simulation_defaults', () => {
       key: 'simulation_defaults',
       value: defaults,
     });
-  });
-
-  it('has adminOnlyMiddleware in route stack', () => {
-    expect(hasAdminOnly('put', '/admin/settings/simulation_defaults')).toBe(true);
   });
 
   it('passes error to next() on failure', async () => {
@@ -812,10 +782,6 @@ describe('GET /admin/settings/email_settings', () => {
     const res = mockRes();
     await handler(req, res, vi.fn());
     expect((res._json as any).settings.smtpPassword).toBe('');
-  });
-
-  it('has adminOnlyMiddleware in route stack', () => {
-    expect(hasAdminOnly('get', '/admin/settings/email_settings')).toBe(true);
   });
 
   it('passes error to next() on failure', async () => {
@@ -1005,10 +971,6 @@ describe('PUT /admin/settings/email_settings', () => {
     });
   });
 
-  it('has adminOnlyMiddleware in route stack', () => {
-    expect(hasAdminOnly('put', '/admin/settings/email_settings')).toBe(true);
-  });
-
   it('passes error to next() on failure', async () => {
     const err = new Error('DB error');
     mockGetEmailSettings.mockRejectedValue(err);
@@ -1051,10 +1013,6 @@ describe('POST /admin/settings/email_settings/test', () => {
     await handler(req, res, vi.fn());
     expect((res._json as any).error).toBe('Failed to send test email');
     expect((res._json as any).error).not.toContain('Connection refused');
-  });
-
-  it('has adminOnlyMiddleware in route stack', () => {
-    expect(hasAdminOnly('post', '/admin/settings/email_settings/test')).toBe(true);
   });
 });
 
@@ -1113,10 +1071,6 @@ describe('POST /admin/users', () => {
       'pass123',
       undefined,
     );
-  });
-
-  it('has adminOnlyMiddleware in route stack', () => {
-    expect(hasAdminOnly('post', '/admin/users')).toBe(true);
   });
 
   it('passes error to next() on failure', async () => {
@@ -1178,10 +1132,6 @@ describe('GET /admin/users', () => {
     expect(mockListUsers).toHaveBeenCalledWith(1, 20, undefined);
   });
 
-  it('does not have adminOnlyMiddleware (accessible to staff)', () => {
-    expect(hasAdminOnly('get', '/admin/users')).toBe(false);
-  });
-
   it('passes error to next() on failure', async () => {
     const err = new Error('DB error');
     mockListUsers.mockRejectedValue(err);
@@ -1211,10 +1161,6 @@ describe('PUT /admin/users/:id/role', () => {
     const res = mockRes();
     await handler(req, res, vi.fn());
     expect(mockChangeUserRole).toHaveBeenCalledWith(1, 42, 'admin');
-  });
-
-  it('has adminOnlyMiddleware in route stack', () => {
-    expect(hasAdminOnly('put', '/admin/users/:id/role')).toBe(true);
   });
 
   it('passes error to next() on failure', async () => {
@@ -1249,10 +1195,6 @@ describe('PUT /admin/users/:id/deactivate', () => {
     expect(res._json).toEqual({ message: 'User reactivated' });
   });
 
-  it('has adminOnlyMiddleware in route stack', () => {
-    expect(hasAdminOnly('put', '/admin/users/:id/deactivate')).toBe(true);
-  });
-
   it('passes error to next() on failure', async () => {
     const err = new Error('Cannot deactivate self');
     mockDeactivateUser.mockRejectedValue(err);
@@ -1282,10 +1224,6 @@ describe('PUT /admin/users/:id/password', () => {
     const res = mockRes();
     await handler(req, res, vi.fn());
     expect(mockResetUserPassword).toHaveBeenCalledWith(1, 99, 'p4ssw0rd');
-  });
-
-  it('has adminOnlyMiddleware in route stack', () => {
-    expect(hasAdminOnly('put', '/admin/users/:id/password')).toBe(true);
   });
 
   it('passes error to next() on failure', async () => {
@@ -1322,10 +1260,6 @@ describe('DELETE /admin/users/:id', () => {
     expect(mockDeleteUser).toHaveBeenCalledWith(10, 42);
   });
 
-  it('has adminOnlyMiddleware in route stack', () => {
-    expect(hasAdminOnly('delete', '/admin/users/:id')).toBe(true);
-  });
-
   it('passes error to next() on failure', async () => {
     const err = new Error('Cannot delete self');
     mockDeleteUser.mockRejectedValue(err);
@@ -1351,10 +1285,6 @@ describe('GET /admin/stats', () => {
     const res = mockRes();
     await handler(req, res, vi.fn());
     expect(res._json).toEqual(stats);
-  });
-
-  it('has adminOnlyMiddleware in route stack', () => {
-    expect(hasAdminOnly('get', '/admin/stats')).toBe(true);
   });
 
   it('passes error to next() on failure', async () => {
@@ -1393,10 +1323,6 @@ describe('GET /admin/matches', () => {
     expect(mockGetMatchHistory).toHaveBeenCalledWith(1, 20);
   });
 
-  it('does not have adminOnlyMiddleware (accessible to staff)', () => {
-    expect(hasAdminOnly('get', '/admin/matches')).toBe(false);
-  });
-
   it('passes error to next() on failure', async () => {
     const err = new Error('DB error');
     mockGetMatchHistory.mockRejectedValue(err);
@@ -1427,10 +1353,6 @@ describe('GET /admin/matches/:id', () => {
     const res = mockRes();
     await handler(req, res, vi.fn());
     expect(mockGetMatchDetail).toHaveBeenCalledWith(123);
-  });
-
-  it('does not have adminOnlyMiddleware (accessible to staff)', () => {
-    expect(hasAdminOnly('get', '/admin/matches/:id')).toBe(false);
   });
 
   it('passes error to next() on failure', async () => {
@@ -1481,10 +1403,6 @@ describe('DELETE /admin/matches/:id', () => {
     expect(res._status).toBe(404);
     expect(mockDeleteReplay).not.toHaveBeenCalled();
     expect(mockExecute).not.toHaveBeenCalled();
-  });
-
-  it('has adminOnlyMiddleware in route stack', () => {
-    expect(hasAdminOnly('delete', '/admin/matches/:id')).toBe(true);
   });
 
   it('passes error to next() on failure', async () => {
@@ -1564,10 +1482,6 @@ describe('DELETE /admin/matches (bulk)', () => {
     expect(res._json).toEqual({ message: 'All matches deleted', count: 0, replaysCleaned: 0 });
   });
 
-  it('has adminOnlyMiddleware in route stack', () => {
-    expect(hasAdminOnly('delete', '/admin/matches')).toBe(true);
-  });
-
   it('passes error to next() on failure', async () => {
     const err = new Error('DB error');
     mockQuery.mockRejectedValue(err);
@@ -1601,10 +1515,6 @@ describe('GET /admin/rooms', () => {
     const res = mockRes();
     await handler(req, res, vi.fn());
     expect(res._json).toEqual([]);
-  });
-
-  it('does not have adminOnlyMiddleware (accessible to staff)', () => {
-    expect(hasAdminOnly('get', '/admin/rooms')).toBe(false);
   });
 
   it('passes error to next() on failure', async () => {
@@ -1659,10 +1569,6 @@ describe('GET /admin/actions', () => {
     expect(mockGetAdminActions).toHaveBeenCalledWith(1, 20, undefined);
   });
 
-  it('has adminOnlyMiddleware in route stack', () => {
-    expect(hasAdminOnly('get', '/admin/actions')).toBe(true);
-  });
-
   it('passes error to next() on failure', async () => {
     const err = new Error('DB error');
     mockGetAdminActions.mockRejectedValue(err);
@@ -1701,11 +1607,6 @@ describe('POST /admin/announcements/toast', () => {
     expect(mockSendToast).toHaveBeenCalledWith(42, 'Test toast');
   });
 
-  it('has adminOnlyMiddleware (broadcast is admin-only)', () => {
-    // Broadcasting toasts to all users is admin-only, matching the banner endpoint. (audit AUTHZ-1)
-    expect(hasAdminOnly('post', '/admin/announcements/toast')).toBe(true);
-  });
-
   it('passes error to next() on failure', async () => {
     const err = new Error('IO error');
     mockSendToast.mockRejectedValue(err);
@@ -1740,10 +1641,6 @@ describe('POST /admin/announcements/banner', () => {
     expect(mockSetBanner).toHaveBeenCalledWith(99, 'New banner');
   });
 
-  it('has adminOnlyMiddleware in route stack', () => {
-    expect(hasAdminOnly('post', '/admin/announcements/banner')).toBe(true);
-  });
-
   it('passes error to next() on failure', async () => {
     const err = new Error('DB error');
     mockSetBanner.mockRejectedValue(err);
@@ -1773,10 +1670,6 @@ describe('DELETE /admin/announcements/banner', () => {
     const res = mockRes();
     await handler(req, res, vi.fn());
     expect(mockClearBanner).toHaveBeenCalledWith(50);
-  });
-
-  it('has adminOnlyMiddleware in route stack', () => {
-    expect(hasAdminOnly('delete', '/admin/announcements/banner')).toBe(true);
   });
 
   it('passes error to next() on failure', async () => {
@@ -1815,10 +1708,6 @@ describe('GET /admin/replays', () => {
     expect(mockListReplays).toHaveBeenCalledWith(1, 20);
   });
 
-  it('does not have adminOnlyMiddleware (accessible to staff)', () => {
-    expect(hasAdminOnly('get', '/admin/replays')).toBe(false);
-  });
-
   it('passes error to next() on failure', async () => {
     const err = new Error('FS error');
     mockListReplays.mockRejectedValue(err);
@@ -1850,10 +1739,6 @@ describe('GET /admin/replays/:matchId', () => {
     await handler(req, res, vi.fn());
     expect(res._status).toBe(404);
     expect(res._json).toEqual({ error: 'Replay not found' });
-  });
-
-  it('does not have adminOnlyMiddleware (accessible to staff)', () => {
-    expect(hasAdminOnly('get', '/admin/replays/:matchId')).toBe(false);
   });
 
   it('passes error to next() on failure', async () => {
@@ -1894,10 +1779,6 @@ describe('DELETE /admin/replays/:matchId', () => {
     expect(res._status).toBe(404);
     expect(res._json).toEqual({ error: 'Replay not found' });
     expect(mockExecute).not.toHaveBeenCalled();
-  });
-
-  it('has adminOnlyMiddleware in route stack', () => {
-    expect(hasAdminOnly('delete', '/admin/replays/:matchId')).toBe(true);
   });
 
   it('passes error to next() on failure', async () => {
@@ -2013,10 +1894,6 @@ describe('GET /admin/simulations', () => {
     await handler(req, res, vi.fn());
     expect(mockGetHistory).toHaveBeenCalledWith(1, 20);
   });
-
-  it('has adminOnlyMiddleware in route stack', () => {
-    expect(hasAdminOnly('get', '/admin/simulations')).toBe(true);
-  });
 });
 
 describe('GET /admin/simulations/:batchId', () => {
@@ -2039,10 +1916,6 @@ describe('GET /admin/simulations/:batchId', () => {
     await handler(req, res, vi.fn());
     expect(res._status).toBe(404);
     expect(res._json).toEqual({ error: 'Batch not found' });
-  });
-
-  it('has adminOnlyMiddleware in route stack', () => {
-    expect(hasAdminOnly('get', '/admin/simulations/:batchId')).toBe(true);
   });
 });
 
@@ -2082,10 +1955,6 @@ describe('GET /admin/simulations/:batchId/replay/:gameIndex', () => {
     await handler(req, res, vi.fn());
     expect(res._status).toBe(404);
     expect(res._json).toEqual({ error: 'Replay not found' });
-  });
-
-  it('has adminOnlyMiddleware in route stack', () => {
-    expect(hasAdminOnly('get', '/admin/simulations/:batchId/replay/:gameIndex')).toBe(true);
   });
 
   it('passes error to next() on failure', async () => {
@@ -2141,10 +2010,6 @@ describe('POST /admin/simulations', () => {
     await handler(req, res, vi.fn());
     expect(mockStartBatch).toHaveBeenCalledWith({ gameMode: 'teams' }, 77);
   });
-
-  it('has adminOnlyMiddleware in route stack', () => {
-    expect(hasAdminOnly('post', '/admin/simulations')).toBe(true);
-  });
 });
 
 describe('DELETE /admin/simulations/:batchId', () => {
@@ -2188,10 +2053,6 @@ describe('DELETE /admin/simulations/:batchId', () => {
     expect(mockDeleteBatch).toHaveBeenCalledWith('completed-batch');
     expect(res._json).toEqual({ message: 'Batch deleted' });
   });
-
-  it('has adminOnlyMiddleware in route stack', () => {
-    expect(hasAdminOnly('delete', '/admin/simulations/:batchId')).toBe(true);
-  });
 });
 
 // ============================================================================
@@ -2219,10 +2080,6 @@ describe('GET /admin/ai', () => {
     const res = mockRes();
     await handler(req, res, vi.fn());
     expect(res._json).toEqual({ ais: [] });
-  });
-
-  it('has adminOnlyMiddleware in route stack', () => {
-    expect(hasAdminOnly('get', '/admin/ai')).toBe(true);
   });
 
   it('passes error to next() on failure', async () => {
@@ -2321,10 +2178,6 @@ describe('POST /admin/ai', () => {
     expect(mockUploadAI).toHaveBeenCalledWith('NoDesc', '', expect.any(Buffer), 'test.ts', 1);
   });
 
-  it('has adminOnlyMiddleware in route stack', () => {
-    expect(hasAdminOnly('post', '/admin/ai')).toBe(true);
-  });
-
   it('passes error to next() on unexpected failure', async () => {
     const err = new Error('Disk full');
     mockUploadAI.mockRejectedValue(err);
@@ -2364,10 +2217,6 @@ describe('PUT /admin/ai/:id', () => {
     const res = mockRes();
     await handler(req, res, vi.fn());
     expect(mockUpdateAI).toHaveBeenCalledWith('ai-456', { description: 'New description' }, 55);
-  });
-
-  it('has adminOnlyMiddleware in route stack', () => {
-    expect(hasAdminOnly('put', '/admin/ai/:id')).toBe(true);
   });
 
   it('passes error to next() on failure', async () => {
@@ -2422,10 +2271,6 @@ describe('PUT /admin/ai/:id/upload', () => {
     });
   });
 
-  it('has adminOnlyMiddleware in route stack', () => {
-    expect(hasAdminOnly('put', '/admin/ai/:id/upload')).toBe(true);
-  });
-
   it('passes error to next() on unexpected failure', async () => {
     const err = new Error('Disk full');
     mockReuploadAI.mockRejectedValue(err);
@@ -2464,10 +2309,6 @@ describe('GET /admin/ai/:id/download', () => {
     expect(res._json).toEqual({ error: 'AI source not found' });
   });
 
-  it('has adminOnlyMiddleware in route stack', () => {
-    expect(hasAdminOnly('get', '/admin/ai/:id/download')).toBe(true);
-  });
-
   it('passes error to next() on failure', async () => {
     const err = new Error('FS error');
     mockDownloadSource.mockRejectedValue(err);
@@ -2500,10 +2341,6 @@ describe('DELETE /admin/ai/:id', () => {
     const res = mockRes();
     await handler(req, res, vi.fn());
     expect(mockDeleteAI).toHaveBeenCalledWith('ai-456', 33);
-  });
-
-  it('has adminOnlyMiddleware in route stack', () => {
-    expect(hasAdminOnly('delete', '/admin/ai/:id')).toBe(true);
   });
 
   it('passes error to next() on failure', async () => {
@@ -2560,10 +2397,6 @@ describe('POST /admin/users/cleanup/preview', () => {
     await handler(req, res, next);
     expect(next).toHaveBeenCalledWith(err);
   });
-
-  it('has adminOnlyMiddleware', () => {
-    expect(hasAdminOnly('post', '/admin/users/cleanup/preview')).toBe(true);
-  });
 });
 
 describe('POST /admin/users/cleanup/execute', () => {
@@ -2606,49 +2439,13 @@ describe('POST /admin/users/cleanup/execute', () => {
     await handler(req, res, next);
     expect(next).toHaveBeenCalledWith(err);
   });
-
-  it('has adminOnlyMiddleware', () => {
-    expect(hasAdminOnly('post', '/admin/users/cleanup/execute')).toBe(true);
-  });
 });
 
 // ============================================================================
-// MIDDLEWARE PRESENCE — Router-level use() and inline adminOnlyMiddleware
+// MIDDLEWARE PRESENCE — who may call which route: routes/access-walk.test.ts
 // ============================================================================
 
 describe('Middleware presence', () => {
-  it('router.use(authMiddleware, staffMiddleware) is present as non-route layers', () => {
-    const stack = (adminRouter as any).stack as RouteLayer[];
-    // The router.use() call creates non-route layers in the stack
-    const useLayers = stack.filter((l) => !l.route);
-    // authMiddleware and staffMiddleware should be among the use-layers
-    const useHandles = useLayers.map((l) => l.handle);
-    expect(useHandles).toContain(mockAuthMiddleware);
-    expect(useHandles).toContain(mockStaffMiddleware);
-  });
-
-  it('public routes are defined before the use() middleware layer', () => {
-    const stack = (adminRouter as any).stack as RouteLayer[];
-    // Find the index of the authMiddleware use-layer
-    const authUseIdx = stack.findIndex((l) => !l.route && l.handle === mockAuthMiddleware);
-    expect(authUseIdx).toBeGreaterThan(-1);
-
-    // These public routes should appear before the auth use-layer
-    const publicRoutes = [
-      { method: 'get', path: '/admin/settings/registration_enabled' },
-      { method: 'get', path: '/admin/settings/recordings_enabled' },
-      { method: 'get', path: '/admin/settings/game_defaults' },
-      { method: 'get', path: '/admin/ai/active' },
-      { method: 'get', path: '/admin/announcements/banner' },
-    ];
-
-    for (const { method, path } of publicRoutes) {
-      const routeIdx = stack.findIndex((l) => l.route?.path === path && l.route!.methods[method]);
-      expect(routeIdx).toBeGreaterThan(-1);
-      expect(routeIdx).toBeLessThan(authUseIdx);
-    }
-  });
-
   // The DOS-1/2/3 limiter was introduced for "an unbounded filesystem scan (+ gzip decompress for
   // replays)" but was only ever attached to /admin/simulations*. The replay endpoints — the ones
   // that actually gunzip a whole replay, and reachable by moderators via the router-level
@@ -2669,63 +2466,6 @@ describe('Middleware presence', () => {
       '/admin/campaign-replays/:sessionId',
     ]) {
       expect(handlesOf('get', path)).toContain(limiter);
-    }
-  });
-
-  it('admin-only routes have adminOnlyMiddleware in their route stack', () => {
-    const adminOnlyRoutes = [
-      { method: 'put', path: '/admin/settings/registration_enabled' },
-      { method: 'put', path: '/admin/settings/recordings_enabled' },
-      { method: 'put', path: '/admin/settings/game_defaults' },
-      { method: 'put', path: '/admin/settings/simulation_defaults' },
-      { method: 'get', path: '/admin/settings/email_settings' },
-      { method: 'put', path: '/admin/settings/email_settings' },
-      { method: 'post', path: '/admin/settings/email_settings/test' },
-      { method: 'post', path: '/admin/users' },
-      { method: 'put', path: '/admin/users/:id/role' },
-      { method: 'put', path: '/admin/users/:id/deactivate' },
-      { method: 'put', path: '/admin/users/:id/password' },
-      { method: 'delete', path: '/admin/users/:id' },
-      { method: 'post', path: '/admin/users/cleanup/preview' },
-      { method: 'post', path: '/admin/users/cleanup/execute' },
-      { method: 'get', path: '/admin/stats' },
-      { method: 'delete', path: '/admin/matches/:id' },
-      { method: 'delete', path: '/admin/matches' },
-      { method: 'get', path: '/admin/actions' },
-      { method: 'post', path: '/admin/announcements/banner' },
-      { method: 'delete', path: '/admin/announcements/banner' },
-      { method: 'delete', path: '/admin/replays/:matchId' },
-      { method: 'get', path: '/admin/simulations' },
-      { method: 'get', path: '/admin/simulations/:batchId' },
-      { method: 'get', path: '/admin/simulations/:batchId/replay/:gameIndex' },
-      { method: 'post', path: '/admin/simulations' },
-      { method: 'delete', path: '/admin/simulations/:batchId' },
-      { method: 'get', path: '/admin/ai' },
-      { method: 'post', path: '/admin/ai' },
-      { method: 'put', path: '/admin/ai/:id' },
-      { method: 'put', path: '/admin/ai/:id/upload' },
-      { method: 'get', path: '/admin/ai/:id/download' },
-      { method: 'delete', path: '/admin/ai/:id' },
-    ];
-
-    for (const { method, path } of adminOnlyRoutes) {
-      expect(hasAdminOnly(method, path)).toBe(true);
-    }
-  });
-
-  it('staff-accessible routes do NOT have adminOnlyMiddleware in their route stack', () => {
-    const staffRoutes = [
-      { method: 'get', path: '/admin/users' },
-      { method: 'get', path: '/admin/matches' },
-      { method: 'get', path: '/admin/matches/:id' },
-      { method: 'get', path: '/admin/rooms' },
-      // NOTE: /admin/announcements/toast is now admin-only (audit AUTHZ-1) — asserted above.
-      { method: 'get', path: '/admin/replays' },
-      { method: 'get', path: '/admin/replays/:matchId' },
-    ];
-
-    for (const { method, path } of staffRoutes) {
-      expect(hasAdminOnly(method, path)).toBe(false);
     }
   });
 });

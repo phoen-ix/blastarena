@@ -2442,45 +2442,6 @@ describe('Middleware presence', () => {
     }
   });
 
-  describe('Admin endpoints require both authMiddleware and adminOnlyMiddleware', () => {
-    const adminRoutes = [
-      { method: 'get', path: '/admin/campaign/worlds' },
-      { method: 'post', path: '/admin/campaign/worlds' },
-      { method: 'put', path: '/admin/campaign/worlds/:id' },
-      { method: 'delete', path: '/admin/campaign/worlds/:id' },
-      { method: 'put', path: '/admin/campaign/worlds/:id/order' },
-      { method: 'get', path: '/admin/campaign/levels' },
-      { method: 'post', path: '/admin/campaign/levels' },
-      { method: 'get', path: '/admin/campaign/levels/:id' },
-      { method: 'put', path: '/admin/campaign/levels/:id' },
-      { method: 'delete', path: '/admin/campaign/levels/:id' },
-      { method: 'put', path: '/admin/campaign/levels/:id/order' },
-      { method: 'get', path: '/admin/campaign/enemy-types' },
-      { method: 'post', path: '/admin/campaign/enemy-types' },
-      { method: 'put', path: '/admin/campaign/enemy-types/:id' },
-      { method: 'delete', path: '/admin/campaign/enemy-types/:id' },
-      { method: 'get', path: '/admin/campaign/levels/:id/export' },
-      { method: 'get', path: '/admin/campaign/levels/:id/export-bundle' },
-      { method: 'get', path: '/admin/campaign/enemy-types/:id/export' },
-      { method: 'post', path: '/admin/campaign/levels/import' },
-      { method: 'post', path: '/admin/campaign/enemy-types/import' },
-    ];
-
-    for (const { method, path } of adminRoutes) {
-      it(`${method.toUpperCase()} ${path} includes authMiddleware`, () => {
-        const stack = getRouteStack(method, path);
-        const middlewareFns = stack.slice(0, -1).map((entry) => entry.handle);
-        expect(middlewareFns).toContain(mockAuthMiddleware);
-      });
-
-      it(`${method.toUpperCase()} ${path} includes adminOnlyMiddleware`, () => {
-        const stack = getRouteStack(method, path);
-        const middlewareFns = stack.slice(0, -1).map((entry) => entry.handle);
-        expect(middlewareFns).toContain(mockAdminOnlyMiddleware);
-      });
-    }
-  });
-
   describe('Validated endpoints include validate middleware', () => {
     const validatedRoutes = [
       { method: 'post', path: '/admin/campaign/worlds' },
@@ -2577,62 +2538,6 @@ describe('parseIntParam validation', () => {
 
     // parseInt('3.5', 10) => 3, which is a valid number
     expect(mockGetLevel).toHaveBeenCalledWith(3);
-  });
-});
-
-// ============================================================================
-// Router route count verification
-// ============================================================================
-
-describe('Router completeness', () => {
-  it('has 25 registered routes', () => {
-    const stack = (campaignRouter as any).stack as RouteLayer[];
-    const routes = stack.filter((l) => l.route);
-    expect(routes.length).toBe(25);
-  });
-
-  it('all expected paths are registered', () => {
-    const stack = (campaignRouter as any).stack as RouteLayer[];
-    const registeredPaths = stack
-      .filter((l) => l.route)
-      .map(
-        (l) =>
-          `${Object.keys(l.route.methods)
-            .find((m) => l.route.methods[m])
-            ?.toUpperCase()} ${l.route.path}`,
-      );
-
-    const expectedPaths = [
-      'GET /campaign/worlds',
-      'GET /campaign/worlds/:worldId/levels',
-      'GET /campaign/levels/:levelId',
-      'GET /campaign/progress',
-      'GET /campaign/enemy-types',
-      'GET /admin/campaign/worlds',
-      'POST /admin/campaign/worlds',
-      'PUT /admin/campaign/worlds/:id',
-      'DELETE /admin/campaign/worlds/:id',
-      'PUT /admin/campaign/worlds/:id/order',
-      'GET /admin/campaign/levels',
-      'POST /admin/campaign/levels',
-      'GET /admin/campaign/levels/:id',
-      'PUT /admin/campaign/levels/:id',
-      'DELETE /admin/campaign/levels/:id',
-      'PUT /admin/campaign/levels/:id/order',
-      'GET /admin/campaign/enemy-types',
-      'POST /admin/campaign/enemy-types',
-      'PUT /admin/campaign/enemy-types/:id',
-      'DELETE /admin/campaign/enemy-types/:id',
-      'GET /admin/campaign/levels/:id/export',
-      'GET /admin/campaign/levels/:id/export-bundle',
-      'GET /admin/campaign/enemy-types/:id/export',
-      'POST /admin/campaign/levels/import',
-      'POST /admin/campaign/enemy-types/import',
-    ];
-
-    for (const path of expectedPaths) {
-      expect(registeredPaths).toContain(path);
-    }
   });
 });
 

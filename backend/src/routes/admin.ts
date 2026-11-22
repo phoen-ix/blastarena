@@ -801,7 +801,7 @@ const simulationDefaultsSchema = z.object({
   }),
 });
 
-router.get('/admin/settings/simulation_defaults', async (_req, res, next) => {
+router.get('/admin/settings/simulation_defaults', adminOnlyMiddleware, async (_req, res, next) => {
   try {
     const defaults = await settingsService.getSimulationDefaults();
     res.json({ defaults });
@@ -1700,7 +1700,7 @@ const enemyAiUpdateSchema = z.object({
   isActive: z.boolean().optional(),
 });
 
-router.get('/admin/enemy-ai/active', async (_req, res, next) => {
+router.get('/admin/enemy-ai/active', adminOnlyMiddleware, async (_req, res, next) => {
   try {
     const ais = await enemyaiService.listActiveEnemyAIs();
     res.json({ ais });
@@ -2659,7 +2659,7 @@ router.post('/admin/challenges/:id/deactivate', adminOnlyMiddleware, async (req,
 });
 
 // Global challenges toggle
-router.get('/admin/settings/challenges_enabled', async (_req, res, next) => {
+router.get('/admin/settings/challenges_enabled', adminOnlyMiddleware, async (_req, res, next) => {
   try {
     res.json({ enabled: (await settingsService.getSetting('challenges_enabled')) !== 'false' });
   } catch (err) {
