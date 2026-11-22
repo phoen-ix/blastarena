@@ -118,18 +118,19 @@ test('account messages come in the interface language', async ({ page }) => {
     .locator('#settings-tab-bar')
     .getByRole('button', { name: key(de, 'settings.tabs.account') })
     .click();
-  await page.getByLabel(key(de, 'settings.account.currentPassword')).fill(user.password);
-  await page.getByLabel(key(de, 'settings.account.newPassword')).fill('Neues-Pass-2026');
-  await page.getByLabel(key(de, 'settings.account.confirmPassword')).fill('Neues-Pass-2026');
-  await page.getByRole('button', { name: key(de, 'settings.account.changePassword') }).click();
-  await expect(page.locator('#acct-password-status')).toHaveText(
-    key(de, 'settings.account.passwordChanged'),
-  );
   await page.getByLabel(key(de, 'settings.account.newEmailPlaceholder')).fill(`neu${user.email}`);
   await page.getByRole('button', { name: key(de, 'settings.account.sendConfirmation') }).click();
   await expect(page.locator('#acct-email-status')).toHaveText(
     key(de, 'settings.account.emailConfirmationSent'),
   );
+  // Last: a password change ends the session, with a toast that says why.
+  await page.getByLabel(key(de, 'settings.account.currentPassword')).fill(user.password);
+  await page.getByLabel(key(de, 'settings.account.newPassword')).fill('Neues-Pass-2026');
+  await page.getByLabel(key(de, 'settings.account.confirmPassword')).fill('Neues-Pass-2026');
+  await page.getByRole('button', { name: key(de, 'settings.account.changePassword') }).click();
+  await expect(
+    page.locator('.toast', { hasText: key(de, 'settings.account.passwordChanged') }),
+  ).toBeVisible();
 });
 
 for (const lng of LANGUAGES) {
