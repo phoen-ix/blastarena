@@ -11,7 +11,7 @@ Part a (player side: landing, lobby views, rooms, matches, open world, social, s
   socket event in `frontend/src/ui/admin/*.ts`; editor tools and actions from `LevelEditorScene.ts`
   plus the campaign Theme Hazards (`HAZARD_TILE_NAMES`) and their "Show all themes" toggle; the
   `/auth/*` and `/user/*` account routes; `SUPPORTED_LANGUAGES`; `THEME_IDS`). `tests/backend/utils/coverageInventory.test.ts` runs it and checks this file against it.
-- **Date:** 2026-11-22 · **Items:** 220 (+ 24 cross-cutting rows below)
+- **Date:** 2026-11-22 · **Items:** 220 (+ 26 cross-cutting rows below)
 - **Status:** ✅ 220 · ❌ 0
 - Tests tagged `@global` change server-wide settings (registration, chat modes, defaults, seasons,
   challenges, announcements, revoke-all, delete-all) or hold the server's one simulation slot:
@@ -297,3 +297,5 @@ Part a (player side: landing, lobby views, rooms, matches, open world, social, s
 | Theme: admin default for browsers without a choice; own pick wins | ✅ | themes.spec.ts › the admin default theme applies to browsers without a choice |
 | Level editor entry points: My Maps › Create / Edit; Campaign › Add Level / Edit; Back returns to where it came from | ✅ | editor.spec.ts › create a map: tools, the spawn rule, settings, save; admin-campaign.spec.ts › levels: build one in the editor, export, import, publish, delete |
 | Level editor: spawn rule (needs 2), odd-size resize, undo/redo, unsaved-changes dialog | ✅ | editor.spec.ts › create a map: tools, the spawn rule, settings, save; editor.spec.ts › undo, redo, eraser and resize; editor.spec.ts › leaving with unsaved changes: cancel, discard, save and exit |
+| Repeated: the Create User dialog reopened without the old error | ✅ | repeat.spec.ts › the Create User dialog opened again shows no error from before |
+| Repeated: two room messages (the newer replaces the older) and two kicks of a player who joined again | ✅ | repeat.spec.ts › two room messages and two kicks in a row reach the player each time |

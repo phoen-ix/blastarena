@@ -155,12 +155,12 @@ Business logic layer — DB/Redis-backed services are tested with mocked databas
 
 ### Routes / API
 
-HTTP endpoint tests — Express route handlers tested with mocked services and pass-through middleware. `route-mounting` and `notFound` instead send real HTTP requests to the mounted routers on an ephemeral port.
+HTTP endpoint tests — Express route handlers tested with mocked services and pass-through middleware. `route-mounting`, `notFound` and `access-walk` instead send real HTTP requests to the mounted routers on an ephemeral port.
 
 | File | Coverage |
 |------|----------|
-| `routes/admin.test.ts` | Public settings/banner/active-AI endpoints, settings (registration, recordings, game/simulation defaults, default art style, email + test send), users, matches (incl. bulk delete; unknown match → 404, nothing deleted or logged), rooms, audit log, announcements, replays, simulations, bot-ai, account cleanup, staff vs admin middleware |
-| `routes/campaign.test.ts` | Worlds/levels/enemies CRUD, reorder, progress, import/export with conflict resolution (an enemy-type use-existing AI must exist: 400 AI_NOT_FOUND; a level import checks the world before creating anything), param validation, middleware presence, router completeness, an audit entry per admin mutation; an unknown id on a world/level/enemy-type update, reorder or delete → 404, nothing logged |
+| `routes/admin.test.ts` | Public settings/banner/active-AI endpoints, settings (registration, recordings, game/simulation defaults, default art style, email + test send), users, matches (incl. bulk delete; unknown match → 404, nothing deleted or logged), rooms, audit log, announcements, replays, simulations, bot-ai, account cleanup (who may call which route: `access-walk`) |
+| `routes/campaign.test.ts` | Worlds/levels/enemies CRUD, reorder, progress, import/export with conflict resolution (an enemy-type use-existing AI must exist: 400 AI_NOT_FOUND; a level import checks the world before creating anything), param validation, player-route middleware presence, an audit entry per admin mutation; an unknown id on a world/level/enemy-type update, reorder or delete → 404, nothing logged |
 | `routes/auth.test.ts` | Register (uniform result, registration toggle), login, logout, refresh, verify email, forgot/reset password, cookie flags from APP_URL, local co-op P2 login (incl. 2FA), rate-limit/validation middleware |
 | `routes/user.test.ts` | Profile CRUD, email change (admin direct vs confirmation), password validation, confirm-email public endpoint (redirect, rate limited), TOTP route rate limiters |
 | `routes/custom-maps.test.ts` | CRUD endpoints, validateCustomMap integration, Zod schema enforcement, ownership checks, auth + email-verified middleware |
@@ -170,7 +170,8 @@ HTTP endpoint tests — Express route handlers tested with mocked services and p
 | `routes/messages.test.ts` | Conversation list, paginated history (limit cap 50, param clamping), mark read, non-numeric userId → 400, auth + email-verified middleware |
 | `routes/docs.test.ts` | Public/staff doc serving, path traversal prevention, whitelist enforcement, middleware presence |
 | `routes/notFound.test.ts` | Real app over HTTP: unmatched routes get a JSON 404 (no HTML page, no finalhandler CSP), admin gate still answers 401, security headers left to nginx (both configs set them, dev has no CSP/HSTS) |
-| `routes/route-mounting.test.ts` | Mounted routers over HTTP: public paths reachable without a token, the admin gate does not swallow later routers, admin paths still require auth |
+| `routes/route-mounting.test.ts` | Mounted routers over HTTP: public paths reachable without a token, the admin gate does not swallow later routers |
+| `routes/access-walk.test.ts` | Every route under `/api/admin` or with a staff/admin gate, taken from the routers `registerRoutes` mounts, called through the real auth/staff/adminOnly middleware as anonymous, user, moderator, admin and a demoted, deactivated and deleted admin; public `/admin` routes and the moderators' routes are named lists |
 | `routes/friends.test.ts` | Friends list (incoming/outgoing/blocked), blocked users, search, middleware checks |
 | `routes/health.test.ts` | 200 with buildId/timestamp, 503 on DB/Redis failure without leaking details, failed dependency logged, silent healthy path |
 | `routes/lobby.test.ts` | Room list, no POST route (rooms are created over the socket), auth + email-verified middleware |
@@ -188,6 +189,7 @@ Socket.io event handler tests — handlers tested with mock socket/io objects an
 | `handlers/simStart.test.ts` | `sim:start` through the real `createSocketServer` (socket.io faked): the payload is checked with the REST route's `simulationConfigSchema`; invalid → `Invalid input` ack, no batch, nothing logged |
 | `handlers/lobbyHandlers.test.ts` | lobby:chat mode enforcement (disabled/admin_only/staff), message truncation, empty/non-string messages dropped |
 | `handlers/socket-await-guard.test.ts` | AST scan of `socket.ts` + `handlers/`: no `await` outside a `try` in any socket.on handler, connection listeners registered synchronously |
+| `handlers/privilegedSocketEvents.test.ts` | The 8 staff/admin socket events over a real Socket.io connection (real connect middleware, role from the DB) as guest, user, moderator, admin and a demoted admin; a deactivated or deleted admin is refused at connect |
 | `handlers/socket-ack-guard.test.ts` | AST scan of `socket.ts` + `handlers/`: every handler with an ack starts with `ackOf()`, so a client that sends none cannot throw |
 
 ### Middleware
@@ -231,7 +233,7 @@ Backend utilities, config guards (nginx, Compose, Node version) and the shared-p
 |------|----------|
 | `../shared/localeParity.test.ts` | Every non-en locale (11 languages × 11 namespaces across shared/backend/frontend) has exactly en's keys (language-specific plural forms allowed) and keeps every `{{placeholder}}` |
 | `../shared/puzzle.test.ts` | All switch/gate helpers (4 colors): tile checks, active/open state, color extraction, tile construction; constants |
-| `utils/guestGate.test.ts` | Guest socket packet gate: openworld:* allowed, 17 other events blocked (ack still answered), malformed packets blocked, allowlist matches `socket.ts`; guestPacketLabel truncation |
+| `utils/guestGate.test.ts` | Guest socket packet gate: openworld:* allowed, every other event `socket.ts` handles blocked (read from its source; ack still answered), malformed packets blocked, allowlist matches `socket.ts`; guestPacketLabel truncation |
 | `utils/nginxHeaders.test.ts` | Parses prod + dev nginx configs: every location includes the security headers, no duplicate Content-Type on `return`, error_page 502 paired with 429; prod enforces Trusted Types, dev has no CSP/HSTS |
 | `utils/cspScriptHash.test.ts` | The CSP whitelists the sha256 of the inline script in `frontend/index.html` (an edit to one without the other silently blocks the theme bootstrap) |
 | `utils/socketValidation.test.ts` | `ackOf()`; `validateSocket()` answers the ack on invalid input and does not throw without one; room create accepts only odd map sizes 9–51; mode and power-up schemas follow the shared tables (no open world for rooms) |
@@ -248,6 +250,8 @@ Backend utilities, config guards (nginx, Compose, Node version) and the shared-p
 | `utils/composeIsolation.test.ts` | Dev compose stack cannot adopt prod: no shared container names, host ports or data mounts, overrides instead of appends, own project name, documented dev command always passes `-p` |
 | `utils/replayPrune.test.ts` | pruneOldReplays: age/size limits oldest-first, campaign replays never auto-deleted, fresh files kept, throttled, missing directory tolerated (fake clock, sparse files) |
 | `utils/totpKeyValidation.test.ts` | isValidTotpKey requires exactly 64 hex chars; TOTP secret encryption round-trips, rejects invalid keys, cannot decrypt with another key |
+| `utils/testHygiene.test.ts` | Every Playwright file and frontend unit test: no sleeps, `force`, `dispatchEvent`, synthetic focus/blur, action retried in `toPass`/`expect.poll`/a loop, page script that clicks or writes state, or click followed at once by reload/goto/close, except an allowlist with counts and reasons |
+| `utils/coverageInventory.test.ts` | Runs the inventories of `e2e/COVERAGE.a.md` and `e2e/b/inventory.sh`: one row per item, counts in the headers true |
 | `utils/nodeVersion.test.ts` | Same Node major across Docker stages, package.json engines, .nvmrc and the AI bundle target |
 
 ### Frontend

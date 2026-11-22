@@ -175,6 +175,8 @@ test('two lobby and two party chat messages in a row: each arrives once', async 
   await page.keyboard.press('Escape');
   await pageB.locator('.invite-toast').getByRole('button', { name: 'Accept' }).click();
   await expect(page.locator('.party-member-card')).toHaveCount(2);
+  await openView(pageB, 'party');
+  await expect(pageB.locator('.party-member-card')).toHaveCount(2);
   const partyBox = page.getByRole('textbox', { name: 'Party chat message' });
   for (const msg of [uniq('party one '), uniq('party two ')]) {
     await partyBox.fill(msg);
