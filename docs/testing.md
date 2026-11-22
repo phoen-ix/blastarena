@@ -6,7 +6,7 @@ BlastArena's tests cover the full stack: game logic, backend services, API route
 |-------|-----------|----------|
 | Backend (incl. `tests/shared`) | Vitest (node) | `tests/backend/`, `tests/shared/` |
 | Frontend | Vitest + jsdom | `frontend/tests/` |
-| End to end | Playwright against a throwaway Docker stack | `e2e/` (own npm package; map in `e2e/COVERAGE.md`) |
+| End to end | Playwright against a throwaway Docker stack | `e2e/` (own npm package; map in `e2e/COVERAGE.md`, hand-overs in `e2e/COVERAGE.c.md`) |
 
 `npm test` prints the current counts.
 
@@ -250,7 +250,7 @@ Backend utilities, config guards (nginx, Compose, Node version) and the shared-p
 | `utils/composeIsolation.test.ts` | Dev compose stack cannot adopt prod: no shared container names, host ports or data mounts, overrides instead of appends, own project name, documented dev command always passes `-p` |
 | `utils/replayPrune.test.ts` | pruneOldReplays: age/size limits oldest-first, campaign replays never auto-deleted, fresh files kept, throttled, missing directory tolerated (fake clock, sparse files) |
 | `utils/totpKeyValidation.test.ts` | isValidTotpKey requires exactly 64 hex chars; TOTP secret encryption round-trips, rejects invalid keys, cannot decrypt with another key |
-| `utils/testHygiene.test.ts` | Every Playwright file and frontend unit test: no sleeps, `force`, `dispatchEvent`, synthetic focus/blur, action retried in `toPass`/`expect.poll`/a loop, page script that clicks or writes state, or click followed at once by reload/goto/close, except an allowlist with counts and reasons |
+| `utils/testHygiene.test.ts` | Every Playwright file and frontend unit test: no sleeps, `force`, `dispatchEvent`, synthetic focus/blur, action retried in `toPass`/`expect.poll`/a loop, page script that clicks or writes state, or click followed at once by reload/goto/close, except an allowlist with counts and reasons; the use-case specs (`e2e/usecases/`, at least 4) call no helper that reaches the API or the containers, no `fetch`, request context, cookies or storage state, and import only `./lib` and `@playwright/test` |
 | `utils/coverageInventory.test.ts` | Runs the inventories of `e2e/COVERAGE.a.md` and `e2e/b/inventory.sh`: one row per item, counts in the headers true |
 | `utils/nodeVersion.test.ts` | Same Node major across Docker stages, package.json engines, .nvmrc and the AI bundle target |
 

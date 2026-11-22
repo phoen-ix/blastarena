@@ -1,12 +1,14 @@
 # E2E coverage
 
 Every user-facing feature mapped to the Playwright test that exercises it, or to the reason it is
-not driven. The suite is split in two parts with their own spec directories and coverage files:
+not driven, and every hand-over between two people to the use case that follows it. The suite is
+split in three parts with their own spec directories and coverage files:
 
 | Part | Scope | Specs | Coverage |
 |---|---|---|---|
 | A | player side: landing and open world, lobby views, rooms, matches (bots, several browser contexts), campaign, replays, help, social, stats, settings | `e2e/player/` | [COVERAGE.a.md](COVERAGE.a.md) |
 | B | admin tabs, level editor, languages, themes, account flows | see [COVERAGE.b.md](COVERAGE.b.md) | [COVERAGE.b.md](COVERAGE.b.md) |
+| C | use cases: a hand-over from one person to the next (an account, a mailed link, a setting, content, a room), each person in their own browser, signed in through the form | `e2e/usecases/` | [COVERAGE.c.md](COVERAGE.c.md) |
 
 Each part file starts with its extraction command, date and item count.
 
