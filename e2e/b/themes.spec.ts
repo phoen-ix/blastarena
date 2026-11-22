@@ -4,6 +4,7 @@ import {
   createUser,
   expect,
   landing,
+  leaveWorld,
   lobby,
   nav,
   ok,
@@ -59,7 +60,6 @@ test('every theme can be picked in the settings and survives a reload', async ({
   // The inline boot script applies the stored theme before the app loads.
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dune');
-  await page.evaluate(() => localStorage.setItem('blast-arena-theme', 'inferno'));
 });
 
 test(
@@ -80,8 +80,16 @@ test(
       const guest = await fresh.newPage();
       await landing(guest);
       await expect(guest.locator('html')).toHaveAttribute('data-theme', 'midnight');
-      // A browser's own pick wins over the default.
-      await guest.evaluate(() => localStorage.setItem('blast-arena-theme', 'sand'));
+      // A browser's own pick wins over the default: a guest picks Sand in the settings.
+      await guest.getByRole('button', { name: 'Play as Guest' }).click();
+      await leaveWorld(guest);
+      await nav(guest, 'Settings').click();
+      await guest.locator('#settings-tab-bar').getByRole('button', { name: 'Preferences' }).click();
+      const sand = guest
+        .locator('#theme-picker')
+        .getByRole('button', { name: 'Sand', exact: true });
+      await sand.click();
+      await expect(sand).toHaveClass(/active/);
       await guest.reload();
       await expect(guest.locator('html')).toHaveAttribute('data-theme', 'sand');
       await fresh.close();

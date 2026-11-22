@@ -63,7 +63,10 @@ test('the sign-in form switches through all 12 languages and remembers the choic
     current = lng;
   }
   // Remembered across a reload.
-  await page.evaluate(() => localStorage.setItem('blast-arena-lang', 'pl'));
+  const form = authForm(page);
+  await form.getByRole('button', { name: key(auth('en'), 'language'), exact: true }).click();
+  await form.getByRole('button', { name: NAMES.pl }).click();
+  await expect(form.getByLabel(key(auth('pl'), 'login.username'))).toBeVisible();
   await page.reload();
   await expect(page.getByRole('button', { name: key(ui('pl'), 'menu.login') })).toBeVisible();
 });

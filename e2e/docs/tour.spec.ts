@@ -195,11 +195,6 @@ async function expectNavFits(page: Page): Promise<void> {
   expect(overflow).toBeLessThanOrEqual(0);
 }
 
-/** Clicks a button the fixed lobby-chat panel may cover. */
-async function press(page: Page, selector: string): Promise<void> {
-  await page.locator(selector).evaluate((el: HTMLElement) => el.click());
-}
-
 test('landing', async ({ page }) => {
   await landing(page);
   await expect(page.locator('#menu-guest-btn')).toBeVisible();
@@ -408,12 +403,10 @@ test('campaign level', async ({ page }) => {
   await page.locator('.campaign-level-card').first().click();
   await page.locator('.campaign-level-card .btn-primary', { hasText: 'Start' }).click();
   await expect(page.locator('.hud-campaign')).toBeVisible();
-  // Pause as soon as the game allows it (when the countdown ends).
-  // One Escape per attempt - a second one while paused would resume.
-  await expect(async () => {
-    await page.keyboard.press('Escape');
-    await expect(page.locator('.pause-overlay')).toBeVisible({ timeout: 250 });
-  }).toPass({ timeout: 30_000, intervals: [50] });
+  // Pause once the 3-2-1-GO is over, as a player does.
+  await expect(page.locator('.countdown-overlay')).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.pause-overlay')).toBeVisible();
   await expect(page.locator('.pause-overlay')).toContainText('Restart Level');
   // Not shot: the paused level is blurred, and the player's spawn-protection blink differs per run.
 });
@@ -438,7 +431,7 @@ test('create room and play a match', async ({ page }) => {
   await page.selectOption('#cr-custom-map', (await courtyard.getAttribute('value'))!);
   await expect(page.locator('#cr-map-preview')).toBeVisible();
   await shoot(page, 'lobby-create-room', { tall: true });
-  await press(page, '#cr-submit');
+  await page.click('#cr-submit');
   await expect(page.locator('#room-player-list')).toBeVisible();
   // The room code is random; show a fixed one.
   await page
@@ -448,7 +441,7 @@ test('create room and play a match', async ({ page }) => {
       el.textContent = 'K7Q2WD';
     });
   await shoot(page, 'room-waiting');
-  await press(page, '[data-action="start"]');
+  await page.click('[data-action="start"]');
   await expect(page.locator('.hud-players')).toBeVisible();
   await match.reached();
   await shoot(page, 'game-match', { canvas: true });

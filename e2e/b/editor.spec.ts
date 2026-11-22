@@ -178,7 +178,6 @@ test('undo, redo, eraser and resize', async ({ page }) => {
   // Width 16 is rounded up to the next odd size.
   await editor(page).getByLabel('Width').fill('16');
   await editor(page).getByLabel('Width').press('Enter');
-  await editor(page).getByLabel('Width').blur();
   await expect(editor(page).getByLabel('Width')).toHaveValue('17');
 
   await save('5');
