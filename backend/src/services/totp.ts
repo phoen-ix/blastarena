@@ -76,11 +76,12 @@ export async function beginSetup(userId: number, username: string): Promise<Totp
   const backupCodes = generateBackupCodes(10);
   const hashedCodes = await Promise.all(backupCodes.map((code) => hashPassword(code)));
 
-  await execute('UPDATE users SET totp_secret = ?, totp_backup_codes = ? WHERE id = ?', [
-    encrypted,
-    JSON.stringify(hashedCodes),
-    userId,
-  ]);
+  // A new secret starts with no used time step: the old secret's last step used to refuse a
+  // correct code from the new one for up to a minute after 2FA was turned off and on again.
+  await execute(
+    'UPDATE users SET totp_secret = ?, totp_backup_codes = ?, totp_last_step = NULL WHERE id = ?',
+    [encrypted, JSON.stringify(hashedCodes), userId],
+  );
 
   const uri = totp.toString();
   const qrDataUri = await QRCode.toDataURL(uri);

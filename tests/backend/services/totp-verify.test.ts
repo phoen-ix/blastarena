@@ -16,6 +16,11 @@ const row: {
 vi.mock('../../../backend/src/db/connection', () => ({
   query: vi.fn(async () => [row]),
   execute: vi.fn(async (sql: string, params: unknown[]) => {
+    if (sql.startsWith('UPDATE users SET totp_secret = ?')) {
+      [row.totp_secret, row.totp_backup_codes] = params as [string, string];
+      if (sql.includes('totp_last_step = NULL')) row.totp_last_step = null;
+      return { affectedRows: 1 };
+    }
     if (sql.includes('totp_last_step')) {
       const step = params[0] as number;
       if (row.totp_last_step === null || row.totp_last_step < step) {
@@ -41,7 +46,7 @@ vi.mock('../../../backend/src/db/redis', () => ({
   }),
 }));
 
-import { verifyCode } from '../../../backend/src/services/totp';
+import { beginSetup, confirmSetup, verifyCode } from '../../../backend/src/services/totp';
 import { encryptTotpSecret } from '../../../backend/src/utils/crypto';
 
 const secret = new OTPAuth.Secret();
@@ -58,6 +63,19 @@ describe('TOTP verification', () => {
     const code = totp.generate();
     expect(await verifyCode(1, code)).toBe(true);
     expect(await verifyCode(1, code)).toBe(false);
+  });
+
+  // 2FA turned off and on again within a minute: the new secret's code is not a replay.
+  it('a new secret accepts a code from the time step the old one used last', async () => {
+    expect(await verifyCode(1, totp.generate())).toBe(true);
+    const { secret: fresh } = await beginSetup(1, 'player');
+    const next = new OTPAuth.TOTP({
+      secret: OTPAuth.Secret.fromBase32(fresh),
+      algorithm: 'SHA1',
+      digits: 6,
+      period: 30,
+    });
+    await expect(confirmSetup(1, next.generate())).resolves.toBeUndefined();
   });
 
   it('stops checking codes after repeated failures', async () => {

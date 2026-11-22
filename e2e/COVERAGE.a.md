@@ -5,7 +5,7 @@ replays, help, social, stats, settings. Admin tabs, the level editor, languages,
 and account flows are part B ([COVERAGE.b.md](COVERAGE.b.md)).
 Specs: `e2e/player/*.spec.ts`; run with `bash scripts/e2e.sh`.
 
-Inventory (2026-10-30, **81 items**; plus 46 rows for views without a nav entry, flows, dialogs and error states), from the repo root:
+Inventory (2026-10-30, **81 items**; plus 58 rows for views without a nav entry, flows, dialogs, error states and repeated actions), from the repo root:
 
 ```bash
 { grep -ho "key: '[A-Za-z]*Scene'" frontend/src/scenes/*.ts | sed "s/key: //;s/'//g;s/^/scene /"
@@ -175,3 +175,15 @@ Roles: G guest, U user, M moderator, A admin. ✅ = `spec › test`; ❌ = not d
 | admin banner above every lobby view (live, after a reload, dismiss, cleared) | U | ✅ `banner.spec.ts › the admin banner shows above every lobby view, live and after a reload`; setting it in Admin > Announcements → part B |
 | reconnect after a dropped connection (overlay, live again) | U | ✅ `rooms.spec.ts › the lobby reconnects after the connection drops and stays live` |
 | lobby on a phone (drawer) | U | ❌ (c) `e2e/docs/tour.spec.ts › lobby on a phone`, `frontend/tests/ui/lobbyNavigation.test.ts` |
+| repeated: Create Room cancelled twice, the form starts empty | U | ✅ `repeat.spec.ts › Create Room: cancelled, then opened again, starts empty` |
+| repeated: two solo matches via Play Again, the second HUD clean | U | ✅ `repeat.spec.ts › two solo matches in a row: the second starts clean` |
+| repeated: a rematch into a second 2-player match and back | U | ✅ `repeat.spec.ts › a rematch twice: two players vote into a second match and back again` |
+| repeated: join, leave and join a room again, listed once | U | ✅ `repeat.spec.ts › join, leave and join a room again: listed once` |
+| repeated: two DMs in one conversation | U | ✅ `repeat.spec.ts › two direct messages in a row: each arrives once` |
+| repeated: two lobby and two party chat messages | U | ✅ `repeat.spec.ts › two lobby and two party chat messages in a row: each arrives once` |
+| repeated: two spectator chat messages, Escape from the chat box opens the leave menu | U | ✅ `rooms.spec.ts › spectating after death: banner, spectator chat and actions` |
+| repeated: results screen Play Again, then Next Level | U | ✅ `repeat.spec.ts › the results screen: Play Again, then Next Level` |
+| repeated: 2FA on, off, on (new secret) | U | ✅ `repeat.spec.ts › two-factor on, off and on again: a new secret, no leftovers` |
+| repeated: rename twice, password change twice | U | ✅ `repeat.spec.ts › rename twice and change the password twice` |
+| repeated: delete-account dialog reopened without the old error | U | ✅ `repeat.spec.ts › the delete-account dialog opened again shows no error from before` |
+| the open lobby chat leaves Create Room and Start clickable | U | ✅ `rooms.spec.ts › the open lobby chat leaves Create Room and Start within reach` |
