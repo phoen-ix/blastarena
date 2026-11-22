@@ -161,7 +161,12 @@ export class SpectatorActionBar {
       else if (key === 'F') this.selectAction('trigger_meteor');
       else if (key === 'E') this.selectAction('drop_powerup');
       else if (key === 'R') this.selectAction('speed_zone');
-      else if (key === 'ESCAPE') this.cancelSelection();
+      else if (key === 'ESCAPE' && this.selectedAction) {
+        // One Escape only drops the pending placement; the leave menu (GameScene, listening on
+        // window) is the next one's. Both used to answer the same press.
+        e.stopPropagation();
+        this.cancelSelection();
+      }
     };
     document.addEventListener('keydown', this.keyHandler);
   }

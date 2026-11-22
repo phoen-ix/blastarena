@@ -269,14 +269,19 @@ test('spectating after death: banner, spectator chat and actions', async ({
   const bar = page.locator('#spectator-action-bar');
   await expect(bar).toBeVisible();
   await bar.locator('button[data-action="place_wall"]').click();
-  await expect(page.locator('#spectator-target-hint')).toBeVisible();
+  const hint = page.locator('#spectator-target-hint');
+  await expect(hint).toBeVisible();
+  // One Escape drops the pending placement and nothing else (the next one asks to leave, below).
+  await page.keyboard.press('Escape');
+  await expect(hint).toBeHidden();
+  await expect(page.getByRole('button', { name: 'Leave Game' })).toHaveCount(0);
   // Energy refills at 20/s; a meteor (50) dropped on the arena spends it.
   await expect(bar).toContainText('100 / 100', { timeout: 15_000 });
   await bar.locator('button[data-action="trigger_meteor"]').click();
   await clickCanvas(page, 0, 400);
   await expect(bar).not.toContainText('100 / 100');
 
-  // Escape asks to leave.
+  // The next Escape asks to leave.
   await page.keyboard.press('Escape');
   await page.getByRole('button', { name: 'Leave Game' }).click();
   await expect(page.locator('#nav-rooms')).toBeVisible();

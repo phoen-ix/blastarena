@@ -181,7 +181,7 @@ Roles: G guest, U user, M moderator, A admin. ✅ = `spec › test`; ❌ = not d
 | repeated: join, leave and join a room again, listed once | U | ✅ `repeat.spec.ts › join, leave and join a room again: listed once` |
 | repeated: two DMs in one conversation | U | ✅ `repeat.spec.ts › two direct messages in a row: each arrives once` |
 | repeated: two lobby and two party chat messages | U | ✅ `repeat.spec.ts › two lobby and two party chat messages in a row: each arrives once` |
-| repeated: two spectator chat messages, Escape from the chat box opens the leave menu | U | ✅ `rooms.spec.ts › spectating after death: banner, spectator chat and actions` |
+| repeated: two spectator chat messages, Escape from the chat box opens the leave menu; with a placement pending one Escape only cancels it | U | ✅ `rooms.spec.ts › spectating after death: banner, spectator chat and actions` |
 | repeated: results screen Play Again, then Next Level | U | ✅ `repeat.spec.ts › the results screen: Play Again, then Next Level` |
 | repeated: 2FA on, off, on (new secret) | U | ✅ `repeat.spec.ts › two-factor on, off and on again: a new secret, no leftovers` |
 | repeated: rename twice, password change twice (signed in again between) | U | ✅ `repeat.spec.ts › rename twice and change the password twice` |
