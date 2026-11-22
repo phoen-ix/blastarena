@@ -90,7 +90,9 @@ const spectatorActionLimiter = createSocketRateLimiter(2);
 // Module-scoped like its siblings. It used to be created inside the connection handler, so every
 // socket owned a private Map that nothing ever pruned. (audit E10)
 const campaignStartLimiter = createSocketRateLimiter(1);
-const campaignPauseLimiter = createSocketRateLimiter(2);
+// Pause and resume share it: at 2 a second, pause -> Continue -> Escape within a second was refused
+// and the player's Escape did nothing (test audit 2026-11-22).
+const campaignPauseLimiter = createSocketRateLimiter(5);
 // Each join serialises the whole world and each join/leave broadcasts the full leaderboard.
 const openWorldJoinLimiter = createSocketRateLimiter(1);
 const openWorldJoinIpLimiter = createSocketRateLimiter(5);
