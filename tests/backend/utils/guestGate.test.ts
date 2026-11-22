@@ -23,25 +23,17 @@ describe('guest packet gate', () => {
     }
   });
 
+  // Every other event socket.ts handles, read from its source: a new handler is gated the day it
+  // is added, or this fails.
+  const src = fs.readFileSync(path.join(__dirname, '../../../backend/src/socket.ts'), 'utf-8');
   const forbidden = [
-    'room:create',
-    'room:join',
-    'room:leave',
-    'room:start',
-    'room:ready',
-    'room:setTeam',
-    'campaign:start',
-    'campaign:input',
-    'game:input',
-    'game:emote',
-    'game:spectatorChat',
-    'spectator:action',
-    'rematch:vote',
-    'admin:kick',
-    'admin:closeRoom',
-    'sim:start',
-    'sim:spectate',
-  ];
+    ...new Set([...src.matchAll(/socket\.on\('([^']+)'/g)].map((m) => m[1])),
+  ].filter((e) => !GUEST_ALLOWED_EVENTS.has(e) && e !== 'disconnect');
+
+  it('reads the handlers', () => {
+    expect(forbidden.length).toBeGreaterThan(25);
+    expect(forbidden).toContain('admin:closeRoom');
+  });
 
   it.each(forbidden)('blocks %s', (event) => {
     expect(allowGuestPacket([event, {}])).toBe(false);

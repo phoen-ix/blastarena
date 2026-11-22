@@ -203,7 +203,7 @@ export function totp(secret: string, offset = 0): string {
 
 // ── Locale files (what the UI should show) ──────────────────────────
 
-export const LANGUAGES = ['en', 'de', 'fr', 'es', 'it', 'pt', 'pl', 'nl', 'tr', 'sv', 'nb', 'da'];
+export { SUPPORTED_LANGUAGES as LANGUAGES } from '../../shared/src/constants/languages';
 
 export function locale(
   workspace: 'frontend' | 'backend' | 'shared',

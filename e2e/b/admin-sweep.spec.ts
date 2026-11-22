@@ -1,7 +1,7 @@
-import { adminTab, api, createUser, expect, lobby, nav, test, token } from './support';
+import { adminTab, createUser, expect, lobby, nav, test } from './support';
 
 /* Breadth: every admin tab as every role. Each tab renders its own content without a page error
- * or a 5xx (the guard fixture), and the server refuses what the role may not do. */
+ * or a 5xx (the guard fixture). */
 
 const ALL = [
   ['Dashboard', /Server Settings/],
@@ -43,26 +43,12 @@ test('a moderator gets the staff tabs and nothing admin-only', async ({ page }) 
   await adminTab(page, 'Users');
   await expect(page.getByRole('button', { name: 'Create User' })).toHaveCount(0);
   await expect(page.locator('#admin-users-table').getByRole('combobox')).toHaveCount(0);
-
-  const t = await token(mod.username);
-  for (const path of [
-    '/admin/stats',
-    '/admin/settings/email_settings',
-    '/admin/ai',
-    '/admin/seasons',
-  ]) {
-    expect((await api('GET', path, t)).status, path).toBe(403);
-  }
-  expect((await api('POST', '/admin/announcements/toast', t, { message: 'hi' })).status).toBe(403);
-  expect((await api('GET', '/admin/users', t)).status).toBe(200);
+  // Which routes refuse whom: tests/backend/routes/access-walk.test.ts.
 });
 
-test('a player has no Admin entry and the API refuses', async ({ page }) => {
+test('a player has no Admin entry', async ({ page }) => {
   const user = await createUser();
   await lobby(page, user);
   await expect(nav(page, 'Settings')).toBeVisible();
   await expect(nav(page, 'Admin')).toHaveCount(0);
-  const t = await token(user.username);
-  expect((await api('GET', '/admin/users', t)).status).toBe(403);
-  expect((await api('GET', '/admin/users')).status).toBe(401);
 });

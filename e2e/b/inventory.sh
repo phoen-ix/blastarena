@@ -11,7 +11,7 @@ grep -oE "id: '[a-z]+'" frontend/src/ui/AdminUI.ts | sed -E "s/id: '([a-z]+)'/ta
 # (`const endpoint(s) = …`, `downloadExport('…')`) resolve to every literal of their latest definition.
 perl -0777 -ne 'sub out { my ($m, $p) = @_; $p =~ s/\$\{[^}]*\}/:x/g; $p =~ s/\?.*//; print "admin $m $p\n" }
   my @ep;
-  while (/const endpoints?\b[^=]*=(.*?);|ApiClient\.(\w+)\b[^(]*?\(\s*(?:[`\x27]([^`\x27]*)[`\x27]|(endpoints?)\b)|downloadExport\(\s*[`\x27]([^`\x27]*)[`\x27]|emit\(\s*\x27((?:admin|sim):\w+)\x27/gs) {
+  while (/const endpoints?\b[^=]*=(.*?);|ApiClient\.(\w+)\b[^(]*?\(\s*(?:[`\x27]([^`\x27]*)[`\x27]|(endpoints?)\b)|(?:downloadExport\(|\bload<[^>]*>\(\s*\x27\w+\x27,)\s*[`\x27]([^`\x27]*)[`\x27]|emit\(\s*\x27((?:admin|sim):\w+)\x27/gs) {
     if (defined $1) { @ep = ($1 =~ /[`\x27](\/[^`\x27]*)[`\x27]/g) }
     elsif (defined $3) { out($2, $3) }
     elsif (defined $4) { out($2, $_) for @ep }
@@ -38,7 +38,7 @@ perl -0777 -ne "while (/router\.(get|post|put|delete)\(\s*'(\/(?:auth|user)\/[^'
   grep -vE ' /user/(buddy-settings|privacy|matches)$' | sort -u
 
 # Languages and themes.
-grep -oE "supportedLngs: \[[^]]*\]" frontend/src/i18n/index.ts | grep -oE "'[a-z]+'" | tr -d "'" |
-  sed 's/^/language /'
+perl -0777 -ne 'print "$1\n" if /SUPPORTED_LANGUAGES = \[([^\]]*)\]/' shared/src/constants/languages.ts |
+  grep -oE "'[a-z]+'" | tr -d "'" | sed 's/^/language /'
 perl -0777 -ne 'print "$1\n" if /THEME_IDS = \[([^\]]*)\]/' shared/src/constants/themes.ts |
   grep -oE "'[a-z]+'" | tr -d "'" | sed 's/^/theme /'

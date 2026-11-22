@@ -136,17 +136,14 @@ for (const lng of LANGUAGES) {
     await adminSession();
     await lobby(page, boss);
     const t = ui(lng);
-    for (const k of [
-      'rooms',
-      'campaign',
-      'myMaps',
-      'friends',
-      'leaderboard',
-      'settings',
-      'help',
-      'admin',
-    ]) {
-      await expect(nav(page, key(t, `sidebar.${k}`))).toBeVisible();
+    // Every sidebar entry shows one of this language's sidebar labels.
+    const labels = Object.values(t.sidebar as Record<string, string>);
+    await expect(nav(page, key(t, 'sidebar.rooms'))).toBeVisible();
+    for (const text of await page.locator('.sidebar-nav-item').allInnerTexts()) {
+      expect(
+        labels.some((l) => text.includes(l)),
+        text,
+      ).toBe(true);
     }
     await nav(page, key(t, 'sidebar.admin')).click();
     const tabs = locale('frontend', lng, 'admin').tabs as Record<string, string>;

@@ -36,6 +36,12 @@ for (const role of ['user', 'moderator', 'admin'] as const) {
   }) => {
     const u = await createUser(role.slice(0, 3), role);
     await openLobby(page, u);
+    // The sidebar offers exactly these views: a new one fails here until it is visited too.
+    const offered = await page
+      .locator('.sidebar-nav-item')
+      .evaluateAll((els) => els.map((e) => e.id.replace('nav-', '')));
+    const staff = role === 'user' ? [] : STAFF_ONLY;
+    expect(offered.sort()).toEqual([...Object.keys(VIEWS), ...staff, 'logout'].sort());
     await visitAll(page, Object.keys(VIEWS));
 
     // Views reached from inside other views.

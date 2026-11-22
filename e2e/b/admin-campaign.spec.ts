@@ -17,21 +17,15 @@ import {
 } from './support';
 import type { Page } from '@playwright/test';
 
+import { HAZARD_TILE_NAMES } from '../../shared/src/constants/campaignThemes';
+
 /* Admin > Campaign: worlds (create, edit, publish, delete), levels built in the level editor
  * (campaign tools and theme hazards, settings, save, export, back to the tab, publish, the row's
  * export and bundle, import, reorder, delete), enemy types
  * and the replays view (a run a player lost: watch it, delete it). */
 
 const TILE = 48;
-const HAZARDS = {
-  vine: 'Vine',
-  quicksand: 'Quicksand',
-  ice: 'Ice',
-  lava: 'Lava',
-  mud: 'Mud',
-  spikes: 'Spikes',
-  dark_rift: 'Dark Rift',
-};
+const HAZARDS = HAZARD_TILE_NAMES;
 const TOOLBAR = 200;
 
 const toast = (page: Page, text: string | RegExp) =>

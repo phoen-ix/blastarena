@@ -13,6 +13,7 @@ import {
   selfDestruct,
   uniq,
 } from './lib';
+import { GAME_MODES } from '../../shared/src/constants/modes';
 
 /* Rooms and matches: create a room, the waiting room, a match against bots (HUD, movement,
  * bombs, game over, Play Again), and two humans in two browser contexts (live room list, join,
@@ -148,14 +149,11 @@ test('two players: live list, join, ready, start, rematch vote', async ({
   await pageB.context().close();
 });
 
-// Every other mode starts from Create Room into a match (FFA: the solo test above).
-const MODES = [
-  ['teams', 'Teams'],
-  ['battle_royale', 'Battle Royale'],
-  ['sudden_death', 'Sudden Death'],
-  ['deathmatch', 'Deathmatch'],
-  ['king_of_the_hill', 'King of the Hill'],
-] as const;
+// Every other mode starts from Create Room into a match (FFA: the solo test above; the open world
+// is no room mode).
+const MODES = Object.values(GAME_MODES)
+  .filter((m) => m.mode !== 'ffa' && m.mode !== 'open_world')
+  .map((m) => [m.mode, m.name] as const);
 for (const [mode, label] of MODES) {
   test(`a ${label} match starts against a bot`, async ({ page }) => {
     test.setTimeout(180_000);

@@ -11,22 +11,12 @@ import {
 } from './support';
 import type { Page } from '@playwright/test';
 
+import { THEME_NAMES } from '../../shared/src/constants/themes';
+
 /* The 11 colour themes: picked in Settings > Preferences (stored per browser), and the admin's
  * default for browsers that never picked one. */
 
-const THEMES = [
-  ['inferno', 'Inferno'],
-  ['arctic', 'Arctic'],
-  ['toxic', 'Toxic'],
-  ['crimson', 'Crimson'],
-  ['midnight', 'Midnight'],
-  ['daylight', 'Daylight'],
-  ['sakura', 'Sakura'],
-  ['sand', 'Sand'],
-  ['frost', 'Frost'],
-  ['blossom', 'Blossom'],
-  ['dune', 'Dune'],
-] as const;
+const THEMES = Object.entries(THEME_NAMES);
 
 const cssVar = (page: Page, name: string) =>
   page.evaluate((n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim(), name);

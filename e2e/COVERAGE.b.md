@@ -7,12 +7,12 @@ Part a (player side: landing, lobby views, rooms, matches, open world, social, s
 `bash scripts/e2e.sh b/` (this part only).
 
 - **Extraction:** `bash e2e/b/inventory.sh` (admin tab ids from `AdminUI.ts`; every `ApiClient` call
-  (endpoints held in `const endpoint(s)` or passed to `downloadExport` resolved) and `admin:`/`sim:`
+  (endpoints held in `const endpoint(s)`, passed to `downloadExport` or to the Dashboard's `load()` resolved) and `admin:`/`sim:`
   socket event in `frontend/src/ui/admin/*.ts`; editor tools and actions from `LevelEditorScene.ts`
   plus the campaign Theme Hazards (`HAZARD_TILE_NAMES`) and their "Show all themes" toggle; the
-  `/auth/*` and `/user/*` account routes; `supportedLngs`; `THEME_IDS`).
-- **Date:** 2026-10-31 · **Items:** 218 (+ 24 cross-cutting rows below)
-- **Status:** ✅ 218 · ❌ 0
+  `/auth/*` and `/user/*` account routes; `SUPPORTED_LANGUAGES`; `THEME_IDS`). `tests/backend/utils/coverageInventory.test.ts` runs it and checks this file against it.
+- **Date:** 2026-11-22 · **Items:** 220 (+ 24 cross-cutting rows below)
+- **Status:** ✅ 220 · ❌ 0
 - Tests tagged `@global` change server-wide settings (registration, chat modes, defaults, seasons,
   challenges, announcements, revoke-all, delete-all) or hold the server's one simulation slot:
   `scripts/e2e.sh` runs them after the rest with one worker, so they cannot pull the rug from under
@@ -90,7 +90,7 @@ Part a (player side: landing, lobby views, rooms, matches, open world, social, s
 | `get /admin/settings/email_settings` | ✅ | admin-dashboard.spec.ts › email settings: save, send a test mail, reset |
 | `get /admin/settings/emote_mode` | ✅ | admin-dashboard.spec.ts › toggles and chat modes save and survive a reload (the Dashboard loads it; reload re-reads it) |
 | `get /admin/settings/game_defaults` | ✅ | admin-dashboard.spec.ts › toggles and chat modes save and survive a reload (the Dashboard loads it; reload re-reads it) |
-| `get /admin/settings/imprint` | ✅ | admin-dashboard.spec.ts › toggles and chat modes save and survive a reload (the Dashboard loads it; reload re-reads it) |
+| `get /admin/settings/imprint/raw` | ✅ | admin-dashboard.spec.ts › toggles and chat modes save and survive a reload (the Dashboard loads it; reload re-reads it) |
 | `get /admin/settings/lobby_chat_mode` | ✅ | admin-dashboard.spec.ts › toggles and chat modes save and survive a reload (the Dashboard loads it; reload re-reads it) |
 | `get /admin/settings/open_world` | ✅ | admin-dashboard.spec.ts › open world settings save |
 | `get /admin/settings/party_chat_mode` | ✅ | admin-dashboard.spec.ts › toggles and chat modes save and survive a reload (the Dashboard loads it; reload re-reads it) |
@@ -170,6 +170,7 @@ Part a (player side: landing, lobby views, rooms, matches, open world, social, s
 | `socket admin:unspectate` | ✅ | admin-games.spec.ts › spectate a running match and come back |
 | `socket sim:cancel` | ✅ | admin-ai.spec.ts › simulations: a real-time batch opens its spectator view, leave, watch again, cancel |
 | `socket sim:spectate` | ✅ | admin-ai.spec.ts › simulations: a real-time batch opens its spectator view, leave, watch again, cancel |
+| `socket sim:unspectate` | ✅ | admin-ai.spec.ts › simulations: a real-time batch opens its spectator view, leave, watch again, cancel (leaving the spectator view sends it) |
 | `socket sim:start` | ✅ | admin-ai.spec.ts › simulations: run a fast batch, read the results, watch a replay, delete it |
 
 ## Level editor (`LevelEditorScene`: tools and actions, campaign Theme Hazards)
@@ -221,6 +222,7 @@ Part a (player side: landing, lobby views, rooms, matches, open world, social, s
 | `post /auth/forgot-password` | ✅ | account.spec.ts › password reset › forgot password, new password from the mail link, sign in with it; account.spec.ts › password reset › an unknown address gets the same answer and no mail |
 | `post /auth/login` | ✅ | account.spec.ts › register and verify › register, get stuck at verification, verify by mail, play; account.spec.ts › two-factor authentication › enable, sign in with a code and with a backup code, then disable |
 | `post /auth/logout` | ✅ | account.spec.ts › register and verify › resend the verification mail, then go back to login |
+| `get /auth/csrf` | ✅ | account.spec.ts › register and verify › register, get stuck at verification, verify by mail, play (the refresh and logout calls fetch the CSRF token first) |
 | `post /auth/refresh` | ✅ | account.spec.ts › register and verify › register, get stuck at verification, verify by mail, play (the verify link signs in through the refresh cookie) |
 | `post /auth/register` | ✅ | account.spec.ts › register and verify › the form checks its fields before and on the server; account.spec.ts › register and verify › registering a taken email looks the same and warns the owner; account.spec.ts › register and verify › three registrations racing for one name: one wins, the others hear it is taken |
 | `post /auth/resend-verification` | ✅ | account.spec.ts › register and verify › resend the verification mail, then go back to login |
@@ -272,8 +274,8 @@ Part a (player side: landing, lobby views, rooms, matches, open world, social, s
 | Flow | | Test |
 |---|---|---|
 | Admin panel as admin (12 tabs, each renders, no page error / 5xx) | ✅ | admin-sweep.spec.ts › an admin opens all 12 tabs |
-| Admin panel as moderator (Users read-only, Matches, Rooms with Kick but no Close; admin-only API 403) | ✅ | admin-sweep.spec.ts › a moderator gets the staff tabs and nothing admin-only; admin-games.spec.ts › a moderator kicks one player; the room stays for the other |
-| Admin panel as player (no Admin entry; API 403) and guest (API 401) | ✅ | admin-sweep.spec.ts › a player has no Admin entry and the API refuses |
+| Admin panel as moderator (Users read-only, Matches, Rooms with Kick but no Close; the API refusals: `tests/backend/routes/access-walk.test.ts`) | ✅ | admin-sweep.spec.ts › a moderator gets the staff tabs and nothing admin-only; admin-games.spec.ts › a moderator kicks one player; the room stays for the other |
+| Admin panel as player (no Admin entry; the API refusals: `tests/backend/routes/access-walk.test.ts`) | ✅ | admin-sweep.spec.ts › a player has no Admin entry |
 | Register: empty fields, short password, bad username, taken username (409) | ✅ | account.spec.ts › register and verify › the form checks its fields before and on the server |
 | Register → unverified login → verification screen → "not yet" → mail link → signed in; link single-use (second open redirects with `?emailVerified=false`) | ✅ | account.spec.ts › register and verify › register, get stuck at verification, verify by mail, play |
 | Verification screen: resend (empty address, countdown, second mail), back to login (logout) | ✅ | account.spec.ts › register and verify › resend the verification mail, then go back to login |
