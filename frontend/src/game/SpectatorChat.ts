@@ -192,7 +192,13 @@ export class SpectatorChat {
       };
 
       this.inputEl?.addEventListener('keydown', (e) => {
-        e.stopPropagation(); // Prevent spectator camera controls
+        // Escape leaves the box and goes on to the game (leave menu, pending placement); every
+        // other key stays here, away from the spectator camera controls.
+        if (e.key === 'Escape') {
+          this.inputEl?.blur();
+          return;
+        }
+        e.stopPropagation();
         if (e.key === 'Enter') send();
       });
       sendBtn?.addEventListener('click', send);
