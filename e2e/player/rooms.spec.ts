@@ -240,11 +240,16 @@ test('spectating after death: banner, spectator chat and actions', async ({
   await selfDestruct(page);
   await expect(page.locator('#hud-spectator')).toBeVisible();
 
-  // Typed and sent with Enter; Escape from the chat box still opens the leave menu.
+  // Two messages typed and sent with Enter, each shown once; Escape from the chat box still
+  // opens the leave menu.
   await page.getByRole('button', { name: 'Spectator Chat' }).click();
-  await page.getByPlaceholder('Type a message...').fill('gg bots');
-  await page.getByPlaceholder('Type a message...').press('Enter');
-  await expect(page.locator('#spec-chat-messages')).toContainText('gg bots');
+  const box = page.getByPlaceholder('Type a message...');
+  for (const msg of ['gg bots', 'still here']) {
+    await box.fill(msg);
+    await box.press('Enter');
+    await expect(page.locator('#spec-chat-messages > div', { hasText: msg })).toHaveCount(1);
+    await expect(box).toHaveValue('');
+  }
   await page.keyboard.press('Escape');
   await page.getByRole('button', { name: 'Cancel', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Leave Game' })).toHaveCount(0);

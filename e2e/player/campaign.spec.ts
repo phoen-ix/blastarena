@@ -3,65 +3,20 @@ import type { Page } from '@playwright/test';
 import {
   test,
   expect,
-  admin,
   befriend,
   clickCanvas,
   countdownOver,
   createUser,
   expectScene,
   newPage,
-  ok,
   openLobby,
   openView,
-  uniq,
+  seedWorld,
 } from './lib';
 
 /* Campaign: worlds and levels in the lobby, a solo level (HUD, pause menu, restart, exit), a
  * level played to completion (a seeded two-level world: survive 3 s), progress unlocking the next
  * level, local co-op and buddy setup, and online co-op for a party of two. */
-
-/** Odd-sized open arena: border walls and the pillar grid. */
-function arena(n: number): string[][] {
-  return Array.from({ length: n }, (_, y) =>
-    Array.from({ length: n }, (_, x) =>
-      x === 0 || y === 0 || x === n - 1 || y === n - 1 || (x % 2 === 0 && y % 2 === 0)
-        ? 'wall'
-        : 'empty',
-    ),
-  );
-}
-
-/** A published world of two short "survive" levels, owned by this test. */
-async function seedWorld(): Promise<{ world: string; first: string; second: string }> {
-  const a = await admin();
-  const name = uniq('E2E World ');
-  const [first, second] = [uniq('Warm-up '), uniq('Cool-down ')];
-  const w = await ok<{ id: number }>('POST', '/admin/campaign/worlds', a.token, {
-    name,
-    description: 'Two quick levels for the e2e suite.',
-  });
-  await ok('PUT', `/admin/campaign/worlds/${w.id}`, a.token, { isPublished: true });
-  for (const level of [first, second]) {
-    await ok('POST', '/admin/campaign/levels', a.token, {
-      worldId: w.id,
-      name: level,
-      description: 'Survive three seconds.',
-      mapWidth: 9,
-      mapHeight: 9,
-      tiles: arena(9),
-      fillMode: 'handcrafted',
-      playerSpawns: [{ x: 1, y: 1 }],
-      enemyPlacements: [],
-      powerupPlacements: [],
-      winCondition: 'survive_time',
-      winConditionConfig: { surviveTimeTicks: 60 },
-      lives: 3,
-      timeLimit: 0,
-      isPublished: true,
-    });
-  }
-  return { world: name, first, second };
-}
 
 async function openWorld(page: Page, world: string): Promise<void> {
   await openView(page, 'campaign');

@@ -343,6 +343,51 @@ export async function selfDestruct(page: Page): Promise<void> {
   }).toPass({ timeout: 60_000 });
 }
 
+// ---- Campaign (setup only) ----------------------------------------------------------------
+
+/** Odd-sized open arena: border walls and the pillar grid. */
+function arena(n: number): string[][] {
+  return Array.from({ length: n }, (_, y) =>
+    Array.from({ length: n }, (_, x) =>
+      x === 0 || y === 0 || x === n - 1 || y === n - 1 || (x % 2 === 0 && y % 2 === 0)
+        ? 'wall'
+        : 'empty',
+    ),
+  );
+}
+
+/** A published world of two short "survive" levels, owned by this test. */
+export async function seedWorld(): Promise<{ world: string; first: string; second: string }> {
+  const a = await admin();
+  const name = uniq('E2E World ');
+  const [first, second] = [uniq('Warm-up '), uniq('Cool-down ')];
+  const w = await ok<{ id: number }>('POST', '/admin/campaign/worlds', a.token, {
+    name,
+    description: 'Two quick levels for the e2e suite.',
+  });
+  await ok('PUT', `/admin/campaign/worlds/${w.id}`, a.token, { isPublished: true });
+  for (const level of [first, second]) {
+    await ok('POST', '/admin/campaign/levels', a.token, {
+      worldId: w.id,
+      name: level,
+      description: 'Survive three seconds.',
+      mapWidth: 9,
+      mapHeight: 9,
+      tiles: arena(9),
+      fillMode: 'handcrafted',
+      playerSpawns: [{ x: 1, y: 1 }],
+      enemyPlacements: [],
+      powerupPlacements: [],
+      winCondition: 'survive_time',
+      winConditionConfig: { surviveTimeTicks: 60 },
+      lives: 3,
+      timeLimit: 0,
+      isPublished: true,
+    });
+  }
+  return { world: name, first, second };
+}
+
 // ---- Sockets (setup only) ----------------------------------------------------------------
 
 function connect(token: string): Promise<Socket> {
