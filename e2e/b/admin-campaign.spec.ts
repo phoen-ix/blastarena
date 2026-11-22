@@ -235,13 +235,15 @@ test('enemy types: create, edit, export, delete, import, and the replays view', 
   await modal.getByRole('button', { name: 'Create' }).click();
   await toast(page, 'Enemy type created');
   const row = page.getByRole('row').filter({ hasText: name });
+  const hp = row.getByRole('cell').nth(3);
   await expect(row).toContainText('Boss');
+  await expect(hp).toHaveText('3');
   await row.getByRole('button', { name: 'Edit' }).click();
   const edit = page.getByRole('dialog', { name: 'Edit Enemy Type' });
   await edit.getByLabel('HP').fill('4');
   await edit.getByRole('button', { name: 'Save' }).click();
   await toast(page, 'Enemy type updated');
-  await expect(row).toContainText('4');
+  await expect(hp).toHaveText('4');
   const download = page.waitForEvent('download');
   await row.getByRole('button', { name: 'Export' }).click();
   const file = await (await download).path();

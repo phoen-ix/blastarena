@@ -236,7 +236,12 @@ test.describe('password reset', () => {
 
   test('an unknown address gets the same answer and no mail', async ({ page }) => {
     const email = `nobody${uid()}@blast-e2e.example`;
+    const known = await createUser();
     await requestReset(page, email);
+    // The mail goes out after the answer: a reset asked for afterwards has arrived, so this one
+    // would have too.
+    await requestReset(page, known.email);
+    await mailTo(known.email, /Reset your BlastArena password/);
     expect(await mailCount(email)).toBe(0);
   });
 });
@@ -441,7 +446,11 @@ test.describe('settings: account', () => {
     await page.getByLabel('New email address').fill(email);
     await page.getByRole('button', { name: 'Change Email' }).click();
     await expect(page.locator('#acct-email-status')).toHaveText('Email address updated!');
-    expect(await mailCount(email)).toBe(0);
+    // No confirmation mail: the reset mail asked for afterwards is the only one there.
+    resetRateLimits();
+    await ok('POST', '/auth/forgot-password', undefined, { email });
+    await mailTo(email, /Reset your BlastArena password/);
+    expect(await mailCount(email)).toBe(1);
     // Admins have no Danger Zone.
     await expect(page.getByRole('button', { name: 'Delete Account' })).toHaveCount(0);
   });

@@ -186,7 +186,9 @@ describe('Docs Routes', () => {
       expect(res._sent).toBe('# Admin Guide');
     });
 
-    it('serves the admin guide to staff only', async () => {
+    // Who counts as staff is the walk's business (access-walk.test.ts, real staffMiddleware);
+    // here: the staff route serves the guide, the public one refuses it by name.
+    it('serves the admin guide on the staff route and not on the public one', async () => {
       mockReadFile.mockResolvedValue('# BlastArena admin guide');
 
       const staffRes = mockRes();

@@ -88,8 +88,12 @@ test('bot AI: refused source, upload, toggle, edit, re-upload, download, delete'
 
   const row = page.getByRole('row').filter({ hasText: name });
   await expect(row).toContainText('Stands still');
-  await row.getByRole('button', { name: /^(Activate|Deactivate)$/ }).click();
-  await toast(page, /AI (activated|deactivated)/);
+  const toggle = row.getByRole('button', { name: /^(Activate|Deactivate)$/ });
+  const was = await toggle.textContent();
+  const now = was === 'Activate' ? 'Deactivate' : 'Activate';
+  await toggle.click();
+  await toast(page, was === 'Activate' ? 'AI activated' : 'AI deactivated');
+  await expect(row.getByRole('button', { name: now, exact: true })).toBeVisible();
 
   await row.getByRole('button', { name: 'Edit' }).click();
   const edit = page.getByRole('dialog', { name: 'Edit AI' });

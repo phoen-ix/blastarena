@@ -19,9 +19,16 @@ import { GAME_MODES } from '../../shared/src/constants/modes';
  * bombs, game over, Play Again), and two humans in two browser contexts (live room list, join,
  * ready, teams, start, rematch vote). */
 
-test('create room form: cancel, then create a room with bots and leave it', async ({ page }) => {
-  const u = await createUser('rm');
+test('create room form: cancel, then create a room with bots and leave it', async ({
+  page,
+  browser,
+  guard,
+}) => {
+  const [u, watcher] = [await createUser('rm'), await createUser('rmw')];
+  const pageB = await newPage(browser, guard);
   await openLobby(page, u);
+  await openLobby(pageB, watcher);
+  await openView(pageB, 'rooms');
   await openView(page, 'rooms');
   await page.locator('#create-room-btn').click();
   await page.getByRole('button', { name: 'Cancel', exact: true }).click();
@@ -36,10 +43,15 @@ test('create room form: cancel, then create a room with bots and leave it', asyn
   await expect(page.getByText('Room Code:')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Start Game' })).toBeEnabled();
 
-  // Back leaves the room; it is gone from the list (the only player left).
+  // Back leaves the room; it is gone from the list (the only player left), also for another
+  // player who saw it listed.
+  const card = pageB.locator('.room-card', { hasText: name });
+  await expect(card).toBeVisible();
   await page.getByRole('button', { name: '← Back' }).click();
   await expect(page.locator('#room-list')).toBeVisible();
+  await expect(card).toHaveCount(0);
   await expect(page.locator('#room-list')).not.toContainText(name);
+  await pageB.context().close();
 });
 
 test('the open lobby chat leaves Create Room and Start within reach', async ({ page }) => {

@@ -233,7 +233,7 @@ test('privacy: switches save and take effect for other players', async ({ page }
   await expect(status).toBeEmpty();
 
   const profile = await api('GET', `/user/${u.id}/public`, other.token);
-  expect(profile.status).toBeGreaterThanOrEqual(400);
+  expect(profile.status).toBe(404);
 });
 
 test('cosmetics: equip an owned item, locked ones cannot be picked', async ({ page }) => {

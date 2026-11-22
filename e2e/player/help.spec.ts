@@ -13,6 +13,8 @@ async function helpTab(page: Page, id: string): Promise<void> {
   await page.locator(`#help-tab-bar [data-tab="${id}"]`).click();
   await expect(page.locator(`#help-tab-bar [data-tab="${id}"]`)).toHaveClass(/active/);
   await expect(page.locator('#help-tab-content')).not.toBeEmpty();
+  // Loaded (what is still "Loading..." can still fail), and without an error.
+  await expect(page.locator('#help-tab-content .help-status:visible')).toHaveCount(0);
   await expect(page.locator('#help-tab-content .help-status-error')).toHaveCount(0);
 }
 
@@ -46,7 +48,11 @@ test('staff get the level-editor and staff-docs tabs', async ({ page }) => {
   await openLobby(page, mod);
   await openView(page, 'help');
   for (const id of [...PLAYER_TABS, ...STAFF_TABS]) await helpTab(page, id);
-  await expect(page.locator('#help-tab-content')).toContainText(/API|Admin|Infrastructure/);
+  // A staff doc opens and renders (it comes from the staff-only /api/docs/admin).
+  const doc = page.locator('#help-tab-content .help-guide-section').first();
+  await doc.locator('summary').click();
+  await expect(doc.locator('.help-markdown h1, .help-markdown h2').first()).toBeVisible();
+  await expect(doc.locator('.help-status-error')).toHaveCount(0);
 });
 
 test('the imprint tab shows the text an admin set', { tag: '@global' }, async ({ page }) => {

@@ -246,6 +246,9 @@ test('match history: details and delete', async ({ page }) => {
   // Delete All asks first; dismissing it deletes nothing.
   page.once('dialog', (d) => d.dismiss());
   await page.getByRole('button', { name: 'Delete All Matches' }).click();
+  // Read from the server again: the tab reloads its list when opened.
+  await adminTab(page, 'Rooms');
+  await adminTab(page, 'Matches');
   await expect(row).toBeVisible();
 
   page.once('dialog', (d) => d.accept());
