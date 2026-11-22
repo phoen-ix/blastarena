@@ -602,7 +602,9 @@
     "pausedTitle": "PAUSE",
     "pauseContinue": "Fortsæt",
     "pauseRestartLevel": "Genstart bane",
-    "pauseExitLevel": "Forlad bane"
+    "pauseExitLevel": "Forlad bane",
+    "pauseRefused": "Spillet kunne ikke sættes på pause. Prøv igen.",
+    "resumeRefused": "Spillet kunne ikke genoptages. Prøv igen."
   },
   "gameOver": {
     "gameWord": "SPIL",

@@ -606,7 +606,9 @@
     "pausedTitle": "PAUZA",
     "pauseContinue": "Kontynuuj",
     "pauseRestartLevel": "Uruchom poziom ponownie",
-    "pauseExitLevel": "Opuść poziom"
+    "pauseExitLevel": "Opuść poziom",
+    "pauseRefused": "Nie udało się wstrzymać gry. Spróbuj ponownie.",
+    "resumeRefused": "Nie udało się wznowić gry. Spróbuj ponownie."
   },
   "gameOver": {
     "gameWord": "KONIEC",

@@ -1931,8 +1931,13 @@ export class GameScene extends Phaser.Scene {
   private pauseCampaign(): void {
     if (this.paused || !this.campaignMode) return;
     if (this.lastGameState?.status !== 'playing') return;
+    // A refusal (too many presses, the level just ended) used to be dropped: the press did
+    // nothing and said nothing.
     this.socketClient.emit('campaign:pause', (res) => {
-      if (!res?.success) return;
+      if (!res?.success) {
+        this.registry.get('notifications')?.error(t('ui:game.pauseRefused'));
+        return;
+      }
       this.paused = true;
       this.showPauseOverlay();
     });
@@ -1941,7 +1946,10 @@ export class GameScene extends Phaser.Scene {
   private resumeCampaign(): void {
     if (!this.paused) return;
     this.socketClient.emit('campaign:resume', (res) => {
-      if (!res?.success) return;
+      if (!res?.success) {
+        this.registry.get('notifications')?.error(t('ui:game.resumeRefused'));
+        return;
+      }
       this.paused = false;
       this.hidePauseOverlay();
     });

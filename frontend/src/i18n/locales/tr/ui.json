@@ -602,7 +602,9 @@
     "pausedTitle": "DURAKLATILDI",
     "pauseContinue": "Devam et",
     "pauseRestartLevel": "Bölümü yeniden başlat",
-    "pauseExitLevel": "Bölümden çık"
+    "pauseExitLevel": "Bölümden çık",
+    "pauseRefused": "Oyun duraklatılamadı. Tekrar dene.",
+    "resumeRefused": "Oyun devam ettirilemedi. Tekrar dene."
   },
   "gameOver": {
     "gameWord": "OYUN",

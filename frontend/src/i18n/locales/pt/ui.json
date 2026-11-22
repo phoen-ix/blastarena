@@ -602,7 +602,9 @@
     "pausedTitle": "PAUSA",
     "pauseContinue": "Continuar",
     "pauseRestartLevel": "Reiniciar nível",
-    "pauseExitLevel": "Sair do nível"
+    "pauseExitLevel": "Sair do nível",
+    "pauseRefused": "Não foi possível pausar o jogo. Tenta de novo.",
+    "resumeRefused": "Não foi possível retomar o jogo. Tenta de novo."
   },
   "gameOver": {
     "gameWord": "FIM",

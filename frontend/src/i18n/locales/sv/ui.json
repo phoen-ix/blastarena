@@ -602,7 +602,9 @@
     "pausedTitle": "PAUSAD",
     "pauseContinue": "Fortsätt",
     "pauseRestartLevel": "Starta om nivån",
-    "pauseExitLevel": "Lämna nivån"
+    "pauseExitLevel": "Lämna nivån",
+    "pauseRefused": "Spelet kunde inte pausas. Försök igen.",
+    "resumeRefused": "Spelet kunde inte återupptas. Försök igen."
   },
   "gameOver": {
     "gameWord": "SPELET",

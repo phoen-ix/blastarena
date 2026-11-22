@@ -602,7 +602,9 @@
     "pausedTitle": "GEPAUZEERD",
     "pauseContinue": "Doorgaan",
     "pauseRestartLevel": "Level opnieuw starten",
-    "pauseExitLevel": "Level verlaten"
+    "pauseExitLevel": "Level verlaten",
+    "pauseRefused": "Het spel kon niet worden gepauzeerd. Probeer het opnieuw.",
+    "resumeRefused": "Het spel kon niet worden hervat. Probeer het opnieuw."
   },
   "gameOver": {
     "gameWord": "GAME",
