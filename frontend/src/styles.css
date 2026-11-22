@@ -3285,6 +3285,10 @@
     .has-lobby-chat .main-body {
       padding-bottom: 64px;
     }
+    /* The open dock: toggle, 280px of messages, the input row */
+    .has-lobby-chat.lobby-chat-open .main-body {
+      padding-bottom: 420px;
+    }
     .lobby-chat-toggle {
       display: flex;
       align-items: center;
