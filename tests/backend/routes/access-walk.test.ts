@@ -17,7 +17,8 @@ import type { AddressInfo } from 'net';
  *
  * Every route that needs a sign-in, the players' too, is also called with a token issued before
  * an admin deactivated, deleted or demoted the account or its password was reset or changed: it
- * kept working for the rest of its 15 minutes (owner decision X2, 2026-11-22).
+ * kept working for the rest of its 15 minutes (owner decision X2, 2026-11-22). So did one issued
+ * before the admin's Revoke Sessions for that user or Revoke All (owner decision, 2026-11-22).
  */
 
 const SECRET = vi.hoisted(() => {
@@ -42,6 +43,11 @@ const PEOPLE = vi.hoisted(
       // An admin whose token was issued before the change (revokeAccess in beforeAll); the
       // database lets them in, so only the revocation can refuse them.
       tokenBeforeChange: { id: 7, token: 'admin', row: { role: 'admin', is_deactivated: 0 } },
+      // Admins whose token was issued before an admin's Revoke Sessions for them, before Revoke
+      // All, and the admin who pressed Revoke All, whose own sessions it keeps.
+      tokenBeforeRevoke: { id: 8, token: 'admin', row: { role: 'admin', is_deactivated: 0 } },
+      tokenBeforeRevokeAll: { id: 9, token: 'admin', row: { role: 'admin', is_deactivated: 0 } },
+      revokingAdmin: { id: 10, token: 'admin', row: { role: 'admin', is_deactivated: 0 } },
     }) as Record<string, { id: number; token: string; row: object | null }>,
 );
 
@@ -51,6 +57,8 @@ vi.mock('../../../backend/src/db/connection', () => ({
       const person = Object.values(PEOPLE).find((p) => p.id === params?.[0]);
       return person?.row ? [person.row] : [];
     }
+    // Revoke Sessions asks whether the user exists.
+    if (sql.startsWith('SELECT id FROM users WHERE id = ?')) return [{ id: params?.[0] }];
     return [];
   }),
   execute: vi.fn(async () => ({ affectedRows: 0, insertId: 0 })),
@@ -64,6 +72,7 @@ vi.mock('../../../backend/src/db/redis', () => {
   const store = new Map<string, string>();
   const redis = {
     get: async (key: string) => store.get(key) ?? null,
+    mget: async (...keys: string[]) => keys.map((key) => store.get(key) ?? null),
     set: async (key: string, value: unknown) => void store.set(key, String(value)),
     eval: async () => 1,
   };
@@ -77,6 +86,7 @@ import { registerRoutes } from '../../../backend/src/routes';
 import { errorHandler } from '../../../backend/src/middleware/errorHandler';
 import { adminOnlyMiddleware, staffMiddleware } from '../../../backend/src/middleware/admin';
 import { revokeAccess } from '../../../backend/src/services/auth';
+import { revokeAllSessions, revokeUserSessions } from '../../../backend/src/services/admin';
 
 /** What moderators may do (docs/admin-guide.md, "Roles and what they unlock"): read the user
  * list, matches and replays, list rooms, read the staff docs. Everything else behind the staff
@@ -118,7 +128,23 @@ const PUBLIC_ADMIN_ROUTES = [
 type Person = 'anonymous' | keyof typeof PEOPLE;
 const PERSONS: Person[] = ['anonymous', ...(Object.keys(PEOPLE) as (keyof typeof PEOPLE)[])];
 /** Who calls the routes outside the staff walk: the token decides there, not the role. */
-const BEARERS: Person[] = ['anonymous', 'user', 'tokenBeforeChange'];
+const BEARERS: Person[] = [
+  'anonymous',
+  'user',
+  'tokenBeforeChange',
+  'tokenBeforeRevoke',
+  'tokenBeforeRevokeAll',
+  'revokingAdmin',
+];
+/** Their tokens were issued before the walk's revocations. */
+const EARLY: Person[] = [
+  'tokenBeforeChange',
+  'tokenBeforeRevoke',
+  'tokenBeforeRevokeAll',
+  'revokingAdmin',
+];
+/** A minute before the walk starts, in seconds. */
+const EARLY_IAT = Math.floor(Date.now() / 1000) - 60;
 
 /** Which gate refused the person, or 'in' when none did. */
 type Outcome = 'in' | 'sign in' | 'staff only' | 'admin only' | 'deactivated' | 'gone';
@@ -132,6 +158,9 @@ const STAFF_ROW: Record<Person, Outcome> = {
   deactivatedAdmin: 'deactivated',
   deletedAdmin: 'gone',
   tokenBeforeChange: 'sign in',
+  tokenBeforeRevoke: 'sign in',
+  tokenBeforeRevokeAll: 'sign in',
+  revokingAdmin: 'in',
 };
 const ADMIN_ROW: Record<Person, Outcome> = { ...STAFF_ROW, moderator: 'admin only' };
 
@@ -165,8 +194,9 @@ const { all: SERVED, walked: ROUTES } = servedRoutes();
 function tokenOf(person: Person): string | undefined {
   if (person === 'anonymous') return undefined;
   const p = PEOPLE[person];
-  // Issued now, or for the token from before the change a minute ago.
-  const iat = Math.floor(Date.now() / 1000) - (person === 'tokenBeforeChange' ? 60 : 0);
+  // Issued now, to the millisecond as the app's tokens are (after the marks the walk itself
+  // sets), or for the tokens from before the revocations a minute before the walk.
+  const iat = EARLY.includes(person) ? EARLY_IAT : Date.now() / 1000;
   return jwt.sign(
     { userId: p.id, username: person, role: p.token, emailVerified: true, typ: 'access', iat },
     SECRET,
@@ -221,14 +251,27 @@ describe('access at the served routes', () => {
     server = http.createServer(app);
     await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
     base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
-    await revokeAccess(PEOPLE.tokenBeforeChange.id);
-    for (const route of SERVED) {
-      const row = {} as Record<Person, Outcome>;
-      for (const person of ROUTES.includes(route) ? PERSONS : BEARERS) {
-        row[person] = await call(route, person);
+    // Person by person: someone let in may revoke someone else (Revoke All, Revoke Sessions,
+    // delete), and a token walked after a mark that refuses it anyway would pass by accident.
+    const walk = async (people: Person[]) => {
+      for (const person of people) {
+        for (const route of SERVED) {
+          if (!(ROUTES.includes(route) ? PERSONS : BEARERS).includes(person)) continue;
+          const row = seen.get(route) ?? ({} as Record<Person, Outcome>);
+          row[person] = await call(route, person);
+          seen.set(route, row);
+        }
       }
-      seen.set(route, row);
-    }
+    };
+    await revokeAccess(PEOPLE.tokenBeforeChange.id);
+    await revokeUserSessions(PEOPLE.admin.id, PEOPLE.tokenBeforeRevoke.id);
+    await walk(['tokenBeforeChange', 'tokenBeforeRevoke']);
+    await revokeAllSessions(PEOPLE.revokingAdmin.id);
+    await walk([
+      'tokenBeforeRevokeAll',
+      'revokingAdmin',
+      ...PERSONS.filter((p) => !EARLY.includes(p)),
+    ]);
   }, 120_000);
 
   afterAll(async () => {
@@ -257,7 +300,7 @@ describe('access at the served routes', () => {
     );
   });
 
-  it('every route behind the sign-in refuses a token issued before the change', () => {
+  it('every route behind the sign-in refuses a token issued before the change or the revoke', () => {
     // The routes where the token decides: anonymous is sent to sign in, the user is not.
     const signedIn = SERVED.filter(
       (r) => seen.get(r)!.anonymous === 'sign in' && seen.get(r)!.user !== 'sign in',
@@ -265,7 +308,11 @@ describe('access at the served routes', () => {
     expect(signedIn.filter((r) => !ROUTES.includes(r)).length).toBeGreaterThan(40);
     expect(signedIn).toContain('GET /api/user/profile');
     expect(signedIn).toContain('POST /api/user/email');
-    expect(signedIn.filter((r) => seen.get(r)!.tokenBeforeChange !== 'sign in')).toEqual([]);
+    for (const person of ['tokenBeforeChange', 'tokenBeforeRevoke', 'tokenBeforeRevokeAll']) {
+      expect(signedIn.filter((r) => seen.get(r)![person as Person] !== 'sign in')).toEqual([]);
+    }
+    // Revoke All keeps the sessions of the admin who pressed it.
+    expect(signedIn.filter((r) => seen.get(r)!.revokingAdmin === 'sign in')).toEqual([]);
   });
 
   it('moderators reach exactly the staff routes', () => {

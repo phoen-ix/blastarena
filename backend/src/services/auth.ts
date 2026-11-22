@@ -17,7 +17,7 @@ import {
   sendEmailTakenRegistrationWarning,
 } from './email';
 import { AppError } from '../middleware/errorHandler';
-import { ACCESS_TOKEN_TYPE, revokedAtKey } from '../middleware/auth';
+import { ACCESS_TOKEN_TYPE, REVOKED_ALL_KEY, revokedAtKey } from '../middleware/auth';
 import { getRedis } from '../db/redis';
 import { getIO } from '../game/registry';
 import {
@@ -56,21 +56,33 @@ function generateAccessToken(payload: AuthPayload): string {
   );
 }
 
+/** How long a revocation mark lives: as long as an access token issued before it can. */
+const revocationTtlSeconds = (): number =>
+  Math.ceil(parseExpiresIn(getConfig().JWT_EXPIRES_IN) / 1000);
+
 /**
  * End the user's access at once: every access token issued before now is refused (authMiddleware
  * and the socket handshake, issuedBeforeRevocation) and the sockets they opened are closed. For an
- * admin's deactivate, delete and role change, and a password reset or change, which used to leave
- * the access token working for up to its lifetime. The mark lives as long as such a token can.
+ * admin's deactivate, delete, role change and Revoke Sessions, and a password reset or change,
+ * which used to leave the access token working for up to its lifetime.
  */
 export async function revokeAccess(userId: number): Promise<void> {
-  const ttlSeconds = Math.ceil(parseExpiresIn(getConfig().JWT_EXPIRES_IN) / 1000);
-  await getRedis().set(revokedAtKey(userId), Date.now(), 'EX', ttlSeconds);
+  await getRedis().set(revokedAtKey(userId), Date.now(), 'EX', revocationTtlSeconds());
   try {
     getIO().in(`user:${userId}`).disconnectSockets(true);
   } catch (err) {
     // No socket server (a CLI context): the tokens are refused regardless.
     logger.warn({ err: getErrorMessage(err), userId }, 'Could not disconnect revoked user');
   }
+}
+
+/**
+ * revokeAccess for every user but the admin who pressed Revoke All, in one mark instead of one per
+ * user. The caller closes the sockets.
+ */
+export async function revokeAllAccess(exceptUserId: number): Promise<void> {
+  const mark = JSON.stringify({ at: Date.now(), except: exceptUserId });
+  await getRedis().set(REVOKED_ALL_KEY, mark, 'EX', revocationTtlSeconds());
 }
 
 export function generateLocalCoopToken(

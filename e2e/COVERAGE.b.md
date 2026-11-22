@@ -121,7 +121,7 @@ Part a (player side: landing, lobby views, rooms, matches, open world, social, s
 | `post /admin/challenges/:x/deactivate` | ✅ | admin-content.spec.ts › challenges: toggle, create, activate, deactivate, delete |
 | `post /admin/cosmetics` | ✅ | admin-content.spec.ts › cosmetics: create, edit, export, delete, import |
 | `post /admin/cosmetics/import` | ✅ | admin-content.spec.ts › cosmetics: create, edit, export, delete, import |
-| `post /admin/revoke-all-sessions` | ✅ | admin-dashboard.spec.ts › revoke all sessions: typed confirmation, then everyone is signed out |
+| `post /admin/revoke-all-sessions` | ✅ | admin-dashboard.spec.ts › revoke all sessions: typed confirmation, then everyone is signed out (an access token from before: 401 at once, the admin's: 200) |
 | `post /admin/seasons` | ✅ | admin-content.spec.ts › seasons: create, activate, end with a soft reset, delete |
 | `post /admin/seasons/:x/activate` | ✅ | admin-content.spec.ts › seasons: create, activate, end with a soft reset, delete |
 | `post /admin/seasons/:x/end` | ✅ | admin-content.spec.ts › seasons: create, activate, end with a soft reset, delete |
@@ -130,7 +130,7 @@ Part a (player side: landing, lobby views, rooms, matches, open world, social, s
 | `post /admin/users/cleanup/execute` | ✅ | admin-users.spec.ts › account cleanup previews and deletes old unverified accounts |
 | `post /admin/users/cleanup/preview` | ✅ | admin-users.spec.ts › account cleanup previews and deletes old unverified accounts |
 | `post /admin/users/:x/reset-totp` | ✅ | admin-users.spec.ts › reset 2FA from the users table |
-| `post /admin/users/:x/revoke-sessions` | ✅ | admin-users.spec.ts › reset a password and revoke sessions |
+| `post /admin/users/:x/revoke-sessions` | ✅ | admin-users.spec.ts › reset a password and revoke sessions (an access token from before: 401 at once) |
 | `postForm /admin/ai` | ✅ | admin-ai.spec.ts › bot AI: refused source, upload, toggle, edit, re-upload, download, delete |
 | `postForm /admin/enemy-ai` | ✅ | admin-ai.spec.ts › enemy AI: upload, toggle, re-upload, download, delete |
 | `put /admin/achievements/:x` | ✅ | admin-content.spec.ts › achievements: create, edit, export, delete |

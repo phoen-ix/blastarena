@@ -32,7 +32,7 @@
 - CSRF: only the auth and local co-op routes parse cookies (everything else authenticates with the `Authorization` header). `POST /auth/refresh` and `/auth/logout` act on the refresh cookie alone, so they also require a double-submit token: the SPA reads it from `GET /auth/csrf` (sets the httpOnly `csrfToken` cookie, path `/api/auth`) and echoes it in `X-CSRF-Token`; a mismatch is 403 `CSRF_INVALID`
 - Password hashing: bcrypt with 12 salt rounds
 - Refresh token rotation with reuse detection
-- Immediate revocation: a role change, deactivation, deletion and a password reset or change call `revokeAccess()` (`services/auth.ts`), which stores `auth:revokedAt:<userId>` (ms) in Redis for one access-token lifetime and disconnects the user's sockets; `authMiddleware` and the socket handshake refuse a token whose `iat` (signed to the millisecond) is older. Redis unreadable: 500, nobody let in
+- Immediate revocation: a role change, deactivation, deletion, an admin's Revoke Sessions and a password reset or change call `revokeAccess()` (`services/auth.ts`), which stores `auth:revokedAt:<userId>` (ms) in Redis for one access-token lifetime and disconnects the user's sockets; Revoke All stores one `auth:revokedAllAt` mark (`{ at, except }`, the pressing admin keeps their sessions) for the same time (`revokeAllAccess()`). `authMiddleware` and the socket handshake refuse a token whose `iat` (signed to the millisecond) is older than either mark. Redis unreadable: 500, nobody let in
 - JWT_SECRET minimum 32 chars enforced via Zod config validation
 
 ### Database Security

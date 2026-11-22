@@ -31,12 +31,12 @@ admins see all of them.
 | Chat features set to **Admin Only** | no | yes | same |
 
 The server reads the role from the database on every admin request (not from the login token).
-Changing a role, deactivating or deleting an account and resetting its password also end its
-sign-ins and live connections at once: its next request is refused. A user whose role changed is
+Changing a role, deactivating or deleting an account, revoking its sessions and resetting its
+password also end its sign-ins and live connections at once: its next request is refused. A user whose role changed is
 signed in again by the app with the new role; the others land on the sign-in page.
 
 Some actions are refused even for admins: you cannot change your own role, deactivate or delete
-yourself. **Revoke All Sessions** logs out everyone except you, and **Account Cleanup** never
+yourself. **Revoke All Sessions** logs out everyone except you, at once, and **Account Cleanup** never
 touches admin or moderator accounts.
 
 ## Giving someone a staff role

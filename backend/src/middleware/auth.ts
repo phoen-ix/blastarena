@@ -38,15 +38,25 @@ export function verifyAccessToken(token: string): AuthPayload {
 /** Redis key: when the user's access was last revoked, in ms (services/auth revokeAccess). */
 export const revokedAtKey = (userId: number): string => `auth:revokedAt:${userId}`;
 
+/** Redis key: an admin's Revoke All, `{ at: ms, except: adminId }` (services/auth revokeAllAccess). */
+export const REVOKED_ALL_KEY = 'auth:revokedAllAt';
+
 /**
  * Whether the token was issued before its user's access was revoked: an admin deactivated, deleted
- * or demoted the account, or its password was reset or changed. Access tokens carry `iat` in
- * milliseconds (a fraction of a second), so a sign-in right after the change is not caught by it.
+ * or demoted the account, revoked its sessions, or its password was reset or changed; or before an
+ * admin's Revoke All, unless it is that admin's. Access tokens carry `iat` in milliseconds (a
+ * fraction of a second), so a sign-in right after the change is not caught by it.
  */
 export async function issuedBeforeRevocation(claims: AuthPayload): Promise<boolean> {
-  const revokedAt = await getRedis().get(revokedAtKey(claims.userId));
-  const iat = (claims as { iat?: number }).iat ?? 0;
-  return revokedAt !== null && iat * 1000 < Number(revokedAt);
+  const [revokedAt, revokedAll] = await getRedis().mget(
+    revokedAtKey(claims.userId),
+    REVOKED_ALL_KEY,
+  );
+  const issuedAt = ((claims as { iat?: number }).iat ?? 0) * 1000;
+  if (revokedAt !== null && issuedAt < Number(revokedAt)) return true;
+  if (revokedAll === null) return false;
+  const { at, except } = JSON.parse(revokedAll) as { at: number; except: number };
+  return claims.userId !== except && issuedAt < at;
 }
 
 export async function authMiddleware(
@@ -75,8 +85,9 @@ export async function authMiddleware(
     res.status(500).json({ error: 'Internal server error', code: 'INTERNAL_ERROR' });
     return;
   }
-  // A deactivated, deleted or demoted account, or one whose password was reset or changed, kept
-  // this token for the rest of its 15 minutes on every route that trusts it. (owner decision X2)
+  // A deactivated, deleted or demoted account, one whose sessions an admin revoked, or one whose
+  // password was reset or changed, kept this token for the rest of its 15 minutes on every route
+  // that trusts it. (owner decision X2; Revoke Sessions and Revoke All, owner decision 2026-11-22)
   if (revoked) {
     res.status(401).json({ error: 'Invalid or expired token', code: 'INVALID_TOKEN' });
     return;

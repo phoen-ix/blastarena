@@ -128,6 +128,7 @@ test('reset a password and revoke sessions', async ({ page, browser }) => {
   const ctx = await browser.newContext();
   const player = await ctx.newPage();
   await lobby(player, user);
+  const beforeRevoke = await token(user.username);
 
   await asAdmin(page);
   const row = await find(page, user.username);
@@ -137,6 +138,8 @@ test('reset a password and revoke sessions', async ({ page, browser }) => {
     .getByRole('button', { name: 'Revoke Sessions' })
     .click();
   await expect(page.locator('.toast').filter({ hasText: 'User sessions revoked' })).toBeVisible();
+  // The access token stops at once, not after the rest of its 15 minutes.
+  expect(await profileStatus(beforeRevoke)).toBe(401);
   // The refresh cookie is dead: a reload lands on the landing page.
   await player.reload();
   await expect(player.getByRole('button', { name: 'Login' })).toBeVisible();

@@ -76,7 +76,10 @@ const mockRedisSet = vi.hoisted(() =>
   vi.fn(async (key: string, value: unknown) => void redisStore.set(key, String(value))),
 );
 vi.mock('../../../backend/src/db/redis', () => ({
-  getRedis: () => ({ set: mockRedisSet, get: async (key: string) => redisStore.get(key) ?? null }),
+  getRedis: () => ({
+    set: mockRedisSet,
+    mget: async (...keys: string[]) => keys.map((key) => redisStore.get(key) ?? null),
+  }),
 }));
 const mockGetIO = vi.hoisted(() => vi.fn<(...args: any[]) => any>());
 vi.mock('../../../backend/src/game/registry', () => ({ getIO: mockGetIO }));
@@ -577,6 +580,23 @@ describe('Auth Service', () => {
 
       expect(await issuedBeforeRevocation(verifyAccessToken(before))).toBe(true);
       expect(await issuedBeforeRevocation(verifyAccessToken(after))).toBe(false);
+    });
+
+    it("Revoke All refuses everyone's tokens issued before it but the admin's, and none after", async () => {
+      vi.useFakeTimers({ toFake: ['Date'] });
+      vi.setSystemTime(1_763_800_000_400);
+      const before = await signIn();
+      vi.setSystemTime(1_763_800_000_500);
+      await authService.revokeAllAccess(1);
+      vi.setSystemTime(1_763_800_000_600);
+      const after = await signIn();
+
+      expect(await issuedBeforeRevocation(verifyAccessToken(before))).toBe(true);
+      expect(await issuedBeforeRevocation(verifyAccessToken(after))).toBe(false);
+      expect(mockRedisSet).toHaveBeenCalledWith('auth:revokedAllAt', expect.any(String), 'EX', 900);
+      // Pressed by user 10: their own tokens stay.
+      await authService.revokeAllAccess(10);
+      expect(await issuedBeforeRevocation(verifyAccessToken(before))).toBe(false);
     });
 
     it('keeps the mark as long as an access token lives, and closes the sockets', async () => {

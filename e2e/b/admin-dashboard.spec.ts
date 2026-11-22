@@ -10,7 +10,9 @@ import {
   mailTo,
   ok,
   test,
+  token,
   uid,
+  type Account,
 } from './support';
 import type { Page } from '@playwright/test';
 
@@ -19,8 +21,8 @@ import type { Page } from '@playwright/test';
  * so each test puts back what it changed. */
 test.describe.configure({ mode: 'serial' });
 
-async function dashboard(page: Page): Promise<void> {
-  await lobby(page, await createUser('admin', 'a'));
+async function dashboard(page: Page, admin?: Account): Promise<void> {
+  await lobby(page, admin ?? (await createUser('admin', 'a')));
   await adminTab(page, 'Dashboard');
   await expect(page.getByRole('heading', { name: 'Server Settings' })).toBeVisible();
 }
@@ -245,9 +247,14 @@ test(
   async ({ page, browser }) => {
     const ctx = await browser.newContext();
     const player = await ctx.newPage();
-    await lobby(player, await createUser());
+    const user = await createUser();
+    await lobby(player, user);
+    const before = await token(user.username);
 
-    await dashboard(page);
+    // The suite's admin presses it: Revoke All keeps that admin's sessions, so the @global tests
+    // after this one go on with its token while every earlier token of anyone else is refused.
+    const suiteAdmin = await adminSession();
+    await dashboard(page, suiteAdmin.account);
     await page.getByRole('button', { name: 'Revoke All Sessions' }).click();
     const dialog = page.getByRole('dialog', { name: 'Revoke All Sessions' });
     const confirm = dialog.getByRole('button', { name: 'Revoke All', exact: true });
@@ -261,6 +268,9 @@ test(
     await dialog.getByRole('textbox').fill('CONFIRM');
     await confirm.click();
     await toast(page, /revoked/i);
+    // The access tokens stop at once, not after the rest of their 15 minutes; the admin's stays.
+    expect((await api('GET', '/user/profile', before)).status).toBe(401);
+    expect((await api('GET', '/user/profile', suiteAdmin.token)).status).toBe(200);
     // The refresh cookie no longer works: a reload lands on the landing page.
     await player.reload();
     await expect(player.getByRole('button', { name: 'Login' })).toBeVisible();

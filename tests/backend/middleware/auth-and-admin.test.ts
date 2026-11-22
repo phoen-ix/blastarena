@@ -24,7 +24,9 @@ vi.mock('../../../backend/src/utils/logger', () => ({
 
 // The revocation mark (services/auth revokeAccess): none unless a test sets one.
 const mockRedisGet = vi.hoisted(() => vi.fn<(key: string) => Promise<string | null>>());
-vi.mock('../../../backend/src/db/redis', () => ({ getRedis: () => ({ get: mockRedisGet }) }));
+vi.mock('../../../backend/src/db/redis', () => ({
+  getRedis: () => ({ mget: (...keys: string[]) => Promise.all(keys.map(mockRedisGet)) }),
+}));
 
 import { authMiddleware } from '../../../backend/src/middleware/auth';
 import { staffMiddleware, adminOnlyMiddleware } from '../../../backend/src/middleware/admin';

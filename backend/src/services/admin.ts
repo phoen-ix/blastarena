@@ -17,7 +17,7 @@ import {
   AdminActionRow,
 } from '../db/types';
 import * as cosmeticsService from './cosmetics';
-import { revokeAccess } from './auth';
+import { revokeAccess, revokeAllAccess } from './auth';
 
 export async function createUser(
   adminId: number,
@@ -188,21 +188,22 @@ export async function revokeUserSessions(adminId: number, userId: number): Promi
 
   let socketCount = 0;
   try {
-    const io = getIO();
-    const sockets = await io.in(`user:${userId}`).fetchSockets();
-    socketCount = sockets.length;
-    io.in(`user:${userId}`).disconnectSockets(true);
+    socketCount = (await getIO().in(`user:${userId}`).fetchSockets()).length;
   } catch (err) {
     // Socket server may not be available; the tokens are revoked regardless. (audit B17)
-    logger.warn({ err: getErrorMessage(err), userId }, 'Could not disconnect revoked sessions');
+    logger.warn({ err: getErrorMessage(err), userId }, 'Could not count revoked sessions');
   }
+  // The access token worked on for the rest of its 15 minutes (owner decision 2026-11-22).
+  await revokeAccess(userId);
 
   await logAdminAction(adminId, 'revoke_sessions', 'user', userId, JSON.stringify({ socketCount }));
 }
 
 export async function revokeAllSessions(adminId: number): Promise<void> {
-  // Revoke all refresh tokens except the admin's own
+  // Revoke all refresh tokens except the admin's own, and the access tokens alike: they worked
+  // on for the rest of their 15 minutes (owner decision 2026-11-22).
   await execute('UPDATE refresh_tokens SET revoked = TRUE WHERE user_id != ?', [adminId]);
+  await revokeAllAccess(adminId);
 
   let socketCount = 0;
   try {
