@@ -13,6 +13,8 @@ export default defineConfig({
   fullyParallel: true,
   workers: 2,
   retries: process.env.CI ? 1 : 0,
+  // The retry keeps a trace of the first failure; a test that passes only on it still fails the run.
+  failOnFlakyTests: !!process.env.CI,
   reporter: [
     ['list'],
     ['html', { open: 'never', outputFolder: process.env.PLAYWRIGHT_HTML_OUTPUT_DIR }],
