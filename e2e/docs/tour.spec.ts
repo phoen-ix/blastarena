@@ -403,8 +403,9 @@ test('campaign level', async ({ page }) => {
   await page.locator('.campaign-level-card').first().click();
   await page.locator('.campaign-level-card .btn-primary', { hasText: 'Start' }).click();
   await expect(page.locator('.hud-campaign')).toBeVisible();
-  // Pause once the 3-2-1-GO is over, as a player does.
-  await expect(page.locator('.countdown-overlay')).toHaveCount(0);
+  // Pause once the level clock runs, as a player does (the tour's fixed Date.now holds the
+  // 3-2-1-GO overlay, which runs on it, on GO).
+  await expect(page.locator('#hud-timer')).not.toHaveText('0:00');
   await page.keyboard.press('Escape');
   await expect(page.locator('.pause-overlay')).toBeVisible();
   await expect(page.locator('.pause-overlay')).toContainText('Restart Level');
