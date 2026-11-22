@@ -26,6 +26,7 @@ function filesUnder(dir: string): string[] {
 
 const E2E_FILES = filesUnder('e2e');
 const UNIT_FILES = filesUnder('frontend/tests');
+const USECASES = filesUnder('e2e/usecases').filter((f) => f.endsWith('.spec.ts'));
 
 /** A person's action: a click, a key, typing, a pick, the mouse. */
 const ACTION =
@@ -49,6 +50,25 @@ const UNIT_RULES: Record<string, RegExp> = {
   'focus-event': /new (?:Focus)?Event\(\s*['"](?:focus|blur|focusin|focusout)['"]/g,
   'focus-blur': /\.(?:focus|blur)\(\)/g,
 };
+
+/**
+ * A use case (e2e/usecases, COVERAGE.c.md) follows a hand-over from one person to the next, each
+ * in a browser. The old specs set the chain up and read its outcome through the API: an account
+ * the admin made was "signed in" with POST /auth/login, a deactivation ended at that call's 403,
+ * a setting was read back with GET. So in a use-case spec every helper that talks to the API or
+ * the containers (e2e/b/support.ts, e2e/player/lib.ts, e2e/docs/seed.ts) fails, as do a raw
+ * fetch, the request context and injected cookies or storage; and a spec imports only its own
+ * ./lib, whose `given` is the one place that reaches the API (for facts the chain is not about).
+ */
+const USECASE_RULES: Record<string, RegExp> = {
+  'api-call':
+    /(?<![.\w])(?:api|ok|token|login|admin|adminSession|createUser|sql|resetRateLimits|signInContext|lobby|openLobby|befriend|seedWorld|mailTo|mailCount|io)\(/g,
+  fetch: /(?<![.\w])fetch\(/g,
+  'request-context': /\.request\b/g,
+  'cookies-or-state': /\b(?:addCookies|storageState)\b/g,
+};
+const USECASE_IMPORTS = new Set(['./lib', '@playwright/test']);
+const IMPORT_FROM = /^import\b[^;]*?\bfrom\s+['"]([^'"]+)['"]/gm;
 
 /** The bracketed text that starts at `open` (a "(", "{" or "["), brackets included. */
 function bracketed(src: string, open: number): string {
@@ -98,6 +118,11 @@ function e2eFindings(raw: string): Record<string, number> {
   return Object.fromEntries(Object.entries(found).filter(([, n]) => n > 0));
 }
 
+function usecaseFindings(raw: string): Record<string, number> {
+  const found = count(stripComments(raw), USECASE_RULES);
+  return Object.fromEntries(Object.entries(found).filter(([, n]) => n > 0));
+}
+
 function unitFindings(raw: string): Record<string, number> {
   const found = count(stripComments(raw), UNIT_RULES);
   return Object.fromEntries(Object.entries(found).filter(([, n]) => n > 0));
@@ -115,6 +140,10 @@ const E2E_ALLOWED: Record<string, [number, string]> = {
   'e2e/b/support.ts page-script-writes': [
     1,
     'graphics quality Low for the software-rendered arena on a loaded host, before the page loads',
+  ],
+  'e2e/usecases/lib.ts page-script-writes': [
+    1,
+    "graphics quality Low in each person's browser, as b/support.ts does, before its first page",
   ],
   'e2e/b/themes.spec.ts page-script-writes': [
     1,
@@ -177,6 +206,20 @@ describe('test hygiene: no step a person would not take', () => {
   it('in the frontend unit tests', () => {
     expect(UNIT_FILES.length).toBeGreaterThanOrEqual(50);
     expect(scan(UNIT_FILES, unitFindings)).toEqual(counts(UNIT_ALLOWED));
+  });
+
+  it('in the use cases: every step through a browser, imports from ./lib only', () => {
+    expect(USECASES.length).toBeGreaterThanOrEqual(4);
+    expect(scan(USECASES, usecaseFindings)).toEqual({});
+    for (const file of USECASES) {
+      const src = fs.readFileSync(path.join(ROOT, file), 'utf8');
+      const imported = [...src.matchAll(IMPORT_FROM)].map((m) => m[1]);
+      expect(imported, file).toContain('./lib');
+      expect(
+        imported.filter((i) => !USECASE_IMPORTS.has(i)),
+        file,
+      ).toEqual([]);
+    }
   });
 
   it('every allowed use has a reason', () => {
@@ -243,5 +286,58 @@ describe('test hygiene: no step a person would not take', () => {
 `;
     expect(e2eFindings(polling)).toEqual({});
     expect(unitFindings('const flush = () => new Promise((r) => setTimeout(r, 0));')).toEqual({});
+  });
+
+  it('catches what the use cases replaced', () => {
+    // The shapes of the specs before them, verbatim: the admin signed in through the API, the
+    // outcome read from it, 2FA switched on in SQL, a friendship made over a raw socket.
+    expect(usecaseFindings("  await lobby(page, await createUser('admin', 'a'));")).toEqual({
+      'api-call': 2,
+    });
+    expect(
+      usecaseFindings("  expect((await api('GET', '/user/profile', before)).status).toBe(401);"),
+    ).toEqual({ 'api-call': 1 });
+    expect(
+      usecaseFindings(
+        "      await ok('PUT', '/admin/settings/registration_enabled', t, { enabled: false });",
+      ),
+    ).toEqual({ 'api-call': 1 });
+    expect(
+      usecaseFindings(
+        "  sql(`UPDATE users SET totp_enabled = TRUE, totp_secret = 'e2e' WHERE id = ${user.id}`);",
+      ),
+    ).toEqual({ 'api-call': 1 });
+    expect(usecaseFindings('    await signInContext(page.context(), u);')).toEqual({
+      'api-call': 1,
+    });
+    expect(usecaseFindings('  await befriend(a, c);')).toEqual({ 'api-call': 1 });
+    expect(usecaseFindings("  const res = await page.request.post('/api/auth/login', {")).toEqual({
+      'request-context': 1,
+    });
+    expect(
+      usecaseFindings(
+        '        const res = await fetch(`${MAILPIT}/api/v1/search?query=${encodeURIComponent(q)}`);',
+      ),
+    ).toEqual({ fetch: 1 });
+    expect(usecaseFindings('  await context.addCookies(cookies);')).toEqual({
+      'cookies-or-state': 1,
+    });
+    const imports =
+      "import { createUser, lobby } from '../b/support';\nimport { io } from 'socket.io-client';\n";
+    expect([...imports.matchAll(IMPORT_FROM)].map((m) => m[1])).toEqual([
+      '../b/support',
+      'socket.io-client',
+    ]);
+
+    // What a use case is made of.
+    const browserOnly = `
+  const person = await given.user();
+  const admin = await browserOf(browser, THE_ADMIN);
+  const row = await userRow(admin, person.username);
+  await admin.getByRole('dialog', { name: 'Reset Password' }).getByLabel('New Password').fill(x);
+  await page.goto(await mailed(person.email, /Reset your BlastArena password/));
+  await given.setting('registration_enabled', { enabled: true });
+`;
+    expect(usecaseFindings(browserOnly)).toEqual({});
   });
 });

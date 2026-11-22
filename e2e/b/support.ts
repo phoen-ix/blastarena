@@ -11,7 +11,7 @@ import { BASE, resetRateLimits, sql } from '../docs/seed';
 export { BASE, resetRateLimits, sql };
 export const MAILPIT = process.env.E2E_MAILPIT_URL ?? 'http://127.0.0.1:24205';
 export const PASSWORD = 'E2ePass-2026';
-const ADMIN_NAME = 'e2eb_admin';
+export const ADMIN_NAME = 'e2eb_admin';
 
 /** Fails a test on an uncaught page error or a 5xx answer. */
 export const test = base.extend<{ guard: void }>({
