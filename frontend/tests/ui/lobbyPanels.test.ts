@@ -60,7 +60,8 @@ function countingSocket() {
   };
 }
 
-/** Socket events the two panels subscribe to, with the number of handlers one lobby holds. */
+/** Socket events a shown lobby subscribes to (its two panels and LobbyUI itself), with the number
+ * of handlers one lobby holds. */
 const PANEL_EVENTS: Record<string, number> = {
   // PartyBar
   'party:state': 1,
@@ -73,6 +74,8 @@ const PANEL_EVENTS: Record<string, number> = {
   'lobby:chat': 1,
   // both
   'admin:settingsChanged': 2,
+  // LobbyUI: a friend request is announced on every view
+  'friend:requestReceived': 1,
 };
 
 function expectPanels(socket: ReturnType<typeof countingSocket>, shownLobbies: 0 | 1) {

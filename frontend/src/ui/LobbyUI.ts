@@ -3,7 +3,7 @@ import { AuthManager } from '../network/AuthManager';
 import { NotificationUI } from './NotificationUI';
 import { PartyBar } from './PartyBar';
 import { LobbyChatPanel } from './LobbyChatPanel';
-import { RoomListItem, Room } from '@blast-arena/shared';
+import { FriendRequest, RoomListItem, Room } from '@blast-arena/shared';
 import { escapeHtml, setHtml } from '../utils/html';
 import { UIGamepadNavigator } from '../game/UIGamepadNavigator';
 import { ILobbyView, ViewDeps } from './views/types';
@@ -12,6 +12,8 @@ import { ApiClient } from '../network/ApiClient';
 import { t, i18n } from '../i18n';
 
 const SIDEBAR_COLLAPSED_KEY = 'blast-arena-sidebar-collapsed';
+/** Per account: the newest incoming friend request seen on the Friends view (its createdAt). */
+const FRIEND_REQUESTS_SEEN_KEY = 'blast-arena-friend-requests-seen';
 /** Phones get the sidebar as a drawer over the content (styles.css), closed by default. */
 const isPhone = () => !!window.matchMedia?.('(max-width: 640px)')?.matches;
 
@@ -44,6 +46,16 @@ export class LobbyUI {
   // second invite accepted) must not build another RoomUI on top.
   private enteredRoom = false;
   private joinPending = false;
+  /** Pending incoming friend requests as the server last listed them. */
+  private incomingRequests: FriendRequest[] = [];
+  // Announced on every lobby view, as party and room invites are (it used to be the Friends view
+  // only); a match has no lobby, so what came in meanwhile is counted on the way back.
+  private friendRequestHandler = (request: FriendRequest) => {
+    this.notifications.info(
+      t('ui:friends.friendRequestReceived', { username: request.fromUsername }),
+    );
+    this.loadFriendRequests();
+  };
 
   constructor(
     socketClient: SocketClient,
@@ -100,6 +112,11 @@ export class LobbyUI {
     // the lobby shell, and they still want live room counts there. (audit LOBBY-BROADCAST-1)
     this.socketClient.emit('lobby:subscribe');
 
+    if (!this.authManager.isGuest) {
+      this.socketClient.on('friend:requestReceived', this.friendRequestHandler);
+      this.loadFriendRequests();
+    }
+
     // Listen for lobby chat user-setting toggle
     this.lobbyChatToggleHandler = () => this.lobbyChatPanel.refreshVisibility();
     window.addEventListener('lobbychat-toggle', this.lobbyChatToggleHandler);
@@ -136,6 +153,7 @@ export class LobbyUI {
       this.roomListHandler = null;
       this.socketClient.emit('lobby:unsubscribe');
     }
+    this.socketClient.off('friend:requestReceived', this.friendRequestHandler);
     if (this.lobbyChatToggleHandler) {
       window.removeEventListener('lobbychat-toggle', this.lobbyChatToggleHandler);
       this.lobbyChatToggleHandler = null;
@@ -183,6 +201,7 @@ export class LobbyUI {
     this.container.querySelectorAll('.sidebar-nav-item').forEach((item) => {
       item.classList.toggle('active', item.id === `nav-${viewId}`);
     });
+    if (viewId === 'friends') this.showFriendRequestCount();
 
     // Create view
     const view = await this.createView(viewId, options);
@@ -378,6 +397,7 @@ export class LobbyUI {
           <button class="sidebar-nav-item" id="nav-friends">
             <span class="nav-icon">&#9829;</span>
             <span class="nav-label">${t('ui:sidebar.friends')}</span>
+            <span class="nav-badge" hidden></span>
           </button>
           <button class="sidebar-nav-item" id="nav-messages">
             <span class="nav-icon">&#9993;</span>
@@ -504,6 +524,7 @@ export class LobbyUI {
 
     // Sidebar rank/level badges (their elements were just rebuilt too)
     this.loadSidebarBadges();
+    this.showFriendRequestCount();
     // The admin banner sits above every view (it used to show only above the room list, and the
     // lobby opens on Open World); admin:banner updates it live (LobbyScene).
     void this.loadBanner();
@@ -626,6 +647,32 @@ export class LobbyUI {
         }
       },
     );
+  }
+
+  private loadFriendRequests(): void {
+    this.socketClient.emit('friend:list', (res) => {
+      if (!res.success) return;
+      this.incomingRequests = res.incoming ?? [];
+      this.showFriendRequestCount();
+    });
+  }
+
+  /** The Friends entry counts the requests that came in after the newest one seen on Friends. */
+  private showFriendRequestCount(): void {
+    const key = `${FRIEND_REQUESTS_SEEN_KEY}-${this.authManager.getUser()?.id}`;
+    let seen = localStorage.getItem(key) ?? '';
+    if (this.activeViewId === 'friends') {
+      seen = this.incomingRequests.reduce(
+        (max, r) => (r.createdAt > max ? r.createdAt : max),
+        seen,
+      );
+      localStorage.setItem(key, seen);
+    }
+    const unseen = this.incomingRequests.filter((r) => r.createdAt > seen).length;
+    const badge = this.container.querySelector<HTMLElement>('#nav-friends .nav-badge');
+    if (!badge) return;
+    badge.textContent = String(unseen);
+    badge.hidden = unseen === 0;
   }
 
   private loadSidebarBadges(): void {

@@ -305,10 +305,7 @@ export class FriendsView implements ILobbyView {
       if (!this.incoming.some((r) => r.fromUserId === data.fromUserId)) {
         this.incoming.push(data);
       }
-      this.renderContent();
-      this.deps.notifications.info(
-        t('ui:friends.friendRequestReceived', { username: data.fromUsername }),
-      );
+      this.renderContent(); // LobbyUI announces it, on every view
     };
     sc.on('friend:requestReceived', this.friendRequestHandler);
 
