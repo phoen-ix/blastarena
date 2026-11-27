@@ -248,6 +248,39 @@ test('U13 a friend request is announced anywhere in the lobby, and in a match on
   await expect(card(theirs, asker.username).getByRole('button', { name: 'Accept' })).toBeVisible();
 });
 
+test('U14 a map its maker publishes is one another player opens a room on; deleted, it is offered no more', async ({
+  browser,
+}) => {
+  const [maker, player] = [await given.user(), await given.user()];
+  const mapName = `Arena ${uid()}`;
+  await given.map(maker, mapName);
+  const makers = await browserOf(browser, maker);
+  await openView(makers, 'maps');
+  const row = makers.locator('.view-root tr', { hasText: mapName });
+  await row.getByRole('button', { name: 'Publish' }).click();
+  await expect(toast(makers, 'Map published!')).toBeVisible();
+
+  const page = await browserOf(browser, player);
+  const mapSelect = page.getByLabel('Map', { exact: true });
+  const option = mapSelect.locator('option', { hasText: mapName });
+  await createRoom(page, `On ${uid()}`, async () => {
+    await mapSelect.selectOption((await option.getAttribute('value'))!);
+    await expect(page.locator('#cr-map-preview')).toBeVisible();
+  });
+  await expect(page.getByText(mapName)).toBeVisible();
+
+  await row.getByRole('button', { name: 'Delete' }).click();
+  await makers
+    .getByRole('dialog', { name: 'Delete' })
+    .getByRole('button', { name: 'Delete' })
+    .click();
+  await expect(toast(makers, 'Map deleted')).toBeVisible();
+  await page.getByRole('button', { name: '← Back' }).click();
+  await page.locator('#create-room-btn').click();
+  await expect(page.getByLabel('Room Name')).toBeVisible();
+  await expect(option).toHaveCount(0);
+});
+
 test("U15 a friend request sent from a player's profile reaches them, and accepted, they are friends", async ({
   browser,
 }) => {
