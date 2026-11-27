@@ -14,5 +14,6 @@ export default defineConfig({
   test: {
     environment: 'node',
     include: ['tests/backend/**/*.test.ts', 'tests/shared/**/*.test.ts'],
+    globalSetup: ['tests/backend/db/globalSetup.ts'],
   },
 });

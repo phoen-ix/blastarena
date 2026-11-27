@@ -1,7 +1,8 @@
 /**
- * The migration runner against a real MariaDB — the only suite here that is not mocked. It runs
- * when REQUIRE_DB_TESTS=1 (CI and fleet set it, with a MariaDB service and the DB_* settings) and
- * is skipped otherwise. Locally, against any throwaway MariaDB:
+ * The migration runner against a real MariaDB (one of the two suites here that are not mocked;
+ * globalSetup.ts migrates that database first). It runs when REQUIRE_DB_TESTS=1 (CI and fleet set
+ * it, with a MariaDB service and the DB_* settings) and is skipped otherwise. Locally, against any
+ * throwaway MariaDB:
  *   REQUIRE_DB_TESTS=1 DB_PORT=3317 DB_PASSWORD=… npx vitest run --config tests/backend/vitest.config.mts migrationLock
  *
  * runMigrations() holds a GET_LOCK advisory lock while it reads the applied-set and applies what
@@ -24,9 +25,10 @@ vi.mock('../../../backend/src/utils/logger', () => ({
   logger: { info: vi.fn(), debug: vi.fn(), warn: vi.fn(), error: vi.fn() },
 }));
 
-import { loadConfig, getConfig } from '../../../backend/src/config';
-import { createPool, getPool, query, execute } from '../../../backend/src/db/connection';
+import { getConfig } from '../../../backend/src/config';
+import { getPool, query, execute } from '../../../backend/src/db/connection';
 import { runMigrations } from '../../../backend/src/db/migrations/runner';
+import { connectTestDb } from './mariadb';
 
 const describeDb = process.env.REQUIRE_DB_TESTS === '1' ? describe : describe.skip;
 
@@ -73,14 +75,7 @@ describeDb('migration runner lock (MariaDB)', () => {
   let lockName = '';
 
   beforeAll(async () => {
-    process.env.NODE_ENV = 'test';
-    process.env.DB_HOST ??= '127.0.0.1';
-    process.env.DB_PASSWORD ??= 'ci_pass_pw';
-    process.env.JWT_SECRET ??= 'test_jwt_secret_at_least_thirty_two_chars_long';
-    process.env.EMAIL_PEPPER ??= 'test_email_pepper_at_least_thirty_two_chars_long';
-    process.env.TOTP_ENCRYPTION_KEY ??= 'ab'.repeat(32);
-    loadConfig();
-    await createPool();
+    await connectTestDb();
     lockName = `blast_arena_migrations_${getConfig().DB_NAME}`.slice(0, 64);
   });
   afterEach(() => {
