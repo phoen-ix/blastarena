@@ -218,8 +218,25 @@ test('U29 an achievement the admin creates is one a player earns by playing; del
   await expect(page.getByText(name)).toHaveCount(0);
 });
 
-/** Admin > Achievements > Cosmetics: a free colour (unlock type "default"). */
-async function freeColour(admin: Page, name: string): Promise<void> {
+/** Settings > Cosmetics: the player equips `name`, and their profile shows what they wear. */
+async function equip(page: Page, name: string): Promise<void> {
+  await settingsTab(page, 'cosmetics');
+  const item = page.locator('.cosmetic-item', { hasText: name });
+  await item.click();
+  await expect(toast(page, 'Cosmetic updated')).toBeVisible();
+  await expect(item).toHaveClass(/equipped/);
+  await expect(await profile(page)).toContainText('Equipped Cosmetics');
+}
+
+// Owner decision 2026-11-27: unlock type "default" means every player has it, so one the admin
+// adds reaches the accounts that already exist, not only those created later.
+test('U30 a cosmetic the admin adds for everyone is one an existing player equips, and a new one too', async ({
+  browser,
+}) => {
+  const existing = await given.user();
+  const page = await browserOf(browser, existing);
+  const admin = await browserOf(browser, THE_ADMIN);
+  const name = `Ember Gold ${uid()}`;
   await adminTab(admin, 'Achievements');
   await admin.getByRole('button', { name: 'Cosmetics' }).click();
   await admin.getByRole('button', { name: 'Create Cosmetic' }).click();
@@ -229,39 +246,10 @@ async function freeColour(admin: Page, name: string): Promise<void> {
   await dialog.getByLabel('Unlock Type').selectOption('default');
   await dialog.getByRole('button', { name: 'Create', exact: true }).click();
   await expect(toast(admin, 'Cosmetic created')).toBeVisible();
-}
 
-test('U30 a free cosmetic the admin creates is one a new player equips', async ({ browser }) => {
-  const admin = await browserOf(browser, THE_ADMIN);
-  const name = `Glacier Blue ${uid()}`;
-  await freeColour(admin, name);
-
-  const person = await given.user();
-  const page = await browserOf(browser, person);
-  await settingsTab(page, 'cosmetics');
-  const item = page.locator('.cosmetic-item', { hasText: name });
-  await item.click();
-  await expect(toast(page, 'Cosmetic updated')).toBeVisible();
-  await expect(item).toHaveClass(/equipped/);
-  await expect(await profile(page)).toContainText('Equipped Cosmetics');
-});
-
-// Owner decision: a "default" cosmetic is granted to each account when it is made
-// (unlockDefaultCosmetics in services/admin.ts and services/auth.ts), so one the admin creates
-// later stays locked for every player who already exists. Should a new free cosmetic reach the
-// existing players too (granted on create, or "default" read as owned)?
-test.fixme('U30 a free cosmetic the admin creates is one an existing player equips too', async ({
-  browser,
-}) => {
-  const person = await given.user();
-  const admin = await browserOf(browser, THE_ADMIN);
-  const name = `Ember Gold ${uid()}`;
-  await freeColour(admin, name);
-  const page = await browserOf(browser, person);
-  await settingsTab(page, 'cosmetics');
-  const item = page.locator('.cosmetic-item', { hasText: name });
-  await item.click();
-  await expect(item).toHaveClass(/equipped/);
+  await equip(page, name);
+  const newcomer = await browserOf(browser, await given.user());
+  await equip(newcomer, name);
 });
 
 const IDLE_BOT = `import { PlayerInput } from '@blast-arena/shared';

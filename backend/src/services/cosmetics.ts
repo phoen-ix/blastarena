@@ -36,6 +36,11 @@ export async function getCosmeticById(id: number): Promise<Cosmetic | null> {
   return rows.length > 0 ? toCosmetic(rows[0]) : null;
 }
 
+/** 'default' means every player has it: unlocked for every account there is when a cosmetic is
+ * created as or switched to 'default' (accounts made later get it from unlockDefaultCosmetics). */
+const UNLOCK_FOR_EVERY_ACCOUNT = `INSERT IGNORE INTO user_cosmetics (user_id, cosmetic_id)
+   SELECT id, ? FROM users`;
+
 /** `conn`: run inside that transaction (an import creating several rows at once). */
 export async function createCosmetic(
   data: {
@@ -63,12 +68,16 @@ export async function createCosmetic(
   if (conn) {
     // Read back on the same connection: the row is not visible to the pool until commit
     const [result] = await conn.execute<ResultSetHeader>(sql, params);
+    if (data.unlockType === 'default') {
+      await conn.execute(UNLOCK_FOR_EVERY_ACCOUNT, [result.insertId]);
+    }
     const [rows] = await conn.execute<CosmeticRow[]>('SELECT * FROM cosmetics WHERE id = ?', [
       result.insertId,
     ]);
     return toCosmetic(rows[0]);
   }
   const result = await execute(sql, params);
+  if (data.unlockType === 'default') await execute(UNLOCK_FOR_EVERY_ACCOUNT, [result.insertId]);
   return (await getCosmeticById(result.insertId))!;
 }
 
@@ -124,6 +133,7 @@ export async function updateCosmetic(
   if (sets.length === 0) return;
   params.push(id);
   await execute(`UPDATE cosmetics SET ${sets.join(', ')} WHERE id = ?`, params);
+  if (data.unlockType === 'default') await execute(UNLOCK_FOR_EVERY_ACCOUNT, [id]);
 }
 
 /** False when no row has this id. */
