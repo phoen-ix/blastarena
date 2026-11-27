@@ -198,3 +198,4 @@ Migrations in `backend/src/db/migrations/` run automatically on server start:
 46. `046_drop_redundant_levels_world_index.sql` — drops a campaign_levels index covered by another
 47. `047_keep_audit_trail_on_user_delete.sql` — admin_actions.admin_id, announcements.admin_id and map_challenges.created_by become nullable `ON DELETE SET NULL`: deleting an admin keeps their audit trail, the live banner and their challenges
 48. `048_match_winner_and_win_only_achievements.sql` — match_players.is_winner (backfilled), used for mode "wins" achievements; Pacifist Win and Speed Demon get `requireWin`
+49. `049_default_cosmetics_for_every_account.sql` — unlocks every `default` cosmetic for the accounts that were missing it (a `default` one used to reach only accounts made after it)

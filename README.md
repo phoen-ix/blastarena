@@ -262,14 +262,14 @@ Separate from Elo.
 
 - **Achievements:** four condition types (cumulative stats, per-game feats, mode milestones, campaign progress), admin-configurable. The default pack has 47 achievements and 25 cosmetic rewards across combat, victory, dedication, mode mastery and campaign.
 - **Progress bars** for unfinished achievements on your own profile.
-- **Cosmetics:** player colours, eye styles, movement trails and bomb skins. They unlock through achievements, campaign stars or level milestones, or are available by default.
+- **Cosmetics:** player colours, eye styles, movement trails and bomb skins. They unlock through achievements, campaign stars or level milestones, or are available by default (every player has those, accounts made before them included).
 - **Live preview** in Settings of the equipped player sprite, bomb and trail.
 - **Profiles:** a full page with rank, level, stats grid, season history, achievements and equipped cosmetics, plus a privacy toggle.
 - **Export/import** of achievements and cosmetics as JSON.
 
 ## Social Features
 
-- **Friends**: a full-page view with tabs (Friends/Requests/Blocked), search, and friend cards with online status.
+- **Friends**: a full-page view with tabs (Friends/Requests/Blocked), search, and friend cards with online status. An incoming friend request shows a toast wherever you are in the lobby and a count on the Friends entry until you open Friends; one that comes during a match is only counted.
 - **Online presence**: friends' live status (online, in lobby, in game, in campaign), tracked in Redis with a 120 s TTL.
 - **Parties**: a full-page view: create a party, or see member cards, chat and invites. When the leader joins a room, all members follow.
 - **Room invites**: invite friends to your current room; the invite toast has Accept/Decline and dismisses itself after 30 s.
@@ -465,7 +465,7 @@ npm run format:check        # Prettier format check
 ```
 
 - **Vitest** covers the backend and shared code (game logic, services, routes, socket handlers, middleware, database, simulation, utilities) and the frontend.
-- `tests/backend/db/migrationLock.test.ts` needs a real MariaDB and runs only with `REQUIRE_DB_TESTS=1`.
+- `tests/backend/db/migrationLock.test.ts` and `defaultCosmetics.test.ts` need a real MariaDB and run only with `REQUIRE_DB_TESTS=1`.
 - [docs/testing.md](docs/testing.md) has the test inventory, mocking patterns, and a guide to writing new tests.
 
 ## E2E

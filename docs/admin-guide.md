@@ -251,6 +251,8 @@ Level design, tiles and enemy behaviour: [Campaign System](campaign.md).
   **Per Game**, **Mode Specific**, **Campaign**) with its fields, and an optional reward (a cosmetic
   or a title).
 - **Create Cosmetic**: name, **Type** (colour, eyes, trail, bomb skin), rarity and how it unlocks.
+  **Unlock Type** `default` means every player has it: creating one, or switching one to
+  `default`, unlocks it for every account, the existing ones included.
 - **Export**, **Export All** and **Import** move achievements (with the cosmetics they reward) as
   JSON; on import you choose for each cosmetic whether to create it, use an existing one or skip
   it.

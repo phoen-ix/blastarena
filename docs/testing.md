@@ -47,7 +47,7 @@ tests/
 │   ├── routes/         API endpoint handlers, admin validation, route mounting, JSON 404 + headers
 │   ├── handlers/       Socket.io event handlers, socket.ts AST guards
 │   ├── middleware/     auth, validation, rate limiting, errors, body parsing, email, locale
-│   ├── db/             SQL statement parser, migration up/down parity, rollback guard, migration lock (real MariaDB)
+│   ├── db/             SQL statement parser, migration up/down parity, rollback guard, migration lock and default cosmetics (real MariaDB)
 │   ├── simulation/     batch bot simulation manager and runner
 │   ├── utils/          crypto, rate limiting, log/replay pruning, guest gate, nginx/Compose/Node config guards
 │   └── shared/         XP math
@@ -209,7 +209,7 @@ Socket.io event handler tests — handlers tested with mock socket/io objects an
 
 ### Database
 
-Migration tooling — the SQL statement splitter and the migration files themselves, checked without a database, and the runner's advisory lock against a real MariaDB. `migrationLock.test.ts` is the only backend suite that is not mocked: it runs when `REQUIRE_DB_TESTS=1` (CI and fleet set it, with a MariaDB service and the `DB_*` settings) and is skipped otherwise.
+Migration tooling — the SQL statement splitter and the migration files themselves, checked without a database, and against a real MariaDB the runner's advisory lock and the default-cosmetic unlocks. `migrationLock.test.ts` and `defaultCosmetics.test.ts` are the backend suites that are not mocked: they run when `REQUIRE_DB_TESTS=1` (CI and fleet set it, with a MariaDB service and the `DB_*` settings) and are skipped otherwise; `db/globalSetup.ts` then runs the real migrations once before any suite.
 
 | File | Coverage |
 |------|----------|
@@ -217,6 +217,7 @@ Migration tooling — the SQL statement splitter and the migration files themsel
 | `db/migrationParity.test.ts` | Every up migration has a down file and vice versa, numbering unique and gap-free from 001, no empty files, up/down symmetry for 030 (re-applicable after rollback), 040 and 041; 046 drops only the index 035 added, which 008's composite index covers; from 042 on every schema change, up and down, is guarded with `IF [NOT] EXISTS` so an interrupted migration can run again |
 | `db/migrationRunner.test.ts` | rollbackMigration refuses to roll back the irreversible email migration without force |
 | `db/migrationLock.test.ts` | Two concurrent runMigrations() calls apply each (throwaway, non-idempotent) migration exactly once; a run waits while another session holds the lock; the lock is released before its connection goes back to the pool |
+| `db/defaultCosmetics.test.ts` | A cosmetic created as, imported as or switched to unlock type `default` is unlocked for every account that already exists; migration 049 gives existing accounts the ones they were missing, and can run again |
 
 ### Simulation
 

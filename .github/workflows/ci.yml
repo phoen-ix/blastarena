@@ -18,8 +18,8 @@ jobs:
   build-test:
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    # tests/backend/db/migrationLock.test.ts runs the migration runner against this (every other
-    # backend suite mocks the database). REQUIRE_DB_TESTS on the Test step switches it on.
+    # tests/backend/db/migrationLock.test.ts and defaultCosmetics.test.ts run against this (every
+    # other backend suite mocks the database). REQUIRE_DB_TESTS on the Test step switches them on.
     services:
       mariadb:
         image: mariadb:12.3.3

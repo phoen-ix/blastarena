@@ -29,11 +29,11 @@ setting was read back with GET, a room kick reached a raw socket.
 **A failing chain is a product finding.** What the 31 chains found on 2026-11-22: with the admin's
 Spectator Game Master switched off, a room that asked for it still gave its dead players the action
 bar and energy, and every action was refused - the switch was read per action but not when the
-match started (U18; fixed in `game/RoomManager.ts`). Two more are the owner's call (❓ below).
+match started (U18; fixed in `game/RoomManager.ts`). Two more were the owner's call, decided on
+2026-11-27 and built (U13, U30; below).
 
 - **Run:** `bash scripts/e2e.sh usecases/` (the settings, season and challenge chains are `@global`).
-- **Items:** 31 hand-overs in 31 tests - ✅ 31 - plus two questions for the owner (❓, `test.fixme`),
-  and 4 left out.
+- **Items:** 31 hand-overs in 32 tests (U13 has two) - ✅ 32 - and 4 left out.
 
 ## Accounts - `accounts.spec.ts`
 
@@ -57,6 +57,7 @@ match started (U18; fixed in `game/RoomManager.ts`). Two more are the owner's ca
 | U11 | A player blocks a friend | the friend vanishes from the blocked player's list, live, and cannot be found; unblocked, they find the blocker and their request arrives | partial | `U11 a blocked friend loses the friendship and cannot find the blocker, until unblocked` |
 | U12 | A player makes their profile private | another player's open leaderboard link says it is private, and the next leaderboard leaves them out; public again, it opens | partial (API) | `U12 a profile its owner makes private closes for another player and leaves the leaderboard, until public again` |
 | U13 | A player stops accepting friend requests | the asker is told "This user is not accepting friend requests"; switched on, the request waits on the player's Friends view (Requests badge, Accept) | partial (API) | `U13 friend requests switched off are refused for the asker, and arrive once switched on` |
+| U13 | A friend request, announced | on another lobby view the player gets the toast and a 1 on the Friends entry, gone once Friends is open; asked again during their match, no toast over the game, and the 1 waits for them back in the lobby | none | `U13 a friend request is announced anywhere in the lobby, and in a match only counted on Friends` |
 | U14 | A player publishes a map | another player opens a room on it, named on the waiting room; deleted, it is offered no more | partial (API) | `U14 a map its maker publishes is one another player opens a room on; deleted, it is offered no more` |
 | U15 | Add friend from a profile | the request reaches the player whose profile it was; accepted, each lists the other | partial | `U15 a friend request sent from a player's profile reaches them, and accepted, they are friends` |
 
@@ -87,15 +88,15 @@ Built by the admin in the Admin tabs, used by a player.
 | U27 | A challenge on a player's published map (`@global`) | another player sees map and maker, plays it into a room; deactivated, "No active challenge" | partial (API) | `U27 a challenge the admin puts on a player's map is the one another player plays, until deactivated` |
 | U28 | A campaign world and level built in the editor | the player finds it, plays it to the end and sees it done (1/1) | partial (API) | `U28 a campaign level the admin builds and publishes is one a player plays to the end` |
 | U29 | An achievement | in progress on the player's profile, earned by one match, gone once deleted | partial (SQL) | `U29 an achievement the admin creates is one a player earns by playing; deleted, it is gone from their profile` |
-| U30 | A free cosmetic | a new player equips it | partial (SQL) | `U30 a free cosmetic the admin creates is one a new player equips` |
+| U30 | A cosmetic with unlock type "default" (every player has it) | a player who already exists equips it, and so does one made afterwards | partial (SQL) | `U30 a cosmetic the admin adds for everyone is one an existing player equips, and a new one too` |
 | U31 | A bot AI | a player picks it for a room's bot; deactivated, it is offered no more | none (admin side only) | `U31 a bot AI the admin uploads is one a player picks for a room; deactivated, it is offered no more` |
 
-## For the owner
+## Decided by the owner (2026-11-27)
 
-| # | Question | Test |
-|---|---|---|
-| ❓ U13 | An incoming friend request is announced ("X sent you a friend request") only while the Friends view is open (`FriendsView.ts`); on any other view, or in a match, nothing tells the player until they open Friends. Should the lobby announce it wherever the player is (a toast, a badge on the Friends entry), as party and room invites do? | `U13 a friend request is announced to a player who is not on the Friends view` (`test.fixme`) |
-| ❓ U30 | A free ("default") cosmetic is granted to each account when it is made (`unlockDefaultCosmetics`, `services/admin.ts`, `services/auth.ts`), so one the admin creates later stays locked for every player who already exists. Should it reach them too? | `U30 a free cosmetic the admin creates is one an existing player equips too` (`test.fixme`) |
+| # | Question | Decision | Before the fix |
+|---|---|---|---|
+| U13 | A friend request was announced only while the Friends view was open (`FriendsView.ts`). Announce it wherever the player is? | Yes, as party and room invites are: a toast anywhere in the lobby and a count on the Friends entry until they open Friends; in a match only the count (`LobbyUI.ts`) | the player on Rooms got no toast, and the Friends entry had no count |
+| U30 | A "default" cosmetic was granted to each account when it was made, so one the admin added later stayed locked for every existing player. Should it reach them? | Yes: "default" means every player has it. Adding one, or switching one to "default", unlocks it for every account (`services/cosmetics.ts`); migration 049 gives the existing accounts the ones they were missing | the existing player found it Locked in Settings > Cosmetics |
 
 ## Done before, or left out
 
