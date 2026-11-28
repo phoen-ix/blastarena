@@ -114,7 +114,7 @@ export interface BotDifficultyConfig {
 
 const DIFFICULTY_PRESETS: Record<'easy' | 'normal' | 'hard', BotDifficultyConfig> = {
   easy: {
-    dangerAwareness: 'fireRange',
+    dangerAwareness: 3,
     escapeSearchDepth: 2,
     bombCooldownMin: 45,
     bombCooldownMax: 80,

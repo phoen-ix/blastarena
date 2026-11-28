@@ -9,7 +9,7 @@ Detailed technical reference for the built-in BotAI decision engine in `backend/
 Three difficulty presets defined in `DIFFICULTY_PRESETS`:
 
 ### Easy
-- `huntChance=0.15`, `bombCooldown=45-80`, `escapeSearchDepth=2`, `reactionDelay=5`
+- `huntChance=0.15`, `bombCooldown=45-80`, `escapeSearchDepth=2`, `reactionDelay=5`, `dangerAwareness=3` (sees bombs within 3 tiles; at its own fire range it walked back into its own blast)
 - `wrongMoveChance=0.25` (flees in wrong direction), `randomBombChance=0.12` (places unsafe bombs bypassing safety checks)
 - `enableReachabilityFilter=false`, `huntSearchDepth=6`, `duelStalemateThresholdTicks=0`
 

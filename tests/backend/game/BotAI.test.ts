@@ -390,6 +390,30 @@ describe('BotAI', () => {
       // Even easy bots should produce movement inputs
       expect(moveCount).toBeGreaterThan(0);
     });
+
+    it('easy bot rarely blows itself up in the first 5 s of a solo match', () => {
+      // Room defaults (ffa 31x31, density 0.65), an idle human and one easy bot. With awareness
+      // equal to its fire range the bot lost sight of its own bomb two tiles away and roamed back
+      // into the blast: 87 of these 200 matches ended in its self-kill within 5 s (16 at range 3).
+      let selfKills = 0;
+      for (let seed = 0; seed < 200; seed++) {
+        const gs = new GameStateManager({
+          mapWidth: 31,
+          mapHeight: 31,
+          mapSeed: seed,
+          gameMode: 'ffa',
+          wallDensity: 0.65,
+          powerUpDropRate: 0.3,
+          botDifficulty: 'easy',
+        });
+        gs.addPlayer(1, 'Human', null, false);
+        const bot = gs.addPlayer(-1, 'Bot', null, true);
+        startPlaying(gs);
+        advanceTicks(gs, 100);
+        if (bot.selfKills > 0) selfKills++;
+      }
+      expect(selfKills).toBeLessThan(40);
+    });
   });
 
   // ───────────────────────────────────────────────
