@@ -9,10 +9,8 @@ import {
   createRoom,
   expect,
   expectScene,
-  gameOver,
   given,
   openView,
-  selfDestruct,
   settingsTab,
   test,
   toast,
@@ -227,7 +225,11 @@ test('U13 a friend request is announced anywhere in the lobby, and in a match on
   await expect(card(theirs, asker.username)).toHaveCount(0);
 
   // Asked again while they play a match: no toast over the game, the count waits in the lobby.
+  // A deathmatch runs until they leave it. A last-survivor match against one easy bot was often
+  // decided within seconds (the bot caught in its own first bomb: 9 of 40 runs), so the request
+  // came after the match, and the clock could go with the HUD before it ticked.
   await createRoom(theirs, `Solo ${uid()}`, async () => {
+    await theirs.getByLabel('Game Mode').selectOption('deathmatch');
     await theirs.getByLabel('Bot Count').selectOption('1');
     await theirs.getByLabel('Bot Difficulty').selectOption('easy');
   });
@@ -238,9 +240,8 @@ test('U13 a friend request is announced anywhere in the lobby, and in a match on
   const clock = theirs.locator('#hud-timer');
   await expect(clock).not.toHaveText((await clock.textContent())!);
   await expect(announced).toHaveCount(0);
-  await selfDestruct(theirs);
-  await expectScene(theirs, 'GameOverScene');
-  await gameOver.back(theirs);
+  await theirs.keyboard.press('Escape');
+  await theirs.getByRole('button', { name: 'Leave Game' }).click();
   await expect(badge).toHaveText('1');
   await openView(theirs, 'friends');
   await expect(badge).toBeHidden();
