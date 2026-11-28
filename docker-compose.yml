@@ -43,7 +43,7 @@ services:
         max-file: "3"
 
   redis:
-    image: redis:8.10.3-alpine3.23
+    image: redis:8.12.0-alpine3.23
     container_name: ${COMPOSE_PROJECT_NAME:-blast-arena}-redis
     restart: unless-stopped
     security_opt: ["no-new-privileges:true"]
