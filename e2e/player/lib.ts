@@ -327,9 +327,11 @@ export async function createRoom(page: Page, o: RoomOpts): Promise<void> {
 }
 
 /** Drops a bomb where the player stands and stays put until the player is out (the death
- * banner shows) or the match is over (the HUD is gone). Repeats while the start countdown or
- * spawn protection keep the first bomb from counting. */
+ * banner shows) or the match is over (the HUD is gone). Waits for the match to start first:
+ * right after Start Game there is no HUD yet, which read as "over" before any bomb was down.
+ * Repeats while spawn protection keeps the first bomb from counting. */
 export async function selfDestruct(page: Page): Promise<void> {
+  await countdownOver(page);
   await expect(async () => {
     await page.keyboard.press('Space');
     await expect
