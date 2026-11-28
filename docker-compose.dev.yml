@@ -77,6 +77,7 @@ services:
       dockerfile: docker/nginx/Dockerfile
       target: frontend-dev
     container_name: blast-arena-dev-frontend
+    restart: unless-stopped
     # Vite runs as root in this stage and writes into the mounted ./frontend
     # (public/locales): the same single capability as the dev backend.
     security_opt: ["no-new-privileges:true"]
