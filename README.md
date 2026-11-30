@@ -459,8 +459,9 @@ blastarena/
 ## Testing & Linting
 
 ```bash
-npm test                    # Run all test suites (Vitest: backend + shared, frontend)
-npm run lint                # ESLint across all workspaces
+npm test                    # Run all unit tests (Vitest; each workspace's <workspace>/tests)
+npm run typecheck           # tsc (TypeScript 7) over every workspace and e2e/
+npm run lint                # Type-aware ESLint over every .ts file
 npm run format:check        # Prettier format check
 ```
 
