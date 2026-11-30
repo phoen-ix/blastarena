@@ -12,6 +12,7 @@ docker compose up --build -d                    # production (nginx on 127.0.0.1
 npm run dev                                     # dev stack, hot reload (see Invariants: -p)
 bash scripts/docs-screenshots.sh [outdir]       # docs tour: stack -> seed -> PNGs (default docs/screenshots)
 bash scripts/e2e.sh [playwright args]           # e2e suite: stack + Mailpit -> e2e/**/*.spec.ts (not docs/)
+npm test --prefix e2e -- [playwright args]      # Playwright alone, against a stack that is already up
 ```
 - `backend/tests/db/migrationLock.test.ts` and `defaultCosmetics.test.ts` need a real MariaDB (migrated once by `db/globalSetup.ts`); CI and fleet set `REQUIRE_DB_TESTS=1` plus `DB_*` (they skip otherwise).
 - Docs tour: `e2e/` is its own npm package (Playwright, not a workspace). `scripts/docs-screenshots.sh` builds the prod images, starts `docker-compose.yml` + `docker-compose.e2e.yml` as project `blastarena_docs` on `127.0.0.1:${PORT_BASE:-24200}`, seeds through the API (`e2e/docs/seed.ts`; SQL only to verify/promote the first admin and to backdate rows) and runs `e2e/docs/tour.spec.ts`; PNGs are byte-reproducible (overlay `OPEN_WORLD_SEED`, fixed clock/`Math.random`, canvas shots rendered on a paused clock, match shot held at one tick, oxipng in the script). Fleet: `fleet check blastarena --with docs`.
