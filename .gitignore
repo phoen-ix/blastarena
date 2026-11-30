@@ -42,3 +42,11 @@ coverage/
 # Generated locale files (built from shared + workspace sources)
 frontend/public/locales/
 backend/locales/
+
+# Secrets, envs, test and coverage output (fleet STANDARDS.md)
+.venv/
+__pycache__/
+.coverage
+htmlcov/
+test-results/
+playwright-report/
