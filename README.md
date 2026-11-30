@@ -386,7 +386,7 @@ The backend serves the documentation from `docs/` (bind-mounted in dev, baked in
 
 ## Internationalization
 
-Full i18n via [i18next](https://www.i18next.com/). UI strings live in JSON locale files, and every key exists in all 12 languages (enforced by `tests/shared/localeParity.test.ts`).
+Full i18n via [i18next](https://www.i18next.com/). UI strings live in JSON locale files, and every key exists in all 12 languages (enforced by `shared/tests/localeParity.test.ts`).
 
 All 12 are complete: English `en`, German `de`, French `fr`, Spanish `es`, Italian `it`, Portuguese `pt`, Polish `pl`, Dutch `nl`, Turkish `tr`, Swedish `sv`, Norwegian `nb`, Danish `da`.
 
@@ -465,7 +465,7 @@ npm run format:check        # Prettier format check
 ```
 
 - **Vitest** covers the backend and shared code (game logic, services, routes, socket handlers, middleware, database, simulation, utilities) and the frontend.
-- `tests/backend/db/migrationLock.test.ts` and `defaultCosmetics.test.ts` need a real MariaDB and run only with `REQUIRE_DB_TESTS=1`.
+- `backend/tests/db/migrationLock.test.ts` and `defaultCosmetics.test.ts` need a real MariaDB and run only with `REQUIRE_DB_TESTS=1`.
 - [docs/testing.md](docs/testing.md) has the test inventory, mocking patterns, and a guide to writing new tests.
 
 ## E2E

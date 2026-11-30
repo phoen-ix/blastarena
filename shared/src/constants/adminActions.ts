@@ -1,7 +1,7 @@
 /**
  * Every `admin_actions.action` the backend writes. `logAdminAction()` accepts only these, and the
  * Logs tab offers one filter option per entry (`admin:logs.actions.<action>` labels).
- * `tests/backend/services/admin-audit-actions.test.ts` fails on an entry no call site writes.
+ * `backend/tests/services/admin-audit-actions.test.ts` fails on an entry no call site writes.
  */
 export const ADMIN_AUDIT_ACTIONS = [
   'create_user',

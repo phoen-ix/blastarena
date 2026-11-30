@@ -4,7 +4,7 @@ import {
   validatePassword,
   validateEmail,
   EMAIL_RE,
-} from '../../shared/src/utils/validation';
+} from '../src/utils/validation';
 
 describe('Validation Utils', () => {
   describe('validateUsername', () => {

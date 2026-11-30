@@ -23,7 +23,7 @@
 # without it the dev stack would publish 8280 *as well as* 8285 and mount both ./data and
 # ./data-dev onto the same container paths. (audit DEV-STACK-ISOLATION-1)
 #
-# Guarded by tests/backend/utils/composeIsolation.test.ts.
+# Guarded by backend/tests/utils/composeIsolation.test.ts.
 
 name: blast-arena-dev
 

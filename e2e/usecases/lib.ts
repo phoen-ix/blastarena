@@ -42,7 +42,7 @@ import {
  * POST /auth/login, a setting was read back with GET (test audit 2026-11-22). No admin spec used
  * the sign-in form.
  *
- * The rules here, pinned by tests/backend/utils/testHygiene.test.ts:
+ * The rules here, pinned by backend/tests/utils/testHygiene.test.ts:
  * - Every person acts in their own browser and signs in through the FORM, admins too
  *   (`browserOf(browser, THE_ADMIN)`).
  * - What is handed over is the SAME thing that is used: the password the admin typed, the link in

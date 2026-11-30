@@ -7,7 +7,7 @@
 # succeed here. bcrypt is safe either way — it is N-API (napi-v3), keyed on the N-API version rather
 # than the ABI. Keep all five Node stages in lockstep (here, Dockerfile.dev, and the two in
 # docker/nginx/Dockerfile); they install from one root package-lock.json and drifted apart once
-# already. Guarded by tests/backend/utils/nodeVersion.test.ts.
+# already. Guarded by backend/tests/utils/nodeVersion.test.ts.
 #
 # The tag is pinned to an exact patch, not the floating `node:26-alpine`, because the tag also
 # decides the npm major. npm 11 already warns that bcrypt/esbuild/isolated-vm "have install scripts

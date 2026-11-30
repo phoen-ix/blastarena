@@ -1,5 +1,5 @@
 {
-  // Type-checks the frontend tests (vitest only strips types), as tests/backend/tsconfig.json does
+  // Type-checks the frontend tests (vitest only strips types), as backend/tests/tsconfig.json does
   // for the backend. Node types for the tests that read sources from disk; unused locals allowed.
   "extends": "../tsconfig.json",
   "compilerOptions": {

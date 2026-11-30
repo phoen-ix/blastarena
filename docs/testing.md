@@ -4,7 +4,8 @@ BlastArena's tests cover the full stack: game logic, backend services, API route
 
 | Stack | Framework | Location |
 |-------|-----------|----------|
-| Backend (incl. `tests/shared`) | Vitest (node) | `tests/backend/`, `tests/shared/` |
+| Shared | Vitest (node) | `shared/tests/` |
+| Backend | Vitest (node) | `backend/tests/` |
 | Frontend | Vitest + jsdom | `frontend/tests/` |
 | End to end | Playwright against a throwaway Docker stack | `e2e/` (own npm package; map in `e2e/COVERAGE.md`, hand-overs in `e2e/COVERAGE.c.md`) |
 
@@ -14,22 +15,20 @@ BlastArena's tests cover the full stack: game logic, backend services, API route
 
 ```bash
 npm test                                                      # All workspaces
-npx vitest run --config tests/backend/vitest.config.mts       # Backend only (from project root)
-cd frontend && npx vitest run                                 # Frontend only
-npx vitest run --config tests/backend/vitest.config.mts <file> # Single backend file
-npx vitest --config tests/backend/vitest.config.mts           # Backend watch mode
+npm test -w @blast-arena/backend                              # Backend only (shared, frontend alike)
+npm test -w @blast-arena/backend -- <file>                    # Single backend file
+cd backend && npx vitest                                      # Backend watch mode
 cd frontend && npx vitest                                     # Frontend watch mode
 bash scripts/e2e.sh [playwright args]                         # E2E suite (Docker + Node 26)
 ```
 
 ## Test Configuration
 
-**Backend** (`tests/backend/vitest.config.mts`):
+**Backend** (`backend/vitest.config.mts`):
 - Environment: `node`
-- Root: the repository root
-- Test include: `tests/backend/**/*.test.ts` + `tests/shared/**/*.test.ts`
-- Module alias: `@blast-arena/shared` → `shared/src`
-- Vitest only strips types; `tests/backend/tsconfig.json` type-checks the tests as part of the backend `typecheck` script. It extends `backend/tsconfig.json` with `noUnusedLocals`/`noUnusedParameters` off, so a leftover import cannot fail the check
+- Test include: `tests/**/*.test.ts` (relative to `backend/`); `tests/db/globalSetup.ts` migrates the DB when `REQUIRE_DB_TESTS=1`
+- Module alias: `@blast-arena/shared` → `../shared/src`
+- Vitest only strips types; `backend/tests/tsconfig.json` type-checks the tests as part of the backend `typecheck` script. It extends `backend/tsconfig.json` with `noUnusedLocals`/`noUnusedParameters` off, so a leftover import cannot fail the check
 
 **Frontend** (`frontend/vitest.config.ts`):
 - Environment: `jsdom` (spec-compliant DOM; DOMPurify 3.4 mis-sanitises under happy-dom)
@@ -40,18 +39,17 @@ bash scripts/e2e.sh [playwright args]                         # E2E suite (Docke
 ## Test Organization
 
 ```
-tests/
-├── backend/
-│   ├── game/           core game logic, engine/campaign regressions, bot determinism, open world
-│   ├── services/       business logic layer, AI sandbox/isolates, built-in enemy AIs, AI guide examples, TOTP, Lua/pagination source scans
-│   ├── routes/         API endpoint handlers, admin validation, route mounting, JSON 404 + headers
-│   ├── handlers/       Socket.io event handlers, socket.ts AST guards
-│   ├── middleware/     auth, validation, rate limiting, errors, body parsing, email, locale
-│   ├── db/             SQL statement parser, migration up/down parity, rollback guard, migration lock and default cosmetics (real MariaDB)
-│   ├── simulation/     batch bot simulation manager and runner
-│   ├── utils/          crypto, rate limiting, log/replay pruning, guest gate, nginx/Compose/Node config guards
-│   └── shared/         XP math
-└── shared/              locale parity, map validation, puzzle helpers, validation (run by the backend config)
+backend/tests/
+├── game/                core game logic, engine/campaign regressions, bot determinism, open world
+├── services/            business logic layer, AI sandbox/isolates, built-in enemy AIs, AI guide examples, TOTP, Lua/pagination source scans
+├── routes/              API endpoint handlers, admin validation, route mounting, JSON 404 + headers
+├── handlers/            Socket.io event handlers, socket.ts AST guards
+├── middleware/          auth, validation, rate limiting, errors, body parsing, email, locale
+├── db/                  SQL statement parser, migration up/down parity, rollback guard, migration lock and default cosmetics (real MariaDB)
+├── simulation/          batch bot simulation manager and runner
+└── utils/               crypto, rate limiting, log/replay pruning, guest gate, nginx/Compose/Node config guards
+
+shared/tests/            XP math, locale parity, map validation, puzzle helpers, validation
 
 frontend/tests/
 ├── art/                 drawn-style painters, art style resolution, explosion pieces
@@ -66,7 +64,7 @@ frontend/tests/
 
 ## Test Inventory
 
-Backend paths are relative to `tests/backend/`, frontend paths to `frontend/`. Counts are `it`/`test` cases as the runner reports them, so each `it.each` case and each test generated in a loop (one per locale file, migration, Lua script, paginated query or nginx location) counts individually.
+Backend paths are relative to `backend/tests/`, frontend paths to `frontend/`. Counts are `it`/`test` cases as the runner reports them, so each `it.each` case and each test generated in a loop (one per locale file, migration, Lua script, paginated query or nginx location) counts individually.
 
 ### Game Logic
 
@@ -228,26 +226,26 @@ Migration tooling — the SQL statement splitter and the migration files themsel
 
 ### Utilities & Shared
 
-Backend utilities, config guards (nginx, Compose, Node version) and the shared-package tests. `shared/` rows are `tests/backend/shared/`; `../shared/` rows are the top-level `tests/shared/`, which the backend Vitest config also runs.
+Backend utilities, config guards (nginx, Compose, Node version) and the shared-package tests. `shared/` rows are in `shared/tests/` (the shared workspace's own Vitest run).
 
 | File | Coverage |
 |------|----------|
-| `../shared/localeParity.test.ts` | Every non-en locale (11 languages × 11 namespaces across shared/backend/frontend) has exactly en's keys (language-specific plural forms allowed) and keeps every `{{placeholder}}` |
-| `../shared/puzzle.test.ts` | All switch/gate helpers (4 colors): tile checks, active/open state, color extraction, tile construction; constants |
+| `shared/localeParity.test.ts` | Every non-en locale (11 languages × 11 namespaces across shared/backend/frontend) has exactly en's keys (language-specific plural forms allowed) and keeps every `{{placeholder}}` |
+| `shared/puzzle.test.ts` | All switch/gate helpers (4 colors): tile checks, active/open state, color extraction, tile construction; constants |
 | `utils/guestGate.test.ts` | Guest socket packet gate: openworld:* allowed, every other event `socket.ts` handles blocked (read from its source; ack still answered), malformed packets blocked, allowlist matches `socket.ts`; guestPacketLabel truncation |
 | `utils/nginxHeaders.test.ts` | Parses prod + dev nginx configs: every location includes the security headers, no duplicate Content-Type on `return`, error_page 502 paired with 429; prod enforces Trusted Types, dev has no CSP/HSTS |
 | `utils/cspScriptHash.test.ts` | The CSP whitelists the sha256 of the inline script in `frontend/index.html` (an edit to one without the other silently blocks the theme bootstrap) |
 | `utils/socketValidation.test.ts` | `ackOf()`; `validateSocket()` answers the ack on invalid input and does not throw without one; room create accepts only odd map sizes 9–51; mode and power-up schemas follow the shared tables (no open world for rooms) |
-| `../shared/authErrorKeys.test.ts` | Every error code the auth paths can send has an `errors:` translation key, or is listed as one no sign-in screen shows |
+| `shared/authErrorKeys.test.ts` | Every error code the auth paths can send has an `errors:` translation key, or is listed as one no sign-in screen shows |
 | `shared/xp.test.ts` | XP calculation, level-from-XP math, level-for-XP inverse, placement bonuses, multiplier |
-| `../shared/mapValidation.test.ts` | Dimension limits, odd enforcement, tile validity, border walls, spawn counts, spawnPoints vs spawn tiles, teleporter pairing, switch/gate pairing |
+| `shared/mapValidation.test.ts` | Dimension limits, odd enforcement, tile validity, border walls, spawn counts, spawnPoints vs spawn tiles, teleporter pairing, switch/gate pairing |
 | `utils/gameLogger.test.ts` | Idle gating of empty-room tick logs, verbosity mapping, pruneOldLogs (age/size limits, logs with real players protected, throttled), peak-player filename on close |
 | `utils/safePath.test.ts` | resolveInside refuses `..`, sibling prefixes, absolute and empty segments |
 | `utils/crypto.test.ts` | Password hashing/comparison, token generation/hashing, scrubEmailError (addresses removed, message capped) |
 | `utils/socketRateLimit.test.ts` | Per-socket sliding window (1s reset, stale-entry cleanup), createRateLimiters presets (input 30/s, create 2/s, join 5/s), removeSocket |
 | `utils/guestUsername.test.ts` | sanitizeGuestUsername (strips/trims/caps, result always USERNAME_REGEX-valid), adminSpectateSchema room-code shape |
-| `../shared/validation.test.ts` | Username, password, email validation rules; the email pattern runs in linear time |
-| `../shared/artStyles.test.ts` | Art style ids: Classic is the built-in default, isArtStyleId accepts the listed styles only |
+| `shared/validation.test.ts` | Username, password, email validation rules; the email pattern runs in linear time |
+| `shared/artStyles.test.ts` | Art style ids: Classic is the built-in default, isArtStyleId accepts the listed styles only |
 | `utils/composeIsolation.test.ts` | Dev compose stack cannot adopt prod: no shared container names, host ports or data mounts, overrides instead of appends, own project name, documented dev command always passes `-p` |
 | `utils/replayPrune.test.ts` | pruneOldReplays: age/size limits oldest-first, campaign replays never auto-deleted, fresh files kept, throttled, missing directory tolerated (fake clock, sparse files) |
 | `utils/totpKeyValidation.test.ts` | isValidTotpKey requires exactly 64 hex chars; TOTP secret encryption round-trips, rejects invalid keys, cannot decrypt with another key |
@@ -481,10 +479,10 @@ await socket._handlers['event:name'](data, callback);
 ### File Naming
 Place tests in the matching category directory:
 ```
-tests/backend/services/myNewService.test.ts
-tests/backend/routes/myNewRoute.test.ts
-tests/backend/handlers/myNewHandler.test.ts
-tests/backend/game/MyNewGameFeature.test.ts
+backend/tests/services/myNewService.test.ts
+backend/tests/routes/myNewRoute.test.ts
+backend/tests/handlers/myNewHandler.test.ts
+backend/tests/game/MyNewGameFeature.test.ts
 ```
 
 ### Template for a Service Test

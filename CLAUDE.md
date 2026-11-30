@@ -5,16 +5,15 @@ Multiplayer online grid-based explosive arena game. Monorepo with npm workspaces
 ## Commands
 ```bash
 npm ci                                          # install all workspaces
-npm test                                        # all tests (Vitest: backend + shared, frontend)
-npx vitest run --config tests/backend/vitest.config.mts  # backend + shared only (from the repo root)
-cd frontend && npx vitest run                   # frontend only
+npm test                                        # all unit tests (Vitest: shared, backend, frontend)
+npm test -w @blast-arena/backend                # one workspace (tests in <workspace>/tests/)
 npm run lint && npm run format:check            # ESLint (+ e2e/: lint and tsc), Prettier
 docker compose up --build -d                    # production (nginx on 127.0.0.1:8280)
 npm run dev                                     # dev stack, hot reload (see Invariants: -p)
 bash scripts/docs-screenshots.sh [outdir]       # docs tour: stack -> seed -> PNGs (default docs/screenshots)
 bash scripts/e2e.sh [playwright args]           # e2e suite: stack + Mailpit -> e2e/**/*.spec.ts (not docs/)
 ```
-- `tests/backend/db/migrationLock.test.ts` and `defaultCosmetics.test.ts` need a real MariaDB (migrated once by `db/globalSetup.ts`); CI and fleet set `REQUIRE_DB_TESTS=1` plus `DB_*` (they skip otherwise).
+- `backend/tests/db/migrationLock.test.ts` and `defaultCosmetics.test.ts` need a real MariaDB (migrated once by `db/globalSetup.ts`); CI and fleet set `REQUIRE_DB_TESTS=1` plus `DB_*` (they skip otherwise).
 - Docs tour: `e2e/` is its own npm package (Playwright, not a workspace). `scripts/docs-screenshots.sh` builds the prod images, starts `docker-compose.yml` + `docker-compose.e2e.yml` as project `blastarena_docs` on `127.0.0.1:${PORT_BASE:-24200}`, seeds through the API (`e2e/docs/seed.ts`; SQL only to verify/promote the first admin and to backdate rows) and runs `e2e/docs/tour.spec.ts`; PNGs are byte-reproducible (overlay `OPEN_WORLD_SEED`, fixed clock/`Math.random`, canvas shots rendered on a paused clock, match shot held at one tick, oxipng in the script). Fleet: `fleet check blastarena --with docs`.
 - E2E: same stack as project `blastarena_e2e` plus Mailpit (`--profile mail`, API on `PORT_BASE+5`); specs own their data (users via `POST /admin/users`, SQL only for promotion/backdating, Redis rate-limit keys reset before logins); a test that changes server-wide state (settings, banner, active challenge, seasons) takes `{ tag: '@global' }`, and the script runs those after the rest with one worker. Use cases (`e2e/usecases/`): one hand-over per test, every person in their own browser and signed in through the form, the outcome read on their screen; a spec calls no API and imports only `./lib` (its `given` makes background facts; `testHygiene.test.ts`). Coverage map: `e2e/COVERAGE.md` (split into `COVERAGE.a.md` player side, `COVERAGE.b.md` admin side, `COVERAGE.c.md` hand-overs). Fleet: `fleet check blastarena --with e2e`.
 - More: [docs/testing.md](docs/testing.md) (inventory, mocking patterns).
@@ -22,11 +21,11 @@ bash scripts/e2e.sh [playwright args]           # e2e suite: stack + Mailpit -> 
 ## Invariants
 **Stacks and ports**
 - Production is the canonical run mode on the server (project `blast-arena`, nginx `127.0.0.1:8280` behind a host TLS proxy). Never use the project names `blast-arena` or `blast-arena-dev` for anything but those stacks.
-- Dev needs `-p blast-arena-dev` (`npm run dev` passes it). `.env` sets `COMPOSE_PROJECT_NAME=blast-arena`, which outranks `name:` in `docker-compose.dev.yml`; without `-p` Compose adopts and replaces the production containers silently. Dev is isolated: nginx 8285, Vite 5183, DB 3317, Redis 6390, data in `./data-dev` (`tests/backend/utils/composeIsolation.test.ts`).
+- Dev needs `-p blast-arena-dev` (`npm run dev` passes it). `.env` sets `COMPOSE_PROJECT_NAME=blast-arena`, which outranks `name:` in `docker-compose.dev.yml`; without `-p` Compose adopts and replaces the production containers silently. Dev is isolated: nginx 8285, Vite 5183, DB 3317, Redis 6390, data in `./data-dev` (`backend/tests/utils/composeIsolation.test.ts`).
 - Docs/e2e stacks: project `blastarena_docs` / `blastarena_e2e` (the script refuses names not starting with `blastarena_`), ports from the fleet block 24200–24209 only, teardown `down -v --remove-orphans --rmi local`. `container_name` is `${COMPOSE_PROJECT_NAME}-<svc>`, so export the name as well as passing `-p`.
 - Every service has `no-new-privileges`, `cap_drop: [ALL]` and memory and pid limits (`deploy.resources.limits`). Only `db` (CHOWN, DAC_READ_SEARCH, SETGID, SETUID) and `valkey` (the same four) add capabilities back, for their entrypoints' chown and drop to uid 999. In the dev stack the backend and Vite run as node (uid 1000) too (`npm run dev` creates the five `data-dev` bind mounts first, so they belong to the host user); only nginx-dev gets `CHOWN`, `SETGID`, `SETUID` (root master) in `docker-compose.dev.yml`. A new service gets the same treatment; a new capability gets a comment saying what needs it.
 - The backend runs as uid 1000; its five bind mounts (`data/gamelogs simulations replays ai enemy-ai`) must be owned by 1000. Never chown all of `data/`: `data/db` and `data/valkey` belong to uid 999.
-- All Node pins share major 26: the Docker stages, `.nvmrc`, `engines.node` and the esbuild target in `botai-compiler.ts` (`tests/backend/utils/nodeVersion.test.ts`). Keep the five Docker stages (`docker/backend/Dockerfile`, `Dockerfile.dev`, two in `docker/nginx/Dockerfile`) on the same exact `node:26.x.y-alpine` tag; isolated-vm needs a prebuilt binary for that ABI.
+- All Node pins share major 26: the Docker stages, `.nvmrc`, `engines.node` and the esbuild target in `botai-compiler.ts` (`backend/tests/utils/nodeVersion.test.ts`). Keep the five Docker stages (`docker/backend/Dockerfile`, `Dockerfile.dev`, two in `docker/nginx/Dockerfile`) on the same exact `node:26.x.y-alpine` tag; isolated-vm needs a prebuilt binary for that ABI.
 
 **Files you must not edit in place**
 - `backend/src/db/redis.ts` and `backend/src/utils/logger.ts` carry `fleet-copy:` markers (copied from other repos). Report needed changes instead.
@@ -53,10 +52,10 @@ bash scripts/e2e.sh [playwright args]           # e2e suite: stack + Mailpit -> 
 - `admin_actions.target_id` is `INT NOT NULL`: use `0` for bulk actions. Every admin action is audit-logged.
 - Socket.io types are fully parameterised (no `as any`); `getErrorMessage(err: unknown)` in every catch.
 - Socket middleware reads the role from the DB, not from the JWT.
-- Migrations: `backend/src/db/migrations/NNN_description.sql` + `down/NNN_description.down.sql`. MariaDB DDL auto-commits, so write them re-runnable (`IF [NOT] EXISTS`, repeat-safe data changes); from 042 on `tests/backend/db/migrationParity.test.ts` rejects unguarded schema changes.
+- Migrations: `backend/src/db/migrations/NNN_description.sql` + `down/NNN_description.down.sql`. MariaDB DDL auto-commits, so write them re-runnable (`IF [NOT] EXISTS`, repeat-safe data changes); from 042 on `backend/tests/db/migrationParity.test.ts` rejects unguarded schema changes.
 
 **i18n**
-- New keys go into all 12 locales (`tests/shared/localeParity.test.ts`). Dots are key separators: never decimal numbers as keys (`"low30"`, not `"0.3"`).
+- New keys go into all 12 locales (`shared/tests/localeParity.test.ts`). Dots are key separators: never decimal numbers as keys (`"low30"`, not `"0.3"`).
 - Module-level constants using `t()` must be functions/getters (`t()` returns the key before init); view titles are getters. Rename lambda parameters called `t` where `t` is imported.
 
 ## Architecture notes

@@ -12,7 +12,7 @@ through the API or SQL) and 1 not at all; no admin ever used the sign-in form. A
 created in the UI was checked with `POST /auth/login`, a deactivation ended at that call's 403, a
 setting was read back with GET, a room kick reached a raw socket.
 
-**The rules** (the last one pinned by `tests/backend/utils/testHygiene.test.ts`):
+**The rules** (the last one pinned by `backend/tests/utils/testHygiene.test.ts`):
 
 - Every person acts in their own browser and signs in through the FORM - admins too
   (`browserOf(browser, THE_ADMIN)`).

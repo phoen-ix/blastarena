@@ -3,7 +3,7 @@
  * globalSetup.ts migrates that database first). It runs when REQUIRE_DB_TESTS=1 (CI and fleet set
  * it, with a MariaDB service and the DB_* settings) and is skipped otherwise. Locally, against any
  * throwaway MariaDB:
- *   REQUIRE_DB_TESTS=1 DB_PORT=3317 DB_PASSWORD=… npx vitest run --config tests/backend/vitest.config.mts migrationLock
+ *   REQUIRE_DB_TESTS=1 DB_PORT=3317 DB_PASSWORD=… npm test -w @blast-arena/backend -- migrationLock
  *
  * runMigrations() holds a GET_LOCK advisory lock while it reads the applied-set and applies what
  * is missing. Without it, two backends starting together both saw the same file as pending and

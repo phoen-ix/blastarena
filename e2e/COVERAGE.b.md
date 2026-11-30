@@ -10,7 +10,7 @@ Part a (player side: landing, lobby views, rooms, matches, open world, social, s
   (endpoints held in `const endpoint(s)`, passed to `downloadExport` or to the Dashboard's `load()` resolved) and `admin:`/`sim:`
   socket event in `frontend/src/ui/admin/*.ts`; editor tools and actions from `LevelEditorScene.ts`
   plus the campaign Theme Hazards (`HAZARD_TILE_NAMES`) and their "Show all themes" toggle; the
-  `/auth/*` and `/user/*` account routes; `SUPPORTED_LANGUAGES`; `THEME_IDS`). `tests/backend/utils/coverageInventory.test.ts` runs it and checks this file against it.
+  `/auth/*` and `/user/*` account routes; `SUPPORTED_LANGUAGES`; `THEME_IDS`). `backend/tests/utils/coverageInventory.test.ts` runs it and checks this file against it.
 - **Date:** 2026-11-22 · **Items:** 220 (+ 26 cross-cutting rows below)
 - **Status:** ✅ 220 · ❌ 0
 - Tests tagged `@global` change server-wide settings (registration, chat modes, defaults, seasons,
@@ -274,8 +274,8 @@ Part a (player side: landing, lobby views, rooms, matches, open world, social, s
 | Flow | | Test |
 |---|---|---|
 | Admin panel as admin (12 tabs, each renders, no page error / 5xx) | ✅ | admin-sweep.spec.ts › an admin opens all 12 tabs |
-| Admin panel as moderator (Users read-only, Matches, Rooms with Kick but no Close; the API refusals: `tests/backend/routes/access-walk.test.ts`) | ✅ | admin-sweep.spec.ts › a moderator gets the staff tabs and nothing admin-only; admin-games.spec.ts › a moderator kicks one player; the room stays for the other |
-| Admin panel as player (no Admin entry; the API refusals: `tests/backend/routes/access-walk.test.ts`) | ✅ | admin-sweep.spec.ts › a player has no Admin entry |
+| Admin panel as moderator (Users read-only, Matches, Rooms with Kick but no Close; the API refusals: `backend/tests/routes/access-walk.test.ts`) | ✅ | admin-sweep.spec.ts › a moderator gets the staff tabs and nothing admin-only; admin-games.spec.ts › a moderator kicks one player; the room stays for the other |
+| Admin panel as player (no Admin entry; the API refusals: `backend/tests/routes/access-walk.test.ts`) | ✅ | admin-sweep.spec.ts › a player has no Admin entry |
 | Register: empty fields, short password, bad username, taken username (409) | ✅ | account.spec.ts › register and verify › the form checks its fields before and on the server |
 | Register → unverified login → verification screen → "not yet" → mail link → signed in; link single-use (second open redirects with `?emailVerified=false`) | ✅ | account.spec.ts › register and verify › register, get stuck at verification, verify by mail, play |
 | Verification screen: resend (empty address, countdown, second mail), back to login (logout) | ✅ | account.spec.ts › register and verify › resend the verification mail, then go back to login |

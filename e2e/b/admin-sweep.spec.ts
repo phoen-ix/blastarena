@@ -43,7 +43,7 @@ test('a moderator gets the staff tabs and nothing admin-only', async ({ page }) 
   await adminTab(page, 'Users');
   await expect(page.getByRole('button', { name: 'Create User' })).toHaveCount(0);
   await expect(page.locator('#admin-users-table').getByRole('combobox')).toHaveCount(0);
-  // Which routes refuse whom: tests/backend/routes/access-walk.test.ts.
+  // Which routes refuse whom: backend/tests/routes/access-walk.test.ts.
 });
 
 test('a player has no Admin entry', async ({ page }) => {

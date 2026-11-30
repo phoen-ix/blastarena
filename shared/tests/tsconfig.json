@@ -1,0 +1,12 @@
+{
+  // Type-checks the shared tests (vitest only strips types); unused locals and parameters allowed.
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "rootDir": "..",
+    "noUnusedLocals": false,
+    "noUnusedParameters": false,
+    "types": ["node"]
+  },
+  "include": ["."]
+}

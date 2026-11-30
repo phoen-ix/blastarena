@@ -10,7 +10,7 @@ import {
   XP_WIN_BONUS,
   XP_MATCH_COMPLETION,
   XP_PLACEMENT_BONUS,
-} from '@blast-arena/shared';
+} from '../src';
 
 describe('XP Constants', () => {
   test('constants have expected values', () => {

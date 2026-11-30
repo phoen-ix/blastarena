@@ -3,7 +3,7 @@ import {
   ART_STYLE_IDS,
   DEFAULT_ART_STYLE,
   isArtStyleId,
-} from '../../shared/src/constants/artStyles';
+} from '../src/constants/artStyles';
 
 describe('art style ids', () => {
   it('keeps classic as the built-in default', () => {

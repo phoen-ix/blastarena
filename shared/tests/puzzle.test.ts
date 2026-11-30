@@ -12,8 +12,8 @@ import {
   PUZZLE_COLORS,
   CRUMBLE_DELAY_TICKS,
   PUZZLE_COLOR_VALUES,
-} from '../../shared/src/utils/puzzle';
-import { TileType } from '../../shared/src/types/game';
+} from '../src/utils/puzzle';
+import { TileType } from '../src/types/game';
 
 const COLORS = ['red', 'blue', 'green', 'yellow'] as const;
 

@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { validateCustomMap } from '../../shared/src/utils/mapValidation';
-import { TileType } from '../../shared/src/types/game';
+import { validateCustomMap } from '../src/utils/mapValidation';
+import { TileType } from '../src/types/game';
 
 function makeValidMap(width = 9, height = 9): TileType[][] {
   const tiles: TileType[][] = [];
