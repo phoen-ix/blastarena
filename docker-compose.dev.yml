@@ -27,6 +27,12 @@
 
 name: blast-arena-dev
 
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "50m"
+    max-file: "3"
+
 services:
   db:
     container_name: blast-arena-dev-db
@@ -99,6 +105,7 @@ services:
       - /app/shared/node_modules
     networks:
       - internal
+    logging: *logging
 
   nginx:
     container_name: blast-arena-dev-nginx
