@@ -30,7 +30,7 @@ install -m 600 .env.example .env
 
 # The backend runs as uid 1000 and writes to five bind-mounted directories. Create them
 # owned by that uid (Docker would create them as root). Never chown all of data/:
-# data/db and data/redis belong to the database containers (uid 999).
+# data/db and data/valkey belong to the database containers (uid 999).
 mkdir -p data/gamelogs data/simulations data/replays data/ai data/enemy-ai
 sudo chown -R 1000:1000 data/gamelogs data/simulations data/replays data/ai data/enemy-ai
 
@@ -42,7 +42,7 @@ docker compose up --build -d
 docker compose -p blast-arena-dev -f docker-compose.yml -f docker-compose.dev.yml up --build
 ```
 
-- **Dev and production side by side:** the dev stack has its own Compose project, container names, host ports (nginx `8285`, Vite `5183`, DB `3317`, Redis `6390`) and data directory (`./data-dev`).
+- **Dev and production side by side:** the dev stack has its own Compose project, container names, host ports (nginx `8285`, Vite `5183`, DB `3317`, Valkey `6390`) and data directory (`./data-dev`).
 - **Production networking:** Nginx binds to `127.0.0.1:8280` (loopback only) and expects a host-level reverse proxy that terminates TLS. For local use, open the proxied port or forward `127.0.0.1:8280`.
 - **Configuration:** every option is listed in `.env.example`.
 
@@ -369,7 +369,7 @@ The backend serves the documentation from `docs/` (bind-mounted in dev, baked in
        │           └──────────────────┘           │
        │                                          │
 ┌──────▼──────┐                          ┌────────▼────────┐
-│   MariaDB   │                          │      Redis      │
+│   MariaDB   │                          │     Valkey      │
 │  (users,    │                          │  (sessions,     │
 │   matches,  │                          │   rate limits)  │
 │   actions)  │                          │                 │
@@ -418,11 +418,11 @@ All 12 are complete: English `en`, German `de`, French `fr`, Spanish `es`, Itali
 | Frontend | Phaser 4 + TypeScript + Vite |
 | Backend | Node.js 26 + Express 5 + TypeScript |
 | Real-time | Socket.io |
-| Database | MariaDB 12.3 + Redis 8 |
+| Database | MariaDB 12.3 + Valkey 9 |
 | Auth | JWT + bcrypt + httpOnly cookies, HMAC-SHA256 email hashing, email verification enforcement (max 3 resends), email enumeration prevention, optional TOTP 2FA |
 | Security | CSP + HSTS + COOP + Trusted Types + upgrade-insecure-requests, parameterized queries, nginx + Express + socket rate limiting, Zod validation on REST + socket events, DOMPurify, email verification on REST + socket, atomic token operations, role-from-DB socket auth |
 | Validation | Zod |
-| Container | Docker Compose; every service without new privileges or Linux capabilities (the database and Redis keep the few their entrypoints need), with memory and pid limits |
+| Container | Docker Compose; every service without new privileges or Linux capabilities (the database and Valkey keep the few their entrypoints need), with memory and pid limits |
 
 ## Project Structure
 

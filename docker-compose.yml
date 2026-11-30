@@ -42,18 +42,18 @@ services:
         max-size: "50m"
         max-file: "3"
 
-  redis:
-    image: redis:8.12.0-alpine3.23
-    container_name: ${COMPOSE_PROJECT_NAME:-blast-arena}-redis
+  valkey:
+    image: valkey/valkey:9.2.1-alpine3.24
+    container_name: ${COMPOSE_PROJECT_NAME:-blast-arena}-valkey
     restart: unless-stopped
     security_opt: ["no-new-privileges:true"]
-    # Same idea as db: the entrypoint chowns /data as root and drops to redis (uid 999).
+    # Same idea as db: the entrypoint chowns /data as root and drops to valkey (uid 999)
+    # with setpriv.
     cap_drop: [ALL]
     cap_add:
       - CHOWN            # chown of /data
       - DAC_READ_SEARCH  # root walks a directory it does not own
-      - FOWNER           # the entrypoint's chmod of files redis owns
-      - SETGID           # drop to redis
+      - SETGID           # setpriv: drop to valkey
       - SETUID
     deploy:
       resources:
@@ -61,13 +61,13 @@ services:
           # maxmemory is 256mb; an AOF rewrite forks and copies the pages that change meanwhile.
           memory: 512M
           pids: 64
-    command: redis-server --appendonly yes --maxmemory 256mb --maxmemory-policy volatile-lru
+    command: valkey-server --appendonly yes --maxmemory 256mb --maxmemory-policy volatile-lru
     volumes:
-      - ./data/redis:/data
+      - ./data/valkey:/data
     networks:
       - internal
     healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
+      test: ["CMD", "valkey-cli", "ping"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -98,7 +98,7 @@ services:
       DB_NAME: ${DB_NAME:-blast_arena}
       DB_USER: ${DB_USER:-blast_user}
       DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD is required}
-      REDIS_HOST: redis
+      REDIS_HOST: valkey
       REDIS_PORT: 6379
       JWT_SECRET: ${JWT_SECRET:?JWT_SECRET is required}
       JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-15m}
@@ -121,7 +121,7 @@ services:
     depends_on:
       db:
         condition: service_healthy
-      redis:
+      valkey:
         condition: service_healthy
     volumes:
       - ./data/gamelogs:/app/gamelogs

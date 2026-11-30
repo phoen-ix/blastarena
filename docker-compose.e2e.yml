@@ -7,7 +7,7 @@
 # scripts/e2e.sh adds `--profile mail`: a Mailpit SMTP sink (UI/API on MAILPIT_PORT) that the
 # backend sends to, so the e2e specs can open verification, reset and email-change links.
 #
-# - No ./data bind mounts: MariaDB runs on a tmpfs, Redis without AOF, the backend writes logs,
+# - No ./data bind mounts: MariaDB runs on a tmpfs, Valkey without AOF, the backend writes logs,
 #   replays and AI uploads inside its container. `down -v` leaves nothing behind.
 # - container_name comes from the base file (${COMPOSE_PROJECT_NAME}-<svc>), so the project name
 #   must be exported as well as passed with -p. Never use blast-arena / blast-arena-dev here.
@@ -18,8 +18,8 @@ services:
     tmpfs:
       - /var/lib/mysql
 
-  redis:
-    command: redis-server --maxmemory 256mb --maxmemory-policy volatile-lru
+  valkey:
+    command: valkey-server --maxmemory 256mb --maxmemory-policy volatile-lru
     volumes: !reset []
 
   backend:

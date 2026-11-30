@@ -16,7 +16,7 @@
 #      resolves to `name: blast-arena`. `npm run dev` passes the flag.
 #   2. `container_name` on every service — the base file pins these explicitly, so a distinct
 #      project name alone would still collide.
-#   3. `./data-dev/…` mounts — otherwise dev writes to the production database and Redis AOF.
+#   3. `./data-dev/…` mounts — otherwise dev writes to the production database and Valkey AOF.
 #   4. Distinct host ports — so both stacks can run side by side rather than fighting.
 #
 # `!override` is required on `ports` and `volumes`: Compose merges sequences by APPENDING, so
@@ -38,12 +38,12 @@ services:
       MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-dev_root_pass}
       MYSQL_PASSWORD: ${DB_PASSWORD:-dev_pass}
 
-  redis:
-    container_name: blast-arena-dev-redis
+  valkey:
+    container_name: blast-arena-dev-valkey
     ports: !override
       - "127.0.0.1:${DEV_REDIS_EXTERNAL_PORT:-6390}:6379"
     volumes: !override
-      - ./data-dev/redis:/data
+      - ./data-dev/valkey:/data
 
   backend:
     container_name: blast-arena-dev-backend

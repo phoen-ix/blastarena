@@ -63,8 +63,8 @@ export function sql(statement: string): string {
 export function resetRateLimits(): void {
   execFileSync('docker', [
     'exec',
-    `${PROJECT}-redis`,
-    'redis-cli',
+    `${PROJECT}-valkey`,
+    'valkey-cli',
     'EVAL',
     "for _, k in ipairs(redis.call('KEYS', 'ratelimit:*')) do redis.call('DEL', k) end",
     '0',

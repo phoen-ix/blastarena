@@ -275,7 +275,7 @@ These are server tasks, outside the app.
 
 - **What to back up:** the database, plus the bind-mounted folders under `./data/` that hold
   replays, simulation logs, game logs and uploaded AIs ([Data Persistence](infrastructure.md#data-persistence)).
-  `data/redis` holds only short-lived state.
+  `data/valkey` holds only short-lived state.
 - **Database dump:**
   `docker compose exec -T db sh -c 'mariadb-dump -u "$MYSQL_USER" -p"$MYSQL_PASSWORD" "$MYSQL_DATABASE"' > blast_arena.sql`
 - **Updating:** pull the new version and run `docker compose up --build -d`. Database migrations

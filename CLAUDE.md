@@ -1,6 +1,6 @@
 # BlastArena
 
-Multiplayer online grid-based explosive arena game. Monorepo with npm workspaces `shared/`, `backend/` (Node 26, Express 5, Socket.io), `frontend/` (Phaser 4 + DOM UI, Vite); MariaDB 12.3 + Redis 8; Docker Compose (db, redis, backend, nginx).
+Multiplayer online grid-based explosive arena game. Monorepo with npm workspaces `shared/`, `backend/` (Node 26, Express 5, Socket.io), `frontend/` (Phaser 4 + DOM UI, Vite); MariaDB 12.3 + Valkey 9; Docker Compose (db, valkey, backend, nginx).
 
 ## Commands
 ```bash
@@ -24,8 +24,8 @@ bash scripts/e2e.sh [playwright args]           # e2e suite: stack + Mailpit -> 
 - Production is the canonical run mode on the server (project `blast-arena`, nginx `127.0.0.1:8280` behind a host TLS proxy). Never use the project names `blast-arena` or `blast-arena-dev` for anything but those stacks.
 - Dev needs `-p blast-arena-dev` (`npm run dev` passes it). `.env` sets `COMPOSE_PROJECT_NAME=blast-arena`, which outranks `name:` in `docker-compose.dev.yml`; without `-p` Compose adopts and replaces the production containers silently. Dev is isolated: nginx 8285, Vite 5183, DB 3317, Redis 6390, data in `./data-dev` (`tests/backend/utils/composeIsolation.test.ts`).
 - Docs/e2e stacks: project `blastarena_docs` / `blastarena_e2e` (the script refuses names not starting with `blastarena_`), ports from the fleet block 24200–24209 only, teardown `down -v --remove-orphans --rmi local`. `container_name` is `${COMPOSE_PROJECT_NAME}-<svc>`, so export the name as well as passing `-p`.
-- Every service has `no-new-privileges`, `cap_drop: [ALL]` and memory and pid limits (`deploy.resources.limits`). Only `db` (CHOWN, DAC_READ_SEARCH, SETGID, SETUID) and `redis` (those plus FOWNER) add capabilities back, for their entrypoints' chown and drop to uid 999. The dev stack's three root containers get theirs in `docker-compose.dev.yml`: backend and Vite `DAC_OVERRIDE` (the bind mounts belong to the host user), nginx-dev `CHOWN`, `SETGID`, `SETUID` (root master). A new service gets the same treatment; a new capability gets a comment saying what needs it.
-- The backend runs as uid 1000; its five bind mounts (`data/gamelogs simulations replays ai enemy-ai`) must be owned by 1000. Never chown all of `data/`: `data/db` and `data/redis` belong to uid 999.
+- Every service has `no-new-privileges`, `cap_drop: [ALL]` and memory and pid limits (`deploy.resources.limits`). Only `db` (CHOWN, DAC_READ_SEARCH, SETGID, SETUID) and `valkey` (the same four) add capabilities back, for their entrypoints' chown and drop to uid 999. The dev stack's three root containers get theirs in `docker-compose.dev.yml`: backend and Vite `DAC_OVERRIDE` (the bind mounts belong to the host user), nginx-dev `CHOWN`, `SETGID`, `SETUID` (root master). A new service gets the same treatment; a new capability gets a comment saying what needs it.
+- The backend runs as uid 1000; its five bind mounts (`data/gamelogs simulations replays ai enemy-ai`) must be owned by 1000. Never chown all of `data/`: `data/db` and `data/valkey` belong to uid 999.
 - All Node pins share major 26: the Docker stages, `.nvmrc`, `engines.node` and the esbuild target in `botai-compiler.ts` (`tests/backend/utils/nodeVersion.test.ts`). Keep the five Docker stages (`docker/backend/Dockerfile`, `Dockerfile.dev`, two in `docker/nginx/Dockerfile`) on the same exact `node:26.x.y-alpine` tag; isolated-vm needs a prebuilt binary for that ABI.
 
 **Files you must not edit in place**
