@@ -1,4 +1,4 @@
-import { GamepadManager, GamepadInput } from './GamepadManager';
+import { type GamepadManager, type GamepadInput } from './GamepadManager';
 import { t } from '../i18n';
 
 export interface LocalPlayerInput {

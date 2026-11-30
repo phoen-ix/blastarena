@@ -41,8 +41,8 @@ describe('auth error codes', () => {
     const codes = new Set<string>();
     for (const file of AUTH_SOURCES) {
       const src = fs.readFileSync(path.join(root, file), 'utf-8');
-      for (const m of src.matchAll(/new AppError\([^;]*?,\s*\d+,\s*'([A-Z_]+)'/gs)) codes.add(m[1]);
-      for (const m of src.matchAll(/code: '([A-Z_]+)'/g)) codes.add(m[1]);
+      for (const m of src.matchAll(/new AppError\([^;]*?,\s*\d+,\s*'([A-Z_]+)'/gs)) codes.add(m[1]!);
+      for (const m of src.matchAll(/code: '([A-Z_]+)'/g)) codes.add(m[1]!);
     }
     expect(codes.size).toBeGreaterThan(10);
     const en = JSON.parse(

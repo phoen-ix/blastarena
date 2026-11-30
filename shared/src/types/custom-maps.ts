@@ -1,4 +1,4 @@
-import { TileType, Position } from './game';
+import { type TileType, type Position } from './game';
 
 export interface CustomMap {
   id: number;

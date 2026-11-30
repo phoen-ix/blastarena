@@ -53,8 +53,6 @@ export function calculateXpGained(data: XpCalculationData, multiplier: number = 
   xp += data.powerupsCollected * XP_PER_POWERUP;
   xp += XP_MATCH_COMPLETION;
   if (data.isWinner) xp += XP_WIN_BONUS;
-  if (data.placement >= 1 && data.placement <= 3) {
-    xp += XP_PLACEMENT_BONUS[data.placement - 1];
-  }
+  xp += XP_PLACEMENT_BONUS[data.placement - 1] ?? 0;
   return Math.max(0, Math.round(xp * multiplier));
 }

@@ -158,7 +158,7 @@ describe('calculateXpGained', () => {
       placement: 1,
       isWinner: true,
     });
-    expect(xp).toBe(XP_WIN_BONUS + XP_MATCH_COMPLETION + XP_PLACEMENT_BONUS[0]); // 225
+    expect(xp).toBe(XP_WIN_BONUS + XP_MATCH_COMPLETION + XP_PLACEMENT_BONUS[0]!); // 225
   });
 
   test('placement bonuses for top 3', () => {
@@ -170,7 +170,7 @@ describe('calculateXpGained', () => {
         placement: 1,
         isWinner: false,
       }),
-    ).toBe(XP_MATCH_COMPLETION + XP_PLACEMENT_BONUS[0]); // 125
+    ).toBe(XP_MATCH_COMPLETION + XP_PLACEMENT_BONUS[0]!); // 125
     expect(
       calculateXpGained({
         kills: 0,
@@ -179,7 +179,7 @@ describe('calculateXpGained', () => {
         placement: 2,
         isWinner: false,
       }),
-    ).toBe(XP_MATCH_COMPLETION + XP_PLACEMENT_BONUS[1]); // 75
+    ).toBe(XP_MATCH_COMPLETION + XP_PLACEMENT_BONUS[1]!); // 75
     expect(
       calculateXpGained({
         kills: 0,
@@ -188,7 +188,7 @@ describe('calculateXpGained', () => {
         placement: 3,
         isWinner: false,
       }),
-    ).toBe(XP_MATCH_COMPLETION + XP_PLACEMENT_BONUS[2]); // 50
+    ).toBe(XP_MATCH_COMPLETION + XP_PLACEMENT_BONUS[2]!); // 50
   });
 
   test('no placement bonus for 4th+', () => {

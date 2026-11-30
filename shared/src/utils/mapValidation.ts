@@ -1,4 +1,4 @@
-import { TileType } from '../types/game';
+import { type TileType } from '../types/game';
 import { getSwitchColor, getGateColor } from './puzzle';
 
 const ALLOWED_CUSTOM_MAP_TILES: Set<string> = new Set([
@@ -59,9 +59,9 @@ export function validateCustomMap(
     errors.push(`Tiles array has ${tiles.length} rows but height is ${height}`);
     return errors;
   }
-  for (let y = 0; y < height; y++) {
-    if (tiles[y].length !== width) {
-      errors.push(`Row ${y} has ${tiles[y].length} columns but width is ${width}`);
+  for (const [y, row] of tiles.entries()) {
+    if (row.length !== width) {
+      errors.push(`Row ${y} has ${row.length} columns but width is ${width}`);
       return errors;
     }
   }
@@ -74,9 +74,8 @@ export function validateCustomMap(
   const switchColors = new Set<string>();
   const gateColors = new Set<string>();
 
-  for (let y = 0; y < height; y++) {
-    for (let x = 0; x < width; x++) {
-      const tile = tiles[y][x];
+  for (const [y, row] of tiles.entries()) {
+    for (const [x, tile] of row.entries()) {
 
       if (!ALLOWED_CUSTOM_MAP_TILES.has(tile)) {
         errors.push(`Invalid tile type '${tile}' at (${x}, ${y})`);

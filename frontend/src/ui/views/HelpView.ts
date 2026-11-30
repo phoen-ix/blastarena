@@ -1,4 +1,4 @@
-import { ILobbyView, ViewDeps } from './types';
+import { type ILobbyView, type ViewDeps } from './types';
 import { HelpUI } from '../HelpUI';
 
 export class HelpView implements ILobbyView {

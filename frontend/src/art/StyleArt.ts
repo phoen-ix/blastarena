@@ -1,4 +1,4 @@
-import Phaser from 'phaser';
+import type Phaser from 'phaser';
 import type { Direction, EnemySpriteConfig, PowerUpType, TileType } from '@blast-arena/shared';
 import { bakeAtlas, makeAnim } from './atlas';
 import type { FrameSpec } from './atlas';

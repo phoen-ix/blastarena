@@ -1,6 +1,6 @@
-import { ILobbyView, ViewDeps } from './types';
+import { type ILobbyView, type ViewDeps } from './types';
 import { CampaignUI } from '../CampaignUI';
-import { PartyBar } from '../PartyBar';
+import { type PartyBar } from '../PartyBar';
 
 export class CampaignView implements ILobbyView {
   readonly viewId = 'campaign';

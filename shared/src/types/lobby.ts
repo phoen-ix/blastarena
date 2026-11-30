@@ -1,6 +1,6 @@
-import { GameMode } from '../constants/modes';
-import { PowerUpType } from '../types/game';
-import { PublicUser } from './auth';
+import { type GameMode } from '../constants/modes';
+import { type PowerUpType } from '../types/game';
+import { type PublicUser } from './auth';
 
 export interface MatchConfig {
   gameMode: GameMode;

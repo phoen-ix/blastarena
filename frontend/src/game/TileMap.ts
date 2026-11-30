@@ -1,7 +1,7 @@
-import Phaser from 'phaser';
-import { TileType, Position, TileDiff } from '@blast-arena/shared';
+import type Phaser from 'phaser';
+import { type TileType, type Position, type TileDiff } from '@blast-arena/shared';
 import { TILE_SIZE } from '@blast-arena/shared';
-import { getSettings, VisualSettings } from './Settings';
+import { getSettings, type VisualSettings } from './Settings';
 import { wrapGhostTileSpans } from '../utils/wrapGhosts';
 import { getTileTexture, isConveyorTile, conveyorAnimKey } from '../utils/tileTextures';
 import { DEPTH } from '../art/depth';

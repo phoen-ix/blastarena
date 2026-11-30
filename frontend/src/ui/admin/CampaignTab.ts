@@ -1,27 +1,27 @@
 import { ApiClient } from '../../network/ApiClient';
 import { t } from '../../i18n';
-import { NotificationUI } from '../NotificationUI';
+import { type NotificationUI } from '../NotificationUI';
 import {
-  CampaignWorld,
-  CampaignLevelSummary,
-  EnemyTypeEntry,
-  EnemyTypeConfig,
-  EnemySpriteConfig,
-  EnemyBodyShape,
-  EnemyEyeStyle,
-  EnemyAccessory,
-  EnemyMovementPattern,
-  CampaignWinCondition,
-  PowerUpType,
-  ImportConflict,
+  type CampaignWorld,
+  type CampaignLevelSummary,
+  type EnemyTypeEntry,
+  type EnemyTypeConfig,
+  type EnemySpriteConfig,
+  type EnemyBodyShape,
+  type EnemyEyeStyle,
+  type EnemyAccessory,
+  type EnemyMovementPattern,
+  type CampaignWinCondition,
+  type PowerUpType,
+  type ImportConflict,
   ENEMY_BODY_SHAPES,
   ENEMY_EYE_STYLES,
   ENEMY_ACCESSORIES,
   MOVEMENT_PATTERNS,
   DEFAULT_ENEMY_BOMB_CONFIG,
-  EnemyAIEntry,
-  CampaignReplayListItem,
-  ReplayData,
+  type EnemyAIEntry,
+  type CampaignReplayListItem,
+  type ReplayData,
   getErrorMessage,
 } from '@blast-arena/shared';
 import { escapeHtml, escapeAttr, setHtml } from '../../utils/html';

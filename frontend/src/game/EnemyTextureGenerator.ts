@@ -1,10 +1,10 @@
 import Phaser from 'phaser';
 import {
-  EnemyTypeEntry,
-  EnemySpriteConfig,
-  EnemyBodyShape,
-  EnemyEyeStyle,
-  EnemyAccessory,
+  type EnemyTypeEntry,
+  type EnemySpriteConfig,
+  type EnemyBodyShape,
+  type EnemyEyeStyle,
+  type EnemyAccessory,
 } from '@blast-arena/shared';
 import { bakeGraphics, hiResGraphics } from '../art/hidpi';
 

@@ -1,10 +1,10 @@
 import Phaser from 'phaser';
-import { AuthManager } from '../network/AuthManager';
-import { SocketClient } from '../network/SocketClient';
-import { NotificationUI } from '../ui/NotificationUI';
+import { type AuthManager } from '../network/AuthManager';
+import { type SocketClient } from '../network/SocketClient';
+import { type NotificationUI } from '../ui/NotificationUI';
 import { LobbyUI } from '../ui/LobbyUI';
 import { RoomUI } from '../ui/RoomUI';
-import { GameState, Room, CoopStartData } from '@blast-arena/shared';
+import { type GameState, type Room, type CoopStartData } from '@blast-arena/shared';
 import { UIGamepadNavigator } from '../game/UIGamepadNavigator';
 import { t } from '../i18n';
 import { setHtml } from '../utils/html';

@@ -1,9 +1,12 @@
 {
   // Type-checks the backend tests (vitest only strips types). Unused locals and parameters are
-  // allowed here so a leftover import cannot fail the check (audit DEAD-CODE-1).
+  // allowed here so a leftover import cannot fail the check (audit DEAD-CODE-1). Vitest resolves
+  // like a bundler, not like Node.
   "extends": "../tsconfig.json",
   "compilerOptions": {
     "noEmit": true,
+    "module": "preserve",
+    "moduleResolution": "bundler",
     "rootDir": "../..",
     "noUnusedLocals": false,
     "noUnusedParameters": false,

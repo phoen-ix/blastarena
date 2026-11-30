@@ -166,7 +166,7 @@ for (const lng of LANGUAGES) {
       'achievements',
       'challenges',
     ];
-    await expect(bar.getByRole('button')).toHaveText(order.map((id) => tabs[id]));
+    await expect(bar.getByRole('button')).toHaveText(order.map((id) => tabs[id]!));
     await expect(page.locator('.main-body')).not.toContainText(RAW_KEY);
     await expect(page.locator('.sidebar')).not.toContainText(RAW_KEY);
   });

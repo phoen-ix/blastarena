@@ -1,6 +1,6 @@
-import { SocketClient } from '../network/SocketClient';
+import { type SocketClient } from '../network/SocketClient';
 import {
-  SpectatorEnergyState,
+  type SpectatorEnergyState,
   SPECTATOR_WALL_COST,
   SPECTATOR_METEOR_COST,
   SPECTATOR_POWERUP_COST,

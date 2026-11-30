@@ -1,6 +1,6 @@
-import { SocketClient } from '../../network/SocketClient';
-import { AuthManager } from '../../network/AuthManager';
-import { NotificationUI } from '../NotificationUI';
+import { type SocketClient } from '../../network/SocketClient';
+import { type AuthManager } from '../../network/AuthManager';
+import { type NotificationUI } from '../NotificationUI';
 
 export interface ILobbyView {
   readonly viewId: string;

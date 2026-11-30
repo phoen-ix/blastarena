@@ -1,5 +1,5 @@
-import Phaser from 'phaser';
-import { EMOTES, EmoteId, EMOTE_DISPLAY_MS, TILE_SIZE } from '@blast-arena/shared';
+import type Phaser from 'phaser';
+import { EMOTES, type EmoteId, EMOTE_DISPLAY_MS, TILE_SIZE } from '@blast-arena/shared';
 import { DEPTH } from '../art/depth';
 
 const FADE_DURATION = 400;

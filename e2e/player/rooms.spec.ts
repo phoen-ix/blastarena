@@ -231,7 +231,7 @@ test('spectating after death: banner, spectator chat and actions', async ({
   const idle = [await createUser('spi'), await createUser('spj')];
   const others = [await newPage(browser, guard), await newPage(browser, guard)];
   await openLobby(page, u);
-  for (const [i, p] of others.entries()) await openLobby(p, idle[i]);
+  for (const [i, p] of others.entries()) await openLobby(p, idle[i]!);
   const name = uniq('Spectate ');
   await openView(page, 'rooms');
   await page.locator('#create-room-btn').click();

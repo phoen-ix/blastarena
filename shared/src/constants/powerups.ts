@@ -1,4 +1,4 @@
-import { PowerUpType } from '../types/game';
+import { type PowerUpType } from '../types/game';
 
 export interface PowerUpDefinition {
   type: PowerUpType;

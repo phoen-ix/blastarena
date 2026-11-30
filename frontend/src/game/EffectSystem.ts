@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
-import { SocketClient } from '../network/SocketClient';
-import { TILE_SIZE, Position, wrapDistance } from '@blast-arena/shared';
+import { type SocketClient } from '../network/SocketClient';
+import { TILE_SIZE, type Position, wrapDistance } from '@blast-arena/shared';
 import { getSettings } from './Settings';
 import { audioManager } from './AudioManager';
 import { POWERUP_COLORS } from '../utils/powerUpColors';

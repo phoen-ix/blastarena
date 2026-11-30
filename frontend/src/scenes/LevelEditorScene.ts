@@ -1,21 +1,21 @@
 import Phaser from 'phaser';
 import {
-  TileType,
+  type TileType,
   TILE_SIZE,
-  CampaignLevel,
-  EnemyTypeEntry,
-  PuzzleColor,
-  SwitchVariant,
+  type CampaignLevel,
+  type EnemyTypeEntry,
+  type PuzzleColor,
+  type SwitchVariant,
   PUZZLE_COLORS,
   PUZZLE_COLOR_VALUES,
   isSwitchTile,
   isGateTile,
   getSwitchColor,
   getGateColor,
-  CampaignWorldTheme,
+  type CampaignWorldTheme,
   HAZARD_TILES_BY_THEME,
   HAZARD_TILE_NAMES,
-  CustomMap,
+  type CustomMap,
   validateCustomMap,
   getErrorMessage,
 } from '@blast-arena/shared';
@@ -721,7 +721,7 @@ export class LevelEditorScene extends Phaser.Scene {
     }
   }
 
-  update(_time: number, delta: number): void {
+  override update(_time: number, delta: number): void {
     if (!this.panKeys) return;
 
     // Don't pan while typing in input fields

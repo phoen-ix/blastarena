@@ -37,7 +37,7 @@ function localesDir(workspace: string): string | null {
 
 /** Placeholders like {{username}} must survive translation, or interpolation breaks silently. */
 function placeholders(value: string): string[] {
-  return [...value.matchAll(/\{\{(\w+)\}\}/g)].map((m) => m[1]).sort();
+  return [...value.matchAll(/\{\{(\w+)\}\}/g)].map((m) => m[1]!).sort();
 }
 
 const PLURAL_SUFFIX = /^(.+)_(zero|one|two|few|many|other)$/;
@@ -56,8 +56,8 @@ function pluralCategories(lang: string): Set<string> {
  */
 function pluralBase(key: string, lang: string, en: Flat): string | null {
   const m = PLURAL_SUFFIX.exec(key);
-  if (!m || !pluralCategories(lang).has(m[2])) return null;
-  const base = m[1];
+  if (!m || !pluralCategories(lang).has(m[2]!)) return null;
+  const base = m[1]!;
   for (const candidate of [base, `${base}_other`, `${base}_one`]) {
     if (candidate in en) return candidate;
   }
@@ -67,7 +67,7 @@ function pluralBase(key: string, lang: string, en: Flat): string | null {
 /** An en plural form the language has no category for (none of our languages lacks one/other). */
 function unusedPluralForm(key: string, lang: string): boolean {
   const m = PLURAL_SUFFIX.exec(key);
-  return !!m && !pluralCategories(lang).has(m[2]);
+  return !!m && !pluralCategories(lang).has(m[2]!);
 }
 
 describe('locale parity', () => {
@@ -110,7 +110,7 @@ describe('locale parity', () => {
             for (const [key, value] of Object.entries(en)) {
               if (!(key in other)) continue;
               const expected = placeholders(value);
-              const actual = placeholders(other[key]);
+              const actual = placeholders(other[key]!);
               if (expected.join(',') !== actual.join(',')) mismatched.push(key);
             }
             // Language-only plural forms interpolate what their en base key does.
@@ -118,7 +118,7 @@ describe('locale parity', () => {
               if (key in en) continue;
               const base = pluralBase(key, lang, en);
               if (base === null) continue;
-              if (placeholders(en[base]).join(',') !== placeholders(value).join(',')) {
+              if (placeholders(en[base]!).join(',') !== placeholders(value).join(',')) {
                 mismatched.push(key);
               }
             }

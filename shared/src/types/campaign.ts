@@ -1,4 +1,4 @@
-import { Position, Direction, TileType, PowerUpType, GameState } from './game';
+import { type Position, type Direction, type TileType, type PowerUpType, type GameState } from './game';
 
 // --- Enemy Configuration ---
 

@@ -1,5 +1,5 @@
-import { TileType } from '../types/game';
-import { PuzzleColor } from '../types/campaign';
+import { type TileType } from '../types/game';
+import { type PuzzleColor } from '../types/campaign';
 
 // --- Constants ---
 

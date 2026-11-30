@@ -1,29 +1,29 @@
 import {
-  GameState,
-  PlayerInput,
-  Position,
-  OpenWorldScoreEntry,
-  KillCause,
-  GameOverData,
+  type GameState,
+  type PlayerInput,
+  type Position,
+  type OpenWorldScoreEntry,
+  type KillCause,
+  type GameOverData,
 } from './game';
-import { Room, RoomPlayer, CreateRoomRequest, RoomListItem } from './lobby';
-import { UserRole } from './auth';
-import { SimulationConfig, SimulationBatchStatus, SimulationGameResult } from './simulation';
-import { CampaignGameState, CampaignLevelSummary, CoopStartData } from './campaign';
+import { type Room, type RoomPlayer, type CreateRoomRequest, type RoomListItem } from './lobby';
+import { type UserRole } from './auth';
+import { type SimulationConfig, type SimulationBatchStatus, type SimulationGameResult } from './simulation';
+import { type CampaignGameState, type CampaignLevelSummary, type CoopStartData } from './campaign';
 import {
-  Friend,
-  FriendRequest,
-  Party,
-  PartyInvite,
-  PartyChatMessage,
-  LobbyChatMessage,
-  DirectMessage,
-  ActivityStatus,
+  type Friend,
+  type FriendRequest,
+  type Party,
+  type PartyInvite,
+  type PartyChatMessage,
+  type LobbyChatMessage,
+  type DirectMessage,
+  type ActivityStatus,
 } from './friends';
-import { EmoteId } from '../constants/emotes';
-import { EloResult } from './leaderboard';
-import { AchievementUnlockEvent } from './achievements';
-import { XpUpdateResult } from '../constants/xp';
+import { type EmoteId } from '../constants/emotes';
+import { type EloResult } from './leaderboard';
+import { type AchievementUnlockEvent } from './achievements';
+import { type XpUpdateResult } from '../constants/xp';
 
 // Client -> Server events
 export interface ClientToServerEvents {

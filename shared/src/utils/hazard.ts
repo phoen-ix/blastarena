@@ -1,4 +1,4 @@
-import { TileType } from '../types/game';
+import { type TileType } from '../types/game';
 
 export const SLOWING_TILES: TileType[] = ['vine', 'quicksand', 'mud'];
 

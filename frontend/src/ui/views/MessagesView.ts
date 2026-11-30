@@ -1,6 +1,6 @@
-import { ILobbyView, ViewDeps } from './types';
+import { type ILobbyView, type ViewDeps } from './types';
 import { ApiClient } from '../../network/ApiClient';
-import { DirectMessage, DMConversation, ChatMode, DM_MAX_LENGTH } from '@blast-arena/shared';
+import { type DirectMessage, type DMConversation, type ChatMode, DM_MAX_LENGTH } from '@blast-arena/shared';
 import { escapeHtml, escapeAttr, setHtml } from '../../utils/html';
 import { t } from '../../i18n';
 

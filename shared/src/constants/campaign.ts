@@ -1,9 +1,9 @@
 import {
-  EnemyBodyShape,
-  EnemyEyeStyle,
-  EnemyAccessory,
-  EnemyMovementPattern,
-  EnemyBombConfig,
+  type EnemyBodyShape,
+  type EnemyEyeStyle,
+  type EnemyAccessory,
+  type EnemyMovementPattern,
+  type EnemyBombConfig,
 } from '../types/campaign';
 
 /**

@@ -1,4 +1,4 @@
-import { MapEvent, TILE_SIZE } from '@blast-arena/shared';
+import { type MapEvent, TILE_SIZE } from '@blast-arena/shared';
 import { getSettings } from './Settings';
 import { DEPTH } from '../art/depth';
 import { base } from '../art/scale';

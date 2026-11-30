@@ -1,8 +1,8 @@
 import { ApiClient } from '../../network/ApiClient';
-import { NotificationUI } from '../NotificationUI';
+import { type NotificationUI } from '../NotificationUI';
 import {
-  MapChallengeSummary,
-  CustomMapSummary,
+  type MapChallengeSummary,
+  type CustomMapSummary,
   getErrorMessage,
   gameModeName,
 } from '@blast-arena/shared';

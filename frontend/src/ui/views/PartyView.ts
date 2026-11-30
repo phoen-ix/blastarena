@@ -1,8 +1,8 @@
-import { ILobbyView, ViewDeps } from './types';
+import { type ILobbyView, type ViewDeps } from './types';
 import { ApiClient } from '../../network/ApiClient';
-import { Party, PartyChatMessage, ChatMode, Friend, chatModeAllows } from '@blast-arena/shared';
+import { type Party, type PartyChatMessage, type ChatMode, type Friend, chatModeAllows } from '@blast-arena/shared';
 import type { ServerToClientEvents } from '@blast-arena/shared';
-import { PartyBar } from '../PartyBar';
+import { type PartyBar } from '../PartyBar';
 import { escapeHtml, escapeAttr, setHtml } from '../../utils/html';
 import { createModal } from '../../utils/modal';
 import { t } from '../../i18n';

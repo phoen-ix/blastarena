@@ -1,4 +1,4 @@
-import { EMOTES, EmoteId } from '@blast-arena/shared';
+import { EMOTES, type EmoteId } from '@blast-arena/shared';
 import { setHtml } from '../utils/html';
 
 const WHEEL_RADIUS = 100;

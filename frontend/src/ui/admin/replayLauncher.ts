@@ -1,4 +1,4 @@
-import { GameState, ReplayData } from '@blast-arena/shared';
+import { type GameState, type ReplayData } from '@blast-arena/shared';
 import { game } from '../../main';
 import type { AdminReturn } from './adminReturn';
 

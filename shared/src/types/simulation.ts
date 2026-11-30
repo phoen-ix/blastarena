@@ -1,5 +1,5 @@
-import { GameMode } from '../constants/modes';
-import { PowerUpType } from './game';
+import { type GameMode } from '../constants/modes';
+import { type PowerUpType } from './game';
 
 export type LogVerbosity = 'normal' | 'detailed' | 'full';
 export type SimulationSpeed = 'fast' | 'realtime';

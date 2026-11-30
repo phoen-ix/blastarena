@@ -1,4 +1,4 @@
-import Phaser from 'phaser';
+import type Phaser from 'phaser';
 import { getSettings } from './Settings';
 import { audioManager } from './AudioManager';
 import { t } from '../i18n';

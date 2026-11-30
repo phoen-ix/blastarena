@@ -1,4 +1,4 @@
-import { ReplayPlayer } from './ReplayPlayer';
+import { type ReplayPlayer } from './ReplayPlayer';
 import { t } from '../i18n';
 
 export interface ReplayMatchInfo {

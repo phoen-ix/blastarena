@@ -1,9 +1,9 @@
 import { ApiClient } from './ApiClient';
 import {
-  AuthResponse,
-  RegisterResponse,
-  PublicUser,
-  TotpChallengeResponse,
+  type AuthResponse,
+  type RegisterResponse,
+  type PublicUser,
+  type TotpChallengeResponse,
   isTotpChallengeResponse,
 } from '@blast-arena/shared';
 import { i18n } from '../i18n';

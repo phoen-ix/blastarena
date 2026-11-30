@@ -224,7 +224,7 @@ test('two-factor on, off and on again: a new secret, no leftovers', async ({ pag
     const secret = (await setup.locator('code').textContent())!.trim();
     expect(secrets).not.toContain(secret);
     secrets.push(secret);
-    const backup = (await setup.locator('pre').textContent())!.trim().split('\n')[0];
+    const backup = (await setup.locator('pre').textContent())!.trim().split('\n')[0]!;
     await setup.getByPlaceholder('000000').fill(totp(secret));
     await setup.getByRole('button', { name: 'Confirm & Enable' }).click();
     await expect(page.getByText('Two-factor authentication is enabled.')).toBeVisible();

@@ -1,17 +1,18 @@
 {
+  "extends": "../tsconfig.base.json",
   "compilerOptions": {
-    "target": "ES2024",
-    "module": "commonjs",
-    "lib": ["ES2024"],
-    "moduleResolution": "bundler",
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "noEmit": false,
+    // CommonJS output: verbatimModuleSyntax rejects every ESM import/export in a CommonJS module
+    // (TS1287/TS1295). Going ESM means a .js extension on every relative import of the package.
+    "verbatimModuleSyntax": false,
+    // Off here only: about 500 unchecked index reads (grids, query rows, lookup tables) would each
+    // need a guard.
+    "noUncheckedIndexedAccess": false,
     "types": ["node"],
-    "strict": true,
-    "esModuleInterop": true,
-    "skipLibCheck": true,
     "noUnusedLocals": true,
     "noUnusedParameters": true,
-    "forceConsistentCasingInFileNames": true,
-    "resolveJsonModule": true,
     "declaration": true,
     "sourceMap": true,
     "outDir": "dist",

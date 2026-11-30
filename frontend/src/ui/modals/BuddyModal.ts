@@ -1,5 +1,5 @@
 import {
-  LocalCoopConfig,
+  type LocalCoopConfig,
   loadLocalCoopConfig,
   saveLocalCoopConfig,
 } from '../../game/LocalCoopInput';

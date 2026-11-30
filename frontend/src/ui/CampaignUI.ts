@@ -1,20 +1,20 @@
 import { ApiClient } from '../network/ApiClient';
-import { SocketClient } from '../network/SocketClient';
-import { AuthManager } from '../network/AuthManager';
-import { NotificationUI } from './NotificationUI';
+import { type SocketClient } from '../network/SocketClient';
+import { type AuthManager } from '../network/AuthManager';
+import { type NotificationUI } from './NotificationUI';
 import { UIGamepadNavigator } from '../game/UIGamepadNavigator';
-import { PartyBar } from './PartyBar';
+import { type PartyBar } from './PartyBar';
 import { setHtml } from '../utils/html';
 import {
   getErrorMessage,
-  CampaignGameState,
-  CampaignLevelSummary,
+  type CampaignGameState,
+  type CampaignLevelSummary,
   CAMPAIGN_THEME_PALETTES,
 } from '@blast-arena/shared';
 import type { CampaignWorldTheme, EnemyTypeEntry } from '@blast-arena/shared';
 import { showLocalCoopModal } from './modals/LocalCoopModal';
-import { showBuddyModal, BuddyLaunchConfig } from './modals/BuddyModal';
-import { LocalCoopP2Identity } from '../game/LocalCoopInput';
+import { showBuddyModal, type BuddyLaunchConfig } from './modals/BuddyModal';
+import { type LocalCoopP2Identity } from '../game/LocalCoopInput';
 import { renderMapPreview } from '../utils/mapPreview';
 import { getCampaignLevelTiles } from '../utils/mapPreviewCache';
 import { t } from '../i18n';

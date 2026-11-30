@@ -1,8 +1,8 @@
 import { ApiClient } from '../../network/ApiClient';
-import { NotificationUI } from '../NotificationUI';
+import { type NotificationUI } from '../NotificationUI';
 import { escapeHtml, setHtml } from '../../utils/html';
 import { createModal } from '../../utils/modal';
-import { ReplayData, RoomListItem, gameModeName } from '@blast-arena/shared';
+import { type ReplayData, type RoomListItem, gameModeName } from '@blast-arena/shared';
 import { startReplay } from './replayLauncher';
 import { t } from '../../i18n';
 

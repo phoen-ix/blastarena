@@ -1,4 +1,4 @@
-import { ILobbyView, ViewDeps } from './types';
+import { type ILobbyView, type ViewDeps } from './types';
 import { SettingsUI } from '../SettingsUI';
 
 export class SettingsView implements ILobbyView {

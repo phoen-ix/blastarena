@@ -1,5 +1,5 @@
 import { API_URL } from '../config';
-import { AuthManager } from './AuthManager';
+import { type AuthManager } from './AuthManager';
 import { i18n } from '../i18n';
 
 /**

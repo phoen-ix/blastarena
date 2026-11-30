@@ -1,9 +1,9 @@
-import { AuthManager } from '../network/AuthManager';
+import { type AuthManager } from '../network/AuthManager';
 import { ApiClient } from '../network/ApiClient';
 import {
   POWERUP_DEFINITIONS,
   GAME_MODES,
-  UserRole,
+  type UserRole,
   CAMPAIGN_THEME_PALETTES,
   CAMPAIGN_THEME_NAMES,
 } from '@blast-arena/shared';

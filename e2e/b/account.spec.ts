@@ -297,12 +297,12 @@ test.describe('two-factor authentication', () => {
     // Backup codes work once.
     await page.context().clearCookies();
     await codeStep(page, user);
-    await authForm(page).getByLabel('Verification Code').fill(backup[0]);
+    await authForm(page).getByLabel('Verification Code').fill(backup[0]!);
     await authForm(page).getByRole('button', { name: 'Verify' }).click();
     await expect(page.locator('.hud-ow-board')).toBeVisible();
     await page.context().clearCookies();
     await codeStep(page, user);
-    await authForm(page).getByLabel('Verification Code').fill(backup[0]);
+    await authForm(page).getByLabel('Verification Code').fill(backup[0]!);
     await authForm(page).getByRole('button', { name: 'Verify' }).click();
     await expect(authForm(page).locator('#totp-error')).not.toBeEmpty();
     await authForm(page).getByRole('button', { name: 'Back to Login' }).click();
@@ -311,14 +311,14 @@ test.describe('two-factor authentication', () => {
     // Disable with password + a backup code.
     await page.context().clearCookies();
     await codeStep(page, user);
-    await authForm(page).getByLabel('Verification Code').fill(backup[1]);
+    await authForm(page).getByLabel('Verification Code').fill(backup[1]!);
     await authForm(page).getByRole('button', { name: 'Verify' }).click();
     await leaveWorld(page);
     await openAccount(page);
     await page.getByRole('button', { name: 'Disable 2FA' }).click();
     const dialog = page.getByRole('dialog', { name: 'Disable Two-Factor Authentication' });
     await dialog.getByLabel('Password').fill('wrong-password');
-    await dialog.getByLabel('Authenticator code or backup code').fill(backup[2]);
+    await dialog.getByLabel('Authenticator code or backup code').fill(backup[2]!);
     resetRateLimits();
     await dialog.getByRole('button', { name: 'Disable 2FA' }).click();
     await expect(dialog.locator('#disable-2fa-status')).not.toBeEmpty();

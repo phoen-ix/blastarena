@@ -1,7 +1,7 @@
 import { ApiClient } from '../../network/ApiClient';
-import { SocketClient } from '../../network/SocketClient';
-import { NotificationUI } from '../NotificationUI';
-import { AdminRoomListItem, GameState, UserRole, gameModeName } from '@blast-arena/shared';
+import { type SocketClient } from '../../network/SocketClient';
+import { type NotificationUI } from '../NotificationUI';
+import { type AdminRoomListItem, type GameState, type UserRole, gameModeName } from '@blast-arena/shared';
 import { escapeHtml, escapeAttr, setHtml } from '../../utils/html';
 import { createModal } from '../../utils/modal';
 import { t } from '../../i18n';

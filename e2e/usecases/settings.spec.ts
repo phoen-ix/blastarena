@@ -191,7 +191,7 @@ test(
         await p.getByRole('button', { name: 'Ready', exact: true }).click();
         others.push(p);
       }
-      const modPage = others[0];
+      const modPage = others[0]!;
       await page.getByRole('button', { name: 'Start Game' }).click();
       for (const p of [page, modPage]) await countdownOver(p);
 

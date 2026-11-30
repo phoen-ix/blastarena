@@ -1,12 +1,12 @@
-import { SocketClient } from '../network/SocketClient';
-import { AuthManager } from '../network/AuthManager';
-import { NotificationUI } from './NotificationUI';
+import { type SocketClient } from '../network/SocketClient';
+import { type AuthManager } from '../network/AuthManager';
+import { type NotificationUI } from './NotificationUI';
 import { PartyBar } from './PartyBar';
 import { LobbyChatPanel } from './LobbyChatPanel';
-import { FriendRequest, RoomListItem, Room } from '@blast-arena/shared';
+import { type FriendRequest, type RoomListItem, type Room } from '@blast-arena/shared';
 import { escapeHtml, setHtml } from '../utils/html';
 import { UIGamepadNavigator } from '../game/UIGamepadNavigator';
-import { ILobbyView, ViewDeps } from './views/types';
+import { type ILobbyView, type ViewDeps } from './views/types';
 import { RoomsView } from './views/RoomsView';
 import { ApiClient } from '../network/ApiClient';
 import { t, i18n } from '../i18n';

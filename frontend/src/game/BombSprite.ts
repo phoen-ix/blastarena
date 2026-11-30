@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { BombState, PlayerCosmeticData, TILE_SIZE } from '@blast-arena/shared';
+import { type BombState, type PlayerCosmeticData, TILE_SIZE } from '@blast-arena/shared';
 import { getSettings } from './Settings';
 import { BootScene } from '../scenes/BootScene';
 import { wrapGhostOffsets } from '../utils/wrapGhosts';

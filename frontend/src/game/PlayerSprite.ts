@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { PlayerState, TILE_SIZE, TICK_MS } from '@blast-arena/shared';
+import { type PlayerState, TILE_SIZE, TICK_MS } from '@blast-arena/shared';
 import { getSettings } from './Settings';
 import { BootScene } from '../scenes/BootScene';
 import {

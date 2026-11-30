@@ -1,11 +1,13 @@
 {
+  // Built by tsc for Node: the backend requires shared/dist (CommonJS, like the backend).
+  "extends": "../tsconfig.base.json",
   "compilerOptions": {
-    "target": "ES2024",
-    "module": "commonjs",
-    "moduleResolution": "bundler",
-    "strict": true,
-    "esModuleInterop": true,
-    "skipLibCheck": true,
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "noEmit": false,
+    // CommonJS output: verbatimModuleSyntax rejects every ESM import/export in a CommonJS module
+    // (TS1287/TS1295). Going ESM means a .js extension on every relative import of the package.
+    "verbatimModuleSyntax": false,
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "declaration": true,

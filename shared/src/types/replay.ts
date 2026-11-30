@@ -1,19 +1,19 @@
 import {
-  GameState,
-  GameMap,
-  GameOverData,
-  PlayerState,
-  BombState,
-  ExplosionState,
-  PowerUpState,
-  ZoneState,
-  HillZone,
-  MapEvent,
-  TileType,
-  Position,
-  KillCause,
+  type GameState,
+  type GameMap,
+  type GameOverData,
+  type PlayerState,
+  type BombState,
+  type ExplosionState,
+  type PowerUpState,
+  type ZoneState,
+  type HillZone,
+  type MapEvent,
+  type TileType,
+  type Position,
+  type KillCause,
 } from './game';
-import { CampaignEnemyState, EnemyTypeEntry, CampaignWinCondition } from './campaign';
+import { type CampaignEnemyState, type EnemyTypeEntry, type CampaignWinCondition } from './campaign';
 
 export type ReplayLogEventType =
   | 'kill'

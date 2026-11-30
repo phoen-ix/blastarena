@@ -2,16 +2,16 @@ import { ApiClient } from '../../network/ApiClient';
 import { escapeAttr, escapeHtml, setHtml } from '../../utils/html';
 import { createModal } from '../../utils/modal';
 import { t } from '../../i18n';
-import { NotificationUI } from '../NotificationUI';
+import { type NotificationUI } from '../NotificationUI';
 import {
-  AdminStats,
-  GameDefaults,
-  SimulationDefaults,
-  EmailSettings,
-  PowerUpType,
+  type AdminStats,
+  type GameDefaults,
+  type SimulationDefaults,
+  type EmailSettings,
+  type PowerUpType,
   POWERUP_DEFINITIONS,
-  BotAIEntry,
-  ChatMode,
+  type BotAIEntry,
+  type ChatMode,
   THEME_IDS,
   THEME_NAMES,
   ROOM_MAP_SIZES,

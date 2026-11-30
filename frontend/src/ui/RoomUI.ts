@@ -1,7 +1,7 @@
-import { SocketClient } from '../network/SocketClient';
-import { AuthManager } from '../network/AuthManager';
-import { NotificationUI } from './NotificationUI';
-import { Room, RoomPlayer, POWERUP_DEFINITIONS, Friend, BOT_NAMES } from '@blast-arena/shared';
+import { type SocketClient } from '../network/SocketClient';
+import { type AuthManager } from '../network/AuthManager';
+import { type NotificationUI } from './NotificationUI';
+import { type Room, type RoomPlayer, POWERUP_DEFINITIONS, type Friend, BOT_NAMES } from '@blast-arena/shared';
 import { escapeHtml, escapeAttr, setHtml } from '../utils/html';
 import { createModal } from '../utils/modal';
 import { UIGamepadNavigator } from '../game/UIGamepadNavigator';

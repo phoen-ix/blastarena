@@ -1,18 +1,18 @@
 import Phaser from 'phaser';
-import { SocketClient } from '../network/SocketClient';
-import { AuthManager } from '../network/AuthManager';
+import { type SocketClient } from '../network/SocketClient';
+import { type AuthManager } from '../network/AuthManager';
 import {
-  GameState,
-  CampaignGameState,
-  Direction,
-  ReplayData,
-  ReplayTickEvents,
-  PlayerCosmeticData,
-  CampaignWorldTheme,
-  OpenWorldScoreEntry,
-  EnemyTypeEntry,
-  Position,
-  TileType,
+  type GameState,
+  type CampaignGameState,
+  type Direction,
+  type ReplayData,
+  type ReplayTickEvents,
+  type PlayerCosmeticData,
+  type CampaignWorldTheme,
+  type OpenWorldScoreEntry,
+  type EnemyTypeEntry,
+  type Position,
+  type TileType,
   TILE_SIZE,
   TICK_MS,
   wrapX,
@@ -54,13 +54,13 @@ import type { HUDScene } from './HUDScene';
 import { MapEventRenderer } from '../game/MapEventRenderer';
 import {
   LocalCoopInput,
-  LocalCoopConfig,
-  LocalCoopP2Identity,
-  CameraMode,
+  type LocalCoopConfig,
+  type LocalCoopP2Identity,
+  type CameraMode,
   DEFAULT_LOCAL_COOP_CONFIG,
 } from '../game/LocalCoopInput';
 import { ApiClient } from '../network/ApiClient';
-import { EmoteId, EMOTES, CampaignLevelSummary } from '@blast-arena/shared';
+import { type EmoteId, EMOTES, type CampaignLevelSummary } from '@blast-arena/shared';
 import type { ServerToClientEvents, ChatMode } from '@blast-arena/shared';
 import { audioManager } from '../game/AudioManager';
 import { getSettings, qualityAtLeast } from '../game/Settings';
@@ -1156,7 +1156,7 @@ export class GameScene extends Phaser.Scene {
     if (getSettings().screenShake) this.cameras.main.shake(120, 0.004);
   }
 
-  update(time: number, delta: number): void {
+  override update(time: number, delta: number): void {
     if (this.hitPauseUntil) {
       if (time < this.hitPauseUntil) {
         delta = 0;

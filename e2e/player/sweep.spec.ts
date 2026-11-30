@@ -26,7 +26,7 @@ const STAFF_ONLY = ['admin'];
 async function visitAll(page: Page, views: string[]): Promise<void> {
   for (const id of views) {
     await openView(page, id);
-    await expect(VIEWS[id](page), `view ${id}`).toBeVisible();
+    await expect(VIEWS[id]!(page), `view ${id}`).toBeVisible();
   }
 }
 
@@ -57,7 +57,7 @@ for (const role of ['user', 'moderator', 'admin'] as const) {
       await expect(admin).toHaveCount(0);
     } else {
       // Its tabs are the admin suite's business; here only that staff get the entry.
-      await openView(page, STAFF_ONLY[0]);
+      await openView(page, STAFF_ONLY[0]!);
       await expect(page.locator('#admin-tab-bar')).toBeVisible();
     }
   });

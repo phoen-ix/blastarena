@@ -1,11 +1,11 @@
-import { ILobbyView, ViewDeps } from './types';
+import { type ILobbyView, type ViewDeps } from './types';
 import { ApiClient } from '../../network/ApiClient';
 import {
-  ActiveChallengeInfo,
-  ChallengeScore,
-  TileType,
-  GameMode,
-  Room,
+  type ActiveChallengeInfo,
+  type ChallengeScore,
+  type TileType,
+  type GameMode,
+  type Room,
   gameModeName,
 } from '@blast-arena/shared';
 import { renderMapPreview } from '../../utils/mapPreview';

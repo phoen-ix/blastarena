@@ -1,13 +1,13 @@
-import { ILobbyView, ViewDeps } from './types';
+import { type ILobbyView, type ViewDeps } from './types';
 import { ApiClient } from '../../network/ApiClient';
 import {
-  PowerUpType,
+  type PowerUpType,
   POWERUP_DEFINITIONS,
-  Room,
-  GameDefaults,
-  GameMode,
-  BotAIEntry,
-  CustomMapSummary,
+  type Room,
+  type GameDefaults,
+  type GameMode,
+  type BotAIEntry,
+  type CustomMapSummary,
   ROOM_MAP_SIZES,
 } from '@blast-arena/shared';
 import { game } from '../../main';

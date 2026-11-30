@@ -1,11 +1,6 @@
 {
+  "extends": "../tsconfig.base.json",
   "compilerOptions": {
-    "target": "ES2024",
-    "module": "ESNext",
-    "moduleResolution": "bundler",
-    "strict": true,
-    "skipLibCheck": true,
-    "noEmit": true,
     "lib": ["ES2024", "DOM", "DOM.Iterable"],
     "types": ["node"]
   },

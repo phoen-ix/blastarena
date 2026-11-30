@@ -1,13 +1,13 @@
-import { SocketClient } from '../network/SocketClient';
+import { type SocketClient } from '../network/SocketClient';
 import { ApiClient } from '../network/ApiClient';
-import { NotificationUI } from './NotificationUI';
+import { type NotificationUI } from './NotificationUI';
 import {
-  Party,
-  PartyChatMessage,
-  PartyInvite,
-  ChatMode,
-  UserRole,
-  ServerToClientEvents,
+  type Party,
+  type PartyChatMessage,
+  type PartyInvite,
+  type ChatMode,
+  type UserRole,
+  type ServerToClientEvents,
   chatModeAllows,
 } from '@blast-arena/shared';
 import { escapeHtml, setHtml } from '../utils/html';

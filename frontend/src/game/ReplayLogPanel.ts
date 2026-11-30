@@ -1,4 +1,4 @@
-import { ReplayLogEntry, ReplayLogEventType, TICK_RATE } from '@blast-arena/shared';
+import { type ReplayLogEntry, type ReplayLogEventType, TICK_RATE } from '@blast-arena/shared';
 import { escapeHtml, setHtml } from '../utils/html';
 import { t } from '../i18n';
 import { findTickRange, sortByTick } from './replayLogIndex';

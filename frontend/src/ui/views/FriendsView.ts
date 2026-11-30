@@ -1,6 +1,6 @@
-import { ILobbyView, ViewDeps } from './types';
+import { type ILobbyView, type ViewDeps } from './types';
 import { ApiClient } from '../../network/ApiClient';
-import { Friend, FriendRequest, ActivityStatus, Room } from '@blast-arena/shared';
+import { type Friend, type FriendRequest, type ActivityStatus, type Room } from '@blast-arena/shared';
 import { escapeHtml, escapeAttr, enableKeyboardActions, setHtml } from '../../utils/html';
 import { createModal } from '../../utils/modal';
 import { t } from '../../i18n';

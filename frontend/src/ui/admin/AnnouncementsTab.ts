@@ -1,6 +1,6 @@
 import { ApiClient } from '../../network/ApiClient';
-import { NotificationUI } from '../NotificationUI';
-import { UserRole, getErrorMessage } from '@blast-arena/shared';
+import { type NotificationUI } from '../NotificationUI';
+import { type UserRole, getErrorMessage } from '@blast-arena/shared';
 import { escapeHtml, escapeAttr, setHtml } from '../../utils/html';
 import { t } from '../../i18n';
 

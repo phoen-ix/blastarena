@@ -1,7 +1,7 @@
-import { SocketClient } from '../network/SocketClient';
-import { AuthManager } from '../network/AuthManager';
-import { NotificationUI } from './NotificationUI';
-import { UserRole } from '@blast-arena/shared';
+import { type SocketClient } from '../network/SocketClient';
+import { type AuthManager } from '../network/AuthManager';
+import { type NotificationUI } from './NotificationUI';
+import { type UserRole } from '@blast-arena/shared';
 import { DashboardTab } from './admin/DashboardTab';
 import { UsersTab } from './admin/UsersTab';
 import { MatchesTab } from './admin/MatchesTab';

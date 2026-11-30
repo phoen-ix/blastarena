@@ -1,12 +1,12 @@
 import { ApiClient } from '../network/ApiClient';
-import { NotificationUI } from './NotificationUI';
+import { type NotificationUI } from './NotificationUI';
 import { contrastText, escapeHtml, safeCssColor, setHtml } from '../utils/html';
 import { UIGamepadNavigator } from '../game/UIGamepadNavigator';
 import { t } from '../i18n';
 import {
-  LeaderboardResponse,
-  LeaderboardEntry,
-  Season,
+  type LeaderboardResponse,
+  type LeaderboardEntry,
+  type Season,
   getErrorMessage,
 } from '@blast-arena/shared';
 

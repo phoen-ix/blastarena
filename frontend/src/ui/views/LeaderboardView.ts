@@ -1,4 +1,4 @@
-import { ILobbyView, ViewDeps } from './types';
+import { type ILobbyView, type ViewDeps } from './types';
 import { LeaderboardUI } from '../LeaderboardUI';
 
 export class LeaderboardView implements ILobbyView {

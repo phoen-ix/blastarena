@@ -50,7 +50,7 @@ test('leaderboard pages through the ranking', async ({ page }) => {
   const ranked: User[] = [];
   for (let i = 0; i < 26; i++) ranked.push(await createUser('lbp'));
   for (const [i, u] of ranked.entries()) seedStats(u, 500 + i);
-  await openLobby(page, ranked[0]);
+  await openLobby(page, ranked[0]!);
   await openView(page, 'leaderboard');
   const info = page.locator('#lb-pagination .page-info');
   await expect(info).toHaveText(/^Page 1 of \d+$/);

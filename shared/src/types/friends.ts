@@ -1,6 +1,6 @@
 // Friends + Party System Types
 
-import { UserRole } from './auth';
+import { type UserRole } from './auth';
 
 export type FriendshipStatus = 'pending' | 'accepted';
 export type ActivityStatus = 'offline' | 'online' | 'in_lobby' | 'in_game' | 'in_campaign';

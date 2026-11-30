@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { CampaignEnemyState, TILE_SIZE, TICK_MS } from '@blast-arena/shared';
+import { type CampaignEnemyState, TILE_SIZE, TICK_MS } from '@blast-arena/shared';
 import { getSettings } from './Settings';
 import { DEPTH, Y_BIAS, setDepthIfChanged, ySortDepth } from '../art/depth';
 import { base } from '../art/scale';

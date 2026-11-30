@@ -1,6 +1,6 @@
-import { GameMode } from '../constants/modes';
-import { PowerUpType } from './game';
-import { SimulationSpeed, LogVerbosity } from './simulation';
+import { type GameMode } from '../constants/modes';
+import { type PowerUpType } from './game';
+import { type SimulationSpeed, type LogVerbosity } from './simulation';
 
 export interface GameDefaults {
   gameMode?: GameMode;

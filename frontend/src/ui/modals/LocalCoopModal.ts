@@ -1,8 +1,8 @@
 import {
-  ControlPreset,
-  CameraMode,
-  LocalCoopConfig,
-  LocalCoopP2Identity,
+  type ControlPreset,
+  type CameraMode,
+  type LocalCoopConfig,
+  type LocalCoopP2Identity,
   getControlPresetLabels,
   getCameraModeLabels,
   loadLocalCoopConfig,
@@ -12,9 +12,9 @@ import {
 } from '../../game/LocalCoopInput';
 import { UIGamepadNavigator } from '../../game/UIGamepadNavigator';
 import { PLAYER_COLORS } from '../../scenes/BootScene';
-import { AuthManager } from '../../network/AuthManager';
+import { type AuthManager } from '../../network/AuthManager';
 import { trapFocus, setHtml, escapeHtml } from '../../utils/html';
-import { PlayerCosmeticData } from '@blast-arena/shared';
+import { type PlayerCosmeticData } from '@blast-arena/shared';
 import { t } from '../../i18n';
 
 const ALL_PRESETS: ControlPreset[] = ['wasd', 'arrows', 'numpad', 'gamepad1', 'gamepad2'];

@@ -114,12 +114,12 @@ test('create a map: tools, the spawn rule, settings, save', async ({ page }) => 
   expect(full.description).toBe('Two spawns, one shortcut.');
   expect(full.isPublished).toBe(true);
   expect([full.mapWidth, full.mapHeight]).toEqual(size);
-  expect(full.tiles[1][1]).toBe('spawn');
-  expect(full.tiles[11][13]).toBe('spawn');
-  expect(full.tiles[1][3]).toBe('destructible');
-  expect(full.tiles[11][1]).toBe('teleporter_a');
-  expect(full.tiles[1][13]).toBe('teleporter_b');
-  expect(full.tiles[5].slice(1, 8)).toEqual([
+  expect(full.tiles[1]![1]).toBe('spawn');
+  expect(full.tiles[11]![13]).toBe('spawn');
+  expect(full.tiles[1]![3]).toBe('destructible');
+  expect(full.tiles[11]![1]).toBe('teleporter_a');
+  expect(full.tiles[1]![13]).toBe('teleporter_b');
+  expect(full.tiles[5]!.slice(1, 8)).toEqual([
     'conveyor_up',
     'empty',
     'conveyor_down',
@@ -128,7 +128,7 @@ test('create a map: tools, the spawn rule, settings, save', async ({ page }) => 
     'empty',
     'conveyor_right',
   ]);
-  expect(full.tiles[1][5]).toBe('empty');
+  expect(full.tiles[1]![5]).toBe('empty');
 
   // Back to My Maps, which lists it.
   await editor(page).getByRole('button', { name: 'Back', exact: true }).click();
@@ -148,7 +148,7 @@ test('undo, redo, eraser and resize', async ({ page }) => {
       (x) => x.name === name,
     );
     if (!m) return '';
-    const row = (await ok<{ map: MapRow }>('GET', `/maps/${m.id}`, t)).map.tiles[1];
+    const row = (await ok<{ map: MapRow }>('GET', `/maps/${m.id}`, t)).map.tiles[1]!;
     return [3, 5, 7].filter((x) => row[x] === 'destructible').join(',');
   };
   const save = async (expected: string) => {
@@ -185,8 +185,8 @@ test('undo, redo, eraser and resize', async ({ page }) => {
   const full = await map(user, id);
   expect(full.mapWidth).toBe(17);
   // The old right border became floor, the new one is wall.
-  expect(full.tiles[1][14]).toBe('empty');
-  expect(full.tiles[1][16]).toBe('wall');
+  expect(full.tiles[1]![14]).toBe('empty');
+  expect(full.tiles[1]![16]).toBe('wall');
 });
 
 test('leaving with unsaved changes: cancel, discard, save and exit', async ({ page }) => {
@@ -197,8 +197,8 @@ test('leaving with unsaved changes: cancel, discard, save and exit', async ({ pa
       x === 0 || y === 0 || x === 10 || y === 10 || (x % 2 === 0 && y % 2 === 0) ? 'wall' : 'empty',
     ),
   );
-  tiles[1][1] = 'spawn';
-  tiles[9][9] = 'spawn';
+  tiles[1]![1] = 'spawn';
+  tiles[9]![9] = 'spawn';
   const name = `Draft ${uid()}`;
   const { id } = await ok<{ id: number }>('POST', '/maps', t, {
     name,
@@ -232,7 +232,7 @@ test('leaving with unsaved changes: cancel, discard, save and exit', async ({ pa
   await back.click();
   await dialog.getByRole('button', { name: 'Discard' }).click();
   await expect(row).toBeVisible();
-  expect((await map(user, id)).tiles[1][3]).toBe('empty');
+  expect((await map(user, id)).tiles[1]![3]).toBe('empty');
 
   await row.getByRole('button', { name: 'Edit' }).click();
   await tool(page, 'Wall');
@@ -240,5 +240,5 @@ test('leaving with unsaved changes: cancel, discard, save and exit', async ({ pa
   await back.click();
   await dialog.getByRole('button', { name: 'Save & Exit' }).click();
   await expect(row).toBeVisible();
-  expect((await map(user, id)).tiles[1][3]).toBe('wall');
+  expect((await map(user, id)).tiles[1]![3]).toBe('wall');
 });

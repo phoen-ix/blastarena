@@ -1,4 +1,4 @@
-import { ILobbyView, ViewDeps } from './types';
+import { type ILobbyView, type ViewDeps } from './types';
 import { ApiClient } from '../../network/ApiClient';
 import { gameModeName } from '@blast-arena/shared';
 import { t } from '../../i18n';

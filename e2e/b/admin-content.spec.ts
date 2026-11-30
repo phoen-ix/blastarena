@@ -103,8 +103,8 @@ test(
         x === 0 || y === 0 || x === 8 || y === 8 || (x % 2 === 0 && y % 2 === 0) ? 'wall' : 'empty',
       ),
     );
-    tiles[1][1] = 'spawn';
-    tiles[7][7] = 'spawn';
+    tiles[1]![1] = 'spawn';
+    tiles[7]![7] = 'spawn';
     const mapName = `Arena ${uid()}`;
     await ok('POST', '/maps', await token(owner.username), {
       name: mapName,

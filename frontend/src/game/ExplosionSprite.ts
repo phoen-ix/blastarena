@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { ExplosionState } from '@blast-arena/shared';
+import { type ExplosionState } from '@blast-arena/shared';
 import { TILE_SIZE } from '@blast-arena/shared';
 import { getSettings } from './Settings';
 import { wrapGhostPositions } from '../utils/wrapGhosts';

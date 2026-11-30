@@ -1,9 +1,9 @@
-import { SocketClient } from '../network/SocketClient';
+import { type SocketClient } from '../network/SocketClient';
 import { ApiClient } from '../network/ApiClient';
 import {
-  LobbyChatMessage,
-  ChatMode,
-  UserRole,
+  type LobbyChatMessage,
+  type ChatMode,
+  type UserRole,
   LOBBY_CHAT_MAX_LENGTH,
   chatModeAllows,
 } from '@blast-arena/shared';

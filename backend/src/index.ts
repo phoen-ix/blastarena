@@ -23,15 +23,15 @@ async function main(): Promise<void> {
   await runMigrations();
 
   // 4.5. Initialize i18n
-  const { initI18n } = await import('./i18n');
+  const { initI18n } = await import('./i18n/index.js');
   await initI18n();
   logger.info('i18n initialized');
 
   // 5. Initialize AI registries
   await getBotAIRegistry().initialize();
-  const { getEnemyAIRegistry } = await import('./services/enemyai-registry');
+  const { getEnemyAIRegistry } = await import('./services/enemyai-registry.js');
   await getEnemyAIRegistry().initialize();
-  const { seedDefaultEnemyAIs } = await import('./game/enemy-ai-defaults');
+  const { seedDefaultEnemyAIs } = await import('./game/enemy-ai-defaults/index.js');
   await seedDefaultEnemyAIs();
 
   // 6. Create Express app
@@ -51,7 +51,7 @@ async function main(): Promise<void> {
   // Reap expired/revoked refresh tokens. Rows were inserted on every login and every rotation and
   // only ever flagged revoked, so the table grew without bound and the token_hash lookup on
   // /auth/refresh degraded with it. (audit REFRESH-TOKEN-REAP-1)
-  const { cleanupExpiredRefreshTokens } = await import('./services/auth');
+  const { cleanupExpiredRefreshTokens } = await import('./services/auth.js');
   const reapRefreshTokens = () => {
     cleanupExpiredRefreshTokens()
       .then((removed) => {
@@ -66,9 +66,9 @@ async function main(): Promise<void> {
   // are closed (so per-player leave flushes have nothing left to do), and the DB pool is drained
   // before exit so in-flight match persistence completes. This used to call process.exit() in the
   // same tick as the flush was started. (audit OPENWORLD-FLUSH-1)
-  const { openWorldManager } = await import('./game/OpenWorldManager');
-  const { getPool } = await import('./db/connection');
-  const { getRedis } = await import('./db/redis');
+  const { openWorldManager } = await import('./game/OpenWorldManager.js');
+  const { getPool } = await import('./db/connection.js');
+  const { getRedis } = await import('./db/redis.js');
   let shuttingDown = false;
   const shutdown = async (exitCode = 0) => {
     if (shuttingDown) return;

@@ -1,22 +1,22 @@
 import Phaser from 'phaser';
-import { SocketClient } from '../network/SocketClient';
+import { type SocketClient } from '../network/SocketClient';
 import { ApiClient } from '../network/ApiClient';
 import {
-  EloResult,
-  AchievementUnlockEvent,
-  XpUpdateResult,
-  Room,
-  CampaignGameState,
-  CampaignLevelSummary,
-  EnemyTypeEntry,
-  CoopStartData,
-  ServerToClientEvents,
+  type EloResult,
+  type AchievementUnlockEvent,
+  type XpUpdateResult,
+  type Room,
+  type CampaignGameState,
+  type CampaignLevelSummary,
+  type EnemyTypeEntry,
+  type CoopStartData,
+  type ServerToClientEvents,
 } from '@blast-arena/shared';
 import { themeManager } from '../themes/ThemeManager';
-import { LocalCoopP2Identity } from '../game/LocalCoopInput';
+import { type LocalCoopP2Identity } from '../game/LocalCoopInput';
 import { t } from '../i18n';
 import { audioManager } from '../game/AudioManager';
-import { AuthManager } from '../network/AuthManager';
+import { type AuthManager } from '../network/AuthManager';
 import { enterCoopLevel, clearCampaignRun, localP2StartData } from './coopStart';
 import { getSettings } from '../game/Settings';
 import { playerColor, teamColor } from '../game/playerPalette';
@@ -695,7 +695,7 @@ export class GameOverScene extends Phaser.Scene {
     this.underline = this.add.graphics();
   }
 
-  update(): void {
+  override update(): void {
     if (this.buttons.length === 0) return;
 
     const gamepads = navigator.getGamepads();

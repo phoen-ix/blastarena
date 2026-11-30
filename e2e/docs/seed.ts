@@ -30,7 +30,7 @@ export const MAPS = {
 export const CHALLENGE = 'Courtyard Showdown';
 
 // Leaderboard: [elo, matches, wins, kills, deaths, xp, level]
-const STATS: Record<string, number[]> = {
+const STATS: Record<string, [number, number, number, number, number, number, number]> = {
   LenaBlitz: [1462, 48, 21, 133, 61, 9850, 14],
   JonasKeller: [1318, 52, 17, 120, 74, 9020, 13],
   ElifStorm: [1240, 37, 12, 88, 55, 6110, 10],
@@ -179,22 +179,22 @@ export async function seedDemo(): Promise<Demo> {
   }
   const s: Record<string, Session> = { [ADMIN.username]: admin };
   for (const p of [HERO, ...OTHERS]) s[p.username] = await login(p.username);
-  const id = (name: string) => s[name].id;
+  const id = (name: string) => s[name]!.id;
 
   // Friends: Lena is friends with four players and has one request waiting (from Nora).
   const sockets: Record<string, Socket> = {};
-  for (const p of PEOPLE) sockets[p.username] = await connect(s[p.username].token);
+  for (const p of PEOPLE) sockets[p.username] = await connect(s[p.username]!.token);
   for (const friend of ['JonasKeller', 'TobiFuse', 'ElifStorm', 'MaraVoss']) {
-    await emit(sockets.LenaBlitz, 'friend:request', { username: friend });
-    await emit(sockets[friend], 'friend:accept', { fromUserId: id(HERO.username) });
+    await emit(sockets.LenaBlitz!, 'friend:request', { username: friend });
+    await emit(sockets[friend]!, 'friend:accept', { fromUserId: id(HERO.username) });
   }
-  await emit(sockets.NoraPixel, 'friend:request', { username: HERO.username });
+  await emit(sockets.NoraPixel!, 'friend:request', { username: HERO.username });
 
   // A conversation between Lena and Jonas.
   const existing = await ok<{ messages: unknown[] }>(
     'GET',
     `/messages/${id('JonasKeller')}`,
-    s.LenaBlitz.token,
+    s.LenaBlitz!.token,
   );
   if (existing.messages.length === 0) {
     const chat: [string, string, string][] = [
@@ -204,14 +204,14 @@ export async function seedDemo(): Promise<Demo> {
       [HERO.username, 'JonasKeller', "Deal. I'll set up the room."],
     ];
     for (const [from, to, message] of chat) {
-      await emit(sockets[from], 'dm:send', { toUserId: id(to), message });
+      await emit(sockets[from]!, 'dm:send', { toUserId: id(to), message });
     }
   }
   for (const sock of Object.values(sockets)) sock.disconnect();
 
   // Custom maps.
   const mine = async (name: string) =>
-    (await ok<{ maps: { id: number; name: string }[] }>('GET', '/maps/mine', s[name].token)).maps;
+    (await ok<{ maps: { id: number; name: string }[] }>('GET', '/maps/mine', s[name]!.token)).maps;
   const ensureMap = async (
     owner: string,
     name: string,
@@ -221,7 +221,7 @@ export async function seedDemo(): Promise<Demo> {
   ) => {
     const found = (await mine(owner)).find((m) => m.name === name);
     if (found) return found.id;
-    const created = await ok<{ id: number }>('POST', '/maps', s[owner].token, {
+    const created = await ok<{ id: number }>('POST', '/maps', s[owner]!.token, {
       name,
       description,
       ...map,
@@ -257,7 +257,7 @@ export async function seedDemo(): Promise<Demo> {
     [HERO.username, bridgesId, 4],
     ['KaiEmber', bridgesId, 3],
   ] as const) {
-    await ok('POST', `/maps/${mapId}/rate`, s[rater].token, { rating: stars });
+    await ok('POST', `/maps/${mapId}/rate`, s[rater]!.token, { rating: stars });
   }
 
   // A weekly challenge on Lena's map, and an upcoming season.
@@ -309,7 +309,7 @@ export async function seedDemo(): Promise<Demo> {
     const modes = ['ffa', 'teams', 'king_of_the_hill', 'battle_royale', 'deathmatch', 'ffa'];
     modes.forEach((mode, i) => {
       const day = 14 - i;
-      const winner = lineup[i % 3 === 2 ? 1 : 0];
+      const winner = lineup[i % 3 === 2 ? 1 : 0]!;
       sql(
         `INSERT INTO matches (room_code, game_mode, map_seed, map_width, map_height, max_players,
            status, started_at, finished_at, duration, winner_id, created_at)

@@ -1,15 +1,15 @@
 import { ApiClient } from '../../network/ApiClient';
-import { NotificationUI } from '../NotificationUI';
+import { type NotificationUI } from '../NotificationUI';
 import {
-  Achievement,
-  Cosmetic,
-  AchievementConditionType,
-  AchievementRewardType,
-  CosmeticType,
-  CosmeticRarity,
-  CosmeticUnlockType,
-  AchievementBundleExportData,
-  AchievementImportConflict,
+  type Achievement,
+  type Cosmetic,
+  type AchievementConditionType,
+  type AchievementRewardType,
+  type CosmeticType,
+  type CosmeticRarity,
+  type CosmeticUnlockType,
+  type AchievementBundleExportData,
+  type AchievementImportConflict,
   getErrorMessage,
   gameModeName,
 } from '@blast-arena/shared';

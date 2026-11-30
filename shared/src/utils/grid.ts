@@ -1,4 +1,4 @@
-import { Position, TileType } from '../types/game';
+import { type Position, type TileType } from '../types/game';
 import { wrapX, wrapY } from './wrap';
 
 const BLAST_DIRECTIONS = [
@@ -34,7 +34,7 @@ export function getExplosionCells(
         if (nx < 0 || nx >= mapWidth || ny < 0 || ny >= mapHeight) break;
       }
 
-      const tile = tiles[ny][nx];
+      const tile = tiles[ny]?.[nx];
       if (tile === 'wall') break;
 
       cells.push({ x: nx, y: ny });

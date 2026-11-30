@@ -1,4 +1,4 @@
-import { ZoneState } from '@blast-arena/shared';
+import { type ZoneState } from '@blast-arena/shared';
 import { TILE_SIZE } from '@blast-arena/shared';
 import { DEPTH } from '../art/depth';
 import type { StylePalette } from '../art/painters/types';

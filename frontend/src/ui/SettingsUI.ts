@@ -1,18 +1,18 @@
-import { AuthManager } from '../network/AuthManager';
+import { type AuthManager } from '../network/AuthManager';
 import { ApiClient } from '../network/ApiClient';
-import { NotificationUI } from './NotificationUI';
+import { type NotificationUI } from './NotificationUI';
 import { escapeHtml, escapeAttr, trapFocus, setHtml, toCssHex } from '../utils/html';
 import {
   getErrorMessage,
-  Cosmetic,
-  CosmeticType,
-  EquippedCosmetics,
+  type Cosmetic,
+  type CosmeticType,
+  type EquippedCosmetics,
   THEME_IDS,
   THEME_NAMES,
-  BuddySettings,
+  type BuddySettings,
 } from '@blast-arena/shared';
 import type { ThemeId, UserRole } from '@blast-arena/shared';
-import { getSettings, saveSettings, VisualSettings, GRAPHICS_QUALITIES } from '../game/Settings';
+import { getSettings, saveSettings, type VisualSettings, GRAPHICS_QUALITIES } from '../game/Settings';
 import type { GraphicsQuality } from '../game/Settings';
 import { artStyleManager } from '../art/ArtStyleManager';
 import { availableStyles, getStyle } from '../art/registry';

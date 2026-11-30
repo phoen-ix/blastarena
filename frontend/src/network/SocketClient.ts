@@ -1,7 +1,7 @@
-import { io, Socket } from 'socket.io-client';
+import { io, type Socket } from 'socket.io-client';
 import { SOCKET_URL, API_URL } from '../config';
-import { ClientToServerEvents, ServerToClientEvents } from '@blast-arena/shared';
-import { AuthManager } from './AuthManager';
+import { type ClientToServerEvents, type ServerToClientEvents } from '@blast-arena/shared';
+import { type AuthManager } from './AuthManager';
 import { i18n, t } from '../i18n';
 import { setHtml } from '../utils/html';
 

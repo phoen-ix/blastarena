@@ -1,6 +1,6 @@
-import { AuthManager } from '../network/AuthManager';
+import { type AuthManager } from '../network/AuthManager';
 import { ApiClient } from '../network/ApiClient';
-import { NotificationUI } from './NotificationUI';
+import { type NotificationUI } from './NotificationUI';
 import { getErrorMessage } from '@blast-arena/shared';
 import { t, i18n } from '../i18n';
 import { escapeHtml, setHtml } from '../utils/html';

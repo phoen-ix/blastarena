@@ -1,4 +1,4 @@
-import { ILobbyView, ViewDeps } from './types';
+import { type ILobbyView, type ViewDeps } from './types';
 import { ApiClient } from '../../network/ApiClient';
 import { escapeHtml, escapeAttr, safeCssColor, setHtml } from '../../utils/html';
 import { drawPlayerSprite, getPlayerColorHex } from '../../utils/playerCanvas';

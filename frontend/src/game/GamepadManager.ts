@@ -1,4 +1,4 @@
-import Phaser from 'phaser';
+import type Phaser from 'phaser';
 
 export interface GamepadInput {
   direction: 'up' | 'down' | 'left' | 'right' | null;

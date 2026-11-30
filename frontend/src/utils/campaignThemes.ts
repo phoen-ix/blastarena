@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import {
-  CampaignWorldTheme,
-  CampaignThemePalette,
+  type CampaignWorldTheme,
+  type CampaignThemePalette,
   CAMPAIGN_THEME_PALETTES,
 } from '@blast-arena/shared';
 import { bakeGraphics, hiResGraphics } from '../art/hidpi';

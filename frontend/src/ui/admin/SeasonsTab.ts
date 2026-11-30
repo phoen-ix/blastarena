@@ -1,6 +1,6 @@
 import { ApiClient } from '../../network/ApiClient';
-import { NotificationUI } from '../NotificationUI';
-import { Season, RankConfig, DEFAULT_RANK_CONFIG, getErrorMessage } from '@blast-arena/shared';
+import { type NotificationUI } from '../NotificationUI';
+import { type Season, type RankConfig, DEFAULT_RANK_CONFIG, getErrorMessage } from '@blast-arena/shared';
 import { escapeHtml, escapeAttr, setHtml } from '../../utils/html';
 import { confirmModal } from '../../utils/modal';
 import { t } from '../../i18n';

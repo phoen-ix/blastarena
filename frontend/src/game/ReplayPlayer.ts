@@ -1,9 +1,9 @@
 import {
-  GameState,
-  TileType,
-  ReplayData,
-  CampaignEnemyState,
-  ReplayTickEvents,
+  type GameState,
+  type TileType,
+  type ReplayData,
+  type CampaignEnemyState,
+  type ReplayTickEvents,
   TICK_RATE,
 } from '@blast-arena/shared';
 

@@ -1,19 +1,19 @@
 import { ApiClient } from '../../network/ApiClient';
-import { SocketClient } from '../../network/SocketClient';
-import { NotificationUI } from '../NotificationUI';
+import { type SocketClient } from '../../network/SocketClient';
+import { type NotificationUI } from '../NotificationUI';
 import {
-  SimulationBatchStatus,
-  SimulationGameResult,
-  SimulationConfig,
-  SimulationDefaults,
-  GameState,
-  ReplayData,
-  PowerUpType,
+  type SimulationBatchStatus,
+  type SimulationGameResult,
+  type SimulationConfig,
+  type SimulationDefaults,
+  type GameState,
+  type ReplayData,
+  type PowerUpType,
   POWERUP_DEFINITIONS,
   GAME_MODES,
-  GameMode,
-  LogVerbosity,
-  BotAIEntry,
+  type GameMode,
+  type LogVerbosity,
+  type BotAIEntry,
   gameModeName,
 } from '@blast-arena/shared';
 import { escapeHtml, escapeAttr, setHtml } from '../../utils/html';

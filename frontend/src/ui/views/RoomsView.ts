@@ -1,6 +1,6 @@
-import { ILobbyView, ViewDeps } from './types';
+import { type ILobbyView, type ViewDeps } from './types';
 import { ApiClient } from '../../network/ApiClient';
-import { RoomListItem, Room, getErrorMessage, gameModeName } from '@blast-arena/shared';
+import { type RoomListItem, type Room, getErrorMessage, gameModeName } from '@blast-arena/shared';
 import { escapeHtml, escapeAttr, setHtml } from '../../utils/html';
 import { t } from '../../i18n';
 

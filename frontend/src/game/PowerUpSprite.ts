@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { PowerUpState } from '@blast-arena/shared';
+import { type PowerUpState } from '@blast-arena/shared';
 import { TILE_SIZE } from '@blast-arena/shared';
 import { wrapGhostOffsets } from '../utils/wrapGhosts';
 import { DEPTH, Y_BIAS, setDepthIfChanged, ySortDepth } from '../art/depth';

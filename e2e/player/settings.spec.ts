@@ -83,7 +83,7 @@ test('account: two-factor login, then disable it', async ({ page }) => {
   await page.getByRole('button', { name: 'Enable 2FA' }).click();
   const setup = page.getByRole('dialog', { name: 'Set Up Two-Factor Authentication' });
   const secret = (await setup.locator('code').textContent())!.trim();
-  const backup = (await setup.locator('pre').textContent())!.trim().split('\n')[0];
+  const backup = (await setup.locator('pre').textContent())!.trim().split('\n')[0]!;
   await setup.getByPlaceholder('000000').fill('000000');
   await setup.getByRole('button', { name: 'Confirm & Enable' }).click();
   await expect(setup.locator('#totp-setup-status')).toContainText('Invalid verification code');

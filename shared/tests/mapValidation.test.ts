@@ -8,12 +8,12 @@ function makeValidMap(width = 9, height = 9): TileType[][] {
     tiles[y] = [];
     for (let x = 0; x < width; x++) {
       const isBorder = x === 0 || x === width - 1 || y === 0 || y === height - 1;
-      tiles[y][x] = isBorder ? 'wall' : 'empty';
+      tiles[y]![x] = isBorder ? 'wall' : 'empty';
     }
   }
   // Place 2 spawns at interior positions
-  tiles[1][1] = 'spawn';
-  tiles[1][3] = 'spawn';
+  tiles[1]![1] = 'spawn';
+  tiles[1]![3] = 'spawn';
   return tiles;
 }
 
@@ -70,7 +70,7 @@ describe('validateCustomMap', () => {
   it('rejects row with wrong column count and returns early', () => {
     const tiles = makeValidMap(9, 9);
     // Shorten row 3 to 7 columns
-    tiles[3] = tiles[3].slice(0, 7);
+    tiles[3] = tiles[3]!.slice(0, 7);
     const errors = validateCustomMap(tiles, 9, 9);
     expect(errors).toContain('Row 3 has 7 columns but width is 9');
     // Should return early - no further errors about tiles/spawns/etc.
@@ -79,7 +79,7 @@ describe('validateCustomMap', () => {
 
   it('rejects invalid tile type', () => {
     const tiles = makeValidMap(9, 9);
-    tiles[2][2] = 'lava' as TileType;
+    tiles[2]![2] = 'lava' as TileType;
     const errors = validateCustomMap(tiles, 9, 9);
     expect(errors).toContain("Invalid tile type 'lava' at (2, 2)");
   });
@@ -87,7 +87,7 @@ describe('validateCustomMap', () => {
   it('requires border tiles to be wall', () => {
     const tiles = makeValidMap(9, 9);
     // Place a non-wall tile on the top border
-    tiles[0][4] = 'empty';
+    tiles[0]![4] = 'empty';
     const errors = validateCustomMap(tiles, 9, 9);
     expect(errors).toContain("Border tile at (4, 0) must be 'wall', got 'empty'");
   });
@@ -95,7 +95,7 @@ describe('validateCustomMap', () => {
   it('requires at least 2 spawn points', () => {
     const tiles = makeValidMap(9, 9);
     // Remove one spawn so only 1 remains
-    tiles[1][3] = 'empty';
+    tiles[1]![3] = 'empty';
     const errors = validateCustomMap(tiles, 9, 9);
     expect(errors).toContain('Map needs at least 2 spawn points (found 1)');
   });
@@ -115,7 +115,7 @@ describe('validateCustomMap', () => {
       [3, 7],
     ];
     for (const [y, x] of interiorPositions) {
-      tiles[y][x] = 'spawn';
+      tiles[y]![x] = 'spawn';
     }
     const errors = validateCustomMap(tiles, 11, 11);
     expect(errors).toContain('Map can have at most 8 spawn points (found 9)');
@@ -124,8 +124,8 @@ describe('validateCustomMap', () => {
   it('allows exactly 8 spawn points', () => {
     const tiles = makeValidMap(11, 11);
     // Place exactly 8 spawns (replace the 2 from makeValidMap)
-    tiles[1][1] = 'empty';
-    tiles[1][3] = 'empty';
+    tiles[1]![1] = 'empty';
+    tiles[1]![3] = 'empty';
     const positions: [number, number][] = [
       [1, 1],
       [1, 3],
@@ -137,7 +137,7 @@ describe('validateCustomMap', () => {
       [3, 7],
     ];
     for (const [y, x] of positions) {
-      tiles[y][x] = 'spawn';
+      tiles[y]![x] = 'spawn';
     }
     const errors = validateCustomMap(tiles, 11, 11);
     expect(errors).toEqual([]);
@@ -145,22 +145,22 @@ describe('validateCustomMap', () => {
 
   it('rejects teleporter_a without teleporter_b', () => {
     const tiles = makeValidMap(9, 9);
-    tiles[2][2] = 'teleporter_a';
+    tiles[2]![2] = 'teleporter_a';
     const errors = validateCustomMap(tiles, 9, 9);
     expect(errors).toContain('Teleporter A exists but no Teleporter B found');
   });
 
   it('rejects teleporter_b without teleporter_a', () => {
     const tiles = makeValidMap(9, 9);
-    tiles[2][2] = 'teleporter_b';
+    tiles[2]![2] = 'teleporter_b';
     const errors = validateCustomMap(tiles, 9, 9);
     expect(errors).toContain('Teleporter B exists but no Teleporter A found');
   });
 
   it('accepts paired teleporters', () => {
     const tiles = makeValidMap(9, 9);
-    tiles[2][2] = 'teleporter_a';
-    tiles[4][4] = 'teleporter_b';
+    tiles[2]![2] = 'teleporter_a';
+    tiles[4]![4] = 'teleporter_b';
     const errors = validateCustomMap(tiles, 9, 9);
     expect(errors).toEqual([]);
   });
@@ -216,15 +216,15 @@ describe('validateCustomMap', () => {
   describe('switch/gate pairing (audit MAP-VALIDATION-SWITCH-ONLY)', () => {
     it('rejects a switch with no matching gate', () => {
       const tiles = makeValidMap(9, 9);
-      tiles[2][2] = 'switch_red';
+      tiles[2]![2] = 'switch_red';
       const errors = validateCustomMap(tiles, 9, 9);
       expect(errors).toContain('Switch (red) exists but no matching gate found');
     });
 
     it('accepts a switch with a matching gate', () => {
       const tiles = makeValidMap(9, 9);
-      tiles[2][2] = 'switch_red';
-      tiles[2][4] = 'gate_red';
+      tiles[2]![2] = 'switch_red';
+      tiles[2]![4] = 'gate_red';
       const errors = validateCustomMap(tiles, 9, 9);
       expect(errors).toEqual([]);
     });

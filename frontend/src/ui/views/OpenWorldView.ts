@@ -1,5 +1,5 @@
-import { ILobbyView, ViewDeps } from './types';
-import { GameState, OpenWorldScoreEntry } from '@blast-arena/shared';
+import { type ILobbyView, type ViewDeps } from './types';
+import { type GameState, type OpenWorldScoreEntry } from '@blast-arena/shared';
 import { API_URL } from '../../config';
 import { escapeHtml, setHtml } from '../../utils/html';
 import { t } from '../../i18n';

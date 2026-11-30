@@ -1,5 +1,5 @@
 import { chatModeAllows } from '@blast-arena/shared';
-import { SocketClient } from '../network/SocketClient';
+import { type SocketClient } from '../network/SocketClient';
 import { ApiClient } from '../network/ApiClient';
 import { escapeHtml, setHtml } from '../utils/html';
 import type { ChatMode, UserRole } from '@blast-arena/shared';

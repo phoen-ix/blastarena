@@ -180,7 +180,7 @@ export async function mailCount(to: string): Promise<number> {
 export function firstLink(html: string): string {
   const m = html.match(/href="([^"]+)"/);
   if (!m) throw new Error('no link in mail');
-  return m[1].replace(/&amp;/g, '&');
+  return m[1]!.replace(/&amp;/g, '&');
 }
 
 // ── TOTP (RFC 6238: SHA-1, 30 s, 6 digits) ───────────────────────────
@@ -201,7 +201,7 @@ export function totp(secret: string, offset = 0): string {
   const msg = Buffer.alloc(8);
   msg.writeBigUInt64BE(BigInt(counter));
   const h = createHmac('sha1', base32(secret)).update(msg).digest();
-  const o = h[h.length - 1] & 0xf;
+  const o = h[h.length - 1]! & 0xf;
   const n = (h.readUInt32BE(o) & 0x7fffffff) % 1_000_000;
   return n.toString().padStart(6, '0');
 }

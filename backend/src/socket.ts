@@ -1397,12 +1397,12 @@ export function createSocketServer(httpServer: HttpServer): TypedServer {
           cosmeticsService,
           buddyService,
         ] = await Promise.all([
-          import('./services/campaign'),
-          import('./services/enemy-type'),
-          import('./services/campaign-progress'),
-          import('./services/achievements'),
-          import('./services/cosmetics'),
-          import('./services/buddy'),
+          import('./services/campaign.js'),
+          import('./services/enemy-type.js'),
+          import('./services/campaign-progress.js'),
+          import('./services/achievements.js'),
+          import('./services/cosmetics.js'),
+          import('./services/buddy.js'),
         ]);
 
         const level = await campaignService.getLevel(data.levelId);

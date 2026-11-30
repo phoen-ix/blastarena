@@ -1,6 +1,6 @@
-import { ILobbyView, ViewDeps } from './types';
+import { type ILobbyView, type ViewDeps } from './types';
 import { ApiClient } from '../../network/ApiClient';
-import { CustomMapSummary, Position, TileType } from '@blast-arena/shared';
+import { type CustomMapSummary, type Position, type TileType } from '@blast-arena/shared';
 import { escapeHtml, setHtml } from '../../utils/html';
 import { createModal } from '../../utils/modal';
 import { t } from '../../i18n';

@@ -1,13 +1,13 @@
 import Phaser from 'phaser';
 import {
-  GameState,
-  PlayerState,
-  CampaignGameState,
-  CampaignEnemyState,
-  TileType,
-  KillCause,
-  OpenWorldScoreEntry,
-  ServerToClientEvents,
+  type GameState,
+  type PlayerState,
+  type CampaignGameState,
+  type CampaignEnemyState,
+  type TileType,
+  type KillCause,
+  type OpenWorldScoreEntry,
+  type ServerToClientEvents,
 } from '@blast-arena/shared';
 import { escapeHtml, setHtml } from '../utils/html';
 import { HudPlayerList } from '../ui/hudPlayerList';
