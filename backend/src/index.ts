@@ -59,7 +59,9 @@ async function main(): Promise<void> {
       .then((removed) => {
         if (removed > 0) logger.info({ removed }, 'Reaped refresh tokens');
       })
-      .catch((err) => { logger.warn({ err }, 'Refresh token cleanup failed'); });
+      .catch((err) => {
+        logger.warn({ err }, 'Refresh token cleanup failed');
+      });
   };
   reapRefreshTokens();
   const refreshTokenReaper = setInterval(reapRefreshTokens, 24 * 60 * 60 * 1000);

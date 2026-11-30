@@ -371,14 +371,7 @@ const PAINTERS: Partial<Record<HudIconName, Paint>> = {
   crown: paintCrown,
 };
 
-function star(
-  g: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  outer: number,
-  inner: number,
-  color: string,
-): void {
+function star(g: CanvasRenderingContext2D, x: number, y: number, outer: number, inner: number, color: string): void {
   g.fillStyle = color;
   g.beginPath();
   for (let i = 0; i < 10; i++) {

@@ -51,15 +51,7 @@ describe('StyledTileMap', () => {
 
   function build(rows: string[]) {
     const tiles = grid(rows);
-    const map = new StyledTileMap(
-      scene as never,
-      fakeArt(),
-      tiles,
-      tiles[0].length,
-      tiles.length,
-      'classic',
-      false,
-    );
+    const map = new StyledTileMap(scene as never, fakeArt(), tiles, tiles[0].length, tiles.length, 'classic', false);
     const at = (x: number, y: number, floor = true) =>
       scene.sprites.filter(
         (s) =>
@@ -129,9 +121,7 @@ describe('StyledTileMap', () => {
     const { map, at } = build(['###', '#G#', '###']);
     expect(at(1, 1, false)[0].depth).toBeGreaterThan(10000);
     map.applyTileDiffs([{ x: 1, y: 1, type: 'gate_red_open' }]);
-    const open = scene.sprites.filter(
-      (s) => s.active && s.frame.name.startsWith('s:gate_red_open'),
-    );
+    const open = scene.sprites.filter((s) => s.active && s.frame.name.startsWith('s:gate_red_open'));
     expect(open).toHaveLength(1);
     expect(open[0].depth).toBeLessThan(100);
   });

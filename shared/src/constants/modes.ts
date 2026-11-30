@@ -1,11 +1,5 @@
 export type GameMode =
-  | 'ffa'
-  | 'teams'
-  | 'battle_royale'
-  | 'sudden_death'
-  | 'deathmatch'
-  | 'king_of_the_hill'
-  | 'open_world';
+  'ffa' | 'teams' | 'battle_royale' | 'sudden_death' | 'deathmatch' | 'king_of_the_hill' | 'open_world';
 
 export interface GameModeConfig {
   mode: GameMode;

@@ -52,9 +52,7 @@ test('account: rename, change password', async ({ page }) => {
   await page.getByLabel('Current password').fill(PASSWORD);
   await page.getByRole('button', { name: 'Change Password' }).click();
   // The change ends every session at once, this one too, and says why.
-  await expect(
-    page.locator('.toast', { hasText: 'Password changed. Sign in with your new password.' }),
-  ).toBeVisible();
+  await expect(page.locator('.toast', { hasText: 'Password changed. Sign in with your new password.' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Login' })).toBeVisible();
   await login(renamed, 'Changed-2026a');
 });
@@ -102,9 +100,7 @@ test('account: two-factor login, then disable it', async ({ page }) => {
   await expect(page.getByText('Enter the 6-digit code from your authenticator app.')).toBeVisible();
   await page.getByRole('textbox', { name: 'Verification Code' }).fill('123456');
   await page.locator('#totp-btn').click();
-  await expect(page.locator('#totp-error')).toHaveText(
-    'Invalid verification code. Please try again.',
-  );
+  await expect(page.locator('#totp-error')).toHaveText('Invalid verification code. Please try again.');
   // A code is good once: wait for the next 30 s window after the one setup used.
   await expect
     .poll(() => Math.floor(Date.now() / 30_000), { timeout: 35_000, intervals: [1_000] })
@@ -148,9 +144,7 @@ test('account: delete asks for the password, then the account is gone', async ({
   expect(res.status).toBe(401);
 });
 
-test('preferences: theme, art style, graphics, audio, lobby chat stick across reloads', async ({
-  page,
-}) => {
+test('preferences: theme, art style, graphics, audio, lobby chat stick across reloads', async ({ page }) => {
   const u = await createUser('prf');
   await openLobby(page, u);
   await openView(page, 'settings');
@@ -163,9 +157,10 @@ test('preferences: theme, art style, graphics, audio, lobby chat stick across re
   await expect(art).toHaveAttribute('aria-pressed', 'true');
 
   await page.getByRole('group', { name: 'Graphics quality' }).getByRole('button').first().click();
-  await expect(
-    page.getByRole('group', { name: 'Graphics quality' }).getByRole('button').first(),
-  ).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('group', { name: 'Graphics quality' }).getByRole('button').first()).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
   const shake = page.getByRole('switch', { name: 'Screen Shake' });
   const wasOn = await shake.isChecked();
   await shake.locator('..').click();
@@ -192,11 +187,7 @@ test('preferences: theme, art style, graphics, audio, lobby chat stick across re
   await expect(page.locator('.art-style-card').nth(1)).toHaveAttribute('aria-pressed', 'true');
 });
 
-test('preferences: language switches the UI and is kept for the account', async ({
-  page,
-  browser,
-  guard,
-}) => {
+test('preferences: language switches the UI and is kept for the account', async ({ page, browser, guard }) => {
   const u = await createUser('lng');
   await openLobby(page, u);
   await openView(page, 'settings');
@@ -227,7 +218,9 @@ test('privacy: switches save and take effect for other players', async ({ page }
   const status = page.locator('#privacy-status');
   await accept.click();
   await expect(status).toContainText('Saved!');
-  await status.locator('span').evaluate((el) => { el.setAttribute('data-first', ''); });
+  await status.locator('span').evaluate((el) => {
+    el.setAttribute('data-first', '');
+  });
   await page.clock.runFor(1_500);
   await page.getByRole('checkbox', { name: /Public Profile/ }).click();
   await expect(status.locator('span:not([data-first])')).toContainText('Saved!');
@@ -242,9 +235,7 @@ test('privacy: switches save and take effect for other players', async ({ page }
 
 test('cosmetics: equip an owned item, locked ones cannot be picked', async ({ page }) => {
   const u = await createUser('cos');
-  const id = sql(
-    `SELECT id FROM cosmetics WHERE type = 'color' AND is_active ORDER BY id LIMIT 1`,
-  ).trim();
+  const id = sql(`SELECT id FROM cosmetics WHERE type = 'color' AND is_active ORDER BY id LIMIT 1`).trim();
   sql(`INSERT IGNORE INTO user_cosmetics (user_id, cosmetic_id) VALUES (${u.id}, ${id})`);
   await openLobby(page, u);
   await openView(page, 'settings');
@@ -253,8 +244,6 @@ test('cosmetics: equip an owned item, locked ones cannot be picked', async ({ pa
   await item.click();
   await expect(page.getByText('Cosmetic updated')).toBeVisible();
   await expect(item).toHaveClass(/equipped/);
-  expect(sql(`SELECT color_id FROM user_equipped_cosmetics WHERE user_id = ${u.id}`).trim()).toBe(
-    id,
-  );
+  expect(sql(`SELECT color_id FROM user_equipped_cosmetics WHERE user_id = ${u.id}`).trim()).toBe(id);
   await expect(page.locator('.cosmetic-item:has(.locked-label)').first()).toBeDisabled();
 });

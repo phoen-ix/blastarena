@@ -41,13 +41,7 @@ export class MinimapTerrain {
   /** Our own copy of the grid — tick states omit the full tiles. */
   private tiles: TileType[][];
 
-  constructor(
-    ctx: MinimapFillContext,
-    tiles: TileType[][],
-    width: number,
-    height: number,
-    tileSize: number,
-  ) {
+  constructor(ctx: MinimapFillContext, tiles: TileType[][], width: number, height: number, tileSize: number) {
     this.ctx = ctx;
     this.width = width;
     this.height = height;

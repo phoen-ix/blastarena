@@ -55,7 +55,9 @@ describe('pruneOldReplays', () => {
     fs.rmSync(tmpDir, { recursive: true, force: true });
   });
 
-  afterAll(() => { dateNow.mockRestore(); });
+  afterAll(() => {
+    dateNow.mockRestore();
+  });
 
   it('deletes replays past the age limit and keeps newer ones', async () => {
     seed(tmpDir, '1_old_ffa.replay.json.gz', 5 * DAY_MS, 1024);

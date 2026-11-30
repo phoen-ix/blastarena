@@ -294,9 +294,7 @@ export const MAX_LOGGED_EVENT_NAME = 64;
  */
 export function guestPacketLabel(event: unknown): string {
   if (typeof event !== 'string') return `<${typeof event}>`;
-  return event.length > MAX_LOGGED_EVENT_NAME
-    ? `${event.slice(0, MAX_LOGGED_EVENT_NAME)}…(${event.length})`
-    : event;
+  return event.length > MAX_LOGGED_EVENT_NAME ? `${event.slice(0, MAX_LOGGED_EVENT_NAME)}…(${event.length})` : event;
 }
 
 /**

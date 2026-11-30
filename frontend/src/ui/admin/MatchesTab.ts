@@ -164,10 +164,7 @@ export class MatchesTab {
       this.container.addEventListener('click', this.handleClick);
     } catch {
       if (!this.container) return;
-      setHtml(
-        this.container,
-        `<div style="color:var(--danger);">${t('admin:matches.failedToLoad')}</div>`,
-      );
+      setHtml(this.container, `<div style="color:var(--danger);">${t('admin:matches.failedToLoad')}</div>`);
     }
   }
 
@@ -199,9 +196,7 @@ export class MatchesTab {
     if (target.id === 'delete-all-matches' || target.closest('#delete-all-matches')) {
       if (!confirm(t('admin:matches.confirmDeleteAll'))) return;
       try {
-        const result = await ApiClient.delete<{ count: number; replaysCleaned: number }>(
-          '/admin/matches',
-        );
+        const result = await ApiClient.delete<{ count: number; replaysCleaned: number }>('/admin/matches');
         this.notifications.success(
           t('admin:matches.deletedMatchesResult', {
             count: result.count,
@@ -244,9 +239,7 @@ export class MatchesTab {
           const isWinner = (p.userId ?? p.id) === match.winnerId || (placement === 1 && alive);
           const displayName =
             escapeHtml(name) +
-            (isBot
-              ? ` <span style="color:var(--text-dim);">${t('admin:matches.botLabel')}</span>`
-              : '') +
+            (isBot ? ` <span style="color:var(--text-dim);">${t('admin:matches.botLabel')}</span>` : '') +
             (isWinner ? ' <span style="color:var(--warning);">&#9733;</span>' : '');
           const rowStyle = !alive ? 'color:var(--text-dim);' : '';
 

@@ -1,9 +1,4 @@
-export type PowerUpIconDrawFn = (
-  ctx: CanvasRenderingContext2D,
-  cx: number,
-  cy: number,
-  scale: number,
-) => void;
+export type PowerUpIconDrawFn = (ctx: CanvasRenderingContext2D, cx: number, cy: number, scale: number) => void;
 
 /** Bomb Up: bomb silhouette with a "+" sign */
 function drawBombUpIcon(ctx: CanvasRenderingContext2D, cx: number, cy: number, s: number): void {
@@ -194,12 +189,7 @@ function drawKickIcon(ctx: CanvasRenderingContext2D, cx: number, cy: number, s: 
 }
 
 /** Pierce Bomb: starburst with arrow through it */
-function drawPierceBombIcon(
-  ctx: CanvasRenderingContext2D,
-  cx: number,
-  cy: number,
-  s: number,
-): void {
+function drawPierceBombIcon(ctx: CanvasRenderingContext2D, cx: number, cy: number, s: number): void {
   // Starburst
   ctx.fillStyle = '#ffffff';
   ctx.globalAlpha = 0.8;
@@ -240,12 +230,7 @@ function drawPierceBombIcon(
 }
 
 /** Remote Bomb: antenna with signal waves */
-function drawRemoteBombIcon(
-  ctx: CanvasRenderingContext2D,
-  cx: number,
-  cy: number,
-  s: number,
-): void {
+function drawRemoteBombIcon(ctx: CanvasRenderingContext2D, cx: number, cy: number, s: number): void {
   // Antenna base
   ctx.fillStyle = '#ffffff';
   ctx.globalAlpha = 0.9;

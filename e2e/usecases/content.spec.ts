@@ -45,10 +45,7 @@ test(
     await expect(toast(admin, 'Season created')).toBeVisible();
     const row = admin.getByRole('row').filter({ hasText: name });
     await row.getByRole('button', { name: 'Activate' }).click();
-    await admin
-      .getByRole('dialog', { name: 'Activate Season' })
-      .getByRole('button', { name: 'Activate' })
-      .click();
+    await admin.getByRole('dialog', { name: 'Activate Season' }).getByRole('button', { name: 'Activate' }).click();
     await expect(toast(admin, 'Season activated')).toBeVisible();
 
     const page = await browserOf(browser, person);
@@ -64,10 +61,7 @@ test(
     await expect(seasons.locator('option', { hasText: name })).toHaveText(name);
 
     await row.getByRole('button', { name: 'Delete' }).click();
-    await admin
-      .getByRole('dialog', { name: 'Delete Season' })
-      .getByRole('button', { name: 'Delete' })
-      .click();
+    await admin.getByRole('dialog', { name: 'Delete Season' }).getByRole('button', { name: 'Delete' }).click();
     await expect(toast(admin, 'Season deleted')).toBeVisible();
     await openView(page, 'friends');
     await openView(page, 'leaderboard');
@@ -90,14 +84,9 @@ test(
     await admin.getByLabel('Title').fill(title);
     await admin.getByLabel('Description').fill('Most wins takes it.');
     const map = admin.getByLabel('Map', { exact: true });
-    await map.selectOption(
-      (await map.locator('option', { hasText: mapName }).getAttribute('value'))!,
-    );
+    await map.selectOption((await map.locator('option', { hasText: mapName }).getAttribute('value'))!);
     await admin.getByLabel('Game Mode').selectOption('ffa');
-    await admin
-      .locator('#challenge-create-form')
-      .getByRole('button', { name: 'Create Challenge' })
-      .click();
+    await admin.locator('#challenge-create-form').getByRole('button', { name: 'Create Challenge' }).click();
     await expect(toast(admin, 'Challenge created')).toBeVisible();
     const row = admin.getByRole('row').filter({ hasText: title });
     await row.getByRole('button', { name: 'Activate' }).click();
@@ -120,9 +109,7 @@ test(
   },
 );
 
-test('U28 a campaign level the admin builds and publishes is one a player plays to the end', async ({
-  browser,
-}) => {
+test('U28 a campaign level the admin builds and publishes is one a player plays to the end', async ({ browser }) => {
   const person = await given.user();
   const admin = await browserOf(browser, THE_ADMIN);
   await adminTab(admin, 'Campaign');
@@ -134,9 +121,7 @@ test('U28 a campaign level the admin builds and publishes is one a player plays 
   await expect(toast(admin, 'World created')).toBeVisible();
   const world = admin.locator('.camp-world-row').filter({ hasText: worldName });
   await world.click();
-  const levels = admin.locator(
-    `.camp-levels-container[data-world-id="${await world.getAttribute('data-world-id')}"]`,
-  );
+  const levels = admin.locator(`.camp-levels-container[data-world-id="${await world.getAttribute('data-world-id')}"]`);
   await levels.getByRole('button', { name: 'Add Level' }).click();
   await expect(toast(admin, 'Level created')).toBeVisible();
 
@@ -149,15 +134,9 @@ test('U28 a campaign level the admin builds and publishes is one a player plays 
   await editor.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(admin.getByText('Level saved!')).toBeVisible();
   await editor.getByRole('button', { name: 'Back', exact: true }).click();
-  await expect(
-    admin.locator('#admin-tab-bar').getByRole('button', { name: 'Campaign' }),
-  ).toHaveClass(/active/);
+  await expect(admin.locator('#admin-tab-bar').getByRole('button', { name: 'Campaign' })).toHaveClass(/active/);
   await world.click();
-  await levels
-    .getByRole('row')
-    .filter({ hasText: levelName })
-    .getByRole('button', { name: 'Publish' })
-    .click();
+  await levels.getByRole('row').filter({ hasText: levelName }).getByRole('button', { name: 'Publish' }).click();
   await expect(toast(admin, 'Level published')).toBeVisible();
   await world.getByRole('button', { name: 'Publish' }).click();
   await expect(toast(admin, 'World published')).toBeVisible();

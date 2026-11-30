@@ -52,7 +52,9 @@ beforeAll(async () => {
 afterAll(async () => {
   delete process.env.API_RATE_LIMIT_PER_MIN;
   await new Promise<void>((resolve, reject) =>
-    server.close((err) => { err ? reject(err) : resolve(); }),
+    server.close((err) => {
+      err ? reject(err) : resolve();
+    }),
   );
 });
 

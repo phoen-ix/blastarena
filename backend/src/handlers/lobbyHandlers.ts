@@ -12,18 +12,8 @@ import { logger } from '../utils/logger';
 import * as settingsService from '../services/settings';
 import { createSocketRateLimiter } from '../utils/socketRateLimit';
 
-type TypedServer = Server<
-  ClientToServerEvents,
-  ServerToClientEvents,
-  InterServerEvents,
-  SocketData
->;
-type TypedSocket = Socket<
-  ClientToServerEvents,
-  ServerToClientEvents,
-  InterServerEvents,
-  SocketData
->;
+type TypedServer = Server<ClientToServerEvents, ServerToClientEvents, InterServerEvents, SocketData>;
+type TypedSocket = Socket<ClientToServerEvents, ServerToClientEvents, InterServerEvents, SocketData>;
 
 const lobbyChatLimiter = createSocketRateLimiter(3);
 
@@ -38,10 +28,7 @@ export function setupLobbyHandlers(socket: TypedSocket, io: TypedServer): void {
       const chatMode = await settingsService.getLobbyChatMode();
       if (!chatModeAllows(chatMode, socket.data.role)) return;
 
-      const message =
-        typeof data.message === 'string'
-          ? data.message.trim().substring(0, LOBBY_CHAT_MAX_LENGTH)
-          : '';
+      const message = typeof data.message === 'string' ? data.message.trim().substring(0, LOBBY_CHAT_MAX_LENGTH) : '';
       if (!message) return;
 
       // Same scoping as room:list — a bare io.emit pushed lobby chat into the tick stream of
@@ -54,10 +41,7 @@ export function setupLobbyHandlers(socket: TypedSocket, io: TypedServer): void {
         role: socket.data.role,
       });
     } catch (err: unknown) {
-      logger.error(
-        { err: getErrorMessage(err), userId: socket.data.userId },
-        'Error handling lobby:chat',
-      );
+      logger.error({ err: getErrorMessage(err), userId: socket.data.userId }, 'Error handling lobby:chat');
     }
   });
 }

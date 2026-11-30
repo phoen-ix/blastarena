@@ -11,7 +11,14 @@ import { bakeGraphics, hiResGraphics } from '../art/hidpi';
 const SIZE = 48;
 const DIRECTIONS = ['down', 'up', 'left', 'right'] as const;
 
-interface EyeOffsets { lx: number; ly: number; rx: number; ry: number; px: number; py: number }
+interface EyeOffsets {
+  lx: number;
+  ly: number;
+  rx: number;
+  ry: number;
+  px: number;
+  py: number;
+}
 
 const EYE_OFFSETS: Record<string, EyeOffsets> = {
   down: { lx: -7, ly: 2, rx: 7, ry: 2, px: 0, py: 2 },
@@ -327,14 +334,7 @@ export class EnemyTextureGenerator {
     if (sprite.hasTail ?? false) {
       const tOff = TAIL_OFFSETS[direction] ?? TAIL_OFFSETS.down;
       gfx.fillStyle(secondary, 0.8);
-      gfx.fillTriangle(
-        cx + tOff.bx - 3,
-        cy + tOff.by,
-        cx + tOff.tx,
-        cy + tOff.ty,
-        cx + tOff.bx + 3,
-        cy + tOff.by,
-      );
+      gfx.fillTriangle(cx + tOff.bx - 3, cy + tOff.by, cx + tOff.tx, cy + tOff.ty, cx + tOff.bx + 3, cy + tOff.by);
       // Tail tip circle
       gfx.fillCircle(cx + tOff.tx, cy + tOff.ty, 2);
     }
@@ -347,34 +347,13 @@ export class EnemyTextureGenerator {
       const rScale = frontSide === -1 ? 1.0 : frontSide === 1 ? 0.7 : 1.0;
       gfx.fillStyle(secondary, 0.6);
       // Left wing
-      gfx.fillTriangle(
-        cx - 18,
-        wingY,
-        cx - 18 - 6 * lScale,
-        wingY - 8 * lScale,
-        cx - 18,
-        wingY + 6,
-      );
+      gfx.fillTriangle(cx - 18, wingY, cx - 18 - 6 * lScale, wingY - 8 * lScale, cx - 18, wingY + 6);
       // Right wing
-      gfx.fillTriangle(
-        cx + 18,
-        wingY,
-        cx + 18 + 6 * rScale,
-        wingY - 8 * rScale,
-        cx + 18,
-        wingY + 6,
-      );
+      gfx.fillTriangle(cx + 18, wingY, cx + 18 + 6 * rScale, wingY - 8 * rScale, cx + 18, wingY + 6);
     }
 
     // Accessory
-    EnemyTextureGenerator.drawAccessory(
-      gfx,
-      sprite.accessory ?? 'none',
-      cx,
-      cy,
-      secondary,
-      direction,
-    );
+    EnemyTextureGenerator.drawAccessory(gfx, sprite.accessory ?? 'none', cx, cy, secondary, direction);
   }
 
   private static getBodyRenderer(shape: EnemyBodyShape) {

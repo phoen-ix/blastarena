@@ -6,15 +6,7 @@
  */
 import type { StylePainters } from '../../painters/types';
 import { RAISE, INK } from './common';
-import {
-  blockShadow,
-  crate,
-  floor,
-  special,
-  specialFrames,
-  specialLoopSeconds,
-  wall,
-} from './tiles';
+import { blockShadow, crate, floor, special, specialFrames, specialLoopSeconds, wall } from './tiles';
 import { enemy, ghost, marker, player, shield } from './actors';
 import {
   FLAME_FRAMES,

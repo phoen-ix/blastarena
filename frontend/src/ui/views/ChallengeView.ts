@@ -37,9 +37,7 @@ export class ChallengeView implements ILobbyView {
     );
 
     try {
-      const res = await ApiClient.get<ActiveChallengeInfo | { challenge: null }>(
-        '/challenges/active',
-      );
+      const res = await ApiClient.get<ActiveChallengeInfo | { challenge: null }>('/challenges/active');
       if (this.destroyed) return;
       if (!res.challenge) {
         setHtml(

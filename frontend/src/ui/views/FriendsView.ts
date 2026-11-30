@@ -29,11 +29,7 @@ export class FriendsView implements ILobbyView {
   }) => void;
   private friendRequestHandler!: (data: FriendRequest) => void;
   private friendRemovedHandler!: (data: { userId: number }) => void;
-  private friendOnlineHandler!: (data: {
-    userId: number;
-    activity: ActivityStatus;
-    roomCode?: string;
-  }) => void;
+  private friendOnlineHandler!: (data: { userId: number; activity: ActivityStatus; roomCode?: string }) => void;
   private friendOfflineHandler!: (data: { userId: number }) => void;
 
   // Delegated DOM handlers on the view's container, removed in destroy(). They used to be
@@ -189,9 +185,15 @@ export class FriendsView implements ILobbyView {
             else this.deps.notifications.error(res.error || t('ui:friends.inviteFailed'));
           };
           sc.emit('party:invite', { userId: targetUserId }, (res) => {
-            if (res.success || res.error !== 'Not in a party') { report(res); return; }
+            if (res.success || res.error !== 'Not in a party') {
+              report(res);
+              return;
+            }
             sc.emit('party:create', (created) => {
-              if (!created.success) { report(created); return; }
+              if (!created.success) {
+                report(created);
+                return;
+              }
               sc.emit('party:invite', { userId: targetUserId }, report);
             });
           });
@@ -289,11 +291,7 @@ export class FriendsView implements ILobbyView {
   private setupSocketListeners(): void {
     const sc = this.deps.socketClient;
 
-    this.friendUpdateHandler = (data: {
-      friends: Friend[];
-      incoming: FriendRequest[];
-      outgoing: FriendRequest[];
-    }) => {
+    this.friendUpdateHandler = (data: { friends: Friend[]; incoming: FriendRequest[]; outgoing: FriendRequest[] }) => {
       this.friends = data.friends;
       this.incoming = data.incoming;
       this.outgoing = data.outgoing;
@@ -564,10 +562,9 @@ export class FriendsView implements ILobbyView {
     }
 
     try {
-      const result = await ApiClient.post<{ users: { id: number; username: string }[] }>(
-        '/friends/search',
-        { query: trimmed },
-      );
+      const result = await ApiClient.post<{ users: { id: number; username: string }[] }>('/friends/search', {
+        query: trimmed,
+      });
       this.searchResults = result.users;
       const listEl = this.container?.querySelector('#friends-list-content');
       if (listEl) {

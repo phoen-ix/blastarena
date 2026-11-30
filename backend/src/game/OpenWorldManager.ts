@@ -23,30 +23,15 @@ import { GameStateManager, GameConfig } from './GameState';
 import { GameLoop } from './GameLoop';
 import { SeededRandom } from './SeededRandom';
 import { getConfig } from '../config';
-import {
-  OpenWorldSettings,
-  getOpenWorldSettings,
-  isOpenWorldEnabled,
-  getSetting,
-} from '../services/settings';
+import { OpenWorldSettings, getOpenWorldSettings, isOpenWorldEnabled, getSetting } from '../services/settings';
 import { logger } from '../utils/logger';
 import { GameLogger } from '../utils/gameLogger';
 import type { RowDataPacket } from 'mysql2';
 import { withTransaction } from '../db/connection';
 import { checkLevelMilestoneUnlocks } from '../services/cosmetics';
-import {
-  ClientToServerEvents,
-  ServerToClientEvents,
-  InterServerEvents,
-  SocketData,
-} from '@blast-arena/shared';
+import { ClientToServerEvents, ServerToClientEvents, InterServerEvents, SocketData } from '@blast-arena/shared';
 
-type TypedServer = Server<
-  ClientToServerEvents,
-  ServerToClientEvents,
-  InterServerEvents,
-  SocketData
->;
+type TypedServer = Server<ClientToServerEvents, ServerToClientEvents, InterServerEvents, SocketData>;
 
 interface OpenWorldPlayer {
   socketId: string;
@@ -207,10 +192,14 @@ class OpenWorldManager {
 
     this.gameLoop = new GameLoop(
       this.gameState,
-      (serialize) => { this.onTick(serialize); },
+      (serialize) => {
+        this.onTick(serialize);
+      },
       // The world has no game over; this only fires when the loop's circuit breaker trips after
       // repeated tick errors. It used to be a no-op, which left the world dead until a restart.
-      () => { this.recoverFromLoopFailure(); },
+      () => {
+        this.recoverFromLoopFailure();
+      },
       TICK_RATE,
       true, // skip countdown
     );
@@ -269,7 +258,9 @@ class OpenWorldManager {
 
     // Flush stats periodically (fire-and-forget from the tick, but never an unhandled rejection)
     if (tick - this.lastStatsFlushTick >= OPENWORLD_STATS_FLUSH_TICKS) {
-      void this.flushStats().catch((err) => { logger.error({ err }, 'Open world stats flush failed'); });
+      void this.flushStats().catch((err) => {
+        logger.error({ err }, 'Open world stats flush failed');
+      });
       this.lastStatsFlushTick = tick;
     }
 
@@ -322,10 +313,7 @@ class OpenWorldManager {
       nextRoundIn: OPENWORLD_ROUND_FREEZE_TICKS / TICK_RATE,
     });
 
-    logger.info(
-      { roundNumber: this.roundNumber, players: this.players.size },
-      'Open world round ending',
-    );
+    logger.info({ roundNumber: this.roundNumber, players: this.players.size }, 'Open world round ending');
   }
 
   private completeRoundTransition(): void {
@@ -333,7 +321,9 @@ class OpenWorldManager {
 
     // Flush remaining stats. The batch is detached from pendingStats synchronously inside
     // flushStats, so the new round's kills cannot bleed into it. (audit OPENWORLD-FLUSH-1)
-    void this.flushStats().catch((err) => { logger.error({ err }, 'Open world stats flush failed'); });
+    void this.flushStats().catch((err) => {
+      logger.error({ err }, 'Open world stats flush failed');
+    });
 
     this.closeRoundLog();
 
@@ -381,10 +371,7 @@ class OpenWorldManager {
     }
 
     // Check max players
-    const maxPlayers = Math.min(
-      this.settings?.maxPlayers ?? OPENWORLD_DEFAULT_MAX_PLAYERS,
-      OPENWORLD_MAX_PLAYERS_CAP,
-    );
+    const maxPlayers = Math.min(this.settings?.maxPlayers ?? OPENWORLD_DEFAULT_MAX_PLAYERS, OPENWORLD_MAX_PLAYERS_CAP);
     if (this.players.size >= maxPlayers) {
       return { success: false, error: 'Open world is full' };
     }
@@ -447,8 +434,9 @@ class OpenWorldManager {
 
     // Flush stats for this player
     if (!playerData.isGuest && userId > 0) {
-      void this.flushPlayerStats(userId).catch((err) => { logger.error({ err, userId }, 'Open world player stats flush failed'); },
-      );
+      void this.flushPlayerStats(userId).catch((err) => {
+        logger.error({ err, userId }, 'Open world player stats flush failed');
+      });
     }
 
     // Remove from game state

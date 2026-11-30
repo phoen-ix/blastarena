@@ -17,11 +17,7 @@ export interface ReplayCallbacks {
   onStateChange: (playing: boolean, speed: number) => void;
   /** Before a seek's frame is emitted: whatever accumulated from the old position is stale. */
   onSeek?: () => void;
-  onCampaignFrame?: (data: {
-    enemies: CampaignEnemyState[];
-    lives: number;
-    exitOpen: boolean;
-  }) => void;
+  onCampaignFrame?: (data: { enemies: CampaignEnemyState[]; lives: number; exitOpen: boolean }) => void;
 }
 
 export class ReplayPlayer {

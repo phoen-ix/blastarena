@@ -36,17 +36,14 @@ const loginStatus = async (username: string, password = PASSWORD) => {
 };
 
 /** A player page with an access token: one issued before a change is refused at once. */
-const profileStatus = async (accessToken: string) =>
-  (await api('GET', '/user/profile', accessToken)).status;
+const profileStatus = async (accessToken: string) => (await api('GET', '/user/profile', accessToken)).status;
 
 test('search and create a user', async ({ page }) => {
   await asAdmin(page);
   await page.getByRole('button', { name: 'Create User' }).click();
   const dialog = page.getByRole('dialog', { name: 'Create User' });
   await dialog.getByRole('button', { name: 'Create' }).click();
-  await expect(dialog.locator('#cu-error')).toHaveText(
-    'Username, email, and password are required',
-  );
+  await expect(dialog.locator('#cu-error')).toHaveText('Username, email, and password are required');
   const name = `c${uid()}`;
   await dialog.getByLabel('Username').fill(name);
   await dialog.getByLabel('Email').fill(`${name}@blast-e2e.example`);
@@ -86,9 +83,7 @@ test('change a role, with confirmation', async ({ page }) => {
   await expect(row.getByRole('combobox')).toHaveValue('user');
   await row.getByRole('combobox').selectOption('moderator');
   await confirm.getByRole('button', { name: 'Confirm' }).click();
-  await expect(
-    page.locator('.toast').filter({ hasText: 'Role changed to moderator' }),
-  ).toBeVisible();
+  await expect(page.locator('.toast').filter({ hasText: 'Role changed to moderator' })).toBeVisible();
   expect(sql(`SELECT role FROM users WHERE id = ${user.id}`).trim()).toBe('moderator');
   expect(await profileStatus(asUser)).toBe(401);
 
@@ -108,10 +103,7 @@ test('deactivate and reactivate', async ({ page }) => {
   await asAdmin(page);
   let row = await find(page, user.username);
   await row.getByRole('button', { name: 'Deactivate' }).click();
-  await page
-    .getByRole('dialog', { name: 'Deactivate User' })
-    .getByRole('button', { name: 'Deactivate' })
-    .click();
+  await page.getByRole('dialog', { name: 'Deactivate User' }).getByRole('button', { name: 'Deactivate' }).click();
   await expect(page.locator('.toast').filter({ hasText: 'User deactivated' })).toBeVisible();
   row = await find(page, user.username);
   await expect(row).toContainText('Deactivated');
@@ -133,10 +125,7 @@ test('reset a password and revoke sessions', async ({ page, browser }) => {
   await asAdmin(page);
   const row = await find(page, user.username);
   await row.getByRole('button', { name: 'Revoke Sessions' }).click();
-  await page
-    .getByRole('dialog', { name: 'Revoke Sessions' })
-    .getByRole('button', { name: 'Revoke Sessions' })
-    .click();
+  await page.getByRole('dialog', { name: 'Revoke Sessions' }).getByRole('button', { name: 'Revoke Sessions' }).click();
   await expect(page.locator('.toast').filter({ hasText: 'User sessions revoked' })).toBeVisible();
   // The access token stops at once, not after the rest of its 15 minutes.
   expect(await profileStatus(beforeRevoke)).toBe(401);
@@ -154,9 +143,7 @@ test('reset a password and revoke sessions', async ({ page, browser }) => {
   await expect(dialog.locator('#rp-error')).toHaveText('Passwords do not match');
   await dialog.getByLabel('Confirm Password').fill('Admin-Set-2026');
   await dialog.getByRole('button', { name: 'Reset Password' }).click();
-  await expect(
-    page.locator('.toast').filter({ hasText: `Password reset for "${user.username}"` }),
-  ).toBeVisible();
+  await expect(page.locator('.toast').filter({ hasText: `Password reset for "${user.username}"` })).toBeVisible();
   expect(await profileStatus(before)).toBe(401);
   expect(await loginStatus(user.username)).toBe(401);
   expect(await loginStatus(user.username, 'Admin-Set-2026')).toBe(200);
@@ -172,9 +159,7 @@ test('reset 2FA from the users table', async ({ page }) => {
   await row.getByRole('button', { name: 'Reset 2FA' }).click();
   const dialog = page.getByRole('dialog', { name: 'Reset Two-Factor Authentication' });
   await dialog.getByRole('button', { name: 'Reset 2FA' }).click();
-  await expect(
-    page.locator('.toast').filter({ hasText: 'Two-factor authentication reset' }),
-  ).toBeVisible();
+  await expect(page.locator('.toast').filter({ hasText: 'Two-factor authentication reset' })).toBeVisible();
   expect(sql(`SELECT totp_enabled FROM users WHERE id = ${user.id}`).trim()).toBe('0');
 });
 
@@ -189,9 +174,7 @@ test('delete a user', async ({ page }) => {
   await dialog.getByRole('button', { name: 'Cancel' }).click();
   await row.getByRole('button', { name: 'Delete' }).click();
   await dialog.getByRole('button', { name: 'Delete' }).click();
-  await expect(
-    page.locator('.toast').filter({ hasText: 'User deleted permanently' }),
-  ).toBeVisible();
+  await expect(page.locator('.toast').filter({ hasText: 'User deleted permanently' })).toBeVisible();
   await expect(page.getByRole('row').filter({ hasText: user.username })).toHaveCount(0);
   expect(sql(`SELECT COUNT(*) FROM users WHERE id = ${user.id}`).trim()).toBe('0');
   expect(await profileStatus(before)).toBe(401);
@@ -200,16 +183,12 @@ test('delete a user', async ({ page }) => {
 test('account cleanup previews and deletes old unverified accounts', async ({ page }) => {
   // An unverified account from 400 days ago (backdated).
   const stale = await createUser();
-  sql(
-    `UPDATE users SET email_verified = FALSE, created_at = NOW() - INTERVAL 400 DAY WHERE id = ${stale.id}`,
-  );
+  sql(`UPDATE users SET email_verified = FALSE, created_at = NOW() - INTERVAL 400 DAY WHERE id = ${stale.id}`);
   await asAdmin(page);
   await page.getByRole('button', { name: 'Account Cleanup' }).click();
   const dialog = page.getByRole('dialog', { name: 'Account Cleanup' });
   await dialog.getByRole('button', { name: 'Preview' }).click();
-  await expect(dialog.locator('#cleanup-error')).toHaveText(
-    'Days threshold is required for this cleanup type',
-  );
+  await expect(dialog.locator('#cleanup-error')).toHaveText('Days threshold is required for this cleanup type');
   await dialog.getByLabel('Older than (days)').fill('365');
   await dialog.getByRole('button', { name: 'Preview' }).click();
   await expect(dialog.locator('#cleanup-preview-result')).toContainText(/\d+ account\(s\) match/);
@@ -217,9 +196,7 @@ test('account cleanup previews and deletes old unverified accounts', async ({ pa
   await expect(execute).toBeDisabled();
   await dialog.getByLabel('Type DELETE to confirm bulk deletion').fill('DELETE');
   await execute.click();
-  await expect(
-    page.locator('.toast').filter({ hasText: /Deleted \d+ account\(s\)/ }),
-  ).toBeVisible();
+  await expect(page.locator('.toast').filter({ hasText: /Deleted \d+ account\(s\)/ })).toBeVisible();
   expect(sql(`SELECT COUNT(*) FROM users WHERE id = ${stale.id}`).trim()).toBe('0');
 });
 
@@ -228,10 +205,7 @@ test('logs list the admin actions and filter by type', async ({ page }) => {
   await asAdmin(page);
   let row = await find(page, user.username);
   await row.getByRole('button', { name: 'Deactivate' }).click();
-  await page
-    .getByRole('dialog', { name: 'Deactivate User' })
-    .getByRole('button', { name: 'Deactivate' })
-    .click();
+  await page.getByRole('dialog', { name: 'Deactivate User' }).getByRole('button', { name: 'Deactivate' }).click();
   await expect(page.locator('.toast').filter({ hasText: 'User deactivated' })).toBeVisible();
   row = await find(page, user.username);
   await row.getByRole('button', { name: 'Reactivate' }).click();

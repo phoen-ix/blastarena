@@ -26,15 +26,9 @@ function cfgAttr(value: unknown, fallback: string | number): string {
   return escapeAttr(String(ok ? value : fallback));
 }
 
-const CONDITION_TYPES: AchievementConditionType[] = [
-  'cumulative',
-  'per_game',
-  'mode_specific',
-  'campaign',
-];
+const CONDITION_TYPES: AchievementConditionType[] = ['cumulative', 'per_game', 'mode_specific', 'campaign'];
 
-const getConditionLabel = (type: AchievementConditionType): string =>
-  t(`admin:achievements.conditionTypes.${type}`);
+const getConditionLabel = (type: AchievementConditionType): string => t(`admin:achievements.conditionTypes.${type}`);
 
 const CUMULATIVE_STATS = [
   'total_kills',
@@ -66,14 +60,7 @@ const PER_GAME_OPERATORS = ['>=', '<=', '==', '>', '<'];
 
 // Mode ids as matches record them. 'koth' matched no game, so a KOTH achievement could never be
 // earned; migration 043 moved stored conditions to 'king_of_the_hill'.
-const GAME_MODES = [
-  'ffa',
-  'teams',
-  'battle_royale',
-  'sudden_death',
-  'deathmatch',
-  'king_of_the_hill',
-];
+const GAME_MODES = ['ffa', 'teams', 'battle_royale', 'sudden_death', 'deathmatch', 'king_of_the_hill'];
 
 const MODE_SPECIFIC_STATS = ['wins', 'matches', 'kills'];
 
@@ -85,12 +72,7 @@ const RARITY_OPTIONS: CosmeticRarity[] = ['common', 'rare', 'epic', 'legendary']
 
 // All four types. Without level_milestone the select fell back to its first option when a
 // level-milestone cosmetic was edited, and saving turned it into an achievement unlock.
-const UNLOCK_TYPES: CosmeticUnlockType[] = [
-  'achievement',
-  'campaign_stars',
-  'level_milestone',
-  'default',
-];
+const UNLOCK_TYPES: CosmeticUnlockType[] = ['achievement', 'campaign_stars', 'level_milestone', 'default'];
 
 const RARITY_COLORS: Record<CosmeticRarity, string> = {
   common: 'var(--text-dim)',
@@ -259,9 +241,7 @@ export class AchievementsTab {
       btn.addEventListener('click', async () => {
         const id = parseInt((btn as HTMLElement).dataset.id!);
         try {
-          const data = await ApiClient.get<Record<string, unknown>>(
-            `/admin/achievements/${id}/export`,
-          );
+          const data = await ApiClient.get<Record<string, unknown>>(`/admin/achievements/${id}/export`);
           this.downloadExport(data, `achievement-${id}.json`);
           this.notifications.success(t('admin:achievements.achievementExported'));
         } catch (err: unknown) {
@@ -287,9 +267,7 @@ export class AchievementsTab {
     const isEdit = !!existing;
     // createModal(): focus trap + Escape + backdrop click, like every other modal. (audit G12)
     const { overlay, content, close } = createModal({
-      ariaLabel: isEdit
-        ? t('admin:achievements.editAchievement')
-        : t('admin:achievements.createAchievementTitle'),
+      ariaLabel: isEdit ? t('admin:achievements.editAchievement') : t('admin:achievements.createAchievementTitle'),
       className: 'modal modal-scroll',
       style: 'max-width:520px;',
       parent: document.getElementById('ui-overlay')!,
@@ -361,11 +339,7 @@ export class AchievementsTab {
     const rewardIdWrap = overlay.querySelector('#am-reward-id-wrap') as HTMLElement;
 
     const updateCondFields = () => {
-      this.renderConditionFields(
-        condFieldsEl,
-        condTypeSelect.value as AchievementConditionType,
-        condCfg,
-      );
+      this.renderConditionFields(condFieldsEl, condTypeSelect.value as AchievementConditionType, condCfg);
     };
 
     const updateRewardVisibility = () => {
@@ -389,8 +363,7 @@ export class AchievementsTab {
       const rewardType = rewardTypeSelect.value as AchievementRewardType;
       const rewardIdVal = (overlay.querySelector('#am-rewardId') as HTMLInputElement).value;
       const rewardId = rewardType === 'cosmetic' && rewardIdVal ? parseInt(rewardIdVal) : null;
-      const sortOrder =
-        parseInt((overlay.querySelector('#am-sortOrder') as HTMLInputElement).value) || 0;
+      const sortOrder = parseInt((overlay.querySelector('#am-sortOrder') as HTMLInputElement).value) || 0;
       const errorEl = overlay.querySelector('#am-error') as HTMLElement;
 
       if (!name || !description) {
@@ -530,23 +503,17 @@ export class AchievementsTab {
     }
   }
 
-  private readConditionConfig(
-    overlay: HTMLElement,
-    type: AchievementConditionType,
-  ): Record<string, unknown> {
+  private readConditionConfig(overlay: HTMLElement, type: AchievementConditionType): Record<string, unknown> {
     const config: Record<string, unknown> = {};
     const stat = (overlay.querySelector('#am-cond-stat') as HTMLSelectElement)?.value;
-    const threshold = parseInt(
-      (overlay.querySelector('#am-cond-threshold') as HTMLInputElement)?.value || '1',
-    );
+    const threshold = parseInt((overlay.querySelector('#am-cond-threshold') as HTMLInputElement)?.value || '1');
 
     if (type === 'cumulative') {
       config.stat = stat;
       config.threshold = threshold;
     } else if (type === 'per_game') {
       config.stat = stat;
-      config.operator =
-        (overlay.querySelector('#am-cond-operator') as HTMLSelectElement)?.value || '>=';
+      config.operator = (overlay.querySelector('#am-cond-operator') as HTMLSelectElement)?.value || '>=';
       config.threshold = threshold;
       if ((overlay.querySelector('#am-cond-requireWin') as HTMLInputElement | null)?.checked) {
         config.requireWin = true;
@@ -558,9 +525,7 @@ export class AchievementsTab {
     } else if (type === 'campaign') {
       config.subType = (overlay.querySelector('#am-cond-subType') as HTMLSelectElement)?.value;
       config.threshold = threshold;
-      const worldId = parseInt(
-        (overlay.querySelector('#am-cond-worldId') as HTMLInputElement | null)?.value || '',
-      );
+      const worldId = parseInt((overlay.querySelector('#am-cond-worldId') as HTMLInputElement | null)?.value || '');
       if (config.subType === 'world_complete' && worldId > 0) config.worldId = worldId;
     }
 
@@ -658,9 +623,7 @@ export class AchievementsTab {
       btn.addEventListener('click', async () => {
         const id = parseInt((btn as HTMLElement).dataset.id!);
         try {
-          const data = await ApiClient.get<Record<string, unknown>>(
-            `/admin/cosmetics/${id}/export`,
-          );
+          const data = await ApiClient.get<Record<string, unknown>>(`/admin/cosmetics/${id}/export`);
           this.downloadExport(data, `cosmetic-${id}.json`);
           this.notifications.success(t('admin:achievements.cosmeticExported'));
         } catch (err: unknown) {
@@ -685,9 +648,7 @@ export class AchievementsTab {
   private showCosmeticModal(existing?: Cosmetic): void {
     const isEdit = !!existing;
     const { overlay, content, close } = createModal({
-      ariaLabel: isEdit
-        ? t('admin:achievements.editCosmetic')
-        : t('admin:achievements.createCosmeticTitle'),
+      ariaLabel: isEdit ? t('admin:achievements.editCosmetic') : t('admin:achievements.createCosmeticTitle'),
       className: 'modal modal-scroll',
       style: 'max-width:520px;',
       parent: document.getElementById('ui-overlay')!,
@@ -769,11 +730,9 @@ export class AchievementsTab {
     overlay.querySelector('#cm-submit')!.addEventListener('click', async () => {
       const name = (overlay.querySelector('#cm-name') as HTMLInputElement).value.trim();
       const type = typeSelect.value as CosmeticType;
-      const rarity = (overlay.querySelector('#cm-rarity') as HTMLSelectElement)
-        .value as CosmeticRarity;
+      const rarity = (overlay.querySelector('#cm-rarity') as HTMLSelectElement).value as CosmeticRarity;
       const unlockType = unlockTypeSelect.value as CosmeticUnlockType;
-      const sortOrder =
-        parseInt((overlay.querySelector('#cm-sortOrder') as HTMLInputElement).value) || 0;
+      const sortOrder = parseInt((overlay.querySelector('#cm-sortOrder') as HTMLInputElement).value) || 0;
       const errorEl = overlay.querySelector('#cm-error') as HTMLElement;
 
       if (!name) {
@@ -830,11 +789,7 @@ export class AchievementsTab {
     });
   }
 
-  private renderCosmeticConfigFields(
-    container: HTMLElement,
-    type: CosmeticType,
-    cfg: Record<string, unknown>,
-  ): void {
+  private renderCosmeticConfigFields(container: HTMLElement, type: CosmeticType, cfg: Record<string, unknown>): void {
     if (type === 'color') {
       const hex = typeof cfg.hex === 'string' ? cfg.hex : '#ff6b35';
       setHtml(
@@ -913,10 +868,7 @@ export class AchievementsTab {
     }
   }
 
-  private readCosmeticConfig(
-    overlay: HTMLElement,
-    type: CosmeticType,
-  ): Record<string, unknown> | null {
+  private readCosmeticConfig(overlay: HTMLElement, type: CosmeticType): Record<string, unknown> | null {
     if (type === 'color') {
       const hex = (overlay.querySelector('#cm-cfg-hex-text') as HTMLInputElement)?.value.trim();
       if (!hex) return null;
@@ -926,23 +878,15 @@ export class AchievementsTab {
       if (!style) return null;
       return { style };
     } else if (type === 'trail') {
-      const particleKey = (
-        overlay.querySelector('#cm-cfg-particleKey') as HTMLInputElement
-      )?.value.trim();
+      const particleKey = (overlay.querySelector('#cm-cfg-particleKey') as HTMLInputElement)?.value.trim();
       const tintStr = (overlay.querySelector('#cm-cfg-tint') as HTMLInputElement)?.value.trim();
-      const frequency = parseInt(
-        (overlay.querySelector('#cm-cfg-frequency') as HTMLInputElement)?.value || '100',
-      );
+      const frequency = parseInt((overlay.querySelector('#cm-cfg-frequency') as HTMLInputElement)?.value || '100');
       const tint = parseInt(tintStr, 16) || parseInt(tintStr) || 0;
       if (!particleKey) return null;
       return { particleKey, tint, frequency };
     } else if (type === 'bomb_skin') {
-      const baseStr = (
-        overlay.querySelector('#cm-cfg-baseColor') as HTMLInputElement
-      )?.value.trim();
-      const fuseStr = (
-        overlay.querySelector('#cm-cfg-fuseColor') as HTMLInputElement
-      )?.value.trim();
+      const baseStr = (overlay.querySelector('#cm-cfg-baseColor') as HTMLInputElement)?.value.trim();
+      const fuseStr = (overlay.querySelector('#cm-cfg-fuseColor') as HTMLInputElement)?.value.trim();
       const label = (overlay.querySelector('#cm-cfg-label') as HTMLInputElement)?.value.trim();
       const baseColor = parseInt(baseStr, 16) || parseInt(baseStr) || 0;
       const fuseColor = parseInt(fuseStr, 16) || parseInt(fuseStr) || 0;
@@ -965,9 +909,7 @@ export class AchievementsTab {
 
   private async exportAllAchievements(): Promise<void> {
     try {
-      const data = await ApiClient.get<AchievementBundleExportData>(
-        '/admin/achievements/export-all',
-      );
+      const data = await ApiClient.get<AchievementBundleExportData>('/admin/achievements/export-all');
       this.downloadExport(data, 'achievements-bundle.json');
       this.notifications.success(t('admin:achievements.bundleExported'));
     } catch (err: unknown) {
@@ -1166,9 +1108,7 @@ export class AchievementsTab {
     overlay.querySelector('#conflict-submit')!.addEventListener('click', async () => {
       const cosmeticIdMap: Record<string, 'create' | 'skip' | number> = {};
       conflicts.forEach((c, i) => {
-        const selected = (
-          overlay.querySelector(`input[name="conflict-${i}"]:checked`) as HTMLInputElement
-        )?.value;
+        const selected = (overlay.querySelector(`input[name="conflict-${i}"]:checked`) as HTMLInputElement)?.value;
         if (selected === 'create') {
           cosmeticIdMap[String(c.originalCosmeticId)] = 'create';
         } else if (selected === 'skip') {
@@ -1179,14 +1119,11 @@ export class AchievementsTab {
       });
 
       try {
-        const result = await ApiClient.post<{ message: string; created: number }>(
-          '/admin/achievements/import',
-          {
-            achievements: bundleData.achievements,
-            cosmetics: bundleData.cosmetics,
-            cosmeticIdMap,
-          },
-        );
+        const result = await ApiClient.post<{ message: string; created: number }>('/admin/achievements/import', {
+          achievements: bundleData.achievements,
+          cosmetics: bundleData.cosmetics,
+          cosmeticIdMap,
+        });
         close();
         this.notifications.success(result.message);
         await this.loadAchievements();

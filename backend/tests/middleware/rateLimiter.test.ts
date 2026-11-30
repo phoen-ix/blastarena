@@ -57,12 +57,7 @@ describe('rateLimiter middleware', () => {
 
       await middleware(req, res, next);
 
-      expect(mockEval).toHaveBeenCalledWith(
-        expect.any(String),
-        1,
-        'ratelimit:127.0.0.1:/api/test',
-        60,
-      );
+      expect(mockEval).toHaveBeenCalledWith(expect.any(String), 1, 'ratelimit:127.0.0.1:/api/test', 60);
       expect(next).toHaveBeenCalled();
     });
 

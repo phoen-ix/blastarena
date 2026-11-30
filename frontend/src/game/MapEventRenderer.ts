@@ -386,7 +386,9 @@ export class MapEventRenderer {
             alpha: 0,
             duration: 400,
             ease: 'Power2',
-            onComplete: () => { flash.destroy(); },
+            onComplete: () => {
+              flash.destroy();
+            },
           });
 
           // Remove meteor sprite after brief linger
@@ -396,7 +398,9 @@ export class MapEventRenderer {
             scale: 0.3 * mb,
             duration: 200,
             delay: 100,
-            onComplete: () => { meteorSprite.destroy(); },
+            onComplete: () => {
+              meteorSprite.destroy();
+            },
           });
         },
       });
@@ -454,11 +458,7 @@ export class MapEventRenderer {
     }
   }
 
-  private createAreaWarning(
-    key: string,
-    event: MapEvent,
-    type: 'wall_collapse' | 'freeze_wave',
-  ): void {
+  private createAreaWarning(key: string, event: MapEvent, type: 'wall_collapse' | 'freeze_wave'): void {
     const graphics = this.scene.add.graphics();
     graphics.setDepth(DEPTH.WARNING);
 
@@ -566,7 +566,9 @@ export class MapEventRenderer {
       alpha: 0,
       duration: 400,
       ease: 'Power2',
-      onComplete: () => { flash.destroy(); },
+      onComplete: () => {
+        flash.destroy();
+      },
     });
 
     if (settings.screenShake) {
@@ -693,7 +695,9 @@ export class MapEventRenderer {
         alpha: 0,
         duration: 500,
         ease: 'Power2',
-        onComplete: () => { flash.destroy(); },
+        onComplete: () => {
+          flash.destroy();
+        },
       });
     }
   }
@@ -746,11 +750,7 @@ export class MapEventRenderer {
    * The key is released when the tween completes, so while the event is still in the state the
    * flash re-fires every 600ms — a pulsing marker for the lifetime of the wall/zone. (audit C5)
    */
-  private createSpectatorFlash(
-    key: string,
-    position: { x: number; y: number },
-    color: number,
-  ): void {
+  private createSpectatorFlash(key: string, position: { x: number; y: number }, color: number): void {
     const px = position.x * TILE_SIZE + TILE_SIZE / 2;
     const py = position.y * TILE_SIZE + TILE_SIZE / 2;
 

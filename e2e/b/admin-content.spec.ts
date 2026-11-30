@@ -1,17 +1,6 @@
 import { readFileSync } from 'node:fs';
 
-import {
-  adminSession,
-  adminTab,
-  api,
-  createUser,
-  expect,
-  lobby,
-  ok,
-  test,
-  token,
-  uid,
-} from './support';
+import { adminSession, adminTab, api, createUser, expect, lobby, ok, test, token, uid } from './support';
 import type { Page } from '@playwright/test';
 
 /* Admin > Seasons (create, activate, end, delete, rank tiers), Admin > Challenges (toggle, create
@@ -26,50 +15,40 @@ async function asAdmin(page: Page, tab: string): Promise<void> {
   await adminTab(page, tab);
 }
 
-test(
-  'seasons: create, activate, end with a soft reset, delete',
-  { tag: '@global' },
-  async ({ page }) => {
-    await asAdmin(page, 'Seasons');
-    await page.getByRole('button', { name: 'Create Season' }).click();
-    await page.getByRole('button', { name: 'Create', exact: true }).click();
-    await toast(page, 'Season name is required');
-    const name = `Autumn ${uid()}`;
-    await page.getByLabel('Name', { exact: true }).fill(name);
-    await page.getByLabel('Start Date').fill('2026-11-01');
-    await page.getByLabel('End Date').fill('2026-10-01');
-    await page.getByRole('button', { name: 'Create', exact: true }).click();
-    await toast(page, 'End date must be after start date');
-    await page.getByLabel('End Date').fill('2026-12-31');
-    await page.getByRole('button', { name: 'Create', exact: true }).click();
-    await toast(page, 'Season created');
+test('seasons: create, activate, end with a soft reset, delete', { tag: '@global' }, async ({ page }) => {
+  await asAdmin(page, 'Seasons');
+  await page.getByRole('button', { name: 'Create Season' }).click();
+  await page.getByRole('button', { name: 'Create', exact: true }).click();
+  await toast(page, 'Season name is required');
+  const name = `Autumn ${uid()}`;
+  await page.getByLabel('Name', { exact: true }).fill(name);
+  await page.getByLabel('Start Date').fill('2026-11-01');
+  await page.getByLabel('End Date').fill('2026-10-01');
+  await page.getByRole('button', { name: 'Create', exact: true }).click();
+  await toast(page, 'End date must be after start date');
+  await page.getByLabel('End Date').fill('2026-12-31');
+  await page.getByRole('button', { name: 'Create', exact: true }).click();
+  await toast(page, 'Season created');
 
-    const row = page.getByRole('row').filter({ hasText: name });
-    await expect(row).toContainText('Inactive');
-    await row.getByRole('button', { name: 'Activate' }).click();
-    await page
-      .getByRole('dialog', { name: 'Activate Season' })
-      .getByRole('button', { name: 'Activate' })
-      .click();
-    await toast(page, 'Season activated');
-    await expect(row).toContainText('Active');
-    // An active season cannot be deleted.
-    await row.getByRole('button', { name: 'Delete' }).click();
-    await toast(page, 'Cannot delete an active season. End it first.');
+  const row = page.getByRole('row').filter({ hasText: name });
+  await expect(row).toContainText('Inactive');
+  await row.getByRole('button', { name: 'Activate' }).click();
+  await page.getByRole('dialog', { name: 'Activate Season' }).getByRole('button', { name: 'Activate' }).click();
+  await toast(page, 'Season activated');
+  await expect(row).toContainText('Active');
+  // An active season cannot be deleted.
+  await row.getByRole('button', { name: 'Delete' }).click();
+  await toast(page, 'Cannot delete an active season. End it first.');
 
-    await row.getByRole('button', { name: 'End Season' }).click();
-    await page.getByRole('button', { name: /Soft Reset/ }).click();
-    await toast(page, 'Season ended (soft reset)');
-    await expect(row).toContainText('Inactive');
-    await row.getByRole('button', { name: 'Delete' }).click();
-    await page
-      .getByRole('dialog', { name: 'Delete Season' })
-      .getByRole('button', { name: 'Delete' })
-      .click();
-    await toast(page, 'Season deleted');
-    await expect(row).toHaveCount(0);
-  },
-);
+  await row.getByRole('button', { name: 'End Season' }).click();
+  await page.getByRole('button', { name: /Soft Reset/ }).click();
+  await toast(page, 'Season ended (soft reset)');
+  await expect(row).toContainText('Inactive');
+  await row.getByRole('button', { name: 'Delete' }).click();
+  await page.getByRole('dialog', { name: 'Delete Season' }).getByRole('button', { name: 'Delete' }).click();
+  await toast(page, 'Season deleted');
+  await expect(row).toHaveCount(0);
+});
 
 test('rank tiers: add a tier, validate, save', { tag: '@global' }, async ({ page }) => {
   const { token: t } = await adminSession();
@@ -85,104 +64,83 @@ test('rank tiers: add a tier, validate, save', { tag: '@global' }, async ({ page
     await tiers.getByRole('textbox', { name: 'Tier name' }).last().fill('Mythic');
     await page.getByRole('button', { name: 'Save Rank Configuration' }).click();
     await toast(page, 'Rank configuration saved');
-    const saved = (await api<{ tiers: { name: string }[] }>('GET', '/admin/settings/rank_tiers', t))
-      .data;
+    const saved = (await api<{ tiers: { name: string }[] }>('GET', '/admin/settings/rank_tiers', t)).data;
     expect(saved.tiers.map((x) => x.name)).toContain('Mythic');
   } finally {
     await ok('PUT', '/admin/settings/rank_tiers', t, before);
   }
 });
 
-test(
-  'challenges: toggle, create, activate, deactivate, delete',
-  { tag: '@global' },
-  async ({ page }) => {
-    const owner = await createUser();
-    const tiles: string[][] = Array.from({ length: 9 }, (_, y) =>
-      Array.from({ length: 9 }, (_, x) =>
-        x === 0 || y === 0 || x === 8 || y === 8 || (x % 2 === 0 && y % 2 === 0) ? 'wall' : 'empty',
-      ),
-    );
-    tiles[1]![1] = 'spawn';
-    tiles[7]![7] = 'spawn';
-    const mapName = `Arena ${uid()}`;
-    await ok('POST', '/maps', await token(owner.username), {
-      name: mapName,
-      description: '',
-      mapWidth: 9,
-      mapHeight: 9,
-      tiles,
-      spawnPoints: [
-        { x: 1, y: 1 },
-        { x: 7, y: 7 },
-      ],
-      isPublished: true,
-    });
+test('challenges: toggle, create, activate, deactivate, delete', { tag: '@global' }, async ({ page }) => {
+  const owner = await createUser();
+  const tiles: string[][] = Array.from({ length: 9 }, (_, y) =>
+    Array.from({ length: 9 }, (_, x) =>
+      x === 0 || y === 0 || x === 8 || y === 8 || (x % 2 === 0 && y % 2 === 0) ? 'wall' : 'empty',
+    ),
+  );
+  tiles[1]![1] = 'spawn';
+  tiles[7]![7] = 'spawn';
+  const mapName = `Arena ${uid()}`;
+  await ok('POST', '/maps', await token(owner.username), {
+    name: mapName,
+    description: '',
+    mapWidth: 9,
+    mapHeight: 9,
+    tiles,
+    spawnPoints: [
+      { x: 1, y: 1 },
+      { x: 7, y: 7 },
+    ],
+    isPublished: true,
+  });
 
-    const { token: adminToken } = await adminSession();
-    await asAdmin(page, 'Challenges');
-    const toggle = page.getByRole('switch', { name: 'Challenges Enabled' });
-    await expect(toggle).toBeChecked();
-    // The checkbox is drawn by its label (a slider): click that.
-    const enabled = async () =>
-      (await api<{ enabled: boolean }>('GET', '/admin/settings/challenges_enabled', adminToken))
-        .data.enabled;
-    const saved = page.locator('.toast', { hasText: 'Challenge setting saved' });
+  const { token: adminToken } = await adminSession();
+  await asAdmin(page, 'Challenges');
+  const toggle = page.getByRole('switch', { name: 'Challenges Enabled' });
+  await expect(toggle).toBeChecked();
+  // The checkbox is drawn by its label (a slider): click that.
+  const enabled = async () =>
+    (await api<{ enabled: boolean }>('GET', '/admin/settings/challenges_enabled', adminToken)).data.enabled;
+  const saved = page.locator('.toast', { hasText: 'Challenge setting saved' });
+  await toggle.locator('xpath=..').click();
+  try {
+    await expect(saved).toBeVisible();
+    expect(await enabled()).toBe(false);
+    // The second save is confirmed by its own toast, once the first has gone.
+    await expect(saved).toHaveCount(0);
     await toggle.locator('xpath=..').click();
-    try {
-      await expect(saved).toBeVisible();
-      expect(await enabled()).toBe(false);
-      // The second save is confirmed by its own toast, once the first has gone.
-      await expect(saved).toHaveCount(0);
-      await toggle.locator('xpath=..').click();
-      await expect(saved).toBeVisible();
-      expect(await enabled()).toBe(true);
-    } finally {
-      await ok('PUT', '/admin/settings/challenges_enabled', adminToken, { enabled: true });
-    }
+    await expect(saved).toBeVisible();
+    expect(await enabled()).toBe(true);
+  } finally {
+    await ok('PUT', '/admin/settings/challenges_enabled', adminToken, { enabled: true });
+  }
 
-    await page.getByRole('button', { name: 'Create Challenge' }).first().click();
-    const title = `Weekend Cup ${uid()}`;
-    await page.getByLabel('Title').fill(title);
-    await page.getByLabel('Description').fill('Most wins takes it.');
-    const mapOption = page
-      .getByLabel('Map', { exact: true })
-      .locator('option', { hasText: mapName });
-    await page
-      .getByLabel('Map', { exact: true })
-      .selectOption((await mapOption.getAttribute('value'))!);
-    await page.getByLabel('Game Mode').selectOption('ffa');
-    await page
-      .locator('#challenge-create-form')
-      .getByRole('button', { name: 'Create Challenge' })
-      .click();
-    await toast(page, 'Challenge created');
+  await page.getByRole('button', { name: 'Create Challenge' }).first().click();
+  const title = `Weekend Cup ${uid()}`;
+  await page.getByLabel('Title').fill(title);
+  await page.getByLabel('Description').fill('Most wins takes it.');
+  const mapOption = page.getByLabel('Map', { exact: true }).locator('option', { hasText: mapName });
+  await page.getByLabel('Map', { exact: true }).selectOption((await mapOption.getAttribute('value'))!);
+  await page.getByLabel('Game Mode').selectOption('ffa');
+  await page.locator('#challenge-create-form').getByRole('button', { name: 'Create Challenge' }).click();
+  await toast(page, 'Challenge created');
 
-    const row = page.getByRole('row').filter({ hasText: title });
-    await expect(row).toContainText('Inactive');
-    await row.getByRole('button', { name: 'Activate' }).click();
-    await toast(page, 'Challenge activated');
-    await expect(row).toContainText('Active');
-    expect(
-      (
-        await api<{ challenge?: { title: string } }>(
-          'GET',
-          '/challenges/active',
-          await token(owner.username),
-        )
-      ).data.challenge?.title,
-    ).toBe(title);
-    await row.getByRole('button', { name: 'Deactivate' }).click();
-    await toast(page, 'Challenge deactivated');
-    await row.getByRole('button', { name: 'Delete' }).click();
-    await page
-      .getByRole('dialog', { name: 'Delete Challenge' })
-      .getByRole('button', { name: 'Delete' })
-      .click();
-    await toast(page, 'Challenge deleted');
-    await expect(row).toHaveCount(0);
-  },
-);
+  const row = page.getByRole('row').filter({ hasText: title });
+  await expect(row).toContainText('Inactive');
+  await row.getByRole('button', { name: 'Activate' }).click();
+  await toast(page, 'Challenge activated');
+  await expect(row).toContainText('Active');
+  expect(
+    (await api<{ challenge?: { title: string } }>('GET', '/challenges/active', await token(owner.username))).data
+      .challenge?.title,
+  ).toBe(title);
+  await row.getByRole('button', { name: 'Deactivate' }).click();
+  await toast(page, 'Challenge deactivated');
+  await row.getByRole('button', { name: 'Delete' }).click();
+  await page.getByRole('dialog', { name: 'Delete Challenge' }).getByRole('button', { name: 'Delete' }).click();
+  await toast(page, 'Challenge deleted');
+  await expect(row).toHaveCount(0);
+});
 
 test('achievements: create, edit, export, delete', async ({ page }) => {
   await asAdmin(page, 'Achievements');

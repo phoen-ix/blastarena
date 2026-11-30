@@ -106,11 +106,7 @@ function drawDestructible(ctx: CanvasRenderingContext2D, s: number, p: CampaignT
   ctx.stroke();
 }
 
-function drawDestructibleCracked(
-  ctx: CanvasRenderingContext2D,
-  s: number,
-  p: CampaignThemePalette,
-): void {
+function drawDestructibleCracked(ctx: CanvasRenderingContext2D, s: number, p: CampaignThemePalette): void {
   ctx.fillStyle = hexToRgb(darken(p.destructible, 0.85));
   ctx.fillRect(0, 0, 48 * s, 48 * s);
   ctx.fillStyle = hexToRgb(p.destructible);
@@ -150,12 +146,7 @@ function drawDestructibleCracked(
   ctx.stroke();
 }
 
-function drawTeleporter(
-  ctx: CanvasRenderingContext2D,
-  s: number,
-  variant: 'a' | 'b',
-  floorColor: number,
-): void {
+function drawTeleporter(ctx: CanvasRenderingContext2D, s: number, variant: 'a' | 'b', floorColor: number): void {
   const c = 24 * s;
   const padColor = variant === 'a' ? 0x44aaff : 0xff8844;
   ctx.fillStyle = hexToRgb(floorColor);
@@ -284,12 +275,7 @@ function drawGoal(ctx: CanvasRenderingContext2D, s: number, floorColor: number):
   tri(35, 20, 31, 24, 35, 28);
 }
 
-function drawSwitch(
-  ctx: CanvasRenderingContext2D,
-  s: number,
-  color: number,
-  floorColor: number,
-): void {
+function drawSwitch(ctx: CanvasRenderingContext2D, s: number, color: number, floorColor: number): void {
   const c = 24 * s;
   ctx.fillStyle = hexToRgb(floorColor);
   ctx.fillRect(0, 0, 48 * s, 48 * s);
@@ -650,11 +636,7 @@ const PUZZLE_COLORS: Record<string, number> = {
   yellow: 0xffcc44,
 };
 
-export function renderTileCanvas(
-  type: TileType,
-  size = 32,
-  palette?: CampaignThemePalette,
-): HTMLCanvasElement {
+export function renderTileCanvas(type: TileType, size = 32, palette?: CampaignThemePalette): HTMLCanvasElement {
   const [canvas, ctx, s] = makeCanvas(size);
   const p = palette ?? CLASSIC;
 

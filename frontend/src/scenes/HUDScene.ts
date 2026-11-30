@@ -46,14 +46,12 @@ export class HUDScene extends Phaser.Scene {
   private localPlayerChangedHandler: ((id: number) => void) | null = null;
   private boundClickHandler: ((e: MouseEvent) => void) | null = null;
   private socketClient: SocketClient | null = null;
-  private playerDiedHandler:
-    ((data: { playerId: number; killerId: number | null; cause?: KillCause }) => void) | null =
+  private playerDiedHandler: ((data: { playerId: number; killerId: number | null; cause?: KillCause }) => void) | null =
     null;
   private killFeedEntries: { text: string; time: number; el?: HTMLElement }[] = [];
   /** Replay playback feeds the kill feed from the recorded frames, and a seek clears it. */
   private replayPlayerDiedHandler:
-    ((data: { playerId: number; killerId: number | null; cause?: KillCause }) => void) | null =
-    null;
+    ((data: { playerId: number; killerId: number | null; cause?: KillCause }) => void) | null = null;
   private replaySeekHandler: (() => void) | null = null;
   private stateUpdateHandler: ((state: GameState) => void) | null = null;
   private campaignStateHandler: ((state: CampaignGameState) => void) | null = null;
@@ -128,12 +126,7 @@ export class HUDScene extends Phaser.Scene {
     | null = null;
   private owScoreHandler: ((entry: OpenWorldScoreEntry) => void) | null = null;
   private owRoundEndHandler:
-    | ((data: {
-        roundNumber: number;
-        leaderboard: OpenWorldScoreEntry[];
-        nextRoundIn: number;
-      }) => void)
-    | null = null;
+    ((data: { roundNumber: number; leaderboard: OpenWorldScoreEntry[]; nextRoundIn: number }) => void) | null = null;
   private owRoundStartHandler: ((data: { roundNumber: number }) => void) | null = null;
 
   // Minimap
@@ -215,8 +208,7 @@ export class HUDScene extends Phaser.Scene {
 
     // Show "0:00" initially for campaign levels with no time limit (count-up), else "3:00"
     const initialState = this.registry.get('initialGameState') as GameState | undefined;
-    const noTimeLimit =
-      !!this.registry.get('campaignMode') && initialState && initialState.roundTime >= 99999;
+    const noTimeLimit = !!this.registry.get('campaignMode') && initialState && initialState.roundTime >= 99999;
 
     // Main HUD container
     this.hudContainer = document.createElement('div');
@@ -299,8 +291,7 @@ export class HUDScene extends Phaser.Scene {
       if (isNaN(id)) return;
       e.stopPropagation();
       this.registry.set('spectateTargetId', id);
-      (item as HTMLElement).style.background =
-        'color-mix(in srgb, var(--primary) 60%, transparent)';
+      (item as HTMLElement).style.background = 'color-mix(in srgb, var(--primary) 60%, transparent)';
       setTimeout(() => {
         (item as HTMLElement).style.background = '';
       }, 300);
@@ -309,11 +300,7 @@ export class HUDScene extends Phaser.Scene {
 
     // Listen for kill events
     if (this.socketClient) {
-      this.playerDiedHandler = (data: {
-        playerId: number;
-        killerId: number | null;
-        cause?: KillCause;
-      }) => {
+      this.playerDiedHandler = (data: { playerId: number; killerId: number | null; cause?: KillCause }) => {
         this.onPlayerDied(data);
       };
       this.socketClient.on('game:playerDied', this.playerDiedHandler);
@@ -340,9 +327,13 @@ export class HUDScene extends Phaser.Scene {
     gameScene.events.on('localPlayerChanged', this.localPlayerChangedHandler);
 
     if (replayMode) {
-      this.replayPlayerDiedHandler = (data) => { this.onPlayerDied(data); };
+      this.replayPlayerDiedHandler = (data) => {
+        this.onPlayerDied(data);
+      };
       gameScene.events.on('replayPlayerDied', this.replayPlayerDiedHandler);
-      this.replaySeekHandler = () => { this.clearKillFeed(); };
+      this.replaySeekHandler = () => {
+        this.clearKillFeed();
+      };
       gameScene.events.on('replaySeek', this.replaySeekHandler);
     }
 
@@ -378,8 +369,7 @@ export class HUDScene extends Phaser.Scene {
       overlay?.appendChild(this.campaignHudEl);
       this.campaignLivesEl = this.campaignHudEl.querySelector<HTMLElement>('#campaign-lives');
       this.campaignEnemiesEl = this.campaignHudEl.querySelector<HTMLElement>('#campaign-enemies');
-      this.campaignCoopStatusEl =
-        this.campaignHudEl.querySelector<HTMLElement>('#campaign-coop-status');
+      this.campaignCoopStatusEl = this.campaignHudEl.querySelector<HTMLElement>('#campaign-coop-status');
 
       // Listen for campaign state updates via Phaser event from GameScene
       // (not directly on socket — avoids shared-listener cleanup issues across scenes)
@@ -389,7 +379,9 @@ export class HUDScene extends Phaser.Scene {
       gameScene.events.on('campaignStateUpdate', this.campaignStateHandler);
 
       // A life lost: pulse the hearts so the change registers (audit G7)
-      this.campaignPlayerDiedHandler = () => { this.flashCampaignLives(); };
+      this.campaignPlayerDiedHandler = () => {
+        this.flashCampaignLives();
+      };
       gameScene.events.on('campaignPlayerDied', this.campaignPlayerDiedHandler);
     }
   }
@@ -429,14 +421,18 @@ export class HUDScene extends Phaser.Scene {
       <button type="button" class="hud-admin-banner-close" aria-label="${escapeHtml(t('common:actions.close'))}">✕</button>
     `,
     );
-    banner
-      .querySelector('.hud-admin-banner-close')
-      ?.addEventListener('click', () => { this.hideAdminBanner(); });
+    banner.querySelector('.hud-admin-banner-close')?.addEventListener('click', () => {
+      this.hideAdminBanner();
+    });
     // Keep Space/Enter on the focused close button out of the game input
-    banner.addEventListener('keydown', (e) => { e.stopPropagation(); });
+    banner.addEventListener('keydown', (e) => {
+      e.stopPropagation();
+    });
     document.getElementById('ui-overlay')?.appendChild(banner);
     this.adminBannerEl = banner;
-    this.adminBannerTimer = setTimeout(() => { this.hideAdminBanner(); }, ADMIN_BANNER_MS);
+    this.adminBannerTimer = setTimeout(() => {
+      this.hideAdminBanner();
+    }, ADMIN_BANNER_MS);
   }
 
   private hideAdminBanner(): void {
@@ -461,11 +457,7 @@ export class HUDScene extends Phaser.Scene {
     return face ? `<span class="hud-who">${face}${name}</span>` : name;
   }
 
-  private onPlayerDied(data: {
-    playerId: number;
-    killerId: number | null;
-    cause?: KillCause;
-  }): void {
+  private onPlayerDied(data: { playerId: number; killerId: number | null; cause?: KillCause }): void {
     // Names come from the last state this HUD rendered. (This used to bail when the unrelated
     // `initialGameState` registry key was absent — e.g. after a replay exit cleared it.
     // audit C9)
@@ -531,7 +523,9 @@ export class HUDScene extends Phaser.Scene {
     // Fade out and remove after 3 seconds
     setTimeout(() => {
       banner.style.opacity = '0';
-      setTimeout(() => { banner.remove(); }, 500);
+      setTimeout(() => {
+        banner.remove();
+      }, 500);
     }, 3000);
   }
 
@@ -718,9 +712,7 @@ export class HUDScene extends Phaser.Scene {
           if (me.hasRemoteBomb && me.remoteDetonateMode) {
             els.remoteMode.style.display = '';
             els.remoteLabel.textContent =
-              me.remoteDetonateMode === 'fifo'
-                ? t('ui:hud.remoteMode.fifo')
-                : t('ui:hud.remoteMode.all');
+              me.remoteDetonateMode === 'fifo' ? t('ui:hud.remoteMode.fifo') : t('ui:hud.remoteMode.all');
           } else {
             els.remoteMode.style.display = 'none';
           }
@@ -832,10 +824,7 @@ export class HUDScene extends Phaser.Scene {
     for (let i = 0; i < state.players.length; i++) {
       const p = state.players[i];
       if (!p.alive) continue;
-      const color =
-        p.cosmetics?.colorHex ??
-        game?.playerLook?.(p.id)?.color ??
-        PLAYER_COLORS[i % PLAYER_COLORS.length];
+      const color = p.cosmetics?.colorHex ?? game?.playerLook?.(p.id)?.color ?? PLAYER_COLORS[i % PLAYER_COLORS.length];
       ctx.fillStyle = typeof color === 'number' ? '#' + color.toString(16).padStart(6, '0') : color;
       const px = p.position.x * ts;
       const py = p.position.y * ts;
@@ -870,12 +859,7 @@ export class HUDScene extends Phaser.Scene {
   }
 
   /** (Re)create the visible minimap canvas and its offscreen terrain layer for a map size. */
-  private buildMinimapCanvases(
-    width: number,
-    height: number,
-    tiles: TileType[][],
-    maxSize: number,
-  ): void {
+  private buildMinimapCanvases(width: number, height: number, tiles: TileType[][], maxSize: number): void {
     if (!this.minimapContainer) return;
     const ts = Math.max(1, Math.floor(maxSize / Math.max(width, height)));
     this.minimapTileSize = ts;
@@ -894,9 +878,7 @@ export class HUDScene extends Phaser.Scene {
     this.minimapTerrainCanvas.width = width * ts;
     this.minimapTerrainCanvas.height = height * ts;
     const terrainCtx = this.minimapTerrainCanvas.getContext('2d');
-    this.minimapTerrain = terrainCtx
-      ? new MinimapTerrain(terrainCtx, tiles, width, height, ts)
-      : null;
+    this.minimapTerrain = terrainCtx ? new MinimapTerrain(terrainCtx, tiles, width, height, ts) : null;
     // Force an immediate redraw with the new terrain
     this.lastMinimapTick = -1;
   }
@@ -929,8 +911,7 @@ export class HUDScene extends Phaser.Scene {
     if (aliveEnemies !== this.lastCampaignEnemyCount) {
       this.lastCampaignEnemyCount = aliveEnemies;
       if (this.campaignEnemiesEl) {
-        this.campaignEnemiesEl.textContent =
-          aliveEnemies > 0 ? t('ui:hud.enemies', { count: aliveEnemies }) : '';
+        this.campaignEnemiesEl.textContent = aliveEnemies > 0 ? t('ui:hud.enemies', { count: aliveEnemies }) : '';
       }
     }
 
@@ -959,9 +940,7 @@ export class HUDScene extends Phaser.Scene {
           statusColor = 'var(--accent)';
         }
         sig += `${p.id}|${p.username}|${statusColor}|${statusIcon};`;
-        parts.push(
-          `<span style="color:${statusColor}">${escapeHtml(p.username)}${escapeHtml(statusIcon)}</span>`,
-        );
+        parts.push(`<span style="color:${statusColor}">${escapeHtml(p.username)}${escapeHtml(statusIcon)}</span>`);
       }
       if (sig !== this.lastCoopStatusSig) {
         this.lastCoopStatusSig = sig;
@@ -1017,7 +996,9 @@ export class HUDScene extends Phaser.Scene {
 
   /** All open-world socket listeners live on GameScene; the HUD only consumes its Phaser events. */
   private bindOpenWorldEvents(gameScene: GameScene | null): void {
-    this.owRoundEndHandler = (data) => { this.showRoundEndOverlay(data); };
+    this.owRoundEndHandler = (data) => {
+      this.showRoundEndOverlay(data);
+    };
     gameScene?.events.on('openWorldRoundEnd', this.owRoundEndHandler);
 
     this.owRoundStartHandler = (data) => {
@@ -1075,9 +1056,7 @@ export class HUDScene extends Phaser.Scene {
   }
 
   private sortedOpenWorldScores(): OpenWorldScoreEntry[] {
-    return [...this.owScores.values()].sort(
-      (a, b) => b.score - a.score || b.kills - a.kills || a.deaths - b.deaths,
-    );
+    return [...this.owScores.values()].sort((a, b) => b.score - a.score || b.kills - a.kills || a.deaths - b.deaths);
   }
 
   private openWorldRowHtml(entry: OpenWorldScoreEntry, rank: number): string {
@@ -1266,16 +1245,18 @@ export class HUDScene extends Phaser.Scene {
       this.registry.remove('authBarNoAnim');
       this.authBarEl.classList.add('hud-auth-bar--instant');
     }
-    this.authBarEl
-      .querySelector('#hud-login-btn')!
-      .addEventListener('click', () => { this.openAuthOverlay('login'); });
-    this.authBarEl
-      .querySelector('#hud-register-btn')
-      ?.addEventListener('click', () => { this.openAuthOverlay('register'); });
+    this.authBarEl.querySelector('#hud-login-btn')!.addEventListener('click', () => {
+      this.openAuthOverlay('login');
+    });
+    this.authBarEl.querySelector('#hud-register-btn')?.addEventListener('click', () => {
+      this.openAuthOverlay('register');
+    });
     // Keep keystrokes on the focused bar buttons (Tab + Space/Enter) out of the game input —
     // otherwise Space drops a bomb instead of activating the button (same pattern as
     // SpectatorChat's input handler).
-    this.authBarEl.addEventListener('keydown', (e) => { e.stopPropagation(); });
+    this.authBarEl.addEventListener('keydown', (e) => {
+      e.stopPropagation();
+    });
     document.getElementById('ui-overlay')?.appendChild(this.authBarEl);
   }
 
@@ -1293,8 +1274,12 @@ export class HUDScene extends Phaser.Scene {
     this.authUI = new AuthUI(
       authManager,
       notifications,
-      () => { this.onAuthSuccess(); },
-      () => { this.onAuthClose(); },
+      () => {
+        this.onAuthSuccess();
+      },
+      () => {
+        this.onAuthClose();
+      },
     );
     this.authUI.show(mode);
   }

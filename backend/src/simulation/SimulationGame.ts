@@ -133,11 +133,7 @@ export class SimulationGame {
 
     // Set up replay recorder (conditional on config)
     if (config.recordReplays !== false) {
-      this.replayRecorder = new ReplayRecorder(
-        `sim_${simNum}`,
-        config.gameMode,
-        this.gameState.toState(),
-      );
+      this.replayRecorder = new ReplayRecorder(`sim_${simNum}`, config.gameMode, this.gameState.toState());
       this.replayRecorder.setMatchId(gameIndex);
       this.gameLogger.replayRecorder = this.replayRecorder;
     }
@@ -269,9 +265,7 @@ export class SimulationGame {
       }))
       .sort((a, b) => b.kills - a.kills || a.placement - b.placement);
 
-    const winner = this.gameState.winnerId
-      ? this.gameState.players.get(this.gameState.winnerId)
-      : null;
+    const winner = this.gameState.winnerId ? this.gameState.players.get(this.gameState.winnerId) : null;
 
     const result: SimulationGameResult = {
       gameIndex: this.gameIndex,

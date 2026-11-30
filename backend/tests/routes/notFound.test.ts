@@ -63,7 +63,9 @@ beforeAll(async () => {
 
 afterAll(async () => {
   await new Promise<void>((resolve, reject) =>
-    server.close((err) => { err ? reject(err) : resolve(); }),
+    server.close((err) => {
+      err ? reject(err) : resolve();
+    }),
   );
 });
 
@@ -100,41 +102,26 @@ describe('unmatched routes', () => {
   it('still routes real endpoints (the catch-all is last, not greedy)', async () => {
     const res = await fetch(`${base}/api/health`);
     expect(res.status).toBe(200);
-    expect((await res.json()) as { status: string }).toEqual(
-      expect.objectContaining({ status: 'ok' }),
-    );
+    expect((await res.json()) as { status: string }).toEqual(expect.objectContaining({ status: 'ok' }));
   });
 });
 
 describe('security header ownership', () => {
-  it.each([
-    ['x-frame-options'],
-    ['x-content-type-options'],
-    ['referrer-policy'],
-    ['permissions-policy'],
-  ])('does not set %s — nginx owns it', async (header) => {
-    const res = await fetch(`${base}/api/health`);
-    expect(res.headers.get(header)).toBeNull();
-  });
+  it.each([['x-frame-options'], ['x-content-type-options'], ['referrer-policy'], ['permissions-policy']])(
+    'does not set %s — nginx owns it',
+    async (header) => {
+      const res = await fetch(`${base}/api/health`);
+      expect(res.headers.get(header)).toBeNull();
+    },
+  );
 
   it('nginx sets every header Express stopped setting', () => {
     // The other half of the handoff: dropping them from Express is only safe while the edge
     // actually sets them. Both configs are checked, because the dev stack has its own file.
-    const prod = fs.readFileSync(
-      path.join(__dirname, '../../../docker/nginx/security-headers.conf'),
-      'utf-8',
-    );
-    const dev = fs.readFileSync(
-      path.join(__dirname, '../../../docker/nginx/security-headers-dev.conf'),
-      'utf-8',
-    );
+    const prod = fs.readFileSync(path.join(__dirname, '../../../docker/nginx/security-headers.conf'), 'utf-8');
+    const dev = fs.readFileSync(path.join(__dirname, '../../../docker/nginx/security-headers-dev.conf'), 'utf-8');
 
-    for (const header of [
-      'X-Content-Type-Options',
-      'X-Frame-Options',
-      'Referrer-Policy',
-      'Permissions-Policy',
-    ]) {
+    for (const header of ['X-Content-Type-Options', 'X-Frame-Options', 'Referrer-Policy', 'Permissions-Policy']) {
       expect(prod).toContain(`add_header ${header}`);
       expect(dev).toContain(`add_header ${header}`);
     }
@@ -142,10 +129,7 @@ describe('security header ownership', () => {
 
   it('the dev header file carries no CSP or HSTS, so Vite HMR still works', () => {
     const dev = fs
-      .readFileSync(
-        path.join(__dirname, '../../../docker/nginx/security-headers-dev.conf'),
-        'utf-8',
-      )
+      .readFileSync(path.join(__dirname, '../../../docker/nginx/security-headers-dev.conf'), 'utf-8')
       .split('\n')
       .filter((l) => l.trim().startsWith('add_header'))
       .join('\n');

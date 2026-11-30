@@ -20,11 +20,7 @@ export class HillZoneRenderer {
     this.graphics.setDepth(palette ? DEPTH.LIGHT_POOL - 1 : DEPTH.HILL);
   }
 
-  update(
-    hillZone: HillZone,
-    _scores?: Record<number, number>,
-    pendingHillZone?: HillZone | null,
-  ): void {
+  update(hillZone: HillZone, _scores?: Record<number, number>, pendingHillZone?: HillZone | null): void {
     this.graphics.clear();
     this.graphics.setVisible(true);
     this.pulseTimer += 0.03;
@@ -124,8 +120,7 @@ export class HillZoneRenderer {
     const y = hill.y * TILE_SIZE;
     const w = hill.width * TILE_SIZE;
     const h = hill.height * TILE_SIZE;
-    const owner =
-      hill.controllingPlayer !== null ? this.colorOf(hill.controllingPlayer) : undefined;
+    const owner = hill.controllingPlayer !== null ? this.colorOf(hill.controllingPlayer) : undefined;
     const col = owner ?? parseInt(pal.hillNeutral.replace('#', ''), 16);
 
     g.fillStyle(col, 0.13 + 0.05 * Math.sin(t * 3));

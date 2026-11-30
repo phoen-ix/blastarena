@@ -84,9 +84,7 @@ test('a completed level unlocks the next one', async ({ page }) => {
   await openWorld(page, world);
   await expect(page.locator('.campaign-world-header', { hasText: world })).toContainText('1/2');
   await level(page, second).click();
-  await expect(
-    level(page, second).getByRole('button', { name: 'Start', exact: true }),
-  ).toBeVisible();
+  await expect(level(page, second).getByRole('button', { name: 'Start', exact: true })).toBeVisible();
 });
 
 test('local co-op and buddy setup start a level', async ({ page }) => {

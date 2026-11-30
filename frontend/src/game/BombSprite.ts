@@ -43,11 +43,7 @@ export class BombSpriteRenderer {
   }
 
   /** Register a bomb throw — called before update() so the arc animation plays on creation */
-  registerThrow(
-    bombId: string,
-    from: { x: number; y: number },
-    to: { x: number; y: number },
-  ): void {
+  registerThrow(bombId: string, from: { x: number; y: number }, to: { x: number; y: number }): void {
     this.pendingThrows.set(bombId, { from, to });
   }
 
@@ -199,9 +195,7 @@ export class BombSpriteRenderer {
             targets: sprite,
             scaleX: 1.15 * b,
             scaleY: 1.15 * b,
-            ...(isRemote
-              ? { alpha: 0.5, duration: 600, ease: 'Sine.easeInOut' }
-              : { duration: 300 }),
+            ...(isRemote ? { alpha: 0.5, duration: 600, ease: 'Sine.easeInOut' } : { duration: 300 }),
             yoyo: true,
             repeat: -1,
           });
@@ -244,8 +238,7 @@ export class BombSpriteRenderer {
   private styledFrame(bomb: BombState): string {
     const type = bomb.bombType as BombType;
     const spark = (Math.floor(this.scene.time.now / 110) % 2) as 0 | 1;
-    if (bomb.ticksRemaining < 20 && type !== 'remote')
-      return StyleArt.bombFrame(type, 'hot', spark);
+    if (bomb.ticksRemaining < 20 && type !== 'remote') return StyleArt.bombFrame(type, 'hot', spark);
     if (type === 'remote') return StyleArt.bombFrame('remote', 0, spark);
     const art = this.fx!.art;
     const i = fuseFrame(fuseFraction(bomb.ticksRemaining, type), art.fuseFrames);
@@ -263,9 +256,7 @@ export class BombSpriteRenderer {
     sprite.setDepth(ySortDepth(posY + 16, Y_BIAS.BOMB));
     this.sprites.set(bomb.id, sprite);
 
-    const band = fit(
-      this.scene.add.image(posX, posY, key, StyleArt.bandFrame(bomb.bombType as BombType)),
-    );
+    const band = fit(this.scene.add.image(posX, posY, key, StyleArt.bandFrame(bomb.bombType as BombType)));
     band.setTint(this.ownerColor(bomb.ownerId) ?? 0xffffff);
     band.setDepth(sprite.depth + 0.01);
     this.bands.set(bomb.id, band);

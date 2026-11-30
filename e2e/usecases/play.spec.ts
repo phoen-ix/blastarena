@@ -43,8 +43,7 @@ async function privacy(page: Page, name: RegExp): Promise<void> {
   await expect(status).toContainText('Saved!');
 }
 
-const lbLink = (page: Page, name: string) =>
-  page.locator('#lb-table-container').getByRole('link', { name });
+const lbLink = (page: Page, name: string) => page.locator('#lb-table-container').getByRole('link', { name });
 
 test("U9 player 2 signs in on player 1's local co-op screen, and the level they finish there counts for them", async ({
   browser,
@@ -74,11 +73,7 @@ test("U9 player 2 signs in on player 1's local co-op screen, and the level they 
 test('U10 a player a moderator kicks is told why; a room the admin closes sends its host back to the list', async ({
   browser,
 }) => {
-  const [host, guest, mod] = [
-    await given.user(),
-    await given.user(),
-    await given.user('moderator', 'm'),
-  ];
+  const [host, guest, mod] = [await given.user(), await given.user(), await given.user('moderator', 'm')];
   const hostPage = await browserOf(browser, host);
   const name = `Kick ${uid()}`;
   await createRoom(hostPage, name);
@@ -102,23 +97,14 @@ test('U10 a player a moderator kicks is told why; a room the admin closes sends 
 
   const admin = await browserOf(browser, THE_ADMIN);
   await adminTab(admin, 'Rooms');
-  await admin
-    .getByRole('row')
-    .filter({ hasText: name })
-    .getByRole('button', { name: 'Close' })
-    .click();
-  await admin
-    .getByRole('dialog', { name: 'Close Room' })
-    .getByRole('button', { name: 'Close Room' })
-    .click();
+  await admin.getByRole('row').filter({ hasText: name }).getByRole('button', { name: 'Close' }).click();
+  await admin.getByRole('dialog', { name: 'Close Room' }).getByRole('button', { name: 'Close Room' }).click();
   await expect(toast(hostPage, 'Room closed by admin')).toBeVisible();
   await expect(hostPage.locator('#room-list')).toBeVisible();
   await expect(guestPage.locator('.room-card', { hasText: name })).toHaveCount(0);
 });
 
-test('U11 a blocked friend loses the friendship and cannot find the blocker, until unblocked', async ({
-  browser,
-}) => {
+test('U11 a blocked friend loses the friendship and cannot find the blocker, until unblocked', async ({ browser }) => {
   const [blocker, blocked] = [await given.user(), await given.user()];
   await given.friends(blocker, blocked);
   const page = await browserOf(browser, blocker);
@@ -172,9 +158,7 @@ test('U12 a profile its owner makes private closes for another player and leaves
   await expect(page.locator('.profile-page')).toContainText(shy.username);
 });
 
-test('U13 friend requests switched off are refused for the asker, and arrive once switched on', async ({
-  browser,
-}) => {
+test('U13 friend requests switched off are refused for the asker, and arrive once switched on', async ({ browser }) => {
   const [asker, shy] = [await given.user(), await given.user()];
   const theirs = await browserOf(browser, shy);
   await settingsTab(theirs, 'privacy');
@@ -271,10 +255,7 @@ test('U14 a map its maker publishes is one another player opens a room on; delet
   await expect(page.getByText(mapName)).toBeVisible();
 
   await row.getByRole('button', { name: 'Delete' }).click();
-  await makers
-    .getByRole('dialog', { name: 'Delete' })
-    .getByRole('button', { name: 'Delete' })
-    .click();
+  await makers.getByRole('dialog', { name: 'Delete' }).getByRole('button', { name: 'Delete' }).click();
   await expect(toast(makers, 'Map deleted')).toBeVisible();
   await page.getByRole('button', { name: '← Back' }).click();
   await page.locator('#create-room-btn').click();

@@ -4,11 +4,7 @@ import { DirectMessage, DMConversation, DM_MAX_LENGTH } from '@blast-arena/share
 import * as friendsService from './friends';
 import { AppError } from '../middleware/errorHandler';
 
-export async function sendMessage(
-  senderId: number,
-  recipientId: number,
-  message: string,
-): Promise<DirectMessage> {
+export async function sendMessage(senderId: number, recipientId: number, message: string): Promise<DirectMessage> {
   if (senderId === recipientId) {
     throw new AppError('Cannot message yourself', 400, 'INVALID_RECIPIENT');
   }
@@ -26,10 +22,11 @@ export async function sendMessage(
   const trimmed = message.trim().substring(0, DM_MAX_LENGTH);
   if (!trimmed) throw new AppError('Message cannot be empty', 400, 'EMPTY_MESSAGE');
 
-  const result = await execute(
-    'INSERT INTO direct_messages (sender_id, recipient_id, message) VALUES (?, ?, ?)',
-    [senderId, recipientId, trimmed],
-  );
+  const result = await execute('INSERT INTO direct_messages (sender_id, recipient_id, message) VALUES (?, ?, ?)', [
+    senderId,
+    recipientId,
+    trimmed,
+  ]);
 
   const rows = await query<DirectMessageRow[]>(
     `SELECT dm.id, dm.sender_id, dm.recipient_id, dm.message, dm.read_at, dm.created_at,
@@ -82,9 +79,7 @@ export async function getConversation(
 // index and scanned the whole DM table per request; there was also no LIMIT. (audit E7)
 export async function getConversationList(userId: number): Promise<DMConversation[]> {
   // Get the latest message for each conversation partner + unread count
-  const rows = await query<
-    (DirectMessageRow & { other_id: number; other_username: string; unread_count: number })[]
-  >(
+  const rows = await query<(DirectMessageRow & { other_id: number; other_username: string; unread_count: number })[]>(
     `SELECT
        sub.other_id,
        sub.other_username,

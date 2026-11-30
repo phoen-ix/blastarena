@@ -72,8 +72,7 @@ async function readEntries(logger: GameLogger, dir: string): Promise<Record<stri
     .map((line) => JSON.parse(line) as Record<string, unknown>);
 }
 
-const countTicks = (entries: Record<string, unknown>[]): number =>
-  entries.filter((e) => e.event === 'tick').length;
+const countTicks = (entries: Record<string, unknown>[]): number => entries.filter((e) => e.event === 'tick').length;
 
 /**
  * Poll until `predicate` holds. Used instead of a fixed sleep for things the logger does
@@ -199,9 +198,7 @@ describe('GameLogger', () => {
   describe('shouldLogTick verbosity mapping', () => {
     it('is unchanged by the idle gate', () => {
       const full = track(new GameLogger('r', 'm', 0, { logDir: tmpDir, verbosity: 'full' }));
-      const detailed = track(
-        new GameLogger('r', 'm', 0, { logDir: tmpDir, verbosity: 'detailed' }),
-      );
+      const detailed = track(new GameLogger('r', 'm', 0, { logDir: tmpDir, verbosity: 'detailed' }));
       const normal = track(new GameLogger('r', 'm', 0, { logDir: tmpDir, verbosity: 'normal' }));
 
       expect(full.shouldLogTick(1)).toBe(true);
@@ -341,8 +338,7 @@ describe('GameLogger', () => {
   });
 
   describe('filename finalisation', () => {
-    const filenames = (dir: string): string[] =>
-      fs.readdirSync(dir).filter((f) => f.endsWith('.jsonl'));
+    const filenames = (dir: string): string[] => fs.readdirSync(dir).filter((f) => f.endsWith('.jsonl'));
 
     it('rewrites the trailing count to the peak player count on close', async () => {
       const gl = track(new GameLogger('openworld_r1', 'open_world', 0, { logDir: tmpDir }));

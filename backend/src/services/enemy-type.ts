@@ -10,23 +10,17 @@ function rowToEntry(row: CampaignEnemyTypeRow): EnemyTypeEntry {
     description: row.description || '',
     config: typeof row.config === 'string' ? JSON.parse(row.config) : row.config,
     isBoss: !!row.is_boss,
-    createdAt:
-      row.created_at instanceof Date ? row.created_at.toISOString() : String(row.created_at),
+    createdAt: row.created_at instanceof Date ? row.created_at.toISOString() : String(row.created_at),
   };
 }
 
 export async function listEnemyTypes(): Promise<EnemyTypeEntry[]> {
-  const rows = await query<CampaignEnemyTypeRow[]>(
-    `SELECT * FROM campaign_enemy_types ORDER BY is_boss ASC, name ASC`,
-  );
+  const rows = await query<CampaignEnemyTypeRow[]>(`SELECT * FROM campaign_enemy_types ORDER BY is_boss ASC, name ASC`);
   return rows.map(rowToEntry);
 }
 
 export async function getEnemyType(id: number): Promise<EnemyTypeEntry | null> {
-  const rows = await query<CampaignEnemyTypeRow[]>(
-    `SELECT * FROM campaign_enemy_types WHERE id = ?`,
-    [id],
-  );
+  const rows = await query<CampaignEnemyTypeRow[]>(`SELECT * FROM campaign_enemy_types WHERE id = ?`, [id]);
   return rows.length > 0 ? rowToEntry(rows[0]) : null;
 }
 
@@ -54,9 +48,7 @@ export async function createEnemyType(
 ): Promise<number> {
   const sql = `INSERT INTO campaign_enemy_types (name, description, config, is_boss, created_by) VALUES (?, ?, ?, ?, ?)`;
   const params = [name, description, JSON.stringify(config), config.isBoss, createdBy];
-  const result = conn
-    ? (await conn.execute<ResultSetHeader>(sql, params))[0]
-    : await execute(sql, params);
+  const result = conn ? (await conn.execute<ResultSetHeader>(sql, params))[0] : await execute(sql, params);
   return result.insertId;
 }
 
@@ -85,10 +77,7 @@ export async function updateEnemyType(
 
   if (sets.length === 0) return (await getEnemyType(id)) !== null;
   params.push(id);
-  const result = await execute(
-    `UPDATE campaign_enemy_types SET ${sets.join(', ')} WHERE id = ?`,
-    params,
-  );
+  const result = await execute(`UPDATE campaign_enemy_types SET ${sets.join(', ')} WHERE id = ?`, params);
   return result.affectedRows > 0;
 }
 

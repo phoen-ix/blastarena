@@ -37,23 +37,18 @@ router.get('/messages/:userId', authMiddleware, emailVerifiedMiddleware, async (
 });
 
 // PUT /messages/:userId/read — mark messages from userId as read
-router.put(
-  '/messages/:userId/read',
-  authMiddleware,
-  emailVerifiedMiddleware,
-  async (req, res, next) => {
-    try {
-      const senderId = parseInt(param(req.params.userId));
-      if (isNaN(senderId)) {
-        res.status(400).json({ error: 'Invalid user ID' });
-        return;
-      }
-      await messageService.markRead(req.user!.userId, senderId);
-      res.json({ message: 'Messages marked as read' });
-    } catch (err) {
-      next(err);
+router.put('/messages/:userId/read', authMiddleware, emailVerifiedMiddleware, async (req, res, next) => {
+  try {
+    const senderId = parseInt(param(req.params.userId));
+    if (isNaN(senderId)) {
+      res.status(400).json({ error: 'Invalid user ID' });
+      return;
     }
-  },
-);
+    await messageService.markRead(req.user!.userId, senderId);
+    res.json({ message: 'Messages marked as read' });
+  } catch (err) {
+    next(err);
+  }
+});
 
 export default router;

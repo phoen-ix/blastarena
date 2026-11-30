@@ -61,10 +61,8 @@ export function generateMap(
   } else {
     // Define spawn points at corners and edges
     // Ensure mid-points are on odd coordinates to avoid indestructible wall grid
-    const midX =
-      Math.floor(width / 2) % 2 === 0 ? Math.floor(width / 2) - 1 : Math.floor(width / 2);
-    const midY =
-      Math.floor(height / 2) % 2 === 0 ? Math.floor(height / 2) - 1 : Math.floor(height / 2);
+    const midX = Math.floor(width / 2) % 2 === 0 ? Math.floor(width / 2) - 1 : Math.floor(width / 2);
+    const midY = Math.floor(height / 2) % 2 === 0 ? Math.floor(height / 2) - 1 : Math.floor(height / 2);
     spawnPoints = [
       { x: 1, y: 1 }, // top-left
       { x: width - 2, y: 1 }, // top-right
@@ -137,9 +135,7 @@ export function generateMap(
       const clusterSize = isLava ? Math.min(2, perType) : Math.min(4, perType);
 
       // Pick a random seed tile from remaining empties
-      const available = emptyTiles.filter(
-        (p) => tiles[p.y][p.x] === 'empty' && !clearCells.has(`${p.x},${p.y}`),
-      );
+      const available = emptyTiles.filter((p) => tiles[p.y][p.x] === 'empty' && !clearCells.has(`${p.x},${p.y}`));
       if (available.length === 0) break;
 
       const seedIdx = Math.floor(rng.next() * available.length);
@@ -242,9 +238,7 @@ export function generateMap(
           gateCandidates.length > 0
             ? gateCandidates
             : switchCandidates.filter(
-                (p) =>
-                  !switchPositions.some((sp) => sp.x === p.x && sp.y === p.y) &&
-                  tiles[p.y][p.x] === 'empty',
+                (p) => !switchPositions.some((sp) => sp.x === p.x && sp.y === p.y) && tiles[p.y][p.x] === 'empty',
               );
 
         const numGates = Math.min(rng.next() < 0.4 ? 1 : 2, gatePool.length);

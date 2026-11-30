@@ -10,8 +10,7 @@ vi.mock('../../../backend/src/db/connection', () => ({
   execute: mockExecute,
   // Real predicate: the createUser race test hands it the driver's ER_DUP_ENTRY shape. (audit B13)
   isDuplicateKeyError: (err: unknown) =>
-    (err as { code?: unknown } | null)?.code === 'ER_DUP_ENTRY' ||
-    (err as { errno?: unknown } | null)?.errno === 1062,
+    (err as { code?: unknown } | null)?.code === 'ER_DUP_ENTRY' || (err as { errno?: unknown } | null)?.errno === 1062,
 }));
 
 const mockHashPassword = vi.hoisted(() => vi.fn<AnyFn>());
@@ -24,9 +23,7 @@ vi.mock('../../../backend/src/utils/crypto', async () => ({
   // Real implementation on purpose: these tests assert that error logs do NOT contain
   // an address, and a stub returning undefined would pass while leaking. (audit EMAIL-LOG-1)
   scrubEmailError: (
-    await vi.importActual<typeof import('../../../backend/src/utils/crypto')>(
-      '../../../backend/src/utils/crypto',
-    )
+    await vi.importActual<typeof import('../../../backend/src/utils/crypto')>('../../../backend/src/utils/crypto')
   ).scrubEmailError,
 }));
 
@@ -119,13 +116,7 @@ describe('admin service', () => {
       // Same default cosmetics as self-registration
       expect(mockUnlockDefaultCosmetics).toHaveBeenCalledWith(42);
       // Verify user insert includes default 'user' role
-      expect(mockExecute.mock.calls[0][1]).toEqual([
-        'newuser',
-        'hashed-email',
-        'n***@e***.com',
-        'hashed_pw',
-        'user',
-      ]);
+      expect(mockExecute.mock.calls[0][1]).toEqual(['newuser', 'hashed-email', 'n***@e***.com', 'hashed_pw', 'user']);
     });
 
     // (audit B13) — the SELECT saw no row, but a concurrent registration won the race to INSERT.
@@ -778,13 +769,7 @@ describe('admin service', () => {
         message: 'Server maintenance in 10 minutes',
       });
       expect(mockExecute).toHaveBeenCalledTimes(1);
-      expect(mockExecute.mock.calls[0][1]).toEqual([
-        1,
-        'toast',
-        'broadcast',
-        0,
-        'Server maintenance in 10 minutes',
-      ]);
+      expect(mockExecute.mock.calls[0][1]).toEqual([1, 'toast', 'broadcast', 0, 'Server maintenance in 10 minutes']);
     });
 
     it('throws 500 when IO is not available', async () => {
@@ -825,13 +810,7 @@ describe('admin service', () => {
         message: 'Scheduled downtime tonight',
       });
       // Audit log
-      expect(mockExecute.mock.calls[2][1]).toEqual([
-        1,
-        'set_banner',
-        'broadcast',
-        0,
-        'Scheduled downtime tonight',
-      ]);
+      expect(mockExecute.mock.calls[2][1]).toEqual([1, 'set_banner', 'broadcast', 0, 'Scheduled downtime tonight']);
     });
 
     it('still saves banner and logs even if IO is not available', async () => {
@@ -1096,9 +1075,7 @@ describe('admin service', () => {
 
       expect(mockRevokeAccess).toHaveBeenCalledWith(5);
       // After the UPDATE: a token or socket renewed before it would read the old role
-      expect(mockRevokeAccess.mock.invocationCallOrder[0]).toBeGreaterThan(
-        mockExecute.mock.invocationCallOrder[0],
-      );
+      expect(mockRevokeAccess.mock.invocationCallOrder[0]).toBeGreaterThan(mockExecute.mock.invocationCallOrder[0]);
     });
 
     it('deleting a user ends their access token and sockets before the row goes', async () => {
@@ -1108,9 +1085,7 @@ describe('admin service', () => {
       await deleteUser(1, 5);
 
       expect(mockRevokeAccess).toHaveBeenCalledWith(5);
-      const deleteCall = mockExecute.mock.calls.findIndex((c) =>
-        String(c[0]).startsWith('DELETE FROM users'),
-      );
+      const deleteCall = mockExecute.mock.calls.findIndex((c) => String(c[0]).startsWith('DELETE FROM users'));
       expect(mockRevokeAccess.mock.invocationCallOrder[0]).toBeLessThan(
         mockExecute.mock.invocationCallOrder[deleteCall],
       );

@@ -1,13 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { createHmac, randomBytes } from 'node:crypto';
 
-import {
-  test as base,
-  expect,
-  type Browser,
-  type BrowserContext,
-  type Page,
-} from '@playwright/test';
+import { test as base, expect, type Browser, type BrowserContext, type Page } from '@playwright/test';
 import { io, type Socket } from 'socket.io-client';
 
 /* Shared helpers for the player-side specs. Every test owns its data: users get a unique name
@@ -132,10 +126,7 @@ export async function admin(): Promise<User> {
 }
 
 /** A verified account through Admin > Users (role user unless given). */
-export async function createUser(
-  prefix = 'p',
-  role: 'user' | 'moderator' | 'admin' = 'user',
-): Promise<User> {
+export async function createUser(prefix = 'p', role: 'user' | 'moderator' | 'admin' = 'user'): Promise<User> {
   const a = await admin();
   const username = uniq(prefix);
   const email = `${username.toLowerCase()}@blast-e2e.example`;
@@ -152,17 +143,12 @@ interface MailSummary {
 }
 
 /** The newest mail to `to` (optionally whose subject matches), waiting for it to arrive. */
-export async function mailTo(
-  to: string,
-  subject?: RegExp,
-): Promise<{ subject: string; text: string }> {
+export async function mailTo(to: string, subject?: RegExp): Promise<{ subject: string; text: string }> {
   let found: MailSummary | undefined;
   await expect
     .poll(
       async () => {
-        const res = await fetch(
-          `${MAILPIT}/api/v1/search?query=${encodeURIComponent(`to:"${to}"`)}`,
-        );
+        const res = await fetch(`${MAILPIT}/api/v1/search?query=${encodeURIComponent(`to:"${to}"`)}`);
         const { messages } = (await res.json()) as { messages: MailSummary[] };
         found = messages.find((m) => !subject || subject.test(m.Subject));
         return !!found;
@@ -216,7 +202,9 @@ export const test = base.extend<{ guard: string[] }>({
     async ({ context }, use) => {
       const problems: string[] = [];
       for (const p of context.pages()) watch(p, problems);
-      context.on('page', (p) => { watch(p, problems); });
+      context.on('page', (p) => {
+        watch(p, problems);
+      });
       await use(problems);
       expect(problems).toEqual([]);
     },
@@ -336,9 +324,7 @@ export async function selfDestruct(page: Page): Promise<void> {
     await page.keyboard.press('Space');
     await expect
       .poll(
-        async () =>
-          (await page.locator('.hud-death-banner').count()) > 0 ||
-          !(await scenes(page)).includes('HUDScene'),
+        async () => (await page.locator('.hud-death-banner').count()) > 0 || !(await scenes(page)).includes('HUDScene'),
         { timeout: 6_000 },
       )
       .toBe(true);
@@ -351,9 +337,7 @@ export async function selfDestruct(page: Page): Promise<void> {
 function arena(n: number): string[][] {
   return Array.from({ length: n }, (_, y) =>
     Array.from({ length: n }, (_, x) =>
-      x === 0 || y === 0 || x === n - 1 || y === n - 1 || (x % 2 === 0 && y % 2 === 0)
-        ? 'wall'
-        : 'empty',
+      x === 0 || y === 0 || x === n - 1 || y === n - 1 || (x % 2 === 0 && y % 2 === 0) ? 'wall' : 'empty',
     ),
   );
 }
@@ -395,7 +379,9 @@ export async function seedWorld(): Promise<{ world: string; first: string; secon
 function connect(token: string): Promise<Socket> {
   return new Promise((resolve, reject) => {
     const s = io(BASE, { auth: { token }, transports: ['websocket'], reconnection: false });
-    s.once('connect', () => { resolve(s); });
+    s.once('connect', () => {
+      resolve(s);
+    });
     s.once('connect_error', reject);
   });
 }

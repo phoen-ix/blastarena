@@ -26,10 +26,7 @@ export function verifyAccessToken(token: string): AuthPayload {
     typ?: unknown;
     purpose?: unknown;
   };
-  if (
-    claims.purpose !== undefined ||
-    (claims.typ !== undefined && claims.typ !== ACCESS_TOKEN_TYPE)
-  ) {
+  if (claims.purpose !== undefined || (claims.typ !== undefined && claims.typ !== ACCESS_TOKEN_TYPE)) {
     throw new Error('Not an access token');
   }
   return claims;
@@ -48,10 +45,7 @@ export const REVOKED_ALL_KEY = 'auth:revokedAllAt';
  * fraction of a second), so a sign-in right after the change is not caught by it.
  */
 export async function issuedBeforeRevocation(claims: AuthPayload): Promise<boolean> {
-  const [revokedAt, revokedAll] = await getRedis().mget(
-    revokedAtKey(claims.userId),
-    REVOKED_ALL_KEY,
-  );
+  const [revokedAt, revokedAll] = await getRedis().mget(revokedAtKey(claims.userId), REVOKED_ALL_KEY);
   const issuedAt = ((claims as { iat?: number }).iat ?? 0) * 1000;
   if (revokedAt !== null && issuedAt < Number(revokedAt)) return true;
   if (revokedAll === null) return false;
@@ -59,11 +53,7 @@ export async function issuedBeforeRevocation(claims: AuthPayload): Promise<boole
   return claims.userId !== except && issuedAt < at;
 }
 
-export async function authMiddleware(
-  req: Request,
-  res: Response,
-  next: NextFunction,
-): Promise<void> {
+export async function authMiddleware(req: Request, res: Response, next: NextFunction): Promise<void> {
   const authHeader = req.headers.authorization;
   if (!authHeader?.startsWith('Bearer ')) {
     res.status(401).json({ error: 'Authentication required', code: 'UNAUTHORIZED' });

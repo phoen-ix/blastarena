@@ -1,10 +1,4 @@
-import {
-  Position,
-  Direction,
-  CampaignEnemyState,
-  EnemyTypeConfig,
-  BossPhaseConfig,
-} from '@blast-arena/shared';
+import { Position, Direction, CampaignEnemyState, EnemyTypeConfig, BossPhaseConfig } from '@blast-arena/shared';
 import { MOVE_COOLDOWN_BASE } from '@blast-arena/shared';
 import { ENEMY_ID_OFFSET, DEFAULT_ENEMY_BOMB_CONFIG } from '@blast-arena/shared';
 
@@ -28,12 +22,7 @@ export class Enemy {
 
   private static nextId = 0;
 
-  constructor(
-    enemyTypeId: number,
-    position: Position,
-    typeConfig: EnemyTypeConfig,
-    patrolPath: Position[] = [],
-  ) {
+  constructor(enemyTypeId: number, position: Position, typeConfig: EnemyTypeConfig, patrolPath: Position[] = []) {
     this.id = ENEMY_ID_OFFSET - Enemy.nextId++;
     this.enemyTypeId = enemyTypeId;
     this.position = { ...position };
@@ -67,20 +56,12 @@ export class Enemy {
   }
 
   applyMoveCooldown(): void {
-    this.moveCooldown = Math.max(
-      1,
-      Math.round(MOVE_COOLDOWN_BASE / Math.max(0.01, this.typeConfig.speed)),
-    );
+    this.moveCooldown = Math.max(1, Math.round(MOVE_COOLDOWN_BASE / Math.max(0.01, this.typeConfig.speed)));
     this.movedThisTick = true;
   }
 
   canPlaceBomb(): boolean {
-    return (
-      this.alive &&
-      this.typeConfig.canBomb &&
-      this.bombCooldown <= 0 &&
-      this.typeConfig.bombConfig != null
-    );
+    return this.alive && this.typeConfig.canBomb && this.bombCooldown <= 0 && this.typeConfig.bombConfig != null;
   }
 
   applyBombCooldown(): void {
@@ -112,10 +93,7 @@ export class Enemy {
 
         // Apply phase changes
         if (phase.speedMultiplier != null) {
-          (this.typeConfig as EnemyTypeConfig).speed = Math.max(
-            0.01,
-            this.typeConfig.speed * phase.speedMultiplier,
-          );
+          (this.typeConfig as EnemyTypeConfig).speed = Math.max(0.01, this.typeConfig.speed * phase.speedMultiplier);
         }
         if (phase.movementPattern != null) {
           (this.typeConfig as EnemyTypeConfig).movementPattern = phase.movementPattern;

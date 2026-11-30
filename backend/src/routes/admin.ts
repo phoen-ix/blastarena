@@ -84,21 +84,15 @@ const createUserSchema = z.object({
 // Public: batched public settings (no auth required) — reduces 3 requests to 1
 router.get('/admin/settings/public', async (_req, res, next) => {
   try {
-    const [
-      registrationEnabled,
-      displayImprint,
-      imprintText,
-      displayGithub,
-      openWorldEnabled,
-      openWorldGuestAccess,
-    ] = await Promise.all([
-      settingsService.isRegistrationEnabled(),
-      settingsService.getSetting('display_imprint'),
-      settingsService.getSetting('imprint_text'),
-      settingsService.getSetting('display_github'),
-      settingsService.isOpenWorldEnabled(),
-      settingsService.isOpenWorldGuestAccessEnabled(),
-    ]);
+    const [registrationEnabled, displayImprint, imprintText, displayGithub, openWorldEnabled, openWorldGuestAccess] =
+      await Promise.all([
+        settingsService.isRegistrationEnabled(),
+        settingsService.getSetting('display_imprint'),
+        settingsService.getSetting('imprint_text'),
+        settingsService.getSetting('display_github'),
+        settingsService.isOpenWorldEnabled(),
+        settingsService.isOpenWorldGuestAccessEnabled(),
+      ]);
     const imprint = displayImprint === 'true';
     res.json({
       registrationEnabled,
@@ -376,106 +370,86 @@ const chatModeSchema = z.object({
   mode: z.enum(['everyone', 'staff', 'admin_only', 'disabled']),
 });
 
-router.put(
-  '/admin/settings/party_chat_mode',
-  adminOnlyMiddleware,
-  validate(chatModeSchema),
-  async (req, res, next) => {
-    try {
-      await settingsService.setSetting('party_chat_mode', req.body.mode);
-      await logAdminAction(
-        req.user!.userId,
-        'update_setting',
-        'setting',
-        0,
-        JSON.stringify({ key: 'party_chat_mode', value: req.body.mode }),
-      );
-      const io = getIO();
-      io.emit('admin:settingsChanged', {
-        key: 'party_chat_mode',
-        value: req.body.mode,
-      });
-      res.json({ message: 'Setting updated' });
-    } catch (err) {
-      next(err);
-    }
-  },
-);
+router.put('/admin/settings/party_chat_mode', adminOnlyMiddleware, validate(chatModeSchema), async (req, res, next) => {
+  try {
+    await settingsService.setSetting('party_chat_mode', req.body.mode);
+    await logAdminAction(
+      req.user!.userId,
+      'update_setting',
+      'setting',
+      0,
+      JSON.stringify({ key: 'party_chat_mode', value: req.body.mode }),
+    );
+    const io = getIO();
+    io.emit('admin:settingsChanged', {
+      key: 'party_chat_mode',
+      value: req.body.mode,
+    });
+    res.json({ message: 'Setting updated' });
+  } catch (err) {
+    next(err);
+  }
+});
 
-router.put(
-  '/admin/settings/lobby_chat_mode',
-  adminOnlyMiddleware,
-  validate(chatModeSchema),
-  async (req, res, next) => {
-    try {
-      await settingsService.setSetting('lobby_chat_mode', req.body.mode);
-      await logAdminAction(
-        req.user!.userId,
-        'update_setting',
-        'setting',
-        0,
-        JSON.stringify({ key: 'lobby_chat_mode', value: req.body.mode }),
-      );
-      const io = getIO();
-      io.emit('admin:settingsChanged', {
-        key: 'lobby_chat_mode',
-        value: req.body.mode,
-      });
-      res.json({ message: 'Setting updated' });
-    } catch (err) {
-      next(err);
-    }
-  },
-);
+router.put('/admin/settings/lobby_chat_mode', adminOnlyMiddleware, validate(chatModeSchema), async (req, res, next) => {
+  try {
+    await settingsService.setSetting('lobby_chat_mode', req.body.mode);
+    await logAdminAction(
+      req.user!.userId,
+      'update_setting',
+      'setting',
+      0,
+      JSON.stringify({ key: 'lobby_chat_mode', value: req.body.mode }),
+    );
+    const io = getIO();
+    io.emit('admin:settingsChanged', {
+      key: 'lobby_chat_mode',
+      value: req.body.mode,
+    });
+    res.json({ message: 'Setting updated' });
+  } catch (err) {
+    next(err);
+  }
+});
 
-router.put(
-  '/admin/settings/dm_mode',
-  adminOnlyMiddleware,
-  validate(chatModeSchema),
-  async (req, res, next) => {
-    try {
-      await settingsService.setSetting('dm_mode', req.body.mode);
-      await logAdminAction(
-        req.user!.userId,
-        'update_setting',
-        'setting',
-        0,
-        JSON.stringify({ key: 'dm_mode', value: req.body.mode }),
-      );
-      const io = getIO();
-      io.emit('admin:settingsChanged', { key: 'dm_mode', value: req.body.mode });
-      res.json({ message: 'Setting updated' });
-    } catch (err) {
-      next(err);
-    }
-  },
-);
+router.put('/admin/settings/dm_mode', adminOnlyMiddleware, validate(chatModeSchema), async (req, res, next) => {
+  try {
+    await settingsService.setSetting('dm_mode', req.body.mode);
+    await logAdminAction(
+      req.user!.userId,
+      'update_setting',
+      'setting',
+      0,
+      JSON.stringify({ key: 'dm_mode', value: req.body.mode }),
+    );
+    const io = getIO();
+    io.emit('admin:settingsChanged', { key: 'dm_mode', value: req.body.mode });
+    res.json({ message: 'Setting updated' });
+  } catch (err) {
+    next(err);
+  }
+});
 
-router.put(
-  '/admin/settings/emote_mode',
-  adminOnlyMiddleware,
-  validate(chatModeSchema),
-  async (req, res, next) => {
-    try {
-      await settingsService.setSetting('emote_mode', req.body.mode);
-      await logAdminAction(
-        req.user!.userId,
-        'update_setting',
-        'setting',
-        0,
-        JSON.stringify({ key: 'emote_mode', value: req.body.mode }),
-      );
-      const io = getIO();
-      io.emit('admin:settingsChanged', {
-        key: 'emote_mode',
-        value: req.body.mode,
-      });
-      res.json({ message: 'Setting updated' });
-    } catch (err) {
-      next(err);
-    }
-  },
-);
+router.put('/admin/settings/emote_mode', adminOnlyMiddleware, validate(chatModeSchema), async (req, res, next) => {
+  try {
+    await settingsService.setSetting('emote_mode', req.body.mode);
+    await logAdminAction(
+      req.user!.userId,
+      'update_setting',
+      'setting',
+      0,
+      JSON.stringify({ key: 'emote_mode', value: req.body.mode }),
+    );
+    const io = getIO();
+    io.emit('admin:settingsChanged', {
+      key: 'emote_mode',
+      value: req.body.mode,
+    });
+    res.json({ message: 'Setting updated' });
+  } catch (err) {
+    next(err);
+  }
+});
 
 router.put(
   '/admin/settings/spectator_chat_mode',
@@ -504,19 +478,14 @@ router.put(
 );
 
 // Admin: get open world settings
-router.get(
-  '/admin/settings/open_world',
-  authMiddleware,
-  adminOnlyMiddleware,
-  async (_req, res, next) => {
-    try {
-      const settings = await settingsService.getOpenWorldSettings();
-      res.json(settings);
-    } catch (err) {
-      next(err);
-    }
-  },
-);
+router.get('/admin/settings/open_world', authMiddleware, adminOnlyMiddleware, async (_req, res, next) => {
+  try {
+    const settings = await settingsService.getOpenWorldSettings();
+    res.json(settings);
+  } catch (err) {
+    next(err);
+  }
+});
 
 // Validate open-world settings: numeric fields must be in-range numbers, not arbitrary strings.
 // Without this, values like mapWidth:"abc" or respawnDelay:-50 were cast via String() and stored,
@@ -629,31 +598,26 @@ const themeSchema = z.object({
   theme: z.enum(THEME_IDS as unknown as [string, ...string[]]),
 });
 
-router.put(
-  '/admin/settings/default_theme',
-  adminOnlyMiddleware,
-  validate(themeSchema),
-  async (req, res, next) => {
-    try {
-      await settingsService.setSetting('default_theme', req.body.theme);
-      await logAdminAction(
-        req.user!.userId,
-        'update_setting',
-        'setting',
-        0,
-        JSON.stringify({ key: 'default_theme', value: req.body.theme }),
-      );
-      const io = getIO();
-      io.emit('admin:settingsChanged', {
-        key: 'default_theme',
-        value: req.body.theme,
-      });
-      res.json({ message: 'Default theme updated' });
-    } catch (err) {
-      next(err);
-    }
-  },
-);
+router.put('/admin/settings/default_theme', adminOnlyMiddleware, validate(themeSchema), async (req, res, next) => {
+  try {
+    await settingsService.setSetting('default_theme', req.body.theme);
+    await logAdminAction(
+      req.user!.userId,
+      'update_setting',
+      'setting',
+      0,
+      JSON.stringify({ key: 'default_theme', value: req.body.theme }),
+    );
+    const io = getIO();
+    io.emit('admin:settingsChanged', {
+      key: 'default_theme',
+      value: req.body.theme,
+    });
+    res.json({ message: 'Default theme updated' });
+  } catch (err) {
+    next(err);
+  }
+});
 
 const artStyleSchema = z.object({
   style: z.enum(ART_STYLE_IDS),
@@ -707,50 +671,40 @@ router.get('/admin/settings/imprint/raw', adminOnlyMiddleware, async (_req, res,
   }
 });
 
-router.put(
-  '/admin/settings/imprint',
-  adminOnlyMiddleware,
-  validate(imprintSchema),
-  async (req, res, next) => {
-    try {
-      await settingsService.setSetting('display_imprint', String(req.body.enabled));
-      if (req.body.text !== undefined) {
-        await settingsService.setSetting('imprint_text', req.body.text);
-      }
-      await logAdminAction(
-        req.user!.userId,
-        'update_setting',
-        'setting',
-        0,
-        JSON.stringify({ key: 'imprint', value: req.body.enabled }),
-      );
-      res.json({ message: 'Imprint settings updated' });
-    } catch (err) {
-      next(err);
+router.put('/admin/settings/imprint', adminOnlyMiddleware, validate(imprintSchema), async (req, res, next) => {
+  try {
+    await settingsService.setSetting('display_imprint', String(req.body.enabled));
+    if (req.body.text !== undefined) {
+      await settingsService.setSetting('imprint_text', req.body.text);
     }
-  },
-);
+    await logAdminAction(
+      req.user!.userId,
+      'update_setting',
+      'setting',
+      0,
+      JSON.stringify({ key: 'imprint', value: req.body.enabled }),
+    );
+    res.json({ message: 'Imprint settings updated' });
+  } catch (err) {
+    next(err);
+  }
+});
 
-router.put(
-  '/admin/settings/display_github',
-  adminOnlyMiddleware,
-  validate(toggleSchema),
-  async (req, res, next) => {
-    try {
-      await settingsService.setSetting('display_github', String(req.body.enabled));
-      await logAdminAction(
-        req.user!.userId,
-        'update_setting',
-        'setting',
-        0,
-        JSON.stringify({ key: 'display_github', value: req.body.enabled }),
-      );
-      res.json({ message: 'Setting updated' });
-    } catch (err) {
-      next(err);
-    }
-  },
-);
+router.put('/admin/settings/display_github', adminOnlyMiddleware, validate(toggleSchema), async (req, res, next) => {
+  try {
+    await settingsService.setSetting('display_github', String(req.body.enabled));
+    await logAdminAction(
+      req.user!.userId,
+      'update_setting',
+      'setting',
+      0,
+      JSON.stringify({ key: 'display_github', value: req.body.enabled }),
+    );
+    res.json({ message: 'Setting updated' });
+  } catch (err) {
+    next(err);
+  }
+});
 
 // --- Game/Simulation Defaults ---
 
@@ -970,25 +924,20 @@ router.post(
 
 // --- Users ---
 
-router.post(
-  '/admin/users',
-  adminOnlyMiddleware,
-  validate(createUserSchema),
-  async (req, res, next) => {
-    try {
-      const user = await adminService.createUser(
-        req.user!.userId,
-        req.body.username,
-        req.body.email,
-        req.body.password,
-        req.body.role,
-      );
-      res.status(201).json(user);
-    } catch (err) {
-      next(err);
-    }
-  },
-);
+router.post('/admin/users', adminOnlyMiddleware, validate(createUserSchema), async (req, res, next) => {
+  try {
+    const user = await adminService.createUser(
+      req.user!.userId,
+      req.body.username,
+      req.body.email,
+      req.body.password,
+      req.body.role,
+    );
+    res.status(201).json(user);
+  } catch (err) {
+    next(err);
+  }
+});
 
 router.get('/admin/users', async (req, res, next) => {
   try {
@@ -1005,53 +954,38 @@ router.get('/admin/users', async (req, res, next) => {
   }
 });
 
-router.put(
-  '/admin/users/:id/role',
-  adminOnlyMiddleware,
-  validate(roleSchema),
-  async (req, res, next) => {
-    try {
-      const userId = parseInt(param(req.params.id));
-      if (isNaN(userId)) return res.status(400).json({ error: 'Invalid user ID' });
-      await adminService.changeUserRole(req.user!.userId, userId, req.body.role);
-      res.json({ message: 'Role updated' });
-    } catch (err) {
-      next(err);
-    }
-  },
-);
+router.put('/admin/users/:id/role', adminOnlyMiddleware, validate(roleSchema), async (req, res, next) => {
+  try {
+    const userId = parseInt(param(req.params.id));
+    if (isNaN(userId)) return res.status(400).json({ error: 'Invalid user ID' });
+    await adminService.changeUserRole(req.user!.userId, userId, req.body.role);
+    res.json({ message: 'Role updated' });
+  } catch (err) {
+    next(err);
+  }
+});
 
-router.put(
-  '/admin/users/:id/deactivate',
-  adminOnlyMiddleware,
-  validate(deactivateSchema),
-  async (req, res, next) => {
-    try {
-      const userId = parseInt(param(req.params.id));
-      if (isNaN(userId)) return res.status(400).json({ error: 'Invalid user ID' });
-      await adminService.deactivateUser(req.user!.userId, userId, req.body.deactivated);
-      res.json({ message: req.body.deactivated ? 'User deactivated' : 'User reactivated' });
-    } catch (err) {
-      next(err);
-    }
-  },
-);
+router.put('/admin/users/:id/deactivate', adminOnlyMiddleware, validate(deactivateSchema), async (req, res, next) => {
+  try {
+    const userId = parseInt(param(req.params.id));
+    if (isNaN(userId)) return res.status(400).json({ error: 'Invalid user ID' });
+    await adminService.deactivateUser(req.user!.userId, userId, req.body.deactivated);
+    res.json({ message: req.body.deactivated ? 'User deactivated' : 'User reactivated' });
+  } catch (err) {
+    next(err);
+  }
+});
 
-router.put(
-  '/admin/users/:id/password',
-  adminOnlyMiddleware,
-  validate(resetPasswordSchema),
-  async (req, res, next) => {
-    try {
-      const userId = parseInt(param(req.params.id));
-      if (isNaN(userId)) return res.status(400).json({ error: 'Invalid user ID' });
-      await adminService.resetUserPassword(req.user!.userId, userId, req.body.password);
-      res.json({ message: 'Password reset' });
-    } catch (err) {
-      next(err);
-    }
-  },
-);
+router.put('/admin/users/:id/password', adminOnlyMiddleware, validate(resetPasswordSchema), async (req, res, next) => {
+  try {
+    const userId = parseInt(param(req.params.id));
+    if (isNaN(userId)) return res.status(400).json({ error: 'Invalid user ID' });
+    await adminService.resetUserPassword(req.user!.userId, userId, req.body.password);
+    res.json({ message: 'Password reset' });
+  } catch (err) {
+    next(err);
+  }
+});
 
 router.delete('/admin/users/:id', adminOnlyMiddleware, async (req, res, next) => {
   try {
@@ -1107,37 +1041,23 @@ const cleanupSchema = z
     path: ['days'],
   });
 
-router.post(
-  '/admin/users/cleanup/preview',
-  adminOnlyMiddleware,
-  validate(cleanupSchema),
-  async (req, res, next) => {
-    try {
-      const result = await adminService.previewCleanup(req.body.type, req.body.days);
-      res.json(result);
-    } catch (err) {
-      next(err);
-    }
-  },
-);
+router.post('/admin/users/cleanup/preview', adminOnlyMiddleware, validate(cleanupSchema), async (req, res, next) => {
+  try {
+    const result = await adminService.previewCleanup(req.body.type, req.body.days);
+    res.json(result);
+  } catch (err) {
+    next(err);
+  }
+});
 
-router.post(
-  '/admin/users/cleanup/execute',
-  adminOnlyMiddleware,
-  validate(cleanupSchema),
-  async (req, res, next) => {
-    try {
-      const result = await adminService.executeCleanup(
-        req.user!.userId,
-        req.body.type,
-        req.body.days,
-      );
-      res.json(result);
-    } catch (err) {
-      next(err);
-    }
-  },
-);
+router.post('/admin/users/cleanup/execute', adminOnlyMiddleware, validate(cleanupSchema), async (req, res, next) => {
+  try {
+    const result = await adminService.executeCleanup(req.user!.userId, req.body.type, req.body.days);
+    res.json(result);
+  } catch (err) {
+    next(err);
+  }
+});
 
 // --- Stats ---
 
@@ -1179,8 +1099,7 @@ router.get('/admin/matches/:id', async (req, res, next) => {
 router.delete('/admin/matches/:id', adminOnlyMiddleware, async (req, res, next) => {
   try {
     const matchId = parseInt(param(req.params.id));
-    if (isNaN(matchId))
-      return res.status(400).json({ error: 'Invalid match ID', code: 'INVALID_ID' });
+    if (isNaN(matchId)) return res.status(400).json({ error: 'Invalid match ID', code: 'INVALID_ID' });
     // Checked first: an unknown id answered 200 and wrote an audit entry
     const found = await query<IdRow[]>('SELECT id FROM matches WHERE id = ?', [matchId]);
     if (found.length === 0) {
@@ -1190,13 +1109,7 @@ router.delete('/admin/matches/:id', adminOnlyMiddleware, async (req, res, next) 
     await replayService.deleteReplay(matchId);
     // Delete match record (cascades to match_players)
     await execute('DELETE FROM matches WHERE id = ?', [matchId]);
-    await logAdminAction(
-      req.user!.userId,
-      'delete_match',
-      'match',
-      matchId,
-      JSON.stringify({ matchId }),
-    );
+    await logAdminAction(req.user!.userId, 'delete_match', 'match', matchId, JSON.stringify({ matchId }));
     res.json({ message: 'Match deleted' });
   } catch (err) {
     next(err);
@@ -1398,9 +1311,7 @@ router.delete('/admin/campaign-replays/:sessionId', adminOnlyMiddleware, async (
     const sessionId = param(req.params.sessionId);
     // An unknown session used to answer 200 and write an audit entry. The service deletes the row
     // and reports only whether a file went, so the row is looked up first.
-    const rows = await query<IdRow[]>('SELECT id FROM campaign_replays WHERE session_id = ?', [
-      sessionId,
-    ]);
+    const rows = await query<IdRow[]>('SELECT id FROM campaign_replays WHERE session_id = ?', [sessionId]);
     const fileDeleted = await replayService.deleteCampaignReplay(sessionId);
     if (rows.length === 0 && !fileDeleted) {
       res.status(404).json({ error: 'Campaign replay not found', code: 'NOT_FOUND' });
@@ -1457,24 +1368,19 @@ router.get('/admin/simulations', adminOnlyMiddleware, fsReadLimiter, async (req,
   }
 });
 
-router.get(
-  '/admin/simulations/:batchId',
-  adminOnlyMiddleware,
-  fsReadLimiter,
-  async (req, res, next) => {
-    try {
-      const mgr = getSimulationManager();
-      const data = await mgr.getBatchResults(param(req.params.batchId));
-      if (!data) {
-        res.status(404).json({ error: 'Batch not found' });
-        return;
-      }
-      res.json(data);
-    } catch (err) {
-      next(err);
+router.get('/admin/simulations/:batchId', adminOnlyMiddleware, fsReadLimiter, async (req, res, next) => {
+  try {
+    const mgr = getSimulationManager();
+    const data = await mgr.getBatchResults(param(req.params.batchId));
+    if (!data) {
+      res.status(404).json({ error: 'Batch not found' });
+      return;
     }
-  },
-);
+    res.json(data);
+  } catch (err) {
+    next(err);
+  }
+});
 
 router.get(
   '/admin/simulations/:batchId/replay/:gameIndex',
@@ -1500,35 +1406,30 @@ router.get(
   },
 );
 
-router.post(
-  '/admin/simulations',
-  adminOnlyMiddleware,
-  validate(simulationConfigSchema),
-  async (req, res, next) => {
-    try {
-      const config = req.body as SimulationConfig;
-      const result = getSimulationManager().startBatch(config, req.user!.userId);
-      if ('error' in result) {
-        res.status(429).json(result);
-        return;
-      }
-      await logAdminAction(
-        req.user!.userId,
-        'simulation_start',
-        'simulation',
-        0,
-        JSON.stringify({
-          batchId: result.batchId,
-          gameMode: config.gameMode,
-          totalGames: config.totalGames,
-        }),
-      );
-      res.status(201).json(result);
-    } catch (err) {
-      next(err);
+router.post('/admin/simulations', adminOnlyMiddleware, validate(simulationConfigSchema), async (req, res, next) => {
+  try {
+    const config = req.body as SimulationConfig;
+    const result = getSimulationManager().startBatch(config, req.user!.userId);
+    if ('error' in result) {
+      res.status(429).json(result);
+      return;
     }
-  },
-);
+    await logAdminAction(
+      req.user!.userId,
+      'simulation_start',
+      'simulation',
+      0,
+      JSON.stringify({
+        batchId: result.batchId,
+        gameMode: config.gameMode,
+        totalGames: config.totalGames,
+      }),
+    );
+    res.status(201).json(result);
+  } catch (err) {
+    next(err);
+  }
+});
 
 router.delete('/admin/simulations/:batchId', adminOnlyMiddleware, async (req, res, next) => {
   try {
@@ -1542,13 +1443,7 @@ router.delete('/admin/simulations/:batchId', adminOnlyMiddleware, async (req, re
       res.status(404).json({ error: 'Batch not found' });
       return;
     }
-    await logAdminAction(
-      req.user!.userId,
-      'simulation_delete',
-      'simulation',
-      0,
-      JSON.stringify({ batchId }),
-    );
+    await logAdminAction(req.user!.userId, 'simulation_delete', 'simulation', 0, JSON.stringify({ batchId }));
     res.json({ message: 'Batch deleted' });
   } catch (err) {
     next(err);
@@ -1614,46 +1509,36 @@ router.post('/admin/ai', adminOnlyMiddleware, aiUpload.single('file'), async (re
   }
 });
 
-router.put(
-  '/admin/ai/:id',
-  adminOnlyMiddleware,
-  validate(aiUpdateSchema),
-  async (req, res, next) => {
-    try {
-      await botaiService.updateAI(param(req.params.id), req.body, req.user!.userId);
-      res.json({ message: 'AI updated' });
-    } catch (err) {
-      next(err);
-    }
-  },
-);
+router.put('/admin/ai/:id', adminOnlyMiddleware, validate(aiUpdateSchema), async (req, res, next) => {
+  try {
+    await botaiService.updateAI(param(req.params.id), req.body, req.user!.userId);
+    res.json({ message: 'AI updated' });
+  } catch (err) {
+    next(err);
+  }
+});
 
-router.put(
-  '/admin/ai/:id/upload',
-  adminOnlyMiddleware,
-  aiUpload.single('file'),
-  async (req, res, next) => {
-    try {
-      if (!req.file) {
-        res.status(400).json({ error: 'No file uploaded' });
-        return;
-      }
-      const result = await botaiService.reuploadAI(
-        param(req.params.id),
-        req.file.buffer,
-        req.file.originalname,
-        req.user!.userId,
-      );
-      if (!result.success) {
-        res.status(400).json({ error: 'Compilation/validation failed', errors: result.errors });
-        return;
-      }
-      res.json({ message: 'AI updated' });
-    } catch (err) {
-      next(err);
+router.put('/admin/ai/:id/upload', adminOnlyMiddleware, aiUpload.single('file'), async (req, res, next) => {
+  try {
+    if (!req.file) {
+      res.status(400).json({ error: 'No file uploaded' });
+      return;
     }
-  },
-);
+    const result = await botaiService.reuploadAI(
+      param(req.params.id),
+      req.file.buffer,
+      req.file.originalname,
+      req.user!.userId,
+    );
+    if (!result.success) {
+      res.status(400).json({ error: 'Compilation/validation failed', errors: result.errors });
+      return;
+    }
+    res.json({ message: 'AI updated' });
+  } catch (err) {
+    next(err);
+  }
+});
 
 router.get('/admin/ai/:id/download', adminOnlyMiddleware, async (req, res, next) => {
   try {
@@ -1718,80 +1603,65 @@ router.get('/admin/enemy-ai', adminOnlyMiddleware, async (_req, res, next) => {
   }
 });
 
-router.post(
-  '/admin/enemy-ai',
-  adminOnlyMiddleware,
-  enemyAiUpload.single('file'),
-  async (req, res, next) => {
-    try {
-      if (!req.file) {
-        res.status(400).json({ error: 'No file uploaded' });
-        return;
-      }
-      const name = req.body.name?.trim();
-      if (!name) {
-        res.status(400).json({ error: 'Name is required' });
-        return;
-      }
-      const description = req.body.description?.trim() || '';
-      const result = await enemyaiService.uploadEnemyAI(
-        name,
-        description,
-        req.file.buffer,
-        req.file.originalname,
-        req.user!.userId,
-      );
-      if (result.errors) {
-        res.status(400).json({ error: 'Compilation/validation failed', errors: result.errors });
-        return;
-      }
-      res.json({ ai: result.entry });
-    } catch (err) {
-      next(err);
+router.post('/admin/enemy-ai', adminOnlyMiddleware, enemyAiUpload.single('file'), async (req, res, next) => {
+  try {
+    if (!req.file) {
+      res.status(400).json({ error: 'No file uploaded' });
+      return;
     }
-  },
-);
+    const name = req.body.name?.trim();
+    if (!name) {
+      res.status(400).json({ error: 'Name is required' });
+      return;
+    }
+    const description = req.body.description?.trim() || '';
+    const result = await enemyaiService.uploadEnemyAI(
+      name,
+      description,
+      req.file.buffer,
+      req.file.originalname,
+      req.user!.userId,
+    );
+    if (result.errors) {
+      res.status(400).json({ error: 'Compilation/validation failed', errors: result.errors });
+      return;
+    }
+    res.json({ ai: result.entry });
+  } catch (err) {
+    next(err);
+  }
+});
 
-router.put(
-  '/admin/enemy-ai/:id',
-  adminOnlyMiddleware,
-  validate(enemyAiUpdateSchema),
-  async (req, res, next) => {
-    try {
-      await enemyaiService.updateEnemyAI(param(req.params.id), req.body, req.user!.userId);
-      res.json({ message: 'Enemy AI updated' });
-    } catch (err) {
-      next(err);
-    }
-  },
-);
+router.put('/admin/enemy-ai/:id', adminOnlyMiddleware, validate(enemyAiUpdateSchema), async (req, res, next) => {
+  try {
+    await enemyaiService.updateEnemyAI(param(req.params.id), req.body, req.user!.userId);
+    res.json({ message: 'Enemy AI updated' });
+  } catch (err) {
+    next(err);
+  }
+});
 
-router.put(
-  '/admin/enemy-ai/:id/upload',
-  adminOnlyMiddleware,
-  enemyAiUpload.single('file'),
-  async (req, res, next) => {
-    try {
-      if (!req.file) {
-        res.status(400).json({ error: 'No file uploaded' });
-        return;
-      }
-      const result = await enemyaiService.reuploadEnemyAI(
-        param(req.params.id),
-        req.file.buffer,
-        req.file.originalname,
-        req.user!.userId,
-      );
-      if (!result.success) {
-        res.status(400).json({ error: 'Compilation/validation failed', errors: result.errors });
-        return;
-      }
-      res.json({ message: 'Enemy AI updated' });
-    } catch (err) {
-      next(err);
+router.put('/admin/enemy-ai/:id/upload', adminOnlyMiddleware, enemyAiUpload.single('file'), async (req, res, next) => {
+  try {
+    if (!req.file) {
+      res.status(400).json({ error: 'No file uploaded' });
+      return;
     }
-  },
-);
+    const result = await enemyaiService.reuploadEnemyAI(
+      param(req.params.id),
+      req.file.buffer,
+      req.file.originalname,
+      req.user!.userId,
+    );
+    if (!result.success) {
+      res.status(400).json({ error: 'Compilation/validation failed', errors: result.errors });
+      return;
+    }
+    res.json({ message: 'Enemy AI updated' });
+  } catch (err) {
+    next(err);
+  }
+});
 
 router.get('/admin/enemy-ai/:id/download', adminOnlyMiddleware, async (req, res, next) => {
   try {
@@ -1835,52 +1705,31 @@ const seasonSchema = z.object({
   endDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
 });
 
-router.post(
-  '/admin/seasons',
-  adminOnlyMiddleware,
-  validate(seasonSchema),
-  async (req, res, next) => {
-    try {
-      const season = await seasonService.createSeason(
-        req.body.name,
-        req.body.startDate,
-        req.body.endDate,
-      );
-      await logAdminAction(
-        req.user!.userId,
-        'season_create',
-        'season',
-        season.id,
-        `Created season: ${season.name}`,
-      );
-      res.json(season);
-    } catch (err) {
-      next(err);
-    }
-  },
-);
+router.post('/admin/seasons', adminOnlyMiddleware, validate(seasonSchema), async (req, res, next) => {
+  try {
+    const season = await seasonService.createSeason(req.body.name, req.body.startDate, req.body.endDate);
+    await logAdminAction(req.user!.userId, 'season_create', 'season', season.id, `Created season: ${season.name}`);
+    res.json(season);
+  } catch (err) {
+    next(err);
+  }
+});
 
 // The four PUT routes below (seasons, achievements, cosmetics, challenges) accepted an unvalidated
 // body and, for seasons, handed a NaN id straight to the driver. Each now reuses its POST schema
 // with every field optional. (audit B9)
-router.put(
-  '/admin/seasons/:id',
-  adminOnlyMiddleware,
-  validate(seasonSchema.partial()),
-  async (req, res, next) => {
-    try {
-      const id = parseInt(param(req.params.id));
-      if (Number.isNaN(id))
-        return res.status(400).json({ error: 'Invalid ID', code: 'INVALID_ID' });
-      await seasonService.updateSeason(id, req.body);
-      await logAdminAction(req.user!.userId, 'season_update', 'season', id, 'Updated season');
-      const season = await seasonService.getSeasonById(id);
-      res.json(season);
-    } catch (err) {
-      next(err);
-    }
-  },
-);
+router.put('/admin/seasons/:id', adminOnlyMiddleware, validate(seasonSchema.partial()), async (req, res, next) => {
+  try {
+    const id = parseInt(param(req.params.id));
+    if (Number.isNaN(id)) return res.status(400).json({ error: 'Invalid ID', code: 'INVALID_ID' });
+    await seasonService.updateSeason(id, req.body);
+    await logAdminAction(req.user!.userId, 'season_update', 'season', id, 'Updated season');
+    const season = await seasonService.getSeasonById(id);
+    res.json(season);
+  } catch (err) {
+    next(err);
+  }
+});
 
 router.delete('/admin/seasons/:id', adminOnlyMiddleware, async (req, res, next) => {
   try {
@@ -1910,29 +1759,17 @@ const endSeasonSchema = z.object({
   resetMode: z.enum(['hard', 'soft']),
 });
 
-router.post(
-  '/admin/seasons/:id/end',
-  adminOnlyMiddleware,
-  validate(endSeasonSchema),
-  async (req, res, next) => {
-    try {
-      const id = parseInt(param(req.params.id));
-      if (Number.isNaN(id))
-        return res.status(400).json({ error: 'Invalid ID', code: 'INVALID_ID' });
-      await seasonService.endSeason(id, req.body.resetMode);
-      await logAdminAction(
-        req.user!.userId,
-        'season_end',
-        'season',
-        id,
-        `Ended season (${req.body.resetMode} reset)`,
-      );
-      res.json({ message: 'Season ended' });
-    } catch (err) {
-      next(err);
-    }
-  },
-);
+router.post('/admin/seasons/:id/end', adminOnlyMiddleware, validate(endSeasonSchema), async (req, res, next) => {
+  try {
+    const id = parseInt(param(req.params.id));
+    if (Number.isNaN(id)) return res.status(400).json({ error: 'Invalid ID', code: 'INVALID_ID' });
+    await seasonService.endSeason(id, req.body.resetMode);
+    await logAdminAction(req.user!.userId, 'season_end', 'season', id, `Ended season (${req.body.resetMode} reset)`);
+    res.json({ message: 'Season ended' });
+  } catch (err) {
+    next(err);
+  }
+});
 
 // ===== Rank Tiers =====
 
@@ -1969,21 +1806,16 @@ const rankTiersSchema = z.object({
   subTiersEnabled: z.boolean(),
 });
 
-router.put(
-  '/admin/settings/rank_tiers',
-  adminOnlyMiddleware,
-  validate(rankTiersSchema),
-  async (req, res, next) => {
-    try {
-      const config = req.body as RankConfig;
-      await settingsService.setRankConfig(config);
-      await logAdminAction(req.user!.userId, 'settings_update', 'setting', 0, 'Updated rank tiers');
-      res.json(config);
-    } catch (err) {
-      next(err);
-    }
-  },
-);
+router.put('/admin/settings/rank_tiers', adminOnlyMiddleware, validate(rankTiersSchema), async (req, res, next) => {
+  try {
+    const config = req.body as RankConfig;
+    await settingsService.setRankConfig(config);
+    await logAdminAction(req.user!.userId, 'settings_update', 'setting', 0, 'Updated rank tiers');
+    res.json(config);
+  } catch (err) {
+    next(err);
+  }
+});
 
 // ===== Achievements (admin CRUD) =====
 
@@ -2008,26 +1840,21 @@ const achievementSchema = z.object({
   sortOrder: z.number().int().optional(),
 });
 
-router.post(
-  '/admin/achievements',
-  adminOnlyMiddleware,
-  validate(achievementSchema),
-  async (req, res, next) => {
-    try {
-      const achievement = await achievementsService.createAchievement(req.body);
-      await logAdminAction(
-        req.user!.userId,
-        'achievement_create',
-        'achievement',
-        achievement.id,
-        `Created achievement: ${achievement.name}`,
-      );
-      res.json(achievement);
-    } catch (err) {
-      next(err);
-    }
-  },
-);
+router.post('/admin/achievements', adminOnlyMiddleware, validate(achievementSchema), async (req, res, next) => {
+  try {
+    const achievement = await achievementsService.createAchievement(req.body);
+    await logAdminAction(
+      req.user!.userId,
+      'achievement_create',
+      'achievement',
+      achievement.id,
+      `Created achievement: ${achievement.name}`,
+    );
+    res.json(achievement);
+  } catch (err) {
+    next(err);
+  }
+});
 
 // isActive is an update-only field the service already handles; the POST schema has no reason to.
 const achievementUpdateSchema = achievementSchema.partial().extend({
@@ -2041,20 +1868,13 @@ router.put(
   async (req, res, next) => {
     try {
       const id = parseInt(param(req.params.id));
-      if (Number.isNaN(id))
-        return res.status(400).json({ error: 'Invalid ID', code: 'INVALID_ID' });
+      if (Number.isNaN(id)) return res.status(400).json({ error: 'Invalid ID', code: 'INVALID_ID' });
       // An unknown id used to answer 200 with `null` (and write an audit entry)
       if (!(await achievementsService.getAchievementById(id))) {
         return res.status(404).json({ error: 'Achievement not found', code: 'NOT_FOUND' });
       }
       await achievementsService.updateAchievement(id, req.body);
-      await logAdminAction(
-        req.user!.userId,
-        'achievement_update',
-        'achievement',
-        id,
-        'Updated achievement',
-      );
+      await logAdminAction(req.user!.userId, 'achievement_update', 'achievement', id, 'Updated achievement');
       const achievement = await achievementsService.getAchievementById(id);
       res.json(achievement);
     } catch (err) {
@@ -2071,13 +1891,7 @@ router.delete('/admin/achievements/:id', adminOnlyMiddleware, async (req, res, n
     if (!(await achievementsService.deleteAchievement(id))) {
       return res.status(404).json({ error: 'Achievement not found', code: 'NOT_FOUND' });
     }
-    await logAdminAction(
-      req.user!.userId,
-      'achievement_delete',
-      'achievement',
-      id,
-      'Deleted achievement',
-    );
+    await logAdminAction(req.user!.userId, 'achievement_delete', 'achievement', id, 'Deleted achievement');
     res.json({ message: 'Achievement deleted' });
   } catch (err) {
     next(err);
@@ -2106,53 +1920,42 @@ const cosmeticSchema = z.object({
   sortOrder: z.number().int().optional(),
 });
 
-router.post(
-  '/admin/cosmetics',
-  adminOnlyMiddleware,
-  validate(cosmeticSchema),
-  async (req, res, next) => {
-    try {
-      const cosmetic = await cosmeticsService.createCosmetic(req.body);
-      await logAdminAction(
-        req.user!.userId,
-        'cosmetic_create',
-        'cosmetic',
-        cosmetic.id,
-        `Created cosmetic: ${cosmetic.name}`,
-      );
-      res.json(cosmetic);
-    } catch (err) {
-      next(err);
-    }
-  },
-);
+router.post('/admin/cosmetics', adminOnlyMiddleware, validate(cosmeticSchema), async (req, res, next) => {
+  try {
+    const cosmetic = await cosmeticsService.createCosmetic(req.body);
+    await logAdminAction(
+      req.user!.userId,
+      'cosmetic_create',
+      'cosmetic',
+      cosmetic.id,
+      `Created cosmetic: ${cosmetic.name}`,
+    );
+    res.json(cosmetic);
+  } catch (err) {
+    next(err);
+  }
+});
 
 const cosmeticUpdateSchema = cosmeticSchema.partial().extend({
   isActive: z.boolean().optional(),
 });
 
-router.put(
-  '/admin/cosmetics/:id',
-  adminOnlyMiddleware,
-  validate(cosmeticUpdateSchema),
-  async (req, res, next) => {
-    try {
-      const id = parseInt(param(req.params.id));
-      if (Number.isNaN(id))
-        return res.status(400).json({ error: 'Invalid ID', code: 'INVALID_ID' });
-      // An unknown id used to answer 200 with `null` (and write an audit entry)
-      if (!(await cosmeticsService.getCosmeticById(id))) {
-        return res.status(404).json({ error: 'Cosmetic not found', code: 'NOT_FOUND' });
-      }
-      await cosmeticsService.updateCosmetic(id, req.body);
-      await logAdminAction(req.user!.userId, 'cosmetic_update', 'cosmetic', id, 'Updated cosmetic');
-      const cosmetic = await cosmeticsService.getCosmeticById(id);
-      res.json(cosmetic);
-    } catch (err) {
-      next(err);
+router.put('/admin/cosmetics/:id', adminOnlyMiddleware, validate(cosmeticUpdateSchema), async (req, res, next) => {
+  try {
+    const id = parseInt(param(req.params.id));
+    if (Number.isNaN(id)) return res.status(400).json({ error: 'Invalid ID', code: 'INVALID_ID' });
+    // An unknown id used to answer 200 with `null` (and write an audit entry)
+    if (!(await cosmeticsService.getCosmeticById(id))) {
+      return res.status(404).json({ error: 'Cosmetic not found', code: 'NOT_FOUND' });
     }
-  },
-);
+    await cosmeticsService.updateCosmetic(id, req.body);
+    await logAdminAction(req.user!.userId, 'cosmetic_update', 'cosmetic', id, 'Updated cosmetic');
+    const cosmetic = await cosmeticsService.getCosmeticById(id);
+    res.json(cosmetic);
+  } catch (err) {
+    next(err);
+  }
+});
 
 router.delete('/admin/cosmetics/:id', adminOnlyMiddleware, async (req, res, next) => {
   try {
@@ -2252,36 +2055,34 @@ router.get('/admin/achievements/export-all', adminOnlyMiddleware, async (_req, r
       }
     }
 
-    const bundleAchievements: AchievementBundleExportData['achievements'] = achievements.map(
-      (a) => {
-        let reward: Omit<CosmeticExportData, '_format' | '_version'> | null = null;
-        if (a.rewardType === 'cosmetic' && a.rewardId) {
-          const c = cosmeticMap.get(a.rewardId);
-          if (c) {
-            reward = {
-              name: c.name,
-              type: c.type,
-              config: c.config,
-              rarity: c.rarity,
-              unlockType: c.unlockType,
-              unlockRequirement: c.unlockRequirement,
-              sortOrder: c.sortOrder,
-            };
-          }
+    const bundleAchievements: AchievementBundleExportData['achievements'] = achievements.map((a) => {
+      let reward: Omit<CosmeticExportData, '_format' | '_version'> | null = null;
+      if (a.rewardType === 'cosmetic' && a.rewardId) {
+        const c = cosmeticMap.get(a.rewardId);
+        if (c) {
+          reward = {
+            name: c.name,
+            type: c.type,
+            config: c.config,
+            rarity: c.rarity,
+            unlockType: c.unlockType,
+            unlockRequirement: c.unlockRequirement,
+            sortOrder: c.sortOrder,
+          };
         }
-        return {
-          name: a.name,
-          description: a.description,
-          icon: a.icon,
-          category: a.category,
-          conditionType: a.conditionType,
-          conditionConfig: a.conditionConfig,
-          rewardType: a.rewardType,
-          reward,
-          sortOrder: a.sortOrder,
-        };
-      },
-    );
+      }
+      return {
+        name: a.name,
+        description: a.description,
+        icon: a.icon,
+        category: a.category,
+        conditionType: a.conditionType,
+        conditionConfig: a.conditionConfig,
+        rewardType: a.rewardType,
+        reward,
+        sortOrder: a.sortOrder,
+      };
+    });
 
     const exportData: AchievementBundleExportData = {
       _format: 'blast-arena-achievement-bundle',
@@ -2301,14 +2102,10 @@ router.get('/admin/achievements/export-all', adminOnlyMiddleware, async (_req, r
 // any type in any column (a number as a name, an object as an icon, an unknown enum value).
 const achievementImportSchema = z.object({
   achievements: z.array(
-    achievementSchema
-      .omit({ rewardId: true })
-      .extend({ reward: cosmeticSchema.nullable().optional() }),
+    achievementSchema.omit({ rewardId: true }).extend({ reward: cosmeticSchema.nullable().optional() }),
   ),
   cosmetics: z.array(z.object({ originalId: z.number().int(), data: cosmeticSchema })).optional(),
-  cosmeticIdMap: z
-    .record(z.string(), z.union([z.literal('create'), z.literal('skip'), z.number().int()]))
-    .optional(),
+  cosmeticIdMap: z.record(z.string(), z.union([z.literal('create'), z.literal('skip'), z.number().int()])).optional(),
 });
 
 router.post(
@@ -2361,10 +2158,7 @@ router.post(
       // re-fetched inside the loop for every achievement whose reward cosmetic was not in the
       // bundle. (audit E10)
       const needsDbLookup = achData.some(
-        (a) =>
-          a.rewardType === 'cosmetic' &&
-          a.reward &&
-          !cosData?.some((c) => c.data.name === a.reward?.name),
+        (a) => a.rewardType === 'cosmetic' && a.reward && !cosData?.some((c) => c.data.name === a.reward?.name),
       );
       const existingCosmetics = needsDbLookup ? await cosmeticsService.getAllCosmetics() : [];
 
@@ -2406,9 +2200,7 @@ router.post(
               }
             } else {
               // No cosmetic in bundle — try name match in DB
-              const match = existingCosmetics.find(
-                (c) => c.name.toLowerCase() === achEntry.reward!.name.toLowerCase(),
-              );
+              const match = existingCosmetics.find((c) => c.name.toLowerCase() === achEntry.reward!.name.toLowerCase());
               if (match) {
                 rewardId = match.id;
               } else {
@@ -2418,10 +2210,7 @@ router.post(
           }
 
           const { reward: _reward, ...fields } = achEntry;
-          const achievement = await achievementsService.createAchievement(
-            { ...fields, rewardType, rewardId },
-            conn,
-          );
+          const achievement = await achievementsService.createAchievement({ ...fields, rewardType, rewardId }, conn);
           createdAchievements.push({ id: achievement.id, name: achievement.name });
         }
         return { createdCosmetics, createdAchievements };
@@ -2429,13 +2218,7 @@ router.post(
 
       // Logged once the rows are committed: a rolled-back import created nothing to record
       for (const c of createdCosmetics) {
-        await logAdminAction(
-          req.user!.userId,
-          'cosmetic_import',
-          'cosmetic',
-          c.id,
-          `Imported cosmetic: ${c.name}`,
-        );
+        await logAdminAction(req.user!.userId, 'cosmetic_import', 'cosmetic', c.id, `Imported cosmetic: ${c.name}`);
       }
       for (const a of createdAchievements) {
         await logAdminAction(
@@ -2490,37 +2273,32 @@ router.get('/admin/cosmetics/:id/export', adminOnlyMiddleware, async (req, res, 
 
 // The create schema (the export's _format/_version are stripped): the body used to be trusted
 // once name, type and config were truthy.
-router.post(
-  '/admin/cosmetics/import',
-  adminOnlyMiddleware,
-  validate(cosmeticSchema),
-  async (req, res, next) => {
-    try {
-      const data = req.body as z.infer<typeof cosmeticSchema>;
-      const cosmetic = await cosmeticsService.createCosmetic({
-        name: data.name,
-        type: data.type,
-        config: data.config,
-        rarity: data.rarity || 'common',
-        unlockType: data.unlockType || 'default',
-        unlockRequirement: data.unlockRequirement || null,
-        sortOrder: data.sortOrder || 0,
-      });
+router.post('/admin/cosmetics/import', adminOnlyMiddleware, validate(cosmeticSchema), async (req, res, next) => {
+  try {
+    const data = req.body as z.infer<typeof cosmeticSchema>;
+    const cosmetic = await cosmeticsService.createCosmetic({
+      name: data.name,
+      type: data.type,
+      config: data.config,
+      rarity: data.rarity || 'common',
+      unlockType: data.unlockType || 'default',
+      unlockRequirement: data.unlockRequirement || null,
+      sortOrder: data.sortOrder || 0,
+    });
 
-      await logAdminAction(
-        req.user!.userId,
-        'cosmetic_import',
-        'cosmetic',
-        cosmetic.id,
-        `Imported cosmetic: ${cosmetic.name}`,
-      );
+    await logAdminAction(
+      req.user!.userId,
+      'cosmetic_import',
+      'cosmetic',
+      cosmetic.id,
+      `Imported cosmetic: ${cosmetic.name}`,
+    );
 
-      res.json(cosmetic);
-    } catch (err) {
-      next(err);
-    }
-  },
-);
+    res.json(cosmetic);
+  } catch (err) {
+    next(err);
+  }
+});
 
 // ===== Map Challenges =====
 
@@ -2547,75 +2325,56 @@ const challengeSchema = z.object({
 // zod 4 applies a field's default even under .partial() (zod 3 left an absent key absent), so the
 // update schema re-declares description without the POST default; otherwise every partial update
 // would blank the description. (audit B9)
-const challengeUpdateSchema = challengeSchema
-  .extend({ description: z.string().max(2000) })
-  .partial();
+const challengeUpdateSchema = challengeSchema.extend({ description: z.string().max(2000) }).partial();
 
-router.post(
-  '/admin/challenges',
-  adminOnlyMiddleware,
-  validate(challengeSchema),
-  async (req, res, next) => {
-    try {
-      const challenge = await challengesService.createChallenge(
-        req.body.title,
-        req.body.description,
-        req.body.customMapId,
-        req.body.gameMode,
-        req.body.startDate,
-        req.body.endDate,
-        req.user!.userId,
-      );
-      await logAdminAction(
-        req.user!.userId,
-        'challenge_create',
-        'challenge',
-        challenge.id,
-        `Created challenge: ${challenge.title}`,
-      );
-      res.json(challenge);
-    } catch (err) {
-      next(err);
-    }
-  },
-);
+router.post('/admin/challenges', adminOnlyMiddleware, validate(challengeSchema), async (req, res, next) => {
+  try {
+    const challenge = await challengesService.createChallenge(
+      req.body.title,
+      req.body.description,
+      req.body.customMapId,
+      req.body.gameMode,
+      req.body.startDate,
+      req.body.endDate,
+      req.user!.userId,
+    );
+    await logAdminAction(
+      req.user!.userId,
+      'challenge_create',
+      'challenge',
+      challenge.id,
+      `Created challenge: ${challenge.title}`,
+    );
+    res.json(challenge);
+  } catch (err) {
+    next(err);
+  }
+});
 
-router.put(
-  '/admin/challenges/:id',
-  adminOnlyMiddleware,
-  validate(challengeUpdateSchema),
-  async (req, res, next) => {
-    try {
-      const id = parseInt(param(req.params.id));
-      if (Number.isNaN(id))
-        return res.status(400).json({ error: 'Invalid ID', code: 'INVALID_ID' });
-      await challengesService.updateChallenge(id, req.body);
-      await logAdminAction(
-        req.user!.userId,
-        'challenge_update',
-        'challenge',
-        id,
-        JSON.stringify({ fields: Object.keys(req.body) }),
-      );
-      res.json({ message: 'Challenge updated' });
-    } catch (err) {
-      next(err);
-    }
-  },
-);
+router.put('/admin/challenges/:id', adminOnlyMiddleware, validate(challengeUpdateSchema), async (req, res, next) => {
+  try {
+    const id = parseInt(param(req.params.id));
+    if (Number.isNaN(id)) return res.status(400).json({ error: 'Invalid ID', code: 'INVALID_ID' });
+    await challengesService.updateChallenge(id, req.body);
+    await logAdminAction(
+      req.user!.userId,
+      'challenge_update',
+      'challenge',
+      id,
+      JSON.stringify({ fields: Object.keys(req.body) }),
+    );
+    res.json({ message: 'Challenge updated' });
+  } catch (err) {
+    next(err);
+  }
+});
 
 router.delete('/admin/challenges/:id', adminOnlyMiddleware, async (req, res, next) => {
   try {
     const id = parseInt(param(req.params.id));
     if (isNaN(id)) return res.status(400).json({ error: 'Invalid ID', code: 'INVALID_ID' });
     await challengesService.deleteChallenge(id);
-    await logAdminAction(
-      req.user!.userId,
-      'challenge_delete',
-      'challenge',
-      id,
-      `Deleted challenge #${id}`,
-    );
+    await logAdminAction(req.user!.userId, 'challenge_delete', 'challenge', id, `Deleted challenge #${id}`);
     res.json({ message: 'Challenge deleted' });
   } catch (err) {
     next(err);
@@ -2627,13 +2386,7 @@ router.post('/admin/challenges/:id/activate', adminOnlyMiddleware, async (req, r
     const id = parseInt(param(req.params.id));
     if (isNaN(id)) return res.status(400).json({ error: 'Invalid ID', code: 'INVALID_ID' });
     await challengesService.activateChallenge(id);
-    await logAdminAction(
-      req.user!.userId,
-      'challenge_activate',
-      'challenge',
-      id,
-      `Activated challenge #${id}`,
-    );
+    await logAdminAction(req.user!.userId, 'challenge_activate', 'challenge', id, `Activated challenge #${id}`);
     res.json({ message: 'Challenge activated' });
   } catch (err) {
     next(err);
@@ -2645,13 +2398,7 @@ router.post('/admin/challenges/:id/deactivate', adminOnlyMiddleware, async (req,
     const id = parseInt(param(req.params.id));
     if (isNaN(id)) return res.status(400).json({ error: 'Invalid ID', code: 'INVALID_ID' });
     await challengesService.deactivateChallenge(id);
-    await logAdminAction(
-      req.user!.userId,
-      'challenge_deactivate',
-      'challenge',
-      id,
-      `Deactivated challenge #${id}`,
-    );
+    await logAdminAction(req.user!.userId, 'challenge_deactivate', 'challenge', id, `Deactivated challenge #${id}`);
     res.json({ message: 'Challenge deactivated' });
   } catch (err) {
     next(err);

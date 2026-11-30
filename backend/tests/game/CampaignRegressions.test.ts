@@ -182,13 +182,7 @@ describe('campaign regressions', () => {
     const cb = callbacks();
     const tiles = level().tiles.map((r) => [...r]);
     tiles[3][3] = 'goal';
-    const game = new CampaignGame(
-      [1, 2],
-      ['p1', 'p2'],
-      level({ tiles, winCondition: 'reach_goal' }),
-      new Map(),
-      cb,
-    );
+    const game = new CampaignGame([1, 2], ['p1', 'p2'], level({ tiles, winCondition: 'reach_goal' }), new Map(), cb);
     game.start();
     game.getGameState().status = 'playing';
     game.removePlayer(2);

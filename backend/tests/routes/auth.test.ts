@@ -72,17 +72,13 @@ vi.mock('../../../backend/src/middleware/auth', () => ({
   ACCESS_TOKEN_TYPE: 'access',
 }));
 
-const mockRateLimiter = vi.hoisted(() =>
-  vi.fn<AnyFn>(() => (_req: any, _res: any, next: any) => next()),
-);
+const mockRateLimiter = vi.hoisted(() => vi.fn<AnyFn>(() => (_req: any, _res: any, next: any) => next()));
 
 vi.mock('../../../backend/src/middleware/rateLimiter', () => ({
   rateLimiter: mockRateLimiter,
 }));
 
-const mockValidate = vi.hoisted(() =>
-  vi.fn<AnyFn>(() => (_req: any, _res: any, next: any) => next()),
-);
+const mockValidate = vi.hoisted(() => vi.fn<AnyFn>(() => (_req: any, _res: any, next: any) => next()));
 
 vi.mock('../../../backend/src/middleware/validation', () => ({
   validate: mockValidate,
@@ -255,9 +251,7 @@ describe('POST /auth/register', () => {
     await handler(req, res, vi.fn());
 
     expect(res._status).toBe(400);
-    expect(res._json).toEqual(
-      expect.objectContaining({ error: expect.stringContaining('Username') }),
-    );
+    expect(res._json).toEqual(expect.objectContaining({ error: expect.stringContaining('Username') }));
     expect(mockRegister).not.toHaveBeenCalled();
   });
 
@@ -271,9 +265,7 @@ describe('POST /auth/register', () => {
     await handler(req, res, vi.fn());
 
     expect(res._status).toBe(400);
-    expect(res._json).toEqual(
-      expect.objectContaining({ error: expect.stringContaining('Password') }),
-    );
+    expect(res._json).toEqual(expect.objectContaining({ error: expect.stringContaining('Password') }));
     expect(mockRegister).not.toHaveBeenCalled();
   });
 
@@ -358,31 +350,20 @@ describe('POST /auth/login', () => {
   // The cookie used a hard-coded 7 days while the DB row followed JWT_REFRESH_EXPIRES_IN.
   it.each([
     ['post', '/auth/login', () => mockLogin.mockResolvedValue({ auth: {}, refreshToken: 'rt' })],
-    [
-      'post',
-      '/auth/verify-totp',
-      () => mockCompleteTotpLogin.mockResolvedValue({ auth: {}, refreshToken: 'rt' }),
-    ],
-    [
-      'post',
-      '/auth/refresh',
-      () => mockRefreshAccessToken.mockResolvedValue({ auth: {}, refreshToken: 'rt' }),
-    ],
-  ] as const)(
-    '%s %s: the cookie lives as long as the refresh token',
-    async (method, path, arrange) => {
-      arrange();
-      const req = mockReq({
-        body: { username: 'u', password: 'p', totpToken: 't', code: '123456' },
-        cookies: { refreshToken: 'old' },
-      });
-      const res = mockRes();
-      await getHandler(method, path)(req, res, vi.fn());
+    ['post', '/auth/verify-totp', () => mockCompleteTotpLogin.mockResolvedValue({ auth: {}, refreshToken: 'rt' })],
+    ['post', '/auth/refresh', () => mockRefreshAccessToken.mockResolvedValue({ auth: {}, refreshToken: 'rt' })],
+  ] as const)('%s %s: the cookie lives as long as the refresh token', async (method, path, arrange) => {
+    arrange();
+    const req = mockReq({
+      body: { username: 'u', password: 'p', totpToken: 't', code: '123456' },
+      cookies: { refreshToken: 'old' },
+    });
+    const res = mockRes();
+    await getHandler(method, path)(req, res, vi.fn());
 
-      expect(res._cookie).toMatchObject({ name: 'refreshToken', value: 'rt' });
-      expect(res._cookie.opts.maxAge).toBe(REFRESH_LIFETIME_MS);
-    },
-  );
+    expect(res._cookie).toMatchObject({ name: 'refreshToken', value: 'rt' });
+    expect(res._cookie.opts.maxAge).toBe(REFRESH_LIFETIME_MS);
+  });
 
   it('sets secure flag based on APP_URL (http = false, https = true)', async () => {
     // HTTP
@@ -519,9 +500,7 @@ describe('GET /auth/verify-email/:token', () => {
   });
 
   it('redirects with emailVerified=false when the token is expired or used', async () => {
-    mockVerifyEmail.mockRejectedValue(
-      new AppError('Invalid or expired verification token', 400, 'INVALID_TOKEN'),
-    );
+    mockVerifyEmail.mockRejectedValue(new AppError('Invalid or expired verification token', 400, 'INVALID_TOKEN'));
 
     const req = mockReq({ params: { token: 'used' } });
     const res = mockRes();

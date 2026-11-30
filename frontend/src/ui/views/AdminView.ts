@@ -12,13 +12,7 @@ export class AdminView implements ILobbyView {
       options?.initialView && typeof options.initialView === 'object'
         ? (options.initialView as Record<string, unknown>)
         : undefined;
-    this.panel = new AdminUI(
-      deps.socketClient,
-      deps.authManager,
-      deps.notifications,
-      initialTab,
-      initialView,
-    );
+    this.panel = new AdminUI(deps.socketClient, deps.authManager, deps.notifications, initialTab, initialView);
   }
 
   async render(container: HTMLElement): Promise<void> {

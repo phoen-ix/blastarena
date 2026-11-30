@@ -8,11 +8,7 @@ import type {
   PowerUpType,
   Position,
 } from '@blast-arena/shared';
-import {
-  TICK_RATE,
-  CAMPAIGN_RESPAWN_TICKS,
-  CAMPAIGN_RESPAWN_INVULNERABILITY,
-} from '@blast-arena/shared';
+import { TICK_RATE, CAMPAIGN_RESPAWN_TICKS, CAMPAIGN_RESPAWN_INVULNERABILITY } from '@blast-arena/shared';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type AnyFn = (...args: any[]) => any;
@@ -43,11 +39,7 @@ const mockGameLoopStop = vi.fn<AnyFn>();
 let capturedOnTick: AnyFn | null = null;
 let capturedOnTimeUp: AnyFn | null = null;
 vi.mock('../../../backend/src/game/GameLoop', () => ({
-  GameLoop: vi.fn<AnyFn>().mockImplementation(function (
-    _gameState: unknown,
-    onTick: AnyFn,
-    onTimeUp: AnyFn,
-  ) {
+  GameLoop: vi.fn<AnyFn>().mockImplementation(function (_gameState: unknown, onTick: AnyFn, onTimeUp: AnyFn) {
     capturedOnTick = onTick;
     capturedOnTimeUp = onTimeUp;
     return {
@@ -974,12 +966,7 @@ describe('CampaignGame', () => {
     });
 
     it('should handle level with all win condition types', () => {
-      const winConditions: CampaignLevel['winCondition'][] = [
-        'kill_all',
-        'find_exit',
-        'reach_goal',
-        'survive_time',
-      ];
+      const winConditions: CampaignLevel['winCondition'][] = ['kill_all', 'find_exit', 'reach_goal', 'survive_time'];
 
       for (const wc of winConditions) {
         const level = createMinimalLevel({
@@ -1117,15 +1104,7 @@ describe('CampaignGame', () => {
         ],
       });
       // buddyMode is the 7th constructor argument
-      const game = new CampaignGame(
-        [1, -2001],
-        ['Player1', 'Buddy'],
-        level,
-        new Map(),
-        callbacks,
-        null,
-        true,
-      );
+      const game = new CampaignGame([1, -2001], ['Player1', 'Buddy'], level, new Map(), callbacks, null, true);
 
       expect(game.buddyMode).toBe(true);
       // In buddy mode, coopMode should be false
@@ -1156,15 +1135,7 @@ describe('CampaignGame', () => {
         ],
       });
 
-      const game = new CampaignGame(
-        [1, -2001],
-        ['Player1', 'Buddy'],
-        level,
-        new Map(),
-        callbacks,
-        null,
-        true,
-      );
+      const game = new CampaignGame([1, -2001], ['Player1', 'Buddy'], level, new Map(), callbacks, null, true);
 
       // Both player and buddy should be in the game
       const player1 = game.getPlayer(1);

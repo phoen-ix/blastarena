@@ -232,10 +232,13 @@ describe('Campaign Service', () => {
 
       expect(result).toBe(10);
       expect(mockQuery).toHaveBeenCalledWith(expect.stringContaining('MAX(sort_order)'));
-      expect(mockExecute).toHaveBeenCalledWith(
-        expect.stringContaining('INSERT INTO campaign_worlds'),
-        ['New World', 'Desc', 'desert', 3, 1],
-      );
+      expect(mockExecute).toHaveBeenCalledWith(expect.stringContaining('INSERT INTO campaign_worlds'), [
+        'New World',
+        'Desc',
+        'desert',
+        3,
+        1,
+      ]);
     });
 
     it('should use sortOrder 0 when no worlds exist (MAX returns -1)', async () => {
@@ -244,10 +247,13 @@ describe('Campaign Service', () => {
 
       await createWorld('First', '', 'forest', 5);
 
-      expect(mockExecute).toHaveBeenCalledWith(
-        expect.stringContaining('INSERT INTO campaign_worlds'),
-        ['First', '', 'forest', 0, 5],
-      );
+      expect(mockExecute).toHaveBeenCalledWith(expect.stringContaining('INSERT INTO campaign_worlds'), [
+        'First',
+        '',
+        'forest',
+        0,
+        5,
+      ]);
     });
 
     it('should handle null total from MAX query', async () => {
@@ -257,10 +263,13 @@ describe('Campaign Service', () => {
       await createWorld('First', '', 'ice', 1);
 
       // (null ?? -1) + 1 = 0
-      expect(mockExecute).toHaveBeenCalledWith(
-        expect.stringContaining('INSERT INTO campaign_worlds'),
-        ['First', '', 'ice', 0, 1],
-      );
+      expect(mockExecute).toHaveBeenCalledWith(expect.stringContaining('INSERT INTO campaign_worlds'), [
+        'First',
+        '',
+        'ice',
+        0,
+        1,
+      ]);
     });
 
     it('should handle undefined maxOrder row', async () => {
@@ -270,10 +279,13 @@ describe('Campaign Service', () => {
       await createWorld('First', '', 'cave', 1);
 
       // (undefined?.total ?? -1) + 1 = 0
-      expect(mockExecute).toHaveBeenCalledWith(
-        expect.stringContaining('INSERT INTO campaign_worlds'),
-        ['First', '', 'cave', 0, 1],
-      );
+      expect(mockExecute).toHaveBeenCalledWith(expect.stringContaining('INSERT INTO campaign_worlds'), [
+        'First',
+        '',
+        'cave',
+        0,
+        1,
+      ]);
     });
   });
 
@@ -316,10 +328,7 @@ describe('Campaign Service', () => {
 
       await updateWorld(1, { isPublished: false });
 
-      expect(mockExecute).toHaveBeenCalledWith(expect.stringContaining('is_published = ?'), [
-        false,
-        1,
-      ]);
+      expect(mockExecute).toHaveBeenCalledWith(expect.stringContaining('is_published = ?'), [false, 1]);
     });
   });
 
@@ -504,9 +513,7 @@ describe('Campaign Service', () => {
     });
 
     it('returns an empty list for a world with no published levels', async () => {
-      mockQuery
-        .mockResolvedValueOnce([makeLevelRow({ id: 10, world_id: 1 })])
-        .mockResolvedValueOnce([]);
+      mockQuery.mockResolvedValueOnce([makeLevelRow({ id: 10, world_id: 1 })]).mockResolvedValueOnce([]);
 
       const byWorld = await listLevelsWithProgressForWorlds([1, 7], 42);
 
@@ -522,13 +529,8 @@ describe('Campaign Service', () => {
 
     it('attaches progress across worlds in one lookup', async () => {
       mockQuery
-        .mockResolvedValueOnce([
-          makeLevelRow({ id: 10, world_id: 1 }),
-          makeLevelRow({ id: 20, world_id: 2 }),
-        ])
-        .mockResolvedValueOnce([
-          { level_id: 20, completed: 1, best_time_seconds: 30, stars: 2, attempts: 4 },
-        ]);
+        .mockResolvedValueOnce([makeLevelRow({ id: 10, world_id: 1 }), makeLevelRow({ id: 20, world_id: 2 })])
+        .mockResolvedValueOnce([{ level_id: 20, completed: 1, best_time_seconds: 30, stars: 2, attempts: 4 }]);
 
       const byWorld = await listLevelsWithProgressForWorlds([1, 2], 42);
 
@@ -559,10 +561,7 @@ describe('Campaign Service', () => {
 
   describe('listLevelsWithProgress', () => {
     it('should attach progress to matching summaries', async () => {
-      const rows = [
-        makeLevelRow({ id: 10 }),
-        makeLevelRow({ id: 11, name: 'Level 2', sort_order: 1 }),
-      ];
+      const rows = [makeLevelRow({ id: 10 }), makeLevelRow({ id: 11, name: 'Level 2', sort_order: 1 })];
       mockQuery
         .mockResolvedValueOnce(rows) // levels query
         .mockResolvedValueOnce([
@@ -598,11 +597,7 @@ describe('Campaign Service', () => {
       // First call: levels query
       expect(mockQuery).toHaveBeenNthCalledWith(1, expect.any(String), [1]);
       // Second call: progress query with userId and level ids
-      expect(mockQuery).toHaveBeenNthCalledWith(
-        2,
-        expect.stringContaining('IN (?,?)'),
-        [99, 10, 20],
-      );
+      expect(mockQuery).toHaveBeenNthCalledWith(2, expect.stringContaining('IN (?,?)'), [99, 10, 20]);
     });
 
     it('should skip progress query when no levels exist', async () => {
@@ -1106,11 +1101,7 @@ describe('Campaign Service', () => {
 
       expect(result).toBe(15);
       expect(mockQuery).toHaveBeenNthCalledWith(1, expect.stringContaining('WHERE id = ?'), [10]);
-      expect(mockQuery).toHaveBeenNthCalledWith(
-        2,
-        expect.stringContaining('sort_order > ?'),
-        [1, 2],
-      );
+      expect(mockQuery).toHaveBeenNthCalledWith(2, expect.stringContaining('sort_order > ?'), [1, 2]);
     });
 
     it('should return null when current level is not found', async () => {
@@ -1131,17 +1122,11 @@ describe('Campaign Service', () => {
     });
 
     it('should only consider published levels for next', async () => {
-      mockQuery
-        .mockResolvedValueOnce([{ world_id: 2, sort_order: 0 }])
-        .mockResolvedValueOnce([{ id: 20 }]);
+      mockQuery.mockResolvedValueOnce([{ world_id: 2, sort_order: 0 }]).mockResolvedValueOnce([{ id: 20 }]);
 
       await getNextLevel(10);
 
-      expect(mockQuery).toHaveBeenNthCalledWith(
-        2,
-        expect.stringContaining('is_published = TRUE'),
-        [2, 0],
-      );
+      expect(mockQuery).toHaveBeenNthCalledWith(2, expect.stringContaining('is_published = TRUE'), [2, 0]);
     });
 
     it('should query within the same world_id', async () => {
@@ -1153,9 +1138,7 @@ describe('Campaign Service', () => {
     });
 
     it('should order by sort_order ASC and LIMIT 1', async () => {
-      mockQuery
-        .mockResolvedValueOnce([{ world_id: 1, sort_order: 0 }])
-        .mockResolvedValueOnce([{ id: 11 }]);
+      mockQuery.mockResolvedValueOnce([{ world_id: 1, sort_order: 0 }]).mockResolvedValueOnce([{ id: 11 }]);
 
       await getNextLevel(10);
 

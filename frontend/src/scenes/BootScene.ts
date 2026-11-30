@@ -61,10 +61,7 @@ export class BootScene extends Phaser.Scene {
   private generatePlayerTextures(): void {
     const directions: string[] = ['down', 'up', 'left', 'right'];
     // Eye positions relative to center for each direction
-    const eyeOffsets: Record<
-      string,
-      { lx: number; ly: number; rx: number; ry: number; px: number; py: number }
-    > = {
+    const eyeOffsets: Record<string, { lx: number; ly: number; rx: number; ry: number; px: number; py: number }> = {
       down: { lx: -7, ly: 2, rx: 7, ry: 2, px: 0, py: 2 },
       up: { lx: -7, ly: -4, rx: 7, ry: -4, px: 0, py: -2 },
       left: { lx: -8, ly: -1, rx: -1, ry: -1, px: -2, py: 0 },
@@ -710,10 +707,7 @@ export class BootScene extends Phaser.Scene {
    */
   static generateCustomPlayerTextures(scene: Phaser.Scene, hex: number, eyeStyle?: string): void {
     const directions = ['down', 'up', 'left', 'right'];
-    const eyeOffsets: Record<
-      string,
-      { lx: number; ly: number; rx: number; ry: number; px: number; py: number }
-    > = {
+    const eyeOffsets: Record<string, { lx: number; ly: number; rx: number; ry: number; px: number; py: number }> = {
       down: { lx: -7, ly: 2, rx: 7, ry: 2, px: 0, py: 2 },
       up: { lx: -7, ly: -4, rx: 7, ry: -4, px: 0, py: -2 },
       left: { lx: -8, ly: -1, rx: -1, ry: -1, px: -2, py: 0 },

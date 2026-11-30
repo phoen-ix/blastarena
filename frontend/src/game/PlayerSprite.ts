@@ -196,7 +196,9 @@ export class PlayerSpriteRenderer {
               rotation: existing.rotation + Math.PI * 2,
               duration: 400,
               ease: 'Power2',
-              onComplete: () => { existing.destroy(); },
+              onComplete: () => {
+                existing.destroy();
+              },
             });
 
             // Burst particles in player color
@@ -213,7 +215,9 @@ export class PlayerSpriteRenderer {
                 angle: { min: 0, max: 360 },
               });
               emitter.explode(15);
-              this.scene.time.delayedCall(600, () => { emitter.destroy(); });
+              this.scene.time.delayedCall(600, () => {
+                emitter.destroy();
+              });
             }
           } else {
             existing.destroy();
@@ -232,7 +236,9 @@ export class PlayerSpriteRenderer {
                 y: existingLabel.y - 20,
                 duration: 400,
                 ease: 'Power2',
-                onComplete: () => { existingLabel.destroy(); },
+                onComplete: () => {
+                  existingLabel.destroy();
+                },
               });
             } else {
               existingLabel.destroy();
@@ -304,11 +310,7 @@ export class PlayerSpriteRenderer {
         // Priority: 1) cosmetic color, 2) team color, 3) index-based
         if (player.cosmetics?.colorHex) {
           // Generate custom textures if needed
-          BootScene.generateCustomPlayerTextures(
-            this.scene,
-            player.cosmetics.colorHex,
-            player.cosmetics.eyeStyle,
-          );
+          BootScene.generateCustomPlayerTextures(this.scene, player.cosmetics.colorHex, player.cosmetics.eyeStyle);
           const suffix = player.cosmetics.eyeStyle
             ? `${player.cosmetics.colorHex.toString(16)}_${player.cosmetics.eyeStyle}`
             : player.cosmetics.colorHex.toString(16);
@@ -349,16 +351,12 @@ export class PlayerSpriteRenderer {
       if (!sprite) {
         const dir = player.direction || 'down';
         const isBuddy = player.id === this.buddyPlayerId;
-        const displaySize = isBuddy
-          ? (TILE_SIZE - 4) * (this.buddySizePercent / 100)
-          : TILE_SIZE - 4;
+        const displaySize = isBuddy ? (TILE_SIZE - 4) * (this.buddySizePercent / 100) : TILE_SIZE - 4;
         if (this.fx) {
           sprite = this.createStyled(player, colorIndex, targetX, targetY, this.fx);
         } else {
           const customPrefix = this.customTexturePrefix.get(player.id);
-          const textureKey = customPrefix
-            ? `${customPrefix}_${dir}`
-            : `player_${colorIndex}_${dir}`;
+          const textureKey = customPrefix ? `${customPrefix}_${dir}` : `player_${colorIndex}_${dir}`;
           sprite = this.scene.add.sprite(targetX, targetY, textureKey);
           sprite.setDepth(DEPTH.PLAYER);
           sprite.setDisplaySize(displaySize, displaySize);
@@ -443,20 +441,15 @@ export class PlayerSpriteRenderer {
           !this.trailEmitters.has(player.id) &&
           this.scene.textures.exists(player.cosmetics.trailConfig.particleKey)
         ) {
-          const emitter = this.scene.add.particles(
-            sprite.x,
-            sprite.y,
-            player.cosmetics.trailConfig.particleKey,
-            {
-              speed: { min: 5, max: 15 },
-              scale: { start: 0.5, end: 0 },
-              lifespan: 400,
-              alpha: { start: 0.6, end: 0 },
-              frequency: player.cosmetics.trailConfig.frequency,
-              tint: player.cosmetics.trailConfig.tint,
-              emitting: true,
-            },
-          );
+          const emitter = this.scene.add.particles(sprite.x, sprite.y, player.cosmetics.trailConfig.particleKey, {
+            speed: { min: 5, max: 15 },
+            scale: { start: 0.5, end: 0 },
+            lifespan: 400,
+            alpha: { start: 0.6, end: 0 },
+            frequency: player.cosmetics.trailConfig.frequency,
+            tint: player.cosmetics.trailConfig.tint,
+            emitting: true,
+          });
           emitter.setDepth(DEPTH.TRAIL);
           this.trailEmitters.set(player.id, emitter);
         }
@@ -464,8 +457,7 @@ export class PlayerSpriteRenderer {
 
       // Detect movement
       const prevPos = this.prevPositions.get(player.id);
-      const moved =
-        prevPos && (Math.abs(prevPos.x - targetX) > 1 || Math.abs(prevPos.y - targetY) > 1);
+      const moved = prevPos && (Math.abs(prevPos.x - targetX) > 1 || Math.abs(prevPos.y - targetY) > 1);
 
       if (moved && this.fx) {
         if (settings.animations && !this.activeMoveAnim.has(player.id)) {
@@ -560,7 +552,9 @@ export class PlayerSpriteRenderer {
             tint: 0x44ff44,
           });
           emitter.explode(12);
-          this.scene.time.delayedCall(500, () => { emitter.destroy(); });
+          this.scene.time.delayedCall(500, () => {
+            emitter.destroy();
+          });
         }
       }
 
@@ -701,8 +695,7 @@ export class PlayerSpriteRenderer {
     y: number,
     fx: StyledFx,
   ): Phaser.GameObjects.Sprite {
-    const color =
-      player.cosmetics?.colorHex ?? (colorIndex >= 0 ? playerColor(colorIndex) : 0xffffff);
+    const color = player.cosmetics?.colorHex ?? (colorIndex >= 0 ? playerColor(colorIndex) : 0xffffff);
     const eyes = (player.cosmetics?.eyeStyle as EyeStyle | undefined) ?? 'default';
     const key = fx.art.ensurePlayer(this.scene, color, eyes);
     const dir = player.direction || 'down';
@@ -794,8 +787,7 @@ export class PlayerSpriteRenderer {
     target: { x: number; y: number } | undefined,
     time: number,
   ): void {
-    const moving =
-      !!target && (Math.abs(target.x - st.lx) > 1.5 || Math.abs(target.y - st.ly) > 1.5);
+    const moving = !!target && (Math.abs(target.x - st.lx) > 1.5 || Math.abs(target.y - st.ly) > 1.5);
     const animations = getSettings().animations;
     if (moving && animations) {
       const anim = this.fx!.art.walkAnim(st.key, st.dir);
@@ -840,12 +832,7 @@ export class PlayerSpriteRenderer {
     fx: StyledFx,
   ): void {
     if (hasShield && !st.shield) {
-      const shield = this.scene.add.sprite(
-        sprite.x,
-        sprite.y,
-        fx.art.fxKey(),
-        StyleArt.shieldFrame(0),
-      );
+      const shield = this.scene.add.sprite(sprite.x, sprite.y, fx.art.fxKey(), StyleArt.shieldFrame(0));
       shield.setScale(base(shield));
       shield.setDepth(sprite.depth + 0.02);
       if (getSettings().animations && this.scene.anims.exists(fx.art.shieldAnim())) {
@@ -890,7 +877,9 @@ export class PlayerSpriteRenderer {
       alpha: 0,
       duration: 200,
       ease: 'Quad.Out',
-      onComplete: () => { sprite.destroy(); },
+      onComplete: () => {
+        sprite.destroy();
+      },
     });
     const ghost = this.scene.add.image(sprite.x, sprite.y, st.key, 'ghost');
     ghost.setScale(base(ghost));
@@ -903,7 +892,9 @@ export class PlayerSpriteRenderer {
       delay: 120,
       duration: 1000,
       ease: 'Sine.easeOut',
-      onComplete: () => { ghost.destroy(); },
+      onComplete: () => {
+        ghost.destroy();
+      },
     });
     this.scene.tweens.add({
       targets: ghost,
@@ -1011,10 +1002,7 @@ export class PlayerSpriteRenderer {
       }
       for (let i = 0; i < offsets.length; i++) {
         this.drawShield(gShields[i], shieldAlpha);
-        gShields[i].setPosition(
-          canonicalShield.x + offsets[i].ox,
-          canonicalShield.y + offsets[i].oy,
-        );
+        gShields[i].setPosition(canonicalShield.x + offsets[i].ox, canonicalShield.y + offsets[i].oy);
       }
     } else {
       const gShields = this.ghostShieldGraphics.get(playerId);

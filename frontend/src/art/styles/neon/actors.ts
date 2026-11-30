@@ -34,16 +34,7 @@ function eyeShape(
   }
   if (eyes === 'angry') {
     const inner = left ? 1 : -1;
-    poly(g, [
-      ex - 3 * inner,
-      ey - 2.2,
-      ex + 3 * inner,
-      ey - 0.2,
-      ex + 3 * inner,
-      ey + 1.9,
-      ex - 3 * inner,
-      ey + 0.7,
-    ]);
+    poly(g, [ex - 3 * inner, ey - 2.2, ex + 3 * inner, ey - 0.2, ex + 3 * inner, ey + 1.9, ex - 3 * inner, ey + 0.7]);
     g.fill();
   } else if (eyes === 'dot') {
     circle(g, ex, ey, 1.35);
@@ -55,13 +46,7 @@ function eyeShape(
 }
 
 /** The droid body in its colour, facing `dir`, with LED eyes (closed for a blink). */
-function drawDroid(
-  g: CanvasRenderingContext2D,
-  color: string,
-  dir: Direction,
-  eyes: EyeStyle,
-  closed: boolean,
-): void {
+function drawDroid(g: CanvasRenderingContext2D, color: string, dir: Direction, eyes: EyeStyle, closed: boolean): void {
   g.lineJoin = 'round';
   bodyPath(g);
   g.lineWidth = 3.4;
@@ -188,14 +173,19 @@ export function player(g: CanvasRenderingContext2D, o: PlayerOpts): void {
   }
   g.save();
   // under-glow on the floor
-  additive(g, () => { glow(g, 0, 15, 18, o.color, 0.3); });
+  additive(g, () => {
+    glow(g, 0, 15, 18, o.color, 0.3);
+  });
   // feet; the lifted foot fires its thruster
   const feet: [number, number][] = [
     [-8, walking ? -Math.max(0, s1) * 2.6 : 0],
     [8, walking ? -Math.max(0, -s1) * 2.6 : 0],
   ];
   for (const [fx, lift] of feet) {
-    if (lift < 0) additive(g, () => { glow(g, fx, 19, 6, o.color, 0.6); });
+    if (lift < 0)
+      additive(g, () => {
+        glow(g, fx, 19, 6, o.color, 0.6);
+      });
     g.fillStyle = '#0b0d18';
     rr(g, fx - 4, 11.5 + lift, 8, 6, 2.6);
     g.fill();
@@ -212,7 +202,9 @@ export function player(g: CanvasRenderingContext2D, o: PlayerOpts): void {
 /** Hologram ghost: the droid as a translucent projection that dissolves toward the bottom. */
 export function ghost(g: CanvasRenderingContext2D, o: GhostOpts): void {
   g.save();
-  additive(g, () => { glow(g, 0, -4, 24, o.color, 0.35); });
+  additive(g, () => {
+    glow(g, 0, -4, 24, o.color, 0.35);
+  });
   g.globalAlpha = 0.6;
   drawDroid(g, o.color, 'down', 'default', false);
   g.globalAlpha = 1;
@@ -308,7 +300,9 @@ export function enemy(g: CanvasRenderingContext2D, o: EnemyOpts): void {
     });
   }
   // contact glow under the body
-  additive(g, () => { glow(g, 0, 18, 16, prim, 0.25); });
+  additive(g, () => {
+    glow(g, 0, 18, 16, prim, 0.25);
+  });
   const face = faceFor(s.bodyShape);
   if (s.hasWings) wings(g, sec, dir, face, f);
   if (s.hasTail && dir !== 'down') tail(g, sec, dir);
@@ -326,17 +320,12 @@ export function enemy(g: CanvasRenderingContext2D, o: EnemyOpts): void {
     g.fillStyle = '#f4f7ff';
     const tx = dir === 'right' ? 3 : dir === 'left' ? -3 : 0;
     for (let i = -2; i <= 2; i++) {
-      poly(g, [
-        tx + i * 4 - 1.8,
-        face.ey + 9,
-        tx + i * 4 + 1.8,
-        face.ey + 9,
-        tx + i * 4,
-        face.ey + 12.5,
-      ]);
+      poly(g, [tx + i * 4 - 1.8, face.ey + 9, tx + i * 4 + 1.8, face.ey + 9, tx + i * 4, face.ey + 12.5]);
       g.fill();
     }
-    additive(g, () => { glow(g, tx, face.ey + 10, 8, '#ffffff', 0.15); });
+    additive(g, () => {
+      glow(g, tx, face.ey + 10, 8, '#ffffff', 0.15);
+    });
   }
   if (s.hasHorns) {
     for (const sx of [-1, 1]) {
@@ -378,14 +367,7 @@ function faceFor(shape: EnemySpriteConfig['bodyShape']): Face {
   }
 }
 
-function glassFill(
-  g: CanvasRenderingContext2D,
-  prim: string,
-  x0: number,
-  y0: number,
-  x1: number,
-  y1: number,
-): void {
+function glassFill(g: CanvasRenderingContext2D, prim: string, x0: number, y0: number, x1: number, y1: number): void {
   const gr = g.createLinearGradient(x0, y0, x1, y1);
   gr.addColorStop(0, shade(prim, 0.35));
   gr.addColorStop(0.5, shade(prim, -0.15));
@@ -476,7 +458,10 @@ function body(
       g.fillStyle = f ? shade(sec, -0.3) : shade(sec, 0.5);
       circle(g, 0, -23, 2.8);
       g.fill();
-      if (!f) additive(g, () => { glow(g, 0, -23, 7, sec, 0.8); });
+      if (!f)
+        additive(g, () => {
+          glow(g, 0, -23, 7, sec, 0.8);
+        });
       // legs
       g.fillStyle = '#0d1020';
       rr(g, -11, 13 + (f ? -1 : 0), 7, 6, 2);
@@ -530,7 +515,9 @@ function body(
         g.strokeStyle = shade(sec, 0.3);
         g.lineWidth = 1.2;
         g.stroke();
-        additive(g, () => { glow(g, sx * 13, -22, 4, sec, 0.9); });
+        additive(g, () => {
+          glow(g, sx * 13, -22, 4, sec, 0.9);
+        });
       }
       g.beginPath();
       g.ellipse(0, 0, 15, 18, 0, 0, TAU);
@@ -596,7 +583,9 @@ function body(
       g.beginPath();
       g.ellipse(0, cy, rx, ry, 0, 0, TAU);
       g.clip();
-      additive(g, () => { glow(g, 0, cy + 8, 13, sec, 0.45); });
+      additive(g, () => {
+        glow(g, 0, cy + 8, 13, sec, 0.45);
+      });
       g.restore();
       g.beginPath();
       g.ellipse(0, cy, rx, ry, 0, 0, TAU);
@@ -614,13 +603,7 @@ function sheen(g: CanvasRenderingContext2D, x: number, y: number): void {
   g.fill();
 }
 
-function eyesFor(
-  g: CanvasRenderingContext2D,
-  s: EnemySpriteConfig,
-  face: Face,
-  dir: Direction,
-  prim: string,
-): void {
+function eyesFor(g: CanvasRenderingContext2D, s: EnemySpriteConfig, face: Face, dir: Direction, prim: string): void {
   if (dir === 'up') {
     // back view: a dim status strip instead of eyes
     additive(g, () => {
@@ -638,7 +621,9 @@ function eyesFor(
   for (let i = 0; i < 2; i++) {
     let r = side ? 2.3 : 2.7;
     if (s.eyeStyle === 'crazy') r = i === 0 ? 3.4 : 1.8;
-    additive(g, () => { glow(g, ex[i], ey, r * 2.4, base, 0.7); });
+    additive(g, () => {
+      glow(g, ex[i], ey, r * 2.4, base, 0.7);
+    });
     g.fillStyle = ledCore;
     if (s.eyeStyle === 'angry') {
       const inner = i === 0 ? 1 : -1;
@@ -675,28 +660,13 @@ function eyesFor(
   }
 }
 
-function wings(
-  g: CanvasRenderingContext2D,
-  sec: string,
-  dir: Direction,
-  face: Face,
-  f: number,
-): void {
+function wings(g: CanvasRenderingContext2D, sec: string, dir: Direction, face: Face, f: number): void {
   const front = dir === 'right' ? -1 : dir === 'left' ? 1 : 0;
   const wy = -6 + (f ? -2 : 0);
   for (const sx of [-1, 1]) {
     const k = front === sx ? 1 : front === -sx ? 0.7 : 1;
     const x0 = sx * (face.half - 2);
-    poly(g, [
-      x0,
-      wy + 2,
-      x0 + sx * 12 * k,
-      wy - 10 * k,
-      x0 + sx * 9 * k,
-      wy + 4,
-      x0 + sx * 2,
-      wy + 8,
-    ]);
+    poly(g, [x0, wy + 2, x0 + sx * 12 * k, wy - 10 * k, x0 + sx * 9 * k, wy + 4, x0 + sx * 2, wy + 8]);
     g.fillStyle = rgba(shade(sec, 0.2), 0.4);
     g.fill();
     g.lineJoin = 'round';
@@ -722,12 +692,7 @@ function tail(g: CanvasRenderingContext2D, sec: string, dir: Direction): void {
   g.fill();
 }
 
-function accessory(
-  g: CanvasRenderingContext2D,
-  s: EnemySpriteConfig,
-  face: Face,
-  dir: Direction,
-): void {
+function accessory(g: CanvasRenderingContext2D, s: EnemySpriteConfig, face: Face, dir: Direction): void {
   const acc = s.accessory ?? 'none';
   if (acc === 'none' || dir === 'up') return;
   const sec = s.secondaryColor || '#225522';

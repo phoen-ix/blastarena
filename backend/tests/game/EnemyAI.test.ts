@@ -194,11 +194,7 @@ describe('EnemyAI — processEnemyAI', () => {
 
     it('should avoid bomb positions when canPassBombs is false', () => {
       // Enemy at (5,5), bombs surround on 3 sides, one opening
-      const enemy = new Enemy(
-        1,
-        { x: 5, y: 5 },
-        makeConfig({ movementPattern: 'random_walk', canPassBombs: false }),
-      );
+      const enemy = new Enemy(1, { x: 5, y: 5 }, makeConfig({ movementPattern: 'random_walk', canPassBombs: false }));
       const player = new Player(1, 'Alice', { x: 9, y: 9 });
 
       const bombs: Position[] = [
@@ -213,11 +209,7 @@ describe('EnemyAI — processEnemyAI', () => {
     });
 
     it('should allow passing bombs when canPassBombs is true', () => {
-      const enemy = new Enemy(
-        1,
-        { x: 5, y: 5 },
-        makeConfig({ movementPattern: 'random_walk', canPassBombs: true }),
-      );
+      const enemy = new Enemy(1, { x: 5, y: 5 }, makeConfig({ movementPattern: 'random_walk', canPassBombs: true }));
       const player = new Player(1, 'Alice', { x: 9, y: 9 });
 
       const bombs: Position[] = [
@@ -321,12 +313,7 @@ describe('EnemyAI — processEnemyAI', () => {
         { x: 5, y: 5 },
         { x: 7, y: 5 },
       ];
-      const enemy = new Enemy(
-        1,
-        { x: 5, y: 5 },
-        makeConfig({ movementPattern: 'patrol_path' }),
-        patrolPath,
-      );
+      const enemy = new Enemy(1, { x: 5, y: 5 }, makeConfig({ movementPattern: 'patrol_path' }), patrolPath);
       const player = new Player(1, 'Alice', { x: 9, y: 9 });
 
       // Start at waypoint 0, which is (5,5). At that waypoint already, advance to next.
@@ -341,12 +328,7 @@ describe('EnemyAI — processEnemyAI', () => {
         { x: 5, y: 5 },
         { x: 7, y: 5 },
       ];
-      const enemy = new Enemy(
-        1,
-        { x: 7, y: 5 },
-        makeConfig({ movementPattern: 'patrol_path' }),
-        patrolPath,
-      );
+      const enemy = new Enemy(1, { x: 7, y: 5 }, makeConfig({ movementPattern: 'patrol_path' }), patrolPath);
       enemy.patrolIndex = 2; // at the last waypoint
       const player = new Player(1, 'Alice', { x: 9, y: 9 });
 
@@ -363,12 +345,7 @@ describe('EnemyAI — processEnemyAI', () => {
         { x: 5, y: 5 },
         { x: 7, y: 5 },
       ];
-      const enemy = new Enemy(
-        1,
-        { x: 3, y: 5 },
-        makeConfig({ movementPattern: 'patrol_path' }),
-        patrolPath,
-      );
+      const enemy = new Enemy(1, { x: 3, y: 5 }, makeConfig({ movementPattern: 'patrol_path' }), patrolPath);
       enemy.patrolIndex = 0;
       enemy.patrolForward = false;
       const player = new Player(1, 'Alice', { x: 9, y: 9 });
@@ -382,12 +359,7 @@ describe('EnemyAI — processEnemyAI', () => {
 
     it('should handle single-waypoint patrol path', () => {
       const patrolPath = [{ x: 5, y: 5 }];
-      const enemy = new Enemy(
-        1,
-        { x: 5, y: 5 },
-        makeConfig({ movementPattern: 'patrol_path' }),
-        patrolPath,
-      );
+      const enemy = new Enemy(1, { x: 5, y: 5 }, makeConfig({ movementPattern: 'patrol_path' }), patrolPath);
       const player = new Player(1, 'Alice', { x: 9, y: 9 });
 
       // At the only waypoint — forward advance wraps, reverse wraps back
@@ -425,11 +397,7 @@ describe('EnemyAI — processEnemyAI', () => {
     });
 
     it('should avoid bombs when canPassBombs is false', () => {
-      const enemy = new Enemy(
-        1,
-        { x: 5, y: 5 },
-        makeConfig({ movementPattern: 'wall_follow', canPassBombs: false }),
-      );
+      const enemy = new Enemy(1, { x: 5, y: 5 }, makeConfig({ movementPattern: 'wall_follow', canPassBombs: false }));
       enemy.direction = 'up';
       const player = new Player(1, 'Alice', { x: 9, y: 9 });
 
@@ -484,11 +452,7 @@ describe('EnemyAI — processEnemyAI', () => {
       tiles[5][6] = 'destructible';
       collision = new CollisionSystem(tiles, mapWidth, mapHeight);
 
-      const enemy = new Enemy(
-        1,
-        { x: 5, y: 5 },
-        makeConfig({ movementPattern: 'random_walk', canPassWalls: true }),
-      );
+      const enemy = new Enemy(1, { x: 5, y: 5 }, makeConfig({ movementPattern: 'random_walk', canPassWalls: true }));
       const player = new Player(1, 'Alice', { x: 9, y: 9 });
 
       // rng >= 0.6 => random pick. With rng=0.7 and floor(0.7*4)=2, picks 3rd direction
@@ -504,11 +468,7 @@ describe('EnemyAI — processEnemyAI', () => {
       tiles[5][6] = 'wall';
       collision = new CollisionSystem(tiles, mapWidth, mapHeight);
 
-      const enemy = new Enemy(
-        1,
-        { x: 5, y: 5 },
-        makeConfig({ movementPattern: 'random_walk', canPassWalls: true }),
-      );
+      const enemy = new Enemy(1, { x: 5, y: 5 }, makeConfig({ movementPattern: 'random_walk', canPassWalls: true }));
       const player = new Player(1, 'Alice', { x: 9, y: 9 });
 
       const result = processEnemyAI(enemy, [player], collision, [], fixedRng(0.5));
@@ -520,11 +480,7 @@ describe('EnemyAI — processEnemyAI', () => {
       tiles[4][5] = 'destructible';
       collision = new CollisionSystem(tiles, mapWidth, mapHeight);
 
-      const enemy = new Enemy(
-        1,
-        { x: 5, y: 5 },
-        makeConfig({ movementPattern: 'chase_player', canPassWalls: true }),
-      );
+      const enemy = new Enemy(1, { x: 5, y: 5 }, makeConfig({ movementPattern: 'chase_player', canPassWalls: true }));
       const player = new Player(1, 'Alice', { x: 5, y: 3 });
 
       const result = processEnemyAI(enemy, [player], collision, [], fixedRng(0.1));
@@ -732,11 +688,7 @@ describe('EnemyAI — processEnemyAI', () => {
     });
 
     it('should move without bombing when canBomb is false', () => {
-      const enemy = new Enemy(
-        1,
-        { x: 5, y: 5 },
-        makeConfig({ movementPattern: 'random_walk', canBomb: false }),
-      );
+      const enemy = new Enemy(1, { x: 5, y: 5 }, makeConfig({ movementPattern: 'random_walk', canBomb: false }));
       const player = new Player(1, 'Alice', { x: 9, y: 9 });
 
       const result = processEnemyAI(enemy, [player], collision, [], fixedRng(0.5));
@@ -823,11 +775,7 @@ describe('EnemyAI — processEnemyAI', () => {
       tiles[5][6] = 'destructible';
       collision = new CollisionSystem(tiles, mapWidth, mapHeight);
 
-      const enemy = new Enemy(
-        1,
-        { x: 5, y: 5 },
-        makeConfig({ movementPattern: 'random_walk', canPassWalls: false }),
-      );
+      const enemy = new Enemy(1, { x: 5, y: 5 }, makeConfig({ movementPattern: 'random_walk', canPassWalls: false }));
       const player = new Player(1, 'Alice', { x: 9, y: 9 });
 
       const result = processEnemyAI(enemy, [player], collision, [], fixedRng(0.5));
@@ -845,12 +793,7 @@ describe('EnemyAI — processEnemyAI', () => {
         { x: 3, y: 5 },
         { x: 7, y: 3 },
       ];
-      const enemy = new Enemy(
-        1,
-        { x: 3, y: 5 },
-        makeConfig({ movementPattern: 'patrol_path' }),
-        patrolPath,
-      );
+      const enemy = new Enemy(1, { x: 3, y: 5 }, makeConfig({ movementPattern: 'patrol_path' }), patrolPath);
       const player = new Player(1, 'Alice', { x: 9, y: 9 });
 
       const result = processEnemyAI(enemy, [player], collision, [], fixedRng(0.5));
@@ -863,12 +806,7 @@ describe('EnemyAI — processEnemyAI', () => {
         { x: 5, y: 3 },
         { x: 6, y: 8 },
       ];
-      const enemy = new Enemy(
-        1,
-        { x: 5, y: 3 },
-        makeConfig({ movementPattern: 'patrol_path' }),
-        patrolPath,
-      );
+      const enemy = new Enemy(1, { x: 5, y: 3 }, makeConfig({ movementPattern: 'patrol_path' }), patrolPath);
       const player = new Player(1, 'Alice', { x: 9, y: 9 });
 
       const result = processEnemyAI(enemy, [player], collision, [], fixedRng(0.5));
@@ -886,12 +824,7 @@ describe('EnemyAI — processEnemyAI', () => {
         { x: 5, y: 5 },
         { x: 8, y: 3 },
       ];
-      const enemy = new Enemy(
-        1,
-        { x: 5, y: 5 },
-        makeConfig({ movementPattern: 'patrol_path' }),
-        patrolPath,
-      );
+      const enemy = new Enemy(1, { x: 5, y: 5 }, makeConfig({ movementPattern: 'patrol_path' }), patrolPath);
       const player = new Player(1, 'Alice', { x: 9, y: 9 });
 
       const result = processEnemyAI(enemy, [player], collision, [], fixedRng(0.5));

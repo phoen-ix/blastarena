@@ -106,10 +106,7 @@ export class SimulationsTab {
   };
 
   private handleGameResult = (data: { batchId: string; result: SimulationGameResult }) => {
-    if (
-      this.detailBatchId === data.batchId &&
-      !this.detailResults.some((r) => r.gameIndex === data.result.gameIndex)
-    ) {
+    if (this.detailBatchId === data.batchId && !this.detailResults.some((r) => r.gameIndex === data.result.gameIndex)) {
       this.detailResults.push(data.result);
       if (this.activeBatch) {
         this.renderDetailView(this.activeBatch);
@@ -139,9 +136,7 @@ export class SimulationsTab {
 
   private handleCompleted = (data: { batchId: string; status: SimulationBatchStatus }) => {
     this.activeBatch = null;
-    this.notifications.success(
-      t('admin:simulations.batchCompleted', { count: data.status.gamesCompleted }),
-    );
+    this.notifications.success(t('admin:simulations.batchCompleted', { count: data.status.gamesCompleted }));
     if (this.viewMode === 'list') {
       void this.loadBatchList();
     } else if (this.detailBatchId === data.batchId) {
@@ -155,9 +150,7 @@ export class SimulationsTab {
     this.viewMode = 'list';
 
     try {
-      const resp = await ApiClient.get<{ batches: SimulationBatchStatus[]; total: number }>(
-        '/admin/simulations',
-      );
+      const resp = await ApiClient.get<{ batches: SimulationBatchStatus[]; total: number }>('/admin/simulations');
       if (!this.container) return;
       const batches = resp.batches ?? [];
 
@@ -196,10 +189,7 @@ export class SimulationsTab {
       this.container.addEventListener('click', this.handleListClick);
     } catch {
       if (this.container) {
-        setHtml(
-          this.container,
-          `<div class="sim-error">${t('admin:simulations.errors.loadFailed')}</div>`,
-        );
+        setHtml(this.container, `<div class="sim-error">${t('admin:simulations.errors.loadFailed')}</div>`);
       }
     }
   }
@@ -365,9 +355,7 @@ export class SimulationsTab {
   private async launchSimulationReplay(batchId: string, gameIndex: number): Promise<void> {
     try {
       this.notifications.info(t('admin:simulations.notifications.loadingReplay'));
-      const replayData = await ApiClient.get<ReplayData>(
-        `/admin/simulations/${batchId}/replay/${gameIndex}`,
-      );
+      const replayData = await ApiClient.get<ReplayData>(`/admin/simulations/${batchId}/replay/${gameIndex}`);
 
       if (!replayData?.frames || replayData.frames.length === 0) {
         this.notifications.error(t('admin:simulations.errors.replayEmpty'));
@@ -395,13 +383,11 @@ export class SimulationsTab {
       // (the bare assignment dropped them, so a fast batch showed only its later games).
       const fetched = data.results || [];
       const known = new Set(fetched.map((r) => r.gameIndex));
-      this.detailResults = [
-        ...fetched,
-        ...this.detailResults.filter((r) => !known.has(r.gameIndex)),
-      ].sort((a, b) => a.gameIndex - b.gameIndex);
+      this.detailResults = [...fetched, ...this.detailResults.filter((r) => !known.has(r.gameIndex))].sort(
+        (a, b) => a.gameIndex - b.gameIndex,
+      );
 
-      const status: SimulationBatchStatus =
-        this.activeBatch?.batchId === batchId ? this.activeBatch : data.summary;
+      const status: SimulationBatchStatus = this.activeBatch?.batchId === batchId ? this.activeBatch : data.summary;
 
       this.renderDetailView(status);
     } catch {
@@ -413,8 +399,7 @@ export class SimulationsTab {
   private renderDetailView(status: SimulationBatchStatus): void {
     if (!this.container || this.viewMode !== 'detail') return;
 
-    const pct =
-      status.totalGames > 0 ? Math.round((status.gamesCompleted / status.totalGames) * 100) : 0;
+    const pct = status.totalGames > 0 ? Math.round((status.gamesCompleted / status.totalGames) * 100) : 0;
     const modeLabel = t(gameModeName(status.config.gameMode), {
       defaultValue: GAME_MODES[status.config.gameMode]?.name || status.config.gameMode,
     });
@@ -429,11 +414,7 @@ export class SimulationsTab {
     const winEntries = Object.entries(winCounts).sort((a, b) => b[1] - a[1]);
 
     const detailStatusClass =
-      status.status === 'running'
-        ? 'text-accent'
-        : status.status === 'completed'
-          ? 'text-success'
-          : 'text-warning';
+      status.status === 'running' ? 'text-accent' : status.status === 'completed' ? 'text-success' : 'text-warning';
 
     setHtml(
       this.container,
@@ -891,8 +872,7 @@ export class SimulationsTab {
       const enabledPowerUps = Array.from(modal.querySelectorAll('.sim-powerup-check:checked')).map(
         (el) => (el as HTMLInputElement).value,
       );
-      const speed = (modal.querySelector('#sim-speed') as HTMLSelectElement).value as
-        'fast' | 'realtime';
+      const speed = (modal.querySelector('#sim-speed') as HTMLSelectElement).value as 'fast' | 'realtime';
 
       const config: SimulationConfig = {
         gameMode: (modal.querySelector('#sim-mode') as HTMLSelectElement).value as GameMode,
@@ -902,30 +882,21 @@ export class SimulationsTab {
         mapWidth: mapSize,
         mapHeight: mapSize,
         roundTime: parseInt((modal.querySelector('#sim-round-time') as HTMLSelectElement).value),
-        wallDensity: parseFloat(
-          (modal.querySelector('#sim-wall-density') as HTMLSelectElement).value,
-        ),
+        wallDensity: parseFloat((modal.querySelector('#sim-wall-density') as HTMLSelectElement).value),
         enabledPowerUps: enabledPowerUps as PowerUpType[],
-        powerUpDropRate: parseFloat(
-          (modal.querySelector('#sim-powerup-rate') as HTMLSelectElement).value,
-        ),
+        powerUpDropRate: parseFloat((modal.querySelector('#sim-powerup-rate') as HTMLSelectElement).value),
         friendlyFire: (modal.querySelector('#sim-friendly-fire') as HTMLInputElement).checked,
         hazardTiles: (modal.querySelector('#sim-hazard-tiles') as HTMLInputElement).checked,
         reinforcedWalls: (modal.querySelector('#sim-reinforced') as HTMLInputElement).checked,
         enableMapEvents: (modal.querySelector('#sim-map-events') as HTMLInputElement).checked,
         totalGames: Math.min(
           1000,
-          Math.max(
-            1,
-            parseInt((modal.querySelector('#sim-total-games') as HTMLInputElement).value) || 10,
-          ),
+          Math.max(1, parseInt((modal.querySelector('#sim-total-games') as HTMLInputElement).value) || 10),
         ),
         speed,
-        logVerbosity: (modal.querySelector('#sim-verbosity') as HTMLSelectElement)
-          .value as LogVerbosity,
+        logVerbosity: (modal.querySelector('#sim-verbosity') as HTMLSelectElement).value as LogVerbosity,
         recordReplays: (modal.querySelector('#sim-record-replays') as HTMLInputElement).checked,
-        botAiId:
-          (modal.querySelector('#sim-bot-ai') as HTMLSelectElement | null)?.value || undefined,
+        botAiId: (modal.querySelector('#sim-bot-ai') as HTMLSelectElement | null)?.value || undefined,
       };
 
       // Validate bot count for Teams mode (minimum 4)
@@ -959,9 +930,7 @@ export class SimulationsTab {
           );
           void this.loadBatchList();
         } else {
-          this.notifications.success(
-            t('admin:simulations.notifications.started', { count: config.totalGames }),
-          );
+          this.notifications.success(t('admin:simulations.notifications.started', { count: config.totalGames }));
 
           if (speed === 'realtime') {
             // For realtime: immediately spectate so the game plays in the browser

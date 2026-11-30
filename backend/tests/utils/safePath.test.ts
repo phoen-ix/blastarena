@@ -6,9 +6,7 @@ describe('resolveInside', () => {
   const base = path.resolve('/data/ai');
 
   it('resolves plain segments under the base', () => {
-    expect(resolveInside(base, 'abc-123', 'source.ts')).toBe(
-      path.join(base, 'abc-123', 'source.ts'),
-    );
+    expect(resolveInside(base, 'abc-123', 'source.ts')).toBe(path.join(base, 'abc-123', 'source.ts'));
   });
 
   it.each([['..'], ['../ai-evil'], ['x/../../etc'], ['/etc/passwd'], [''], ['.']])(

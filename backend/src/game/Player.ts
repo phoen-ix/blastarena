@@ -1,10 +1,4 @@
-import {
-  PlayerState,
-  Position,
-  Direction,
-  PowerUpType,
-  PlayerCosmeticData,
-} from '@blast-arena/shared';
+import { PlayerState, Position, Direction, PowerUpType, PlayerCosmeticData } from '@blast-arena/shared';
 import {
   DEFAULT_SPEED,
   DEFAULT_MAX_BOMBS,

@@ -78,9 +78,7 @@ export class StyledTileMap implements TileMapLike {
     }
     for (let y = 0; y < height; y++) {
       for (let x = 0; x < width; x++) {
-        const floor = fit(
-          scene.add.image(x * TILE_SIZE, y * TILE_SIZE, this.key, this.floorFrame(x, y)),
-        );
+        const floor = fit(scene.add.image(x * TILE_SIZE, y * TILE_SIZE, this.key, this.floorFrame(x, y)));
         floor.setDepth(DEPTH.FLOOR);
         this.floors[y * width + x] = floor;
         this.overlays[y * width + x] = this.makeOverlay(x, y, false);
@@ -133,8 +131,7 @@ export class StyledTileMap implements TileMapLike {
     const t = this.tileAt(x, y);
     if (!t || t === 'empty' || t === 'spawn') return null;
     if (t === 'wall') {
-      const border =
-        !this.wrapping && (x === 0 || y === 0 || x === this.width - 1 || y === this.height - 1);
+      const border = !this.wrapping && (x === 0 || y === 0 || x === this.width - 1 || y === this.height - 1);
       return {
         frame: StyleArt.wallFrame(this.wallMask(x, y), border, Math.floor(hash2(x, y, 12) * 4)),
       };
@@ -153,9 +150,7 @@ export class StyledTileMap implements TileMapLike {
   }
 
   private overlayDepth(y: number, t: TileType | undefined): number {
-    return t && isBlockTile(t)
-      ? ySortDepth((y + 1) * TILE_SIZE, Y_BIAS.BLOCK)
-      : GROUND_SPECIAL_DEPTH;
+    return t && isBlockTile(t) ? ySortDepth((y + 1) * TILE_SIZE, Y_BIAS.BLOCK) : GROUND_SPECIAL_DEPTH;
   }
 
   private makeOverlay(x: number, y: number, animateIn: boolean): Phaser.GameObjects.Sprite | null {
@@ -289,7 +284,9 @@ export class StyledTileMap implements TileMapLike {
           y: old.y + (isDestructible(prev) ? 6 : 10),
           duration: isDestructible(prev) ? 140 : 220,
           ease: 'Quad.In',
-          onComplete: () => { old.destroy(); },
+          onComplete: () => {
+            old.destroy();
+          },
         });
       } else {
         old.destroy();

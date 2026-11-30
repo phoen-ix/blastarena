@@ -57,13 +57,7 @@ export class TileMapRenderer {
 
   /** A tile sprite centred on its cell, scaled to one tile whatever its texture's bake scale. */
   private addTileSprite(x: number, y: number, textureKey: string): Phaser.GameObjects.Sprite {
-    return fit(
-      this.scene.add.sprite(
-        x * TILE_SIZE + TILE_SIZE / 2,
-        y * TILE_SIZE + TILE_SIZE / 2,
-        textureKey,
-      ),
-    );
+    return fit(this.scene.add.sprite(x * TILE_SIZE + TILE_SIZE / 2, y * TILE_SIZE + TILE_SIZE / 2, textureKey));
   }
 
   private createTiles(tiles: TileType[][]): void {
@@ -111,12 +105,7 @@ export class TileMapRenderer {
     const vy0 = Math.floor(view.y / TILE_SIZE);
     const vx1 = Math.floor((view.x + view.width) / TILE_SIZE);
     const vy1 = Math.floor((view.y + view.height) / TILE_SIZE);
-    if (
-      vx0 === this.ghostViewX0 &&
-      vy0 === this.ghostViewY0 &&
-      vx1 === this.ghostViewX1 &&
-      vy1 === this.ghostViewY1
-    ) {
+    if (vx0 === this.ghostViewX0 && vy0 === this.ghostViewY0 && vx1 === this.ghostViewX1 && vy1 === this.ghostViewY1) {
       return;
     }
     this.ghostViewX0 = vx0;
@@ -146,10 +135,7 @@ export class TileMapRenderer {
             img.setVisible(true);
           }
           fit(img);
-          img.setPosition(
-            x * TILE_SIZE + TILE_SIZE / 2 + span.ox,
-            y * TILE_SIZE + TILE_SIZE / 2 + span.oy,
-          );
+          img.setPosition(x * TILE_SIZE + TILE_SIZE / 2 + span.ox, y * TILE_SIZE + TILE_SIZE / 2 + span.oy);
 
           const tileKey = y * this.width + x;
           const existing = this.ghostsByTile.get(tileKey);
@@ -362,23 +348,13 @@ export class TileMapRenderer {
 
   private isGateOpening(prev: TileType | undefined, next: TileType): boolean {
     const closedGates: string[] = ['gate_red', 'gate_blue', 'gate_green', 'gate_yellow'];
-    const openGates: string[] = [
-      'gate_red_open',
-      'gate_blue_open',
-      'gate_green_open',
-      'gate_yellow_open',
-    ];
+    const openGates: string[] = ['gate_red_open', 'gate_blue_open', 'gate_green_open', 'gate_yellow_open'];
     return closedGates.includes(prev as string) && openGates.includes(next as string);
   }
 
   private isGateClosing(prev: TileType | undefined, next: TileType): boolean {
     const closedGates: string[] = ['gate_red', 'gate_blue', 'gate_green', 'gate_yellow'];
-    const openGates: string[] = [
-      'gate_red_open',
-      'gate_blue_open',
-      'gate_green_open',
-      'gate_yellow_open',
-    ];
+    const openGates: string[] = ['gate_red_open', 'gate_blue_open', 'gate_green_open', 'gate_yellow_open'];
     return openGates.includes(prev as string) && closedGates.includes(next as string);
   }
 

@@ -276,11 +276,7 @@ const KICK_FROM_PARTY_LUA = `
   return cjson.encode(party)
 `;
 
-export async function kickFromParty(
-  partyId: string,
-  leaderId: number,
-  targetId: number,
-): Promise<Party> {
+export async function kickFromParty(partyId: string, leaderId: number, targetId: number): Promise<Party> {
   const redis = getRedis();
   const result = await redis.eval(
     KICK_FROM_PARTY_LUA,
@@ -329,13 +325,7 @@ export async function touchParties(partyIds: string[]): Promise<void> {
   if (partyIds.length === 0) return;
   const pipeline = getRedis().pipeline();
   for (const partyId of partyIds) {
-    pipeline.eval(
-      TOUCH_PARTY_LUA,
-      1,
-      `${PARTY_KEY_PREFIX}${partyId}`,
-      PARTY_TTL,
-      PLAYER_PARTY_PREFIX,
-    );
+    pipeline.eval(TOUCH_PARTY_LUA, 1, `${PARTY_KEY_PREFIX}${partyId}`, PARTY_TTL, PLAYER_PARTY_PREFIX);
   }
   await pipeline.exec();
 }
@@ -362,22 +352,14 @@ export async function createInvite(
     ...invite,
     createdAt: new Date().toISOString(),
   };
-  await redis.set(
-    `${INVITE_PREFIX}${recipientId}:${inviteId}`,
-    JSON.stringify(inviteData),
-    'EX',
-    INVITE_TTL,
-  );
+  await redis.set(`${INVITE_PREFIX}${recipientId}:${inviteId}`, JSON.stringify(inviteData), 'EX', INVITE_TTL);
   return inviteId;
 }
 
 /** Invite payload as stored in Redis by sendInvite(); party invites always carry a partyId. */
 type StoredInvite = PartyInvite & ({ type: 'party'; partyId: string } | { type: 'room' });
 
-export async function getInvite(
-  recipientId: number,
-  inviteId: string,
-): Promise<StoredInvite | null> {
+export async function getInvite(recipientId: number, inviteId: string): Promise<StoredInvite | null> {
   const redis = getRedis();
   const raw = await redis.get(`${INVITE_PREFIX}${recipientId}:${inviteId}`);
   if (!raw) return null;

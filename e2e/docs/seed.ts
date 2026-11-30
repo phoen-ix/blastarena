@@ -101,19 +101,19 @@ interface Session {
 }
 
 async function login(username: string): Promise<Session> {
-  const data = await ok<{ user: { id: number }; accessToken: string }>(
-    'POST',
-    '/auth/login',
-    undefined,
-    { username, password: PASSWORD },
-  );
+  const data = await ok<{ user: { id: number }; accessToken: string }>('POST', '/auth/login', undefined, {
+    username,
+    password: PASSWORD,
+  });
   return { id: data.user.id, token: data.accessToken };
 }
 
 function connect(token: string): Promise<Socket> {
   return new Promise((resolve, reject) => {
     const s = io(BASE, { auth: { token }, transports: ['websocket'], reconnection: false });
-    s.once('connect', () => { resolve(s); });
+    s.once('connect', () => {
+      resolve(s);
+    });
     s.once('connect_error', reject);
   });
 }
@@ -121,9 +121,7 @@ function connect(token: string): Promise<Socket> {
 /** Emits with an ack; waits out the per-socket limits (3-5 events per second). */
 async function emit<T>(s: Socket, event: string, data: unknown): Promise<T> {
   for (;;) {
-    const res = await new Promise<T & { error?: string }>((resolve) =>
-      s.emit(event, data, resolve),
-    );
+    const res = await new Promise<T & { error?: string }>((resolve) => s.emit(event, data, resolve));
     if (res?.error !== 'Rate limited') return res;
     await new Promise((r) => setTimeout(r, 1100));
   }
@@ -137,8 +135,7 @@ function arena(w: number, h: number, crate: (x: number, y: number) => boolean) {
     { x: 1, y: h - 2 },
     { x: w - 2, y: h - 2 },
   ];
-  const nearSpawn = (x: number, y: number) =>
-    spawns.some((p) => Math.abs(p.x - x) + Math.abs(p.y - y) <= 2);
+  const nearSpawn = (x: number, y: number) => spawns.some((p) => Math.abs(p.x - x) + Math.abs(p.y - y) <= 2);
   const tiles = Array.from({ length: h }, (_, y) =>
     Array.from({ length: w }, (_, x) => {
       if (x === 0 || y === 0 || x === w - 1 || y === h - 1) return 'wall';
@@ -167,9 +164,7 @@ export async function seedDemo(): Promise<Demo> {
 
   // The first admin: registered like anyone, then verified and promoted (no API for either).
   await api('POST', '/auth/register', undefined, { ...ADMIN, password: PASSWORD });
-  sql(
-    `UPDATE users SET email_verified = TRUE, role = 'admin' WHERE username = '${ADMIN.username}'`,
-  );
+  sql(`UPDATE users SET email_verified = TRUE, role = 'admin' WHERE username = '${ADMIN.username}'`);
   const admin = await login(ADMIN.username);
 
   // Everyone else through the admin's user form (created verified).
@@ -191,11 +186,7 @@ export async function seedDemo(): Promise<Demo> {
   await emit(sockets.NoraPixel!, 'friend:request', { username: HERO.username });
 
   // A conversation between Lena and Jonas.
-  const existing = await ok<{ messages: unknown[] }>(
-    'GET',
-    `/messages/${id('JonasKeller')}`,
-    s.LenaBlitz!.token,
-  );
+  const existing = await ok<{ messages: unknown[] }>('GET', `/messages/${id('JonasKeller')}`, s.LenaBlitz!.token);
   if (existing.messages.length === 0) {
     const chat: [string, string, string][] = [
       ['JonasKeller', HERO.username, 'Rematch on Crossfire Courtyard tonight?'],
@@ -212,13 +203,7 @@ export async function seedDemo(): Promise<Demo> {
   // Custom maps.
   const mine = async (name: string) =>
     (await ok<{ maps: { id: number; name: string }[] }>('GET', '/maps/mine', s[name]!.token)).maps;
-  const ensureMap = async (
-    owner: string,
-    name: string,
-    description: string,
-    map: object,
-    pub: boolean,
-  ) => {
+  const ensureMap = async (owner: string, name: string, description: string, map: object, pub: boolean) => {
     const found = (await mine(owner)).find((m) => m.name === name);
     if (found) return found.id;
     const created = await ok<{ id: number }>('POST', '/maps', s[owner]!.token, {
@@ -375,9 +360,7 @@ export async function seedDemo(): Promise<Demo> {
     `UPDATE users SET created_at = '2026-03-02 18:00:00' + INTERVAL id DAY,
        last_login = '2026-06-15 09:30:00' - INTERVAL id HOUR WHERE id IN (${ids})`,
   );
-  sql(
-    `UPDATE friendships SET created_at = '2026-05-20 20:00:00', updated_at = '2026-05-20 20:05:00'`,
-  );
+  sql(`UPDATE friendships SET created_at = '2026-05-20 20:00:00', updated_at = '2026-05-20 20:05:00'`);
   sql(
     `UPDATE direct_messages SET created_at = '2026-06-14 18:40:00' + INTERVAL id * 3 MINUTE,
        read_at = NULL`,

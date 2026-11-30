@@ -1,11 +1,5 @@
 import { query } from '../db/connection';
-import {
-  LeaderboardEntry,
-  LeaderboardResponse,
-  PublicProfile,
-  RankConfig,
-  Season,
-} from '@blast-arena/shared';
+import { LeaderboardEntry, LeaderboardResponse, PublicProfile, RankConfig, Season } from '@blast-arena/shared';
 import { PublicProfileRow, CountRow } from '../db/types';
 import { RowDataPacket } from 'mysql2';
 import * as seasonService from './season';
@@ -254,10 +248,9 @@ export async function getUserRank(userId: number): Promise<{
     total_xp: number;
   }
 
-  const rows = await query<EloRow[]>(
-    'SELECT elo_rating, peak_elo, level, total_xp FROM user_stats WHERE user_id = ?',
-    [userId],
-  );
+  const rows = await query<EloRow[]>('SELECT elo_rating, peak_elo, level, total_xp FROM user_stats WHERE user_id = ?', [
+    userId,
+  ]);
 
   const elo = rows.length > 0 ? rows[0].elo_rating : 1000;
   const peakElo = rows.length > 0 ? rows[0].peak_elo : 1000;

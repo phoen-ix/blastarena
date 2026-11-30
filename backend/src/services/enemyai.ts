@@ -22,8 +22,7 @@ function rowToEntry(row: EnemyAIRow): EnemyAIEntry {
     filename: row.filename,
     isActive: !!row.is_active,
     uploadedBy: row.uploader_username || null,
-    uploadedAt:
-      row.uploaded_at instanceof Date ? row.uploaded_at.toISOString() : String(row.uploaded_at),
+    uploadedAt: row.uploaded_at instanceof Date ? row.uploaded_at.toISOString() : String(row.uploaded_at),
     version: row.version,
     fileSize: row.file_size,
   };
@@ -104,13 +103,7 @@ export async function uploadEnemyAI(
 
   getEnemyAIRegistry().loadAI(id);
 
-  await logAdminAction(
-    uploadedBy,
-    'upload_enemy_ai',
-    'enemy_ai',
-    0,
-    JSON.stringify({ aiId: id, name, filename }),
-  );
+  await logAdminAction(uploadedBy, 'upload_enemy_ai', 'enemy_ai', 0, JSON.stringify({ aiId: id, name, filename }));
 
   logger.info({ aiId: id, name }, 'Custom EnemyAI uploaded');
 
@@ -206,13 +199,7 @@ export async function updateEnemyAI(
     }
   }
 
-  await logAdminAction(
-    adminId,
-    'update_enemy_ai',
-    'enemy_ai',
-    0,
-    JSON.stringify({ aiId: id, updates }),
-  );
+  await logAdminAction(adminId, 'update_enemy_ai', 'enemy_ai', 0, JSON.stringify({ aiId: id, updates }));
 }
 
 export async function reuploadEnemyAI(
@@ -235,10 +222,11 @@ export async function reuploadEnemyAI(
   fs.writeFileSync(path.join(aiDir, 'source.ts'), source);
   fs.writeFileSync(path.join(aiDir, 'compiled.js'), result.compiledCode!);
 
-  await execute(
-    'UPDATE enemy_ais SET filename = ?, version = version + 1, file_size = ? WHERE id = ?',
-    [filename, Buffer.byteLength(source), id],
-  );
+  await execute('UPDATE enemy_ais SET filename = ?, version = version + 1, file_size = ? WHERE id = ?', [
+    filename,
+    Buffer.byteLength(source),
+    id,
+  ]);
 
   if (rows[0].is_active) {
     try {
@@ -248,13 +236,7 @@ export async function reuploadEnemyAI(
     }
   }
 
-  await logAdminAction(
-    adminId,
-    'reupload_enemy_ai',
-    'enemy_ai',
-    0,
-    JSON.stringify({ aiId: id, filename }),
-  );
+  await logAdminAction(adminId, 'reupload_enemy_ai', 'enemy_ai', 0, JSON.stringify({ aiId: id, filename }));
 
   return { success: true };
 }
@@ -273,20 +255,12 @@ export async function deleteEnemyAI(id: string, adminId: number): Promise<void> 
 
   await execute('DELETE FROM enemy_ais WHERE id = ?', [id]);
 
-  await logAdminAction(
-    adminId,
-    'delete_enemy_ai',
-    'enemy_ai',
-    0,
-    JSON.stringify({ aiId: id, name: rows[0].name }),
-  );
+  await logAdminAction(adminId, 'delete_enemy_ai', 'enemy_ai', 0, JSON.stringify({ aiId: id, name: rows[0].name }));
 
   logger.info({ aiId: id, name: rows[0].name }, 'Custom EnemyAI deleted');
 }
 
-export async function downloadEnemyAISource(
-  id: string,
-): Promise<{ filename: string; content: Buffer } | null> {
+export async function downloadEnemyAISource(id: string): Promise<{ filename: string; content: Buffer } | null> {
   const rows = await query<EnemyAIRow[]>('SELECT * FROM enemy_ais WHERE id = ?', [id]);
   if (rows.length === 0) return null;
 

@@ -27,37 +27,37 @@ async function player(): Promise<{ account: Account; socket: Socket }> {
     transports: ['websocket'],
   });
   await new Promise<void>((resolve, reject) => {
-    socket.once('connect', () => { resolve(); });
+    socket.once('connect', () => {
+      resolve();
+    });
     socket.once('connect_error', reject);
   });
   return { account, socket };
 }
 
 async function openRoom(socket: Socket, name: string, bots = 0): Promise<string> {
-  const res = await new Promise<{ success: boolean; room?: { code: string }; error?: string }>(
-    (r) =>
-      socket.emit(
-        'room:create',
-        {
-          name,
-          config: {
-            gameMode: 'ffa',
-            maxPlayers: 4,
-            mapWidth: 15,
-            mapHeight: 13,
-            roundTime: 180,
-            botCount: bots,
-          },
+  const res = await new Promise<{ success: boolean; room?: { code: string }; error?: string }>((r) =>
+    socket.emit(
+      'room:create',
+      {
+        name,
+        config: {
+          gameMode: 'ffa',
+          maxPlayers: 4,
+          mapWidth: 15,
+          mapHeight: 13,
+          roundTime: 180,
+          botCount: bots,
         },
-        r,
-      ),
+      },
+      r,
+    ),
   );
   expect(res.error).toBeUndefined();
   return res.room!.code;
 }
 
-const next = <T>(socket: Socket, event: string) =>
-  new Promise<T>((resolve) => socket.once(event, resolve));
+const next = <T>(socket: Socket, event: string) => new Promise<T>((resolve) => socket.once(event, resolve));
 
 async function roomsTab(page: Page): Promise<void> {
   await lobby(page, await createUser('admin', 'a'));
@@ -102,10 +102,7 @@ test('message, kick and close a waiting room', async ({ page }) => {
     await expect(row2).toBeVisible();
     const closed = next<{ reason: string }>(socket, 'admin:kicked');
     await row2.getByRole('button', { name: 'Close' }).click();
-    await page
-      .getByRole('dialog', { name: 'Close Room' })
-      .getByRole('button', { name: 'Close Room' })
-      .click();
+    await page.getByRole('dialog', { name: 'Close Room' }).getByRole('button', { name: 'Close Room' }).click();
     expect((await closed).reason).toBe('Room closed by admin');
     await expect(row2).toHaveCount(0);
 
@@ -129,9 +126,7 @@ test('a moderator kicks one player; the room stays for the other', async ({ page
   try {
     const name = `Mod ${uid()}`;
     const code = await openRoom(host.socket, name);
-    const joined = await new Promise<{ success: boolean }>((r) =>
-      guest.socket.emit('room:join', { code }, r),
-    );
+    const joined = await new Promise<{ success: boolean }>((r) => guest.socket.emit('room:join', { code }, r));
     expect(joined.success).toBe(true);
     await lobby(page, await createUser('moderator', 'm'));
     await adminTab(page, 'Rooms');
@@ -170,9 +165,7 @@ test('spectate a running match and come back', async ({ page }) => {
     await row.getByRole('button', { name: 'Spectate' }).click();
     await expect(page.locator('.hud-players')).toBeVisible();
     await page.keyboard.press('Escape');
-    await expect(page.locator('#admin-tab-bar').getByRole('button', { name: 'Rooms' })).toHaveClass(
-      /active/,
-    );
+    await expect(page.locator('#admin-tab-bar').getByRole('button', { name: 'Rooms' })).toHaveClass(/active/);
   } finally {
     socket.disconnect();
   }
@@ -208,9 +201,7 @@ test('a played match: details, watch its replay, back to Matches', async ({ page
   await detail.getByRole('button', { name: 'Watch Replay' }).click();
   await expectReplay(page);
   await page.getByRole('button', { name: 'Back', exact: true }).click();
-  await expect(page.locator('#admin-tab-bar').getByRole('button', { name: 'Matches' })).toHaveClass(
-    /active/,
-  );
+  await expect(page.locator('#admin-tab-bar').getByRole('button', { name: 'Matches' })).toHaveClass(/active/);
   await expect(row).toBeVisible();
 });
 

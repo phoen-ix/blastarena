@@ -30,7 +30,10 @@ const DEADZONE = 0.3;
 type GameOverPlacement = Parameters<ServerToClientEvents['game:over']>[0]['placements'][number];
 
 /** How a player was drawn in the match (added to the results by GameScene). */
-interface PlayerLook { color: number; eyes: EyeStyle }
+interface PlayerLook {
+  color: number;
+  eyes: EyeStyle;
+}
 
 const MEDAL_COLORS = [0xffd700, 0xc0c0c0, 0xcd7f32];
 /** Vertical room the podium takes above the results table. */
@@ -191,9 +194,7 @@ export class GameOverScene extends Phaser.Scene {
     const authManager: AuthManager = this.registry.get('authManager');
     const localUserId = authManager?.getUser()?.id;
     if (data?.placements && localUserId) {
-      const localIdx = data.placements.findIndex(
-        (p: GameOverPlacement) => p.userId === localUserId,
-      );
+      const localIdx = data.placements.findIndex((p: GameOverPlacement) => p.userId === localUserId);
       if (localIdx === 0) audioManager.victory();
       else audioManager.defeat();
     }
@@ -230,9 +231,7 @@ export class GameOverScene extends Phaser.Scene {
     }
 
     // Determine if solo (only human player, rest are bots)
-    const humanCount = data?.placements
-      ? data.placements.filter((p: GameOverPlacement) => !p.isBot).length
-      : 2;
+    const humanCount = data?.placements ? data.placements.filter((p: GameOverPlacement) => !p.isBot).length : 2;
     const isSolo = humanCount <= 1;
 
     let actionBtn: Phaser.GameObjects.Text;
@@ -254,8 +253,7 @@ export class GameOverScene extends Phaser.Scene {
       actionBtn.on('pointerdown', () => {
         // On success the room:state listener above navigates; a refusal is shown, not dropped.
         socketClient.emit('room:restart', (response) => {
-          if (!response.success)
-            this.registry.get('notifications')?.error(response.error || t('ui:friends.failed'));
+          if (!response.success) this.registry.get('notifications')?.error(response.error || t('ui:friends.failed'));
         });
       });
 
@@ -272,12 +270,8 @@ export class GameOverScene extends Phaser.Scene {
         .setOrigin(0.5)
         .setInteractive({ useHandCursor: true });
 
-      actionBtn.on('pointerover', () =>
-        actionBtn.setColor(this.hasVoted ? colors.successHoverHex : '#cccccc'),
-      );
-      actionBtn.on('pointerout', () =>
-        actionBtn.setColor(this.hasVoted ? colors.successHex : colors.textHex),
-      );
+      actionBtn.on('pointerover', () => actionBtn.setColor(this.hasVoted ? colors.successHoverHex : '#cccccc'));
+      actionBtn.on('pointerout', () => actionBtn.setColor(this.hasVoted ? colors.successHex : colors.textHex));
       // The button shows the vote the server accepted, never one it refused.
       actionBtn.on('pointerdown', () => {
         const vote = !this.hasVoted;
@@ -369,8 +363,7 @@ export class GameOverScene extends Phaser.Scene {
 
       list.forEach((p, i) => {
         const y = startY + i * spacing;
-        const medalColor =
-          i === 0 ? '#FFD700' : i === 1 ? '#C0C0C0' : i === 2 ? '#CD7F32' : '#707080';
+        const medalColor = i === 0 ? '#FFD700' : i === 1 ? '#C0C0C0' : i === 2 ? '#CD7F32' : '#707080';
         const dead = !p.alive;
         const botTag = p.isBot ? ' [BOT]' : '';
         const name = (p.username || `Player ${p.userId}`) + botTag;
@@ -388,9 +381,7 @@ export class GameOverScene extends Phaser.Scene {
           line.setDepth(1);
         }
         if (isTeamMode && p.team !== null && p.team !== undefined) {
-          this.add
-            .text(colTeam, y, teamNames[p.team], { fontSize: '14px', color: teamColors[p.team] })
-            .setOrigin(0.5);
+          this.add.text(colTeam, y, teamNames[p.team], { fontSize: '14px', color: teamColors[p.team] }).setOrigin(0.5);
         }
         this.add
           .text(colScore, y, `${kills}`, {
@@ -411,12 +402,7 @@ export class GameOverScene extends Phaser.Scene {
    * The top three on a podium, drawn as their characters in the current art style, with a crown
    * for the winner and confetti. `top` is the podium's upper edge; it takes PODIUM_HEIGHT.
    */
-  private createPodium(
-    list: GameOverPlacement[],
-    width: number,
-    top: number,
-    looks: Record<number, PlayerLook>,
-  ): void {
+  private createPodium(list: GameOverPlacement[], width: number, top: number, looks: Record<number, PlayerLook>): void {
     const settings = getSettings();
     const colors = themeManager.getCanvasColors();
     const base = top + 124;
@@ -501,8 +487,7 @@ export class GameOverScene extends Phaser.Scene {
       }
     }
 
-    if (settings.animations && settings.particles)
-      this.confetti(width, [colors.primary, colors.accent]);
+    if (settings.animations && settings.particles) this.confetti(width, [colors.primary, colors.accent]);
   }
 
   private drawCrown(cx: number, bottom: number): Phaser.GameObjects.Graphics {
@@ -552,7 +537,9 @@ export class GameOverScene extends Phaser.Scene {
       quantity: 2,
       stopAfter: 140,
     });
-    this.time.delayedCall(7000, () => { emitter.destroy(); });
+    this.time.delayedCall(7000, () => {
+      emitter.destroy();
+    });
   }
 
   private createCampaignGameOver(
@@ -592,16 +579,11 @@ export class GameOverScene extends Phaser.Scene {
       const mins = Math.floor((data.timeSeconds || 0) / 60);
       const secs = (data.timeSeconds || 0) % 60;
       this.add
-        .text(
-          width / 2,
-          145,
-          t('ui:gameOver.timeResult', { time: `${mins}:${secs.toString().padStart(2, '0')}` }),
-          {
-            fontSize: '18px',
-            color: colors.textDimHex,
-            fontFamily: 'DM Sans, sans-serif',
-          },
-        )
+        .text(width / 2, 145, t('ui:gameOver.timeResult', { time: `${mins}:${secs.toString().padStart(2, '0')}` }), {
+          fontSize: '18px',
+          color: colors.textDimHex,
+          fontFamily: 'DM Sans, sans-serif',
+        })
         .setOrigin(0.5);
 
       // Next Level button
@@ -724,13 +706,11 @@ export class GameOverScene extends Phaser.Scene {
 
     // Just-pressed detection for navigation
     if (leftPressed && !this.prevLeft) {
-      this.selectedIndex =
-        this.selectedIndex === 0 ? this.buttons.length - 1 : this.selectedIndex - 1;
+      this.selectedIndex = this.selectedIndex === 0 ? this.buttons.length - 1 : this.selectedIndex - 1;
       this.updateButtonHighlight();
     }
     if (rightPressed && !this.prevRight) {
-      this.selectedIndex =
-        this.selectedIndex >= this.buttons.length - 1 ? 0 : this.selectedIndex + 1;
+      this.selectedIndex = this.selectedIndex >= this.buttons.length - 1 ? 0 : this.selectedIndex + 1;
       this.updateButtonHighlight();
     }
     this.prevLeft = leftPressed;
@@ -761,10 +741,7 @@ export class GameOverScene extends Phaser.Scene {
     // Fetch enemy types, then emit campaign:start and transition directly to GameScene
     ApiClient.get<{ enemyTypes: EnemyTypeEntry[] }>('/campaign/enemy-types')
       .then(async (enemyTypesResp) => {
-        const gameStartHandler = (data: {
-          state: CampaignGameState;
-          level: CampaignLevelSummary;
-        }) => {
+        const gameStartHandler = (data: { state: CampaignGameState; level: CampaignLevelSummary }) => {
           socketClient.off('campaign:gameStart', gameStartHandler);
 
           const registry = this.registry;
@@ -971,9 +948,7 @@ export class GameOverScene extends Phaser.Scene {
   }): void {
     if (!this.voteTallyText) return;
     const yesCount = data.votes.filter((v) => v.vote).length;
-    this.voteTallyText.setText(
-      t('ui:gameOver.rematchTally', { current: yesCount, total: data.totalPlayers }),
-    );
+    this.voteTallyText.setText(t('ui:gameOver.rematchTally', { current: yesCount, total: data.totalPlayers }));
   }
 
   private updateButtonHighlight(): void {

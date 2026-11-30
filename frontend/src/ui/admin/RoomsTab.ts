@@ -68,10 +68,7 @@ export class RoomsTab {
       if (seq === this.loadSeq) this.renderRooms(rooms);
     } catch {
       if (!this.container || seq !== this.loadSeq) return;
-      setHtml(
-        this.container,
-        `<div style="color:var(--danger);">${t('admin:rooms.loadFailed')}</div>`,
-      );
+      setHtml(this.container, `<div style="color:var(--danger);">${t('admin:rooms.loadFailed')}</div>`);
     }
   }
 

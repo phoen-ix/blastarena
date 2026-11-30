@@ -1,11 +1,5 @@
 import { PlayerInput, Direction, Position, TileType, PowerUpType } from '@blast-arena/shared';
-import {
-  MOVE_COOLDOWN_BASE,
-  BOMB_TIMER_TICKS,
-  MAX_SPEED,
-  MAX_FIRE_RANGE,
-  MAX_BOMBS,
-} from '@blast-arena/shared';
+import { MOVE_COOLDOWN_BASE, BOMB_TIMER_TICKS, MAX_SPEED, MAX_FIRE_RANGE, MAX_BOMBS } from '@blast-arena/shared';
 import { Player } from './Player';
 import { GameStateManager } from './GameState';
 import { GameLogger } from '../utils/gameLogger';
@@ -77,11 +71,7 @@ function scorePowerUp(type: PowerUpType, player: Player): number {
 }
 
 export interface IBotAI {
-  generateInput(
-    player: Player,
-    state: GameStateManager,
-    logger?: GameLogger | null,
-  ): PlayerInput | null;
+  generateInput(player: Player, state: GameStateManager, logger?: GameLogger | null): PlayerInput | null;
 }
 
 export interface BotDifficultyConfig {
@@ -265,14 +255,8 @@ export class BotAI implements IBotAI {
       const referenceArea = 15 * 13;
       const scale = Math.max(1, Math.sqrt((mapSize.width * mapSize.height) / referenceArea));
       this.config.huntSearchDepth = Math.min(80, Math.round(this.config.huntSearchDepth * scale));
-      this.config.escapeSearchDepth = Math.min(
-        25,
-        Math.round(this.config.escapeSearchDepth * scale),
-      );
-      this.config.roamAfterIdleTicks = Math.max(
-        5,
-        Math.round(this.config.roamAfterIdleTicks / scale),
-      );
+      this.config.escapeSearchDepth = Math.min(25, Math.round(this.config.escapeSearchDepth * scale));
+      this.config.roamAfterIdleTicks = Math.max(5, Math.round(this.config.roamAfterIdleTicks / scale));
       this.config.powerUpVision = Math.min(40, Math.round(this.config.powerUpVision * scale));
     }
   }
@@ -304,11 +288,7 @@ export class BotAI implements IBotAI {
     return false;
   }
 
-  generateInput(
-    player: Player,
-    state: GameStateManager,
-    logger?: GameLogger | null,
-  ): PlayerInput | null {
+  generateInput(player: Player, state: GameStateManager, logger?: GameLogger | null): PlayerInput | null {
     if (!player.alive) return null;
 
     this.seq++;
@@ -369,21 +349,14 @@ export class BotAI implements IBotAI {
       const alivePlayers = aliveEnemies;
       if (player.hasShield) {
         for (const other of alivePlayers) {
-          if (
-            other.hasShield &&
-            Math.abs(other.position.x - pos.x) + Math.abs(other.position.y - pos.y) <= 8
-          ) {
+          if (other.hasShield && Math.abs(other.position.x - pos.x) + Math.abs(other.position.y - pos.y) <= 8) {
             shieldedEnemyNearby = true;
             break;
           }
         }
       }
       const fewPlayersLeft = alivePlayers.length <= 2;
-      if (
-        shieldedEnemyNearby &&
-        player.kills === this.lastStalemateKills &&
-        (lateGame || fewPlayersLeft)
-      ) {
+      if (shieldedEnemyNearby && player.kills === this.lastStalemateKills && (lateGame || fewPlayersLeft)) {
         this.stalemateTicks++;
         if (this.stalemateTicks >= this.config.stalemateThresholdTicks) {
           this.stalemateActive = true;
@@ -396,11 +369,7 @@ export class BotAI implements IBotAI {
     }
 
     // === Duel stalemate detection (Change 3) ===
-    if (
-      !this.stalemateActive &&
-      this.config.duelStalemateThresholdTicks > 0 &&
-      aliveEnemies.length <= 1
-    ) {
+    if (!this.stalemateActive && this.config.duelStalemateThresholdTicks > 0 && aliveEnemies.length <= 1) {
       if (player.kills === this.lastDuelKills) {
         this.duelStalemateTicks++;
         if (this.duelStalemateTicks >= this.config.duelStalemateThresholdTicks) {
@@ -425,13 +394,7 @@ export class BotAI implements IBotAI {
     };
 
     // === PRIORITY 1: Kick threatening bomb (only when able to move) ===
-    if (
-      amInDanger &&
-      player.hasKick &&
-      this.config.useKick &&
-      player.canMove() &&
-      this.kickCooldown <= 0
-    ) {
+    if (amInDanger && player.hasKick && this.config.useKick && player.canMove() && this.kickCooldown <= 0) {
       const kickDir = this.findKickableBomb(pos, state, player);
       if (kickDir) {
         this.kickCooldown = 2;
@@ -449,14 +412,7 @@ export class BotAI implements IBotAI {
         }
       }
 
-      const escapeResult = this.findEscapeDirection(
-        pos,
-        state,
-        danger,
-        bombPositions,
-        otherPlayers,
-        explosionCells,
-      );
+      const escapeResult = this.findEscapeDirection(pos, state, danger, bombPositions, otherPlayers, explosionCells);
       if (escapeResult) {
         let escapeDir = escapeResult.dir;
 
@@ -482,13 +438,7 @@ export class BotAI implements IBotAI {
             const anyDirs: Direction[] = [];
             for (const dir of DIRECTIONS) {
               if (dir === escapeDir) continue;
-              const unstickPos = state.collisionSystem.canMoveTo(
-                pos.x,
-                pos.y,
-                dir,
-                bombPositions,
-                otherPlayers,
-              );
+              const unstickPos = state.collisionSystem.canMoveTo(pos.x, pos.y, dir, bombPositions, otherPlayers);
               if (!unstickPos) continue;
               const unstickKey = `${unstickPos.x},${unstickPos.y}`;
               if (explosionCells.has(unstickKey)) continue;
@@ -512,13 +462,7 @@ export class BotAI implements IBotAI {
           this.fleeStuckTicks = 0;
         }
         this.lastDirection = escapeDir;
-        logger?.logBotPathfinding(
-          player.id,
-          player.username,
-          'escape_bfs',
-          this.config.escapeSearchDepth,
-          null,
-        );
+        logger?.logBotPathfinding(player.id, player.username, 'escape_bfs', this.config.escapeSearchDepth, null);
         logDecision('flee', { dir: escapeDir });
         return { seq: this.seq, direction: escapeDir, action: null, tick: state.tick };
       }
@@ -526,13 +470,7 @@ export class BotAI implements IBotAI {
       // Last resort: any movable direction, but prefer non-explosion cells
       let desperateDir: Direction | null = null;
       for (const dir of DIRECTIONS) {
-        const newPos = state.collisionSystem.canMoveTo(
-          pos.x,
-          pos.y,
-          dir,
-          bombPositions,
-          otherPlayers,
-        );
+        const newPos = state.collisionSystem.canMoveTo(pos.x, pos.y, dir, bombPositions, otherPlayers);
         if (!newPos) continue;
         if (!explosionCells.has(`${newPos.x},${newPos.y}`)) {
           this.lastDirection = dir;
@@ -597,15 +535,9 @@ export class BotAI implements IBotAI {
         if (!enemyInBlast) {
           for (const bomb of ownRemoteBombs) {
             for (const other of state.players.values()) {
-              if (
-                other.id !== player.id &&
-                other.alive &&
-                !isTeammate(player, other) &&
-                other.invulnerableTicks <= 0
-              ) {
+              if (other.id !== player.id && other.alive && !isTeammate(player, other) && other.invulnerableTicks <= 0) {
                 const dist =
-                  Math.abs(other.position.x - bomb.position.x) +
-                  Math.abs(other.position.y - bomb.position.y);
+                  Math.abs(other.position.x - bomb.position.x) + Math.abs(other.position.y - bomb.position.y);
                 if (dist <= 2) {
                   enemyNearBomb = true;
                   break;
@@ -662,13 +594,7 @@ export class BotAI implements IBotAI {
         // Check if any walkable direction is blocked by own remote bomb blast
         let movementBlockedByOwnBomb = false;
         for (const dir of DIRECTIONS) {
-          const dest = state.collisionSystem.canMoveTo(
-            pos.x,
-            pos.y,
-            dir,
-            bombPositions,
-            otherPlayers,
-          );
+          const dest = state.collisionSystem.canMoveTo(pos.x, pos.y, dir, bombPositions, otherPlayers);
           if (!dest) continue;
           const destKey = `${dest.x},${dest.y}`;
           if (ownRemoteBlastCells.has(destKey) && danger.has(destKey)) {
@@ -685,8 +611,7 @@ export class BotAI implements IBotAI {
         }
 
         // Shield-aware sacrifice: detonate even when selfInBlast if bot has shield and enemy doesn't
-        const shieldSacrifice =
-          enemyInBlast && selfInBlast && player.hasShield && !enemyInBlastShielded;
+        const shieldSacrifice = enemyInBlast && selfInBlast && player.hasShield && !enemyInBlastShielded;
 
         // Delayed self-unblock: increment counter instead of immediate detonation (Change 5B)
         const nearbyEnemy = nearestEnemyDist !== null && nearestEnemyDist <= 5;
@@ -759,14 +684,7 @@ export class BotAI implements IBotAI {
           (walkableDirs >= minWalkableDirs &&
             !this.hasOwnBombNearby(pos, state, player) &&
             (!this.config.escapeCheckBeforeBomb ||
-              this.canEscapeAfterBomb(
-                pos,
-                state,
-                player,
-                bombPositions,
-                otherPlayers,
-                explosionCells,
-              )));
+              this.canEscapeAfterBomb(pos, state, player, bombPositions, otherPlayers, explosionCells)));
 
         if (canEscape) {
           // Dynamic bomb cooldown based on game phase and proximity
@@ -835,13 +753,7 @@ export class BotAI implements IBotAI {
     if (!player.canMove()) return null;
 
     // Priority 3.5: Offensive kick — push bombs toward enemies
-    if (
-      !amInDanger &&
-      player.hasKick &&
-      this.config.useKick &&
-      player.canMove() &&
-      this.kickCooldown <= 0
-    ) {
+    if (!amInDanger && player.hasKick && this.config.useKick && player.canMove() && this.kickCooldown <= 0) {
       const offKick = this.findOffensiveKick(pos, state, player);
       if (offKick) {
         this.kickCooldown = 2;
@@ -851,14 +763,7 @@ export class BotAI implements IBotAI {
     }
 
     // Priority 4: Move toward a power-up (BFS pathfinding)
-    const powerUpDir = this.findPowerUpDirection(
-      pos,
-      state,
-      danger,
-      bombPositions,
-      otherPlayers,
-      player,
-    );
+    const powerUpDir = this.findPowerUpDirection(pos, state, danger, bombPositions, otherPlayers, player);
     if (powerUpDir) {
       this.lastDirection = powerUpDir;
       logDecision('seek_powerup', { dir: powerUpDir });
@@ -867,14 +772,7 @@ export class BotAI implements IBotAI {
 
     // Priority 4.5: Move toward hill zone in KOTH mode
     if (state.hillZone) {
-      const hillDir = this.findHillZoneDirection(
-        pos,
-        state,
-        danger,
-        bombPositions,
-        otherPlayers,
-        explosionCells,
-      );
+      const hillDir = this.findHillZoneDirection(pos, state, danger, bombPositions, otherPlayers, explosionCells);
       if (hillDir) {
         this.lastDirection = hillDir;
         logDecision('seek_hill', { dir: hillDir });
@@ -885,9 +783,7 @@ export class BotAI implements IBotAI {
     // Priority 5: Move toward nearest enemy (BFS pathfinding)
     // Hunt persistence: once hunting, keep hunting for 15 ticks before re-rolling
     if (this.huntLockTicks > 0) this.huntLockTicks--;
-    const effectiveHuntChance = midGame
-      ? Math.min(this.config.huntChance + 0.1, 1)
-      : this.config.huntChance;
+    const effectiveHuntChance = midGame ? Math.min(this.config.huntChance + 0.1, 1) : this.config.huntChance;
     const shouldHunt = this.huntLockTicks > 0 || lateGame || this.rng.next() < effectiveHuntChance;
 
     if (shouldHunt) {
@@ -930,14 +826,7 @@ export class BotAI implements IBotAI {
           if (wallDir) {
             const canEscapeWall =
               !this.config.escapeCheckBeforeBomb ||
-              this.canEscapeAfterBomb(
-                pos,
-                state,
-                player,
-                bombPositions,
-                otherPlayers,
-                explosionCells,
-              );
+              this.canEscapeAfterBomb(pos, state, player, bombPositions, otherPlayers, explosionCells);
             if (canEscapeWall) {
               this.bombCooldown = this.config.bombCooldownMin;
               logDecision('bomb_wall_hunt_stuck', { dir: wallDir });
@@ -975,20 +864,11 @@ export class BotAI implements IBotAI {
             const canEscapeBomb =
               this.stalemateActive ||
               !this.config.escapeCheckBeforeBomb ||
-              this.canEscapeAfterBomb(
-                pos,
-                state,
-                player,
-                bombPositions,
-                otherPlayers,
-                explosionCells,
-              );
+              this.canEscapeAfterBomb(pos, state, player, bombPositions, otherPlayers, explosionCells);
             if (canEscapeBomb) {
               this.bombCooldown =
                 this.config.bombCooldownMin +
-                Math.floor(
-                  this.rng.next() * (this.config.bombCooldownMax - this.config.bombCooldownMin),
-                );
+                Math.floor(this.rng.next() * (this.config.bombCooldownMax - this.config.bombCooldownMin));
               logDecision('bomb_hunt', {
                 cooldown: this.bombCooldown,
                 enemyDist: nearestEnemyDist,
@@ -1017,13 +897,7 @@ export class BotAI implements IBotAI {
           this.wasHunting = true;
           // Lock into hunt mode for 15 ticks so we don't lose target
           this.huntLockTicks = 15;
-          logger?.logBotPathfinding(
-            player.id,
-            player.username,
-            'hunt_bfs',
-            this.config.huntSearchDepth,
-            null,
-          );
+          logger?.logBotPathfinding(player.id, player.username, 'hunt_bfs', this.config.huntSearchDepth, null);
           logDecision('hunt', { dir: huntDir, locked: this.huntLockTicks, lateGame });
           return { seq: this.seq, direction: huntDir, action: null, tick: state.tick };
         }
@@ -1061,14 +935,7 @@ export class BotAI implements IBotAI {
           if (bombPathDir) {
             const canEscapePath =
               !this.config.escapeCheckBeforeBomb ||
-              this.canEscapeAfterBomb(
-                pos,
-                state,
-                player,
-                bombPositions,
-                otherPlayers,
-                explosionCells,
-              );
+              this.canEscapeAfterBomb(pos, state, player, bombPositions, otherPlayers, explosionCells);
             if (canEscapePath) {
               this.bombCooldown = this.config.bombCooldownMin;
               logDecision('bomb_path', { dir: bombPathDir });
@@ -1099,14 +966,7 @@ export class BotAI implements IBotAI {
         if (wallToward) {
           const canEscapeRoam =
             !this.config.escapeCheckBeforeBomb ||
-            this.canEscapeAfterBomb(
-              pos,
-              state,
-              player,
-              bombPositions,
-              otherPlayers,
-              explosionCells,
-            );
+            this.canEscapeAfterBomb(pos, state, player, bombPositions, otherPlayers, explosionCells);
           if (canEscapeRoam) {
             this.bombCooldown = this.config.bombCooldownMin;
             logDecision('bomb_roam', { dir: wallToward });
@@ -1115,15 +975,7 @@ export class BotAI implements IBotAI {
         }
       }
 
-      const roamDir = this.findRoamDirection(
-        pos,
-        state,
-        player,
-        danger,
-        bombPositions,
-        otherPlayers,
-        explosionCells,
-      );
+      const roamDir = this.findRoamDirection(pos, state, player, danger, bombPositions, otherPlayers, explosionCells);
       if (roamDir) {
         this.lastDirection = roamDir;
         logDecision('roam', { dir: roamDir, idleTicks: this.ticksSinceEnemyContact, lateGame });
@@ -1136,14 +988,7 @@ export class BotAI implements IBotAI {
     // (moving away causes seek_wall <-> wander oscillation)
     this.wasHunting = false;
     if (!this.isNearDestructible(pos, state)) {
-      const wallDir = this.findDestructibleWallDirection(
-        pos,
-        state,
-        player,
-        danger,
-        bombPositions,
-        otherPlayers,
-      );
+      const wallDir = this.findDestructibleWallDirection(pos, state, player, danger, bombPositions, otherPlayers);
       if (wallDir) {
         this.lastDirection = wallDir;
         logDecision('seek_wall', { dir: wallDir });
@@ -1152,14 +997,7 @@ export class BotAI implements IBotAI {
     }
 
     // Priority 7: Wander
-    const wanderDir = this.pickSafeWander(
-      pos,
-      state,
-      danger,
-      bombPositions,
-      otherPlayers,
-      explosionCells,
-    );
+    const wanderDir = this.pickSafeWander(pos, state, danger, bombPositions, otherPlayers, explosionCells);
     if (wanderDir) {
       this.lastDirection = wanderDir;
       logDecision('wander', { dir: wanderDir });
@@ -1169,11 +1007,7 @@ export class BotAI implements IBotAI {
     return null;
   }
 
-  private getNearestEnemyManhattan(
-    pos: Position,
-    state: GameStateManager,
-    player: Player,
-  ): number | null {
+  private getNearestEnemyManhattan(pos: Position, state: GameStateManager, player: Player): number | null {
     let minDist: number | null = null;
     for (const other of state.players.values()) {
       if (other.id !== player.id && other.alive && !isTeammate(player, other)) {
@@ -1220,8 +1054,7 @@ export class BotAI implements IBotAI {
       if (bomb.fireRange > this.maxFireRangeOnMap) {
         this.maxFireRangeOnMap = bomb.fireRange;
       }
-      const manhattanDist =
-        Math.abs(bomb.position.x - botPos.x) + Math.abs(bomb.position.y - botPos.y);
+      const manhattanDist = Math.abs(bomb.position.x - botPos.x) + Math.abs(bomb.position.y - botPos.y);
       if (manhattanDist > awarenessRange) continue;
 
       if (
@@ -1316,21 +1149,13 @@ export class BotAI implements IBotAI {
     }
 
     // Scale escape depth with fire range — high range needs deeper search
-    const escapeDepth = Math.max(
-      this.config.escapeSearchDepth,
-      Math.ceil(this.maxFireRangeOnMap * 1.5) + 2,
-    );
+    const escapeDepth = Math.max(this.config.escapeSearchDepth, Math.ceil(this.maxFireRangeOnMap * 1.5) + 2);
 
     for (let depth = 0; depth < escapeDepth && frontier.length > 0; depth++) {
       const next: { pos: Position; firstDir: Direction }[] = [];
       for (const entry of frontier) {
         for (const dir of DIRECTIONS) {
-          const newPos = state.collisionSystem.canMoveToKeyed(
-            entry.pos.x,
-            entry.pos.y,
-            dir,
-            blocked,
-          );
+          const newPos = state.collisionSystem.canMoveToKeyed(entry.pos.x, entry.pos.y, dir, blocked);
           if (!newPos) continue;
           const key = `${newPos.x},${newPos.y}`;
           if (visited.has(key)) continue;
@@ -1491,13 +1316,7 @@ export class BotAI implements IBotAI {
     // Must have at least one immediate neighbor that is walkable AND not an active explosion
     let canStepAway = false;
     for (const dir of DIRECTIONS) {
-      const newPos = state.collisionSystem.canMoveTo(
-        pos.x,
-        pos.y,
-        dir,
-        futureBombPositions,
-        otherPlayers,
-      );
+      const newPos = state.collisionSystem.canMoveTo(pos.x, pos.y, dir, futureBombPositions, otherPlayers);
       if (newPos && !explosionCells.has(`${newPos.x},${newPos.y}`)) {
         canStepAway = true;
         break;
@@ -1641,12 +1460,7 @@ export class BotAI implements IBotAI {
       let depthBestScore = 0;
       for (const entry of frontier) {
         for (const dir of DIRECTIONS) {
-          const newPos = state.collisionSystem.canMoveToKeyed(
-            entry.pos.x,
-            entry.pos.y,
-            dir,
-            bombKeys,
-          );
+          const newPos = state.collisionSystem.canMoveToKeyed(entry.pos.x, entry.pos.y, dir, bombKeys);
           if (!newPos) continue;
           const key = `${newPos.x},${newPos.y}`;
           if (visited.has(key) || danger.has(key)) continue;
@@ -1677,12 +1491,7 @@ export class BotAI implements IBotAI {
     const hill = state.hillZone;
     if (!hill) return null;
 
-    if (
-      pos.x >= hill.x &&
-      pos.x < hill.x + hill.width &&
-      pos.y >= hill.y &&
-      pos.y < hill.y + hill.height
-    ) {
+    if (pos.x >= hill.x && pos.x < hill.x + hill.width && pos.y >= hill.y && pos.y < hill.y + hill.height) {
       return null;
     }
 
@@ -1697,14 +1506,7 @@ export class BotAI implements IBotAI {
       if (!newPos) continue;
       const key = `${newPos.x},${newPos.y}`;
       if (danger.has(key)) continue;
-      const escapeCount = this.countEscapeRoutes(
-        newPos,
-        state,
-        danger,
-        bombPositions,
-        otherPlayers,
-        explosionCells,
-      );
+      const escapeCount = this.countEscapeRoutes(newPos, state, danger, bombPositions, otherPlayers, explosionCells);
       if (escapeCount < 1) continue;
       const newDist = Math.abs(newPos.x - targetX) + Math.abs(newPos.y - targetY);
       candidates.push({ dir, distReduction: currentDist - newDist, escape: escapeCount });
@@ -1751,13 +1553,7 @@ export class BotAI implements IBotAI {
       if (danger.has(key)) continue;
       // In aggressive mode, skip escape route check (accept risk to reach enemy)
       if (!aggressive) {
-        const escapeCount = this.countEscapeRoutes(
-          newPos,
-          state,
-          danger,
-          bombPositions,
-          otherPlayers,
-        );
+        const escapeCount = this.countEscapeRoutes(newPos, state, danger, bombPositions, otherPlayers);
         if (escapeCount < 1) continue;
       }
       visited.add(key);
@@ -1772,12 +1568,7 @@ export class BotAI implements IBotAI {
       const next: { pos: Position; firstDir: Direction }[] = [];
       for (const entry of frontier) {
         for (const dir of DIRECTIONS) {
-          const newPos = state.collisionSystem.canMoveToKeyed(
-            entry.pos.x,
-            entry.pos.y,
-            dir,
-            bombKeys,
-          );
+          const newPos = state.collisionSystem.canMoveToKeyed(entry.pos.x, entry.pos.y, dir, bombKeys);
           if (!newPos) continue;
           const key = `${newPos.x},${newPos.y}`;
           if (visited.has(key) || danger.has(key)) continue;
@@ -1819,21 +1610,13 @@ export class BotAI implements IBotAI {
     if (!nearestEnemy) return null;
 
     const blocked = blockedKeys(bombPositions, otherPlayers);
-    const candidates: { dir: Direction; distReduction: number; escape: number; osc: boolean }[] =
-      [];
+    const candidates: { dir: Direction; distReduction: number; escape: number; osc: boolean }[] = [];
     for (const dir of DIRECTIONS) {
       const newPos = state.collisionSystem.canMoveToKeyed(pos.x, pos.y, dir, blocked);
       if (!newPos) continue;
       const key = `${newPos.x},${newPos.y}`;
       if (danger.has(key)) continue;
-      const escapeCount = this.countEscapeRoutes(
-        newPos,
-        state,
-        danger,
-        bombPositions,
-        otherPlayers,
-        explosionCells,
-      );
+      const escapeCount = this.countEscapeRoutes(newPos, state, danger, bombPositions, otherPlayers, explosionCells);
       if (escapeCount < 1) continue;
       const newDist = Math.abs(newPos.x - nearestEnemy.x) + Math.abs(newPos.y - nearestEnemy.y);
       candidates.push({
@@ -1862,11 +1645,7 @@ export class BotAI implements IBotAI {
    * Check if there's a destructible wall adjacent to us in the direction of the nearest enemy.
    * Used in late-game when hunt BFS fails (walls blocking path) to actively create a path.
    */
-  private findWallTowardEnemy(
-    pos: Position,
-    state: GameStateManager,
-    player: Player,
-  ): Direction | null {
+  private findWallTowardEnemy(pos: Position, state: GameStateManager, player: Player): Direction | null {
     let nearestEnemy: Position | null = null;
     let nearestDist = Infinity;
     for (const other of state.players.values()) {
@@ -1975,12 +1754,7 @@ export class BotAI implements IBotAI {
       const next: { pos: Position; firstDir: Direction }[] = [];
       for (const entry of frontier) {
         for (const dir of DIRECTIONS) {
-          const newPos = state.collisionSystem.canMoveToKeyed(
-            entry.pos.x,
-            entry.pos.y,
-            dir,
-            blocked,
-          );
+          const newPos = state.collisionSystem.canMoveToKeyed(entry.pos.x, entry.pos.y, dir, blocked);
           if (!newPos) continue;
           const key = `${newPos.x},${newPos.y}`;
           if (visited.has(key) || danger.has(key)) continue;
@@ -1988,8 +1762,7 @@ export class BotAI implements IBotAI {
           for (const { dx, dy } of DIR_DELTA_ARRAY) {
             if (isDestructibleTile(state.collisionSystem.getTileAt(newPos.x + dx, newPos.y + dy))) {
               const distToEnemy = nearestEnemy
-                ? Math.abs(newPos.x + dx - nearestEnemy.x) +
-                  Math.abs(newPos.y + dy - nearestEnemy.y)
+                ? Math.abs(newPos.x + dx - nearestEnemy.x) + Math.abs(newPos.y + dy - nearestEnemy.y)
                 : 0;
               wallCandidates.push({ dir: entry.firstDir, depth: depth + 1, distToEnemy });
               break;
@@ -2034,14 +1807,7 @@ export class BotAI implements IBotAI {
       const newPos = state.collisionSystem.canMoveToKeyed(pos.x, pos.y, dir, blocked);
       if (!newPos) continue;
       if (danger.has(`${newPos.x},${newPos.y}`)) continue;
-      const escapeCount = this.countEscapeRoutes(
-        newPos,
-        state,
-        danger,
-        bombPositions,
-        otherPlayers,
-        explosionCells,
-      );
+      const escapeCount = this.countEscapeRoutes(newPos, state, danger, bombPositions, otherPlayers, explosionCells);
       if (escapeCount >= 1) {
         candidates.push({ dir, escape: escapeCount, osc: this.wouldOscillate(newPos) });
       }
@@ -2068,11 +1834,7 @@ export class BotAI implements IBotAI {
     return shuffled[0].dir;
   }
 
-  private findKickableBomb(
-    pos: Position,
-    state: GameStateManager,
-    player: Player,
-  ): Direction | null {
+  private findKickableBomb(pos: Position, state: GameStateManager, player: Player): Direction | null {
     for (const dir of DIRECTIONS) {
       const { dx, dy } = DIR_DELTA[dir];
       const adjX = pos.x + dx;
@@ -2102,11 +1864,7 @@ export class BotAI implements IBotAI {
     return null;
   }
 
-  private findOffensiveKick(
-    pos: Position,
-    state: GameStateManager,
-    player: Player,
-  ): Direction | null {
+  private findOffensiveKick(pos: Position, state: GameStateManager, player: Player): Direction | null {
     for (const dir of DIRECTIONS) {
       const { dx, dy } = DIR_DELTA[dir];
       const adjX = pos.x + dx;

@@ -14,7 +14,9 @@ import { getSettings, saveSettings } from '../../src/game/Settings';
  * styles' bob and pulse do. */
 
 const defaults = { ...getSettings() };
-afterEach(() => { saveSettings(defaults); });
+afterEach(() => {
+  saveSettings(defaults);
+});
 
 function bomb(id: string, bombType: string): BombState {
   return {

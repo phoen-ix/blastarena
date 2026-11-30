@@ -47,12 +47,7 @@ describe('Presence Service', () => {
     it('should store presence with TTL', async () => {
       await presenceService.setPresence(1, 'in_lobby');
 
-      expect(mockRedis.set).toHaveBeenCalledWith(
-        'presence:1',
-        JSON.stringify({ status: 'in_lobby' }),
-        'EX',
-        120,
-      );
+      expect(mockRedis.set).toHaveBeenCalledWith('presence:1', JSON.stringify({ status: 'in_lobby' }), 'EX', 120);
       expect(store.get('presence:1')).toBe(JSON.stringify({ status: 'in_lobby' }));
     });
 

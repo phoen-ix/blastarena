@@ -144,9 +144,7 @@ describe('Auth & Admin Middleware', () => {
 
     it("refuses a token issued before its user's access was revoked, not one issued after", async () => {
       // Revoked at 1_763_800_000.500 s; the tokens carry iat in seconds with a millisecond fraction.
-      mockRedisGet.mockImplementation(async (key) =>
-        key === 'auth:revokedAt:5' ? '1763800000500' : null,
-      );
+      mockRedisGet.mockImplementation(async (key) => (key === 'auth:revokedAt:5' ? '1763800000500' : null));
       for (const [iat, letIn] of [
         [1_763_800_000.4, false],
         [1_763_800_000.6, true],
@@ -159,9 +157,7 @@ describe('Auth & Admin Middleware', () => {
         expect(mockNext.mock.calls.length).toBe(letIn ? 1 : 0);
         if (!letIn) {
           expect(mockRes.status).toHaveBeenCalledWith(401);
-          expect(mockRes.json).toHaveBeenCalledWith(
-            expect.objectContaining({ code: 'INVALID_TOKEN' }),
-          );
+          expect(mockRes.json).toHaveBeenCalledWith(expect.objectContaining({ code: 'INVALID_TOKEN' }));
         }
       }
       // Another user's mark is not this one's.
@@ -192,10 +188,7 @@ describe('Auth & Admin Middleware', () => {
 
       expect(mockNext).toHaveBeenCalled();
       expect(mockRes.status).not.toHaveBeenCalled();
-      expect(mockQuery).toHaveBeenCalledWith(
-        expect.stringContaining('FROM users WHERE id = ?'),
-        [1],
-      );
+      expect(mockQuery).toHaveBeenCalledWith(expect.stringContaining('FROM users WHERE id = ?'), [1]);
     });
 
     it('should allow moderator role and call next()', async () => {

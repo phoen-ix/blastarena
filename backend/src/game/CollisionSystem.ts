@@ -69,13 +69,7 @@ export class CollisionSystem {
   private reinforcedWalls: boolean;
   private wrapping: boolean;
 
-  constructor(
-    tiles: TileType[][],
-    width: number,
-    height: number,
-    reinforcedWalls = false,
-    wrapping = false,
-  ) {
+  constructor(tiles: TileType[][], width: number, height: number, reinforcedWalls = false, wrapping = false) {
     this.tiles = tiles;
     this.width = width;
     this.height = height;
@@ -165,12 +159,7 @@ export class CollisionSystem {
    * decision): `blocked` holds the "x,y" keys of every bomb and player tile that must not be entered,
    * built once per decision instead of scanned linearly per step. (audit COLLISION-HOTPATH-1)
    */
-  canMoveToKeyed(
-    fromX: number,
-    fromY: number,
-    direction: Direction,
-    blocked: ReadonlySet<string>,
-  ): Position | null {
+  canMoveToKeyed(fromX: number, fromY: number, direction: Direction, blocked: ReadonlySet<string>): Position | null {
     const next = this.step(fromX, fromY, direction);
     if (!next) return null;
     if (blocked.has(`${next.x},${next.y}`)) return null;

@@ -18,9 +18,7 @@ const BASE_CONFIG = {
 
 /** Reach into the private weighted picker — the behaviour under test is its distribution. */
 function pick(gs: GameStateManager): PowerUpType | null {
-  return (
-    gs as unknown as { getRandomEnabledPowerUp(): PowerUpType | null }
-  ).getRandomEnabledPowerUp();
+  return (gs as unknown as { getRandomEnabledPowerUp(): PowerUpType | null }).getRandomEnabledPowerUp();
 }
 
 describe('power-up drop selection', () => {
@@ -104,9 +102,7 @@ describe('drop on death', () => {
 
     const before = new Set(gs.powerUps.keys());
     (gs as unknown as { dropPowerUpOnDeath(p: Player): void }).dropPowerUpOnDeath(player);
-    return [...gs.powerUps.entries()]
-      .filter(([id]) => !before.has(id))
-      .map(([, pu]) => pu.type as PowerUpType);
+    return [...gs.powerUps.entries()].filter(([id]) => !before.has(id)).map(([, pu]) => pu.type as PowerUpType);
   }
 
   // Regression: hasBombThrow was the one permanent pickup missing from the droppable stack, so a

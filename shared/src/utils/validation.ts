@@ -80,8 +80,7 @@ function defaultValidationMessage(err: ValidationError): string {
   const messages: Record<string, string> = {
     'common:validation.usernameMinLength': `Username must be at least ${USERNAME_MIN_LENGTH} characters`,
     'common:validation.usernameMaxLength': `Username must be at most ${USERNAME_MAX_LENGTH} characters`,
-    'common:validation.usernameInvalidChars':
-      'Username can only contain letters, numbers, underscores, and hyphens',
+    'common:validation.usernameInvalidChars': 'Username can only contain letters, numbers, underscores, and hyphens',
     'common:validation.passwordMinLength': `Password must be at least ${PASSWORD_MIN_LENGTH} characters`,
     'common:validation.passwordMaxLength': `Password must be at most ${PASSWORD_MAX_LENGTH} characters`,
     'common:validation.emailInvalid': 'Invalid email address',

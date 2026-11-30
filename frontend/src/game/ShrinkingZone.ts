@@ -57,12 +57,7 @@ export class ShrinkingZoneRenderer {
     this.graphics.strokeCircle(cx, cy, r);
   }
 
-  private drawStyled(
-    zone: ZoneState,
-    mapWidth: number,
-    mapHeight: number,
-    pal: StylePalette,
-  ): void {
+  private drawStyled(zone: ZoneState, mapWidth: number, mapHeight: number, pal: StylePalette): void {
     const g = this.graphics;
     const worldW = mapWidth * TILE_SIZE;
     const worldH = mapHeight * TILE_SIZE;

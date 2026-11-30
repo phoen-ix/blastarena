@@ -72,8 +72,7 @@ export function hostTagFor(html: string): string {
   const first = html.trimStart().slice(0, 10).toLowerCase();
   if (first.startsWith('<tr')) return 'tbody';
   if (first.startsWith('<td') || first.startsWith('<th>') || first.startsWith('<th ')) return 'tr';
-  if (first.startsWith('<tbody') || first.startsWith('<thead') || first.startsWith('<tfoot'))
-    return 'table';
+  if (first.startsWith('<tbody') || first.startsWith('<thead') || first.startsWith('<tfoot')) return 'table';
   if (first.startsWith('<option') || first.startsWith('<optgroup')) return 'select';
   return 'div';
 }

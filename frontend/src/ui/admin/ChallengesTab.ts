@@ -1,23 +1,11 @@
 import { ApiClient } from '../../network/ApiClient';
 import { type NotificationUI } from '../NotificationUI';
-import {
-  type MapChallengeSummary,
-  type CustomMapSummary,
-  getErrorMessage,
-  gameModeName,
-} from '@blast-arena/shared';
+import { type MapChallengeSummary, type CustomMapSummary, getErrorMessage, gameModeName } from '@blast-arena/shared';
 import { escapeHtml, escapeAttr, setHtml } from '../../utils/html';
 import { confirmModal } from '../../utils/modal';
 import { t } from '../../i18n';
 
-const CHALLENGE_MODES = [
-  'ffa',
-  'teams',
-  'battle_royale',
-  'sudden_death',
-  'deathmatch',
-  'king_of_the_hill',
-];
+const CHALLENGE_MODES = ['ffa', 'teams', 'battle_royale', 'sudden_death', 'deathmatch', 'king_of_the_hill'];
 
 export class ChallengesTab {
   private container: HTMLElement;
@@ -99,22 +87,20 @@ export class ChallengesTab {
     );
     this.container.appendChild(toggleSection);
 
-    toggleSection
-      .querySelector('#challenges-enabled-toggle')
-      ?.addEventListener('change', async (e) => {
-        const toggle = e.target as HTMLInputElement;
-        const enabled = toggle.checked;
-        toggle.setAttribute('aria-checked', String(enabled));
-        try {
-          await ApiClient.put('/admin/settings/challenges_enabled', { enabled });
-          this.challengesEnabled = enabled;
-          this.notifications.success(t('admin:challenges.toggleSaved'));
-        } catch (err: unknown) {
-          toggle.checked = !enabled;
-          toggle.setAttribute('aria-checked', String(!enabled));
-          this.notifications.error(getErrorMessage(err));
-        }
-      });
+    toggleSection.querySelector('#challenges-enabled-toggle')?.addEventListener('change', async (e) => {
+      const toggle = e.target as HTMLInputElement;
+      const enabled = toggle.checked;
+      toggle.setAttribute('aria-checked', String(enabled));
+      try {
+        await ApiClient.put('/admin/settings/challenges_enabled', { enabled });
+        this.challengesEnabled = enabled;
+        this.notifications.success(t('admin:challenges.toggleSaved'));
+      } catch (err: unknown) {
+        toggle.checked = !enabled;
+        toggle.setAttribute('aria-checked', String(!enabled));
+        this.notifications.error(getErrorMessage(err));
+      }
+    });
 
     // Create form
     const createSection = document.createElement('div');

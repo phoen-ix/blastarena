@@ -36,9 +36,7 @@ export class BotAIRegistry {
     logger.info('Registered built-in BotAI');
 
     // Load active custom AIs from DB
-    const rows = await query<BotAIRow[]>(
-      'SELECT * FROM bot_ais WHERE is_active = TRUE AND is_builtin = FALSE',
-    );
+    const rows = await query<BotAIRow[]>('SELECT * FROM bot_ais WHERE is_active = TRUE AND is_builtin = FALSE');
 
     for (const row of rows) {
       try {
@@ -46,10 +44,7 @@ export class BotAIRegistry {
         logger.info({ aiId: row.id, name: row.name }, 'Loaded custom BotAI');
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : String(err);
-        logger.warn(
-          { aiId: row.id, name: row.name, error: msg },
-          'Failed to load custom BotAI, skipping',
-        );
+        logger.warn({ aiId: row.id, name: row.name, error: msg }, 'Failed to load custom BotAI, skipping');
       }
     }
 
@@ -84,10 +79,7 @@ export class BotAIRegistry {
       return new IsolatedBotAI(entry.code, difficulty, mapSize, seed, options);
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : String(err);
-      logger.warn(
-        { aiId: id, error: msg },
-        'Failed to create isolated bot AI, falling back to builtin',
-      );
+      logger.warn({ aiId: id, error: msg }, 'Failed to create isolated bot AI, falling back to builtin');
       return new BotAI(difficulty, mapSize, seed);
     }
   }

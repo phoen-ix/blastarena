@@ -1,16 +1,6 @@
 import { readFileSync } from 'node:fs';
 
-import {
-  adminSession,
-  adminTab,
-  createUser,
-  expect,
-  expectReplay,
-  lobby,
-  ok,
-  test,
-  uid,
-} from './support';
+import { adminSession, adminTab, createUser, expect, expectReplay, lobby, ok, test, uid } from './support';
 import type { Locator, Page } from '@playwright/test';
 
 /* Admin > AI (bot AI and enemy AI: upload with compile errors and success, activate, edit,
@@ -58,9 +48,7 @@ async function asAdmin(page: Page, tab: string): Promise<void> {
   await adminTab(page, tab);
 }
 
-test('bot AI: refused source, upload, toggle, edit, re-upload, download, delete', async ({
-  page,
-}) => {
+test('bot AI: refused source, upload, toggle, edit, re-upload, download, delete', async ({ page }) => {
   await asAdmin(page, 'AI');
   await page.getByRole('button', { name: 'Upload New AI' }).click();
   const upload = page.getByRole('dialog', { name: 'Upload New Bot AI' });
@@ -224,8 +212,7 @@ test(
     await toast(page, 'Batch cancellation requested');
     // The newest batch (a running or queued one would be listed first) has stopped.
     const newest = async () =>
-      (await ok<{ batches: { status: string }[] }>('GET', '/admin/simulations?limit=1', token))
-        .batches[0]?.status;
+      (await ok<{ batches: { status: string }[] }>('GET', '/admin/simulations?limit=1', token)).batches[0]?.status;
     await expect.poll(newest, { timeout: 60_000 }).toBe('cancelled');
   },
 );

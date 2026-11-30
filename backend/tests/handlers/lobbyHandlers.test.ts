@@ -13,10 +13,7 @@ vi.mock('../../../backend/src/utils/socketRateLimit', () => ({
   }),
 }));
 
-import {
-  setupLobbyHandlers,
-  cleanupLobbyLimiters,
-} from '../../../backend/src/handlers/lobbyHandlers';
+import { setupLobbyHandlers, cleanupLobbyLimiters } from '../../../backend/src/handlers/lobbyHandlers';
 import { LOBBY_CHAT_MAX_LENGTH } from '@blast-arena/shared';
 
 function createMockSocket(overrides: Record<string, any> = {}) {
@@ -169,7 +166,9 @@ describe('lobbyHandlers', () => {
 
   describe('cleanupLobbyLimiters', () => {
     it('does not throw', () => {
-      expect(() => { cleanupLobbyLimiters('socket-1'); }).not.toThrow();
+      expect(() => {
+        cleanupLobbyLimiters('socket-1');
+      }).not.toThrow();
     });
   });
 });

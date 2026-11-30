@@ -91,12 +91,7 @@ export class PowerUpRenderer {
     this.seenFirstUpdate = true;
   }
 
-  private createStyled(
-    powerUp: PowerUpState,
-    px: number,
-    py: number,
-    fx: StyledFx,
-  ): Phaser.GameObjects.Sprite {
+  private createStyled(powerUp: PowerUpState, px: number, py: number, fx: StyledFx): Phaser.GameObjects.Sprite {
     const art = fx.art;
     const sprite = fit(this.scene.add.sprite(px, py, art.fxKey()));
     sprite.setDepth(ySortDepth(py + 12, Y_BIAS.POWERUP));
@@ -141,7 +136,9 @@ export class PowerUpRenderer {
         duration: 150,
         yoyo: true,
         ease: 'Quad.Out',
-        onComplete: () => { this.bob(sprite, py); },
+        onComplete: () => {
+          this.bob(sprite, py);
+        },
       });
     } else if (animations) {
       this.bob(sprite, py);
@@ -162,13 +159,7 @@ export class PowerUpRenderer {
     });
   }
 
-  private updateGhosts(
-    id: string,
-    px: number,
-    py: number,
-    textureKey: string,
-    frame?: string,
-  ): void {
+  private updateGhosts(id: string, px: number, py: number, textureKey: string, frame?: string): void {
     if (!this.wrappingWorldSize) return;
     const { w, h } = this.wrappingWorldSize;
     // See wrapGhostOffsets: the old worldSize/2 threshold matched every position. (audit WRAP-GHOST-1)

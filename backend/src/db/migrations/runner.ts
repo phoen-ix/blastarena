@@ -67,8 +67,7 @@ export function parseSqlStatements(sql: string): string[] {
 
     // Line comment: `#` anywhere, or `--` followed by whitespace or end of input. MySQL requires
     // that whitespace, so `1--2` is arithmetic rather than a comment.
-    const isDashComment =
-      ch === '-' && next === '-' && (i + 2 >= sql.length || /\s/.test(sql[i + 2]));
+    const isDashComment = ch === '-' && next === '-' && (i + 2 >= sql.length || /\s/.test(sql[i + 2]));
     if (ch === '#' || isDashComment) {
       const newline = sql.indexOf('\n', i);
       const stop = newline === -1 ? sql.length : newline;
@@ -174,10 +173,7 @@ export async function runMigrations(): Promise<void> {
       await lock.query('SELECT RELEASE_LOCK(?)', [lockName]);
       lock.release();
     } catch (err) {
-      logger.error(
-        { err, lockName },
-        'Failed to release migration lock; discarding the connection',
-      );
+      logger.error({ err, lockName }, 'Failed to release migration lock; discarding the connection');
       lock.destroy();
     }
   }
@@ -194,9 +190,7 @@ async function applyPendingMigrations(pool: Pool): Promise<void> {
   `);
 
   // Get already-executed migrations
-  const [executed] = await pool.execute<MigrationRow[]>(
-    'SELECT name FROM _migrations ORDER BY name',
-  );
+  const [executed] = await pool.execute<MigrationRow[]>('SELECT name FROM _migrations ORDER BY name');
   const executedNames = new Set(executed.map((r) => r.name));
 
   // Find migration files
@@ -254,10 +248,7 @@ const IRREVERSIBLE_MIGRATIONS = new Set<string>(['030_finalize_email_hashing.sql
  * @param options.force - Allow rolling back migrations marked irreversible (data loss). Default false.
  * @returns Array of rolled-back migration file names
  */
-export async function rollbackMigration(
-  steps: number = 1,
-  options: { force?: boolean } = {},
-): Promise<string[]> {
+export async function rollbackMigration(steps: number = 1, options: { force?: boolean } = {}): Promise<string[]> {
   const pool = getPool();
 
   // Ensure the tracking table exists
@@ -270,10 +261,7 @@ export async function rollbackMigration(
   `);
 
   // Fetch the last N applied migrations in reverse order
-  const [rows] = await pool.execute<MigrationRow[]>(
-    'SELECT name FROM _migrations ORDER BY name DESC LIMIT ?',
-    [steps],
-  );
+  const [rows] = await pool.execute<MigrationRow[]>('SELECT name FROM _migrations ORDER BY name DESC LIMIT ?', [steps]);
 
   if (rows.length === 0) {
     logger.info('No migrations to roll back');
@@ -282,9 +270,7 @@ export async function rollbackMigration(
 
   // Refuse to roll back irreversible (data-destroying) migrations unless explicitly forced.
   if (!options.force) {
-    const irreversible = rows
-      .map((r) => r.name)
-      .filter((name) => IRREVERSIBLE_MIGRATIONS.has(name));
+    const irreversible = rows.map((r) => r.name).filter((name) => IRREVERSIBLE_MIGRATIONS.has(name));
     if (irreversible.length > 0) {
       throw new Error(
         `Refusing to roll back irreversible migration(s): ${irreversible.join(', ')}. ` +
@@ -306,9 +292,7 @@ export async function rollbackMigration(
     const downFilePath = path.join(downDir, downFileName);
 
     if (!fs.existsSync(downFilePath)) {
-      throw new Error(
-        `Down migration file not found for ${migrationName}: expected ${downFilePath}`,
-      );
+      throw new Error(`Down migration file not found for ${migrationName}: expected ${downFilePath}`);
     }
 
     const sql = fs.readFileSync(downFilePath, 'utf-8');

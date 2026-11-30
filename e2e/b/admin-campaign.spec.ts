@@ -2,19 +2,7 @@ import { readFileSync } from 'node:fs';
 
 import { io } from 'socket.io-client';
 
-import {
-  adminSession,
-  adminTab,
-  BASE,
-  createUser,
-  expect,
-  expectReplay,
-  lobby,
-  ok,
-  test,
-  token,
-  uid,
-} from './support';
+import { adminSession, adminTab, BASE, createUser, expect, expectReplay, lobby, ok, test, token, uid } from './support';
 import type { Page } from '@playwright/test';
 
 import { HAZARD_TILE_NAMES } from '../../shared/src/constants/campaignThemes';
@@ -73,11 +61,9 @@ test('worlds: create, edit, reorder, publish, delete', async ({ page }) => {
   await expect(row).toContainText('Draft');
   // The newest world is last: move it up one place.
   const order = async () =>
-    (
-      await page
-        .locator('.camp-world-row')
-        .evaluateAll((els) => els.map((e) => e.textContent ?? ''))
-    ).findIndex((text) => text.includes(name));
+    (await page.locator('.camp-world-row').evaluateAll((els) => els.map((e) => e.textContent ?? ''))).findIndex(
+      (text) => text.includes(name),
+    );
   const before = await order();
   await row.getByRole('button', { name: 'Move up' }).click();
   await expect.poll(order).toBe(before - 1);
@@ -108,9 +94,7 @@ test('levels: build one in the editor, export, import, publish, delete', async (
   await campaign(page);
   const world = page.locator('.camp-world-row').filter({ hasText: worldName });
   await world.click();
-  const levels = page.locator(
-    `.camp-levels-container[data-world-id="${await world.getAttribute('data-world-id')}"]`,
-  );
+  const levels = page.locator(`.camp-levels-container[data-world-id="${await world.getAttribute('data-world-id')}"]`);
   await levels.getByRole('button', { name: 'Add Level' }).click();
   await toast(page, 'Level created');
 
@@ -164,20 +148,14 @@ test('levels: build one in the editor, export, import, publish, delete', async (
   expect(data.tiles[5][5]).toBe('switch_blue');
   expect(data.tiles[5][9]).toBe('gate_blue');
   expect(data.tiles[3][3]).toBe('crumbling');
-  expect(Object.keys(HAZARDS).map((_, i) => data.tiles[9][1 + 2 * i])).toEqual(
-    Object.keys(HAZARDS),
-  );
+  expect(Object.keys(HAZARDS).map((_, i) => data.tiles[9][1 + 2 * i])).toEqual(Object.keys(HAZARDS));
   expect(data.puzzleConfig).toEqual({ switchVariants: { '5,5': 'pressure' } });
   expect(data.enemyPlacements).toHaveLength(1);
-  expect(data.powerupPlacements).toEqual([
-    expect.objectContaining({ type: 'bomb_up', x: 3, y: 1 }),
-  ]);
+  expect(data.powerupPlacements).toEqual([expect.objectContaining({ type: 'bomb_up', x: 3, y: 1 })]);
 
   // Back returns to the Campaign tab.
   await editor(page).getByRole('button', { name: 'Back', exact: true }).click();
-  await expect(
-    page.locator('#admin-tab-bar').getByRole('button', { name: 'Campaign' }),
-  ).toHaveClass(/active/);
+  await expect(page.locator('#admin-tab-bar').getByRole('button', { name: 'Campaign' })).toHaveClass(/active/);
   await world.click();
   const level = levels.getByRole('row').filter({ hasText: levelName });
   await expect(level).toContainText('Find Exit');
@@ -204,9 +182,7 @@ test('levels: build one in the editor, export, import, publish, delete', async (
 
   // Reorder: the second level moves up.
   const rows = levels.locator('tr[data-level-id]');
-  const [first, second] = await rows.evaluateAll((els) =>
-    els.map((e) => e.getAttribute('data-level-id')),
-  );
+  const [first, second] = await rows.evaluateAll((els) => els.map((e) => e.getAttribute('data-level-id')));
   await rows.nth(1).getByRole('button', { name: 'Move up' }).click();
   await expect(rows.first()).toHaveAttribute('data-level-id', second!);
   await expect(rows.nth(1)).toHaveAttribute('data-level-id', first!);
@@ -221,9 +197,7 @@ test('levels: build one in the editor, export, import, publish, delete', async (
   await expect(levels.getByRole('row').filter({ hasText: levelName })).toHaveCount(1);
 });
 
-test('enemy types: create, edit, export, delete, import, and the replays view', async ({
-  page,
-}) => {
+test('enemy types: create, edit, export, delete, import, and the replays view', async ({ page }) => {
   await campaign(page);
   await page.getByRole('button', { name: 'Enemy Types' }).click();
   await page.getByRole('button', { name: 'Create Enemy Type' }).click();
@@ -264,9 +238,7 @@ test('enemy types: create, edit, export, delete, import, and the replays view', 
 function arena(n: number): string[][] {
   return Array.from({ length: n }, (_, y) =>
     Array.from({ length: n }, (_, x) =>
-      x === 0 || y === 0 || x === n - 1 || y === n - 1 || (x % 2 === 0 && y % 2 === 0)
-        ? 'wall'
-        : 'empty',
+      x === 0 || y === 0 || x === n - 1 || y === n - 1 || (x % 2 === 0 && y % 2 === 0) ? 'wall' : 'empty',
     ),
   );
 }
@@ -321,16 +293,11 @@ test('campaign replays: a lost run is listed, watched and deleted', async ({ pag
   await row.getByRole('button', { name: 'Watch' }).click();
   await expectReplay(page);
   await page.getByRole('button', { name: 'Back', exact: true }).click();
-  await expect(
-    page.locator('#admin-tab-bar').getByRole('button', { name: 'Campaign' }),
-  ).toHaveClass(/active/);
+  await expect(page.locator('#admin-tab-bar').getByRole('button', { name: 'Campaign' })).toHaveClass(/active/);
   await expect(row).toBeVisible();
 
   await row.getByRole('button', { name: 'Delete' }).click();
-  await page
-    .getByRole('dialog', { name: 'Delete Replay' })
-    .getByRole('button', { name: 'Delete' })
-    .click();
+  await page.getByRole('dialog', { name: 'Delete Replay' }).getByRole('button', { name: 'Delete' }).click();
   await toast(page, 'Campaign replay deleted');
   await expect(row).toHaveCount(0);
 });

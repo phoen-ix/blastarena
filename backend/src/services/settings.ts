@@ -44,10 +44,7 @@ export async function getSetting(key: string): Promise<string | null> {
   const now = Date.now();
   if (cached && now - cached.at < SETTING_CACHE_TTL_MS) return cached.value;
 
-  const rows = await query<SettingRow[]>(
-    'SELECT setting_value FROM server_settings WHERE setting_key = ?',
-    [key],
-  );
+  const rows = await query<SettingRow[]>('SELECT setting_value FROM server_settings WHERE setting_key = ?', [key]);
   const value = rows.length > 0 ? rows[0].setting_value : null;
   settingCache.set(key, { value, at: now });
   return value;

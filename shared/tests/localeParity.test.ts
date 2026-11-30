@@ -94,12 +94,8 @@ describe('locale parity', () => {
             expect(fs.existsSync(file)).toBe(true);
             const other = flatten(JSON.parse(fs.readFileSync(file, 'utf-8')));
 
-            const missing = Object.keys(en).filter(
-              (k) => !(k in other) && !unusedPluralForm(k, lang),
-            );
-            const extra = Object.keys(other).filter(
-              (k) => !(k in en) && pluralBase(k, lang, en) === null,
-            );
+            const missing = Object.keys(en).filter((k) => !(k in other) && !unusedPluralForm(k, lang));
+            const extra = Object.keys(other).filter((k) => !(k in en) && pluralBase(k, lang, en) === null);
 
             expect({ missing, extra }).toEqual({ missing: [], extra: [] });
           });
@@ -144,9 +140,7 @@ describe('tr locale uses Turkish letters', () => {
     if (!dir || !fs.existsSync(path.join(dir, 'tr'))) continue;
     for (const ns of fs.readdirSync(path.join(dir, 'tr')).filter((f) => f.endsWith('.json'))) {
       it(`${workspace} tr/${ns}`, () => {
-        const values = Object.values(
-          flatten(JSON.parse(fs.readFileSync(path.join(dir, 'tr', ns), 'utf-8'))),
-        );
+        const values = Object.values(flatten(JSON.parse(fs.readFileSync(path.join(dir, 'tr', ns), 'utf-8'))));
         const folded = values.flatMap((v) => v.match(ASCII_FOLDED) ?? []);
         expect(folded).toEqual([]);
       });

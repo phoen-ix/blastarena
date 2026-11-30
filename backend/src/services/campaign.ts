@@ -42,17 +42,13 @@ function levelRowToEntry(row: CampaignLevelRow): CampaignLevel {
     enemyPlacements: safeJsonParse(row.enemy_placements, []),
     powerupPlacements: safeJsonParse(row.powerup_placements, []),
     winCondition: row.win_condition as CampaignLevel['winCondition'],
-    winConditionConfig: row.win_condition_config
-      ? safeJsonParse(row.win_condition_config, null)
-      : null,
+    winConditionConfig: row.win_condition_config ? safeJsonParse(row.win_condition_config, null) : null,
     lives: row.lives,
     timeLimit: row.time_limit,
     parTime: row.par_time ?? 0,
     carryOverPowerups: !!row.carry_over_powerups,
     startingPowerups: row.starting_powerups ? safeJsonParse(row.starting_powerups, null) : null,
-    availablePowerupTypes: row.available_powerup_types
-      ? safeJsonParse(row.available_powerup_types, null)
-      : null,
+    availablePowerupTypes: row.available_powerup_types ? safeJsonParse(row.available_powerup_types, null) : null,
     powerupDropRate: Number(row.powerup_drop_rate),
     reinforcedWalls: !!row.reinforced_walls,
     hazardTiles: !!row.hazard_tiles,
@@ -123,9 +119,7 @@ export async function createWorld(
   theme: string,
   createdBy: number,
 ): Promise<number> {
-  const [maxOrder] = await query<CountRow[]>(
-    `SELECT COALESCE(MAX(sort_order), -1) AS total FROM campaign_worlds`,
-  );
+  const [maxOrder] = await query<CountRow[]>(`SELECT COALESCE(MAX(sort_order), -1) AS total FROM campaign_worlds`);
   const sortOrder = (maxOrder?.total ?? -1) + 1;
   const result = await execute(
     `INSERT INTO campaign_worlds (name, description, theme, sort_order, created_by) VALUES (?, ?, ?, ?, ?)`,
@@ -164,10 +158,7 @@ export async function updateWorld(
 
   if (sets.length === 0) return (await getWorld(id)) !== null;
   params.push(id);
-  const result = await execute(
-    `UPDATE campaign_worlds SET ${sets.join(', ')} WHERE id = ?`,
-    params,
-  );
+  const result = await execute(`UPDATE campaign_worlds SET ${sets.join(', ')} WHERE id = ?`, params);
   return result.affectedRows > 0;
 }
 
@@ -179,10 +170,7 @@ export async function deleteWorld(id: number): Promise<boolean> {
 
 /** False when no world has this id. */
 export async function reorderWorld(id: number, newOrder: number): Promise<boolean> {
-  const result = await execute(`UPDATE campaign_worlds SET sort_order = ? WHERE id = ?`, [
-    newOrder,
-    id,
-  ]);
+  const result = await execute(`UPDATE campaign_worlds SET sort_order = ? WHERE id = ?`, [newOrder, id]);
   return result.affectedRows > 0;
 }
 
@@ -192,10 +180,7 @@ export async function reorderWorld(id: number, newOrder: number): Promise<boolea
 const LEVEL_SUMMARY_COLUMNS = `id, world_id, name, description, sort_order, map_width, map_height,
        win_condition, lives, time_limit, par_time, enemy_placements, is_published`;
 
-export async function listLevels(
-  worldId: number,
-  includeUnpublished = false,
-): Promise<CampaignLevelSummary[]> {
+export async function listLevels(worldId: number, includeUnpublished = false): Promise<CampaignLevelSummary[]> {
   // Summary columns only — this still selected `*` (tiles, spawns, puzzle config…) although the
   // constant for exactly this purpose sat a few lines away. (audit E6)
   const sql = includeUnpublished
@@ -263,10 +248,7 @@ export async function listLevelsWithProgressForWorlds(
   return byWorld;
 }
 
-export async function listLevelsWithProgress(
-  worldId: number,
-  userId: number,
-): Promise<CampaignLevelSummary[]> {
+export async function listLevelsWithProgress(worldId: number, userId: number): Promise<CampaignLevelSummary[]> {
   const byWorld = await listLevelsWithProgressForWorlds([worldId], userId);
   return byWorld.get(worldId) ?? [];
 }
@@ -332,9 +314,7 @@ export async function createLevel(
     data.isPublished ?? false,
     createdBy,
   ];
-  const result = conn
-    ? (await conn.execute<ResultSetHeader>(sql, params))[0]
-    : await execute(sql, params);
+  const result = conn ? (await conn.execute<ResultSetHeader>(sql, params))[0] : await execute(sql, params);
   return result.insertId;
 }
 
@@ -392,10 +372,7 @@ export async function updateLevel(id: number, data: Partial<CampaignLevel>): Pro
 
   if (sets.length === 0) return (await getLevel(id)) !== null;
   params.push(id);
-  const result = await execute(
-    `UPDATE campaign_levels SET ${sets.join(', ')} WHERE id = ?`,
-    params,
-  );
+  const result = await execute(`UPDATE campaign_levels SET ${sets.join(', ')} WHERE id = ?`, params);
   return result.affectedRows > 0;
 }
 
@@ -407,19 +384,15 @@ export async function deleteLevel(id: number): Promise<boolean> {
 
 /** False when no level has this id. */
 export async function reorderLevel(id: number, newOrder: number): Promise<boolean> {
-  const result = await execute(`UPDATE campaign_levels SET sort_order = ? WHERE id = ?`, [
-    newOrder,
-    id,
-  ]);
+  const result = await execute(`UPDATE campaign_levels SET sort_order = ? WHERE id = ?`, [newOrder, id]);
   return result.affectedRows > 0;
 }
 
 /** Get the next level in the same world (for "Next Level" button) */
 export async function getNextLevel(currentLevelId: number): Promise<number | null> {
-  const currentRows = await query<CampaignLevelRow[]>(
-    `SELECT world_id, sort_order FROM campaign_levels WHERE id = ?`,
-    [currentLevelId],
-  );
+  const currentRows = await query<CampaignLevelRow[]>(`SELECT world_id, sort_order FROM campaign_levels WHERE id = ?`, [
+    currentLevelId,
+  ]);
   if (currentRows.length === 0) return null;
 
   const { world_id, sort_order } = currentRows[0];

@@ -43,9 +43,7 @@ test('U1 a forgotten password: the mailed link sets a new one, the old one and t
   const link = await mailed(person.email, /Reset your BlastArena password/);
   await page.goto(link);
   await setNewPassword(page, 'Fresh-Pass-2026');
-  await expect(
-    toast(page, 'Password updated! You can now log in with your new password.'),
-  ).toBeVisible();
+  await expect(toast(page, 'Password updated! You can now log in with your new password.')).toBeVisible();
 
   // The device that was signed in before is signed out, with no click there.
   await expect(signedOut(elsewhere)).toBeVisible(ENDED);
@@ -61,9 +59,7 @@ test('U1 a forgotten password: the mailed link sets a new one, the old one and t
   await expect(page.getByRole('button', { name: 'Request a new reset link' })).toBeVisible();
 });
 
-test('U2 a changed address: confirmed from its own mailbox, it is where the next reset goes', async ({
-  browser,
-}) => {
+test('U2 a changed address: confirmed from its own mailbox, it is where the next reset goes', async ({ browser }) => {
   const person = await given.user();
   const page = await browserOf(browser, person);
   const address = `new${uid()}@blast-e2e.example`;
@@ -83,9 +79,7 @@ test('U2 a changed address: confirmed from its own mailbox, it is where the next
   await page.goto(await mailed(address, /Reset your BlastArena password/));
   expect(await mailsTo(person.email)).toBe(0);
   await setNewPassword(page, 'Moved-Pass-2026');
-  await expect(
-    toast(page, 'Password updated! You can now log in with your new password.'),
-  ).toBeVisible();
+  await expect(toast(page, 'Password updated! You can now log in with your new password.')).toBeVisible();
   await signIn(page, { username: person.username, password: 'Moved-Pass-2026' });
 });
 
@@ -119,9 +113,7 @@ test('U3 an account the admin creates signs in with the password the admin typed
   await signIn(page, { username, password: 'Own-Pass-2026' });
 });
 
-test('U4 a password the admin resets: the open tab is signed out, the new password signs in', async ({
-  browser,
-}) => {
+test('U4 a password the admin resets: the open tab is signed out, the new password signs in', async ({ browser }) => {
   const person = await given.user();
   const page = await browserOf(browser, person);
   const admin = await browserOf(browser, THE_ADMIN);
@@ -139,18 +131,13 @@ test('U4 a password the admin resets: the open tab is signed out, the new passwo
   await signIn(page, { username: person.username, password: 'Admin-Set-2026' });
 });
 
-test('U5 a deactivated account is signed out and refused; reactivated, it signs in', async ({
-  browser,
-}) => {
+test('U5 a deactivated account is signed out and refused; reactivated, it signs in', async ({ browser }) => {
   const person = await given.user();
   const page = await browserOf(browser, person);
   const admin = await browserOf(browser, THE_ADMIN);
   let row = await userRow(admin, person.username);
   await row.getByRole('button', { name: 'Deactivate' }).click();
-  await admin
-    .getByRole('dialog', { name: 'Deactivate User' })
-    .getByRole('button', { name: 'Deactivate' })
-    .click();
+  await admin.getByRole('dialog', { name: 'Deactivate User' }).getByRole('button', { name: 'Deactivate' }).click();
   await expect(toast(admin, 'User deactivated')).toBeVisible();
 
   await expect(signedOut(page)).toBeVisible(ENDED);
@@ -180,11 +167,7 @@ test('U6 a role the admin changes is the one the open tab comes back with: staff
   await expect(page.locator('.hud-ow-board')).toBeVisible({ timeout: 90_000 });
   await leaveWorld(page);
   await openView(page, 'admin');
-  await expect(page.locator('#admin-tab-bar').getByRole('button')).toHaveText([
-    'Users',
-    'Matches',
-    'Rooms',
-  ]);
+  await expect(page.locator('#admin-tab-bar').getByRole('button')).toHaveText(['Users', 'Matches', 'Rooms']);
 
   await row.getByRole('combobox').selectOption('user');
   await confirm.getByRole('button', { name: 'Confirm' }).click();
@@ -229,18 +212,13 @@ test('U7 two-factor the admin resets: the next sign-in asks for no code, and it 
   await expect(page.getByRole('button', { name: 'Enable 2FA' })).toBeVisible();
 });
 
-test('U8 a deleted account is signed out and its password no longer signs in', async ({
-  browser,
-}) => {
+test('U8 a deleted account is signed out and its password no longer signs in', async ({ browser }) => {
   const person = await given.user();
   const page = await browserOf(browser, person);
   const admin = await browserOf(browser, THE_ADMIN);
   const row = await userRow(admin, person.username);
   await row.getByRole('button', { name: 'Delete' }).click();
-  await admin
-    .getByRole('dialog', { name: 'Delete User' })
-    .getByRole('button', { name: 'Delete' })
-    .click();
+  await admin.getByRole('dialog', { name: 'Delete User' }).getByRole('button', { name: 'Delete' }).click();
   await expect(toast(admin, 'User deleted permanently')).toBeVisible();
 
   await expect(signedOut(page)).toBeVisible(ENDED);

@@ -28,8 +28,7 @@ function rowToEntry(row: BotAIRow): BotAIEntry {
     isBuiltin: !!row.is_builtin,
     isActive: !!row.is_active,
     uploadedBy: row.uploader_username || null,
-    uploadedAt:
-      row.uploaded_at instanceof Date ? row.uploaded_at.toISOString() : String(row.uploaded_at),
+    uploadedAt: row.uploaded_at instanceof Date ? row.uploaded_at.toISOString() : String(row.uploaded_at),
     version: row.version,
     fileSize: row.file_size,
   };
@@ -104,13 +103,7 @@ export async function uploadAI(
   getBotAIRegistry().loadAI(id);
 
   // Log
-  await logAdminAction(
-    uploadedBy,
-    'upload_ai',
-    'bot_ai',
-    0,
-    JSON.stringify({ aiId: id, name, filename }),
-  );
+  await logAdminAction(uploadedBy, 'upload_ai', 'bot_ai', 0, JSON.stringify({ aiId: id, name, filename }));
 
   logger.info({ aiId: id, name }, 'Custom BotAI uploaded');
 
@@ -187,10 +180,11 @@ export async function reuploadAI(
   fs.writeFileSync(path.join(aiDir, 'source.ts'), source);
   fs.writeFileSync(path.join(aiDir, 'compiled.js'), result.compiledCode!);
 
-  await execute(
-    'UPDATE bot_ais SET filename = ?, version = version + 1, file_size = ? WHERE id = ?',
-    [filename, Buffer.byteLength(source), id],
-  );
+  await execute('UPDATE bot_ais SET filename = ?, version = version + 1, file_size = ? WHERE id = ?', [
+    filename,
+    Buffer.byteLength(source),
+    id,
+  ]);
 
   // Reload in registry if active
   if (rows[0].is_active) {
@@ -223,13 +217,7 @@ export async function deleteAI(id: string, adminId: number): Promise<void> {
   // Delete DB row
   await execute('DELETE FROM bot_ais WHERE id = ?', [id]);
 
-  await logAdminAction(
-    adminId,
-    'delete_ai',
-    'bot_ai',
-    0,
-    JSON.stringify({ aiId: id, name: rows[0].name }),
-  );
+  await logAdminAction(adminId, 'delete_ai', 'bot_ai', 0, JSON.stringify({ aiId: id, name: rows[0].name }));
 
   logger.info({ aiId: id, name: rows[0].name }, 'Custom BotAI deleted');
 }
@@ -244,16 +232,13 @@ async function readIfExists(file: string): Promise<Buffer | null> {
   }
 }
 
-export async function downloadSource(
-  id: string,
-): Promise<{ filename: string; content: Buffer } | null> {
+export async function downloadSource(id: string): Promise<{ filename: string; content: Buffer } | null> {
   const rows = await query<BotAIRow[]>('SELECT * FROM bot_ais WHERE id = ?', [id]);
   if (rows.length === 0) return null;
 
   if (rows[0].is_builtin) {
     // The built-in BotAI.ts source
-    const content =
-      (await readIfExists(BUILTIN_SOURCE_PATH)) ?? (await readIfExists(BUILTIN_SOURCE_FALLBACK));
+    const content = (await readIfExists(BUILTIN_SOURCE_PATH)) ?? (await readIfExists(BUILTIN_SOURCE_FALLBACK));
     return content && { filename: 'BotAI.ts', content };
   }
 

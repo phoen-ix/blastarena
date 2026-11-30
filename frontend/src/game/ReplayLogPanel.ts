@@ -163,7 +163,9 @@ export class ReplayLogPanel {
     `;
     toggle.textContent = '\u25B6';
     toggle.title = t('ui:replay.toggleLog');
-    toggle.addEventListener('click', () => { this.togglePanel(); });
+    toggle.addEventListener('click', () => {
+      this.togglePanel();
+    });
     this.container.appendChild(toggle);
 
     // Header
@@ -204,8 +206,7 @@ export class ReplayLogPanel {
 
     // Log list
     this.logList = document.createElement('div');
-    this.logList.style.cssText =
-      'flex:1; overflow-y:auto; font-size:11px; font-family:"DM Sans",monospace;';
+    this.logList.style.cssText = 'flex:1; overflow-y:auto; font-size:11px; font-family:"DM Sans",monospace;';
     this.container.appendChild(this.logList);
 
     this.renderLogEntries();
@@ -428,8 +429,7 @@ export class ReplayLogPanel {
     }
 
     // Exact matches scroll to the first of them; otherwise the nearest preceding entry
-    const scrollTarget =
-      end > start ? this.tickIndex[start].el : (this.tickIndex[nearest]?.el ?? null);
+    const scrollTarget = end > start ? this.tickIndex[start].el : (this.tickIndex[nearest]?.el ?? null);
     if (scrollTarget && this.isOpen && scrollTarget !== this.lastScrollTarget) {
       this.lastScrollTarget = scrollTarget;
       scrollTarget.scrollIntoView({ block: 'center', behavior: 'auto' });

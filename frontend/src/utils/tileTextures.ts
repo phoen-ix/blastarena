@@ -16,12 +16,7 @@ export function themePrefix(theme?: string): string {
 }
 
 export function isConveyorTile(type: TileType | string | undefined): boolean {
-  return (
-    type === 'conveyor_up' ||
-    type === 'conveyor_down' ||
-    type === 'conveyor_left' ||
-    type === 'conveyor_right'
-  );
+  return type === 'conveyor_up' || type === 'conveyor_down' || type === 'conveyor_left' || type === 'conveyor_right';
 }
 
 /** Animation key for a conveyor tile under the given theme. */

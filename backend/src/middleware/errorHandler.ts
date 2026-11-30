@@ -6,11 +6,7 @@ export class AppError extends Error {
   public readonly code: string;
 
   // Without an explicit code the status decides it: a bare 404 used to go out as BAD_REQUEST.
-  constructor(
-    message: string,
-    statusCode: number = 400,
-    code: string = BY_STATUS[statusCode]?.code ?? 'BAD_REQUEST',
-  ) {
+  constructor(message: string, statusCode: number = 400, code: string = BY_STATUS[statusCode]?.code ?? 'BAD_REQUEST') {
     super(message);
     this.statusCode = statusCode;
     this.code = code;
@@ -111,12 +107,7 @@ const BY_STATUS: Record<number, { code: string; error: string }> = {
  */
 function clientFault(err: HttpishError): { status: number; code: string; error: string } | null {
   if (err.expose !== true) return null;
-  const raw =
-    typeof err.statusCode === 'number'
-      ? err.statusCode
-      : typeof err.status === 'number'
-        ? err.status
-        : null;
+  const raw = typeof err.statusCode === 'number' ? err.statusCode : typeof err.status === 'number' ? err.status : null;
   if (raw === null || !Number.isInteger(raw) || raw < 400 || raw > 499) return null;
 
   if (typeof err.type === 'string') {
@@ -124,9 +115,7 @@ function clientFault(err: HttpishError): { status: number; code: string; error: 
     if (known) return known;
   }
   const byStatus = BY_STATUS[raw];
-  return byStatus
-    ? { status: raw, ...byStatus }
-    : { status: raw, code: 'BAD_REQUEST', error: 'Bad request' };
+  return byStatus ? { status: raw, ...byStatus } : { status: raw, code: 'BAD_REQUEST', error: 'Bad request' };
 }
 
 export function errorHandler(err: unknown, req: Request, res: Response, next: NextFunction): void {
@@ -152,10 +141,7 @@ export function errorHandler(err: unknown, req: Request, res: Response, next: Ne
     if (err.statusCode >= 500) {
       logger.error({ err, path: req.path, method: req.method }, 'Request failed');
     } else {
-      logger.debug(
-        { status: err.statusCode, code: err.code, path: req.path, method: req.method },
-        'Request rejected',
-      );
+      logger.debug({ status: err.statusCode, code: err.code, path: req.path, method: req.method }, 'Request rejected');
     }
 
     res.status(err.statusCode).json({

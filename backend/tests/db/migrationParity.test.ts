@@ -41,10 +41,7 @@ describe('migration files', () => {
   });
 
   it('no migration file is empty', () => {
-    const all = [
-      ...ups.map((u) => path.join(MIGRATIONS_DIR, u)),
-      ...downs.map((d) => path.join(DOWN_DIR, d)),
-    ];
+    const all = [...ups.map((u) => path.join(MIGRATIONS_DIR, u)), ...downs.map((d) => path.join(DOWN_DIR, d))];
     for (const f of all) {
       expect(fs.readFileSync(f, 'utf-8').trim().length).toBeGreaterThan(0);
     }
@@ -55,17 +52,11 @@ describe('migration files', () => {
     const up = fs.readFileSync(path.join(MIGRATIONS_DIR, '040_audit_indexes.sql'), 'utf-8');
     const down = fs.readFileSync(path.join(DOWN_DIR, '040_audit_indexes.down.sql'), 'utf-8');
     const created = [...up.matchAll(/CREATE INDEX (\w+) ON (\w+)/g)].map((m) => `${m[1]}@${m[2]}`);
-    const droppedInDown = [...down.matchAll(/DROP INDEX (\w+) ON (\w+)/g)].map(
-      (m) => `${m[1]}@${m[2]}`,
-    );
+    const droppedInDown = [...down.matchAll(/DROP INDEX (\w+) ON (\w+)/g)].map((m) => `${m[1]}@${m[2]}`);
     expect(droppedInDown.sort()).toEqual(created.sort());
 
-    const droppedInUp = [...up.matchAll(/DROP INDEX (\w+) ON (\w+)/g)].map(
-      (m) => `${m[1]}@${m[2]}`,
-    );
-    const recreatedInDown = [...down.matchAll(/CREATE INDEX (\w+) ON (\w+)/g)].map(
-      (m) => `${m[1]}@${m[2]}`,
-    );
+    const droppedInUp = [...up.matchAll(/DROP INDEX (\w+) ON (\w+)/g)].map((m) => `${m[1]}@${m[2]}`);
+    const recreatedInDown = [...down.matchAll(/CREATE INDEX (\w+) ON (\w+)/g)].map((m) => `${m[1]}@${m[2]}`);
     expect(recreatedInDown.sort()).toEqual(droppedInUp.sort());
     expect(droppedInUp).toEqual(['idx_progress_user_level@campaign_progress']);
   });
@@ -73,10 +64,7 @@ describe('migration files', () => {
   it('030 down undoes the unique index and NOT NULL as well, so 030 can be applied again', () => {
     // It only re-added the dropped columns; re-applying 030 then failed with
     // "Duplicate key name 'idx_users_email_hash'" (checked on MariaDB 11).
-    const down = fs.readFileSync(
-      path.join(DOWN_DIR, '030_finalize_email_hashing.down.sql'),
-      'utf-8',
-    );
+    const down = fs.readFileSync(path.join(DOWN_DIR, '030_finalize_email_hashing.down.sql'), 'utf-8');
     expect(down).toMatch(/DROP INDEX IF EXISTS idx_users_email_hash/);
     expect(down).toMatch(/MODIFY COLUMN email_hash VARCHAR\(64\) DEFAULT NULL/);
     expect(down).toMatch(/ADD COLUMN IF NOT EXISTS email VARCHAR\(255\)/);
@@ -86,24 +74,13 @@ describe('migration files', () => {
   it("046 drops only the index 035 added, which 008's composite index covers", () => {
     const composite = fs.readFileSync(path.join(MIGRATIONS_DIR, '008_campaign.sql'), 'utf-8');
     expect(composite).toMatch(/INDEX idx_levels_world_order \(world_id, sort_order\)/);
-    const added = fs.readFileSync(
-      path.join(MIGRATIONS_DIR, '035_campaign_world_index.sql'),
-      'utf-8',
-    );
+    const added = fs.readFileSync(path.join(MIGRATIONS_DIR, '035_campaign_world_index.sql'), 'utf-8');
     expect(added).toMatch(/CREATE INDEX idx_levels_world ON campaign_levels\(world_id\)/);
 
-    const up = fs.readFileSync(
-      path.join(MIGRATIONS_DIR, '046_drop_redundant_levels_world_index.sql'),
-      'utf-8',
-    );
-    const down = fs.readFileSync(
-      path.join(DOWN_DIR, '046_drop_redundant_levels_world_index.down.sql'),
-      'utf-8',
-    );
+    const up = fs.readFileSync(path.join(MIGRATIONS_DIR, '046_drop_redundant_levels_world_index.sql'), 'utf-8');
+    const down = fs.readFileSync(path.join(DOWN_DIR, '046_drop_redundant_levels_world_index.down.sql'), 'utf-8');
     expect(up).toMatch(/DROP INDEX IF EXISTS idx_levels_world ON campaign_levels;/);
-    expect(down).toMatch(
-      /CREATE INDEX IF NOT EXISTS idx_levels_world ON campaign_levels \(world_id\);/,
-    );
+    expect(down).toMatch(/CREATE INDEX IF NOT EXISTS idx_levels_world ON campaign_levels \(world_id\);/);
   });
 
   // MariaDB commits DDL on its own, so the runner's per-migration transaction cannot cover an
@@ -139,14 +116,8 @@ describe('migration files', () => {
   });
 
   it('047 keeps the audit trail: the author columns become nullable, ON DELETE SET NULL', () => {
-    const up = fs.readFileSync(
-      path.join(MIGRATIONS_DIR, '047_keep_audit_trail_on_user_delete.sql'),
-      'utf-8',
-    );
-    const down = fs.readFileSync(
-      path.join(DOWN_DIR, '047_keep_audit_trail_on_user_delete.down.sql'),
-      'utf-8',
-    );
+    const up = fs.readFileSync(path.join(MIGRATIONS_DIR, '047_keep_audit_trail_on_user_delete.sql'), 'utf-8');
+    const down = fs.readFileSync(path.join(DOWN_DIR, '047_keep_audit_trail_on_user_delete.down.sql'), 'utf-8');
     const targets = [
       // table, column, position of its foreign key in the CREATE TABLE (001/002/032)
       ['admin_actions', 'admin_id', 1],
@@ -171,10 +142,7 @@ describe('migration files', () => {
       );
     }
     // The positions above are the declaration order in the original CREATE TABLEs
-    const challenges = fs.readFileSync(
-      path.join(MIGRATIONS_DIR, '032_map_challenges.sql'),
-      'utf-8',
-    );
+    const challenges = fs.readFileSync(path.join(MIGRATIONS_DIR, '032_map_challenges.sql'), 'utf-8');
     const fks = [...challenges.matchAll(/FOREIGN KEY \((\w+)\)/g)].map((m) => m[1]);
     expect(fks.slice(0, 2)).toEqual(['custom_map_id', 'created_by']);
   });

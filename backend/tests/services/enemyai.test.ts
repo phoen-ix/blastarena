@@ -169,10 +169,7 @@ describe('EnemyAI Service', () => {
 
   describe('listAllEnemyAIs', () => {
     it('should return mapped entries for all enemy AIs', async () => {
-      const rows = [
-        makeAIRow({ id: 'ai-1', name: 'Chaser AI' }),
-        makeAIRow({ id: 'ai-2', name: 'Patrol AI' }),
-      ];
+      const rows = [makeAIRow({ id: 'ai-1', name: 'Chaser AI' }), makeAIRow({ id: 'ai-2', name: 'Patrol AI' })];
       mockQuery.mockResolvedValue(rows);
 
       const result = await listAllEnemyAIs();
@@ -195,9 +192,7 @@ describe('EnemyAI Service', () => {
 
       await listAllEnemyAIs();
 
-      expect(mockQuery).toHaveBeenCalledWith(
-        expect.stringContaining('ORDER BY ea.uploaded_at DESC'),
-      );
+      expect(mockQuery).toHaveBeenCalledWith(expect.stringContaining('ORDER BY ea.uploaded_at DESC'));
     });
   });
 
@@ -234,9 +229,7 @@ describe('EnemyAI Service', () => {
 
       expect(result).not.toBeNull();
       expect(result!.id).toBe('enemy-ai-1');
-      expect(mockQuery).toHaveBeenCalledWith(expect.stringContaining('WHERE ea.id = ?'), [
-        'enemy-ai-1',
-      ]);
+      expect(mockQuery).toHaveBeenCalledWith(expect.stringContaining('WHERE ea.id = ?'), ['enemy-ai-1']);
     });
 
     it('should return null when AI is not found', async () => {
@@ -259,9 +252,7 @@ describe('EnemyAI Service', () => {
 
       expect(result).not.toBeNull();
       expect(result!.name).toBe('Chaser');
-      expect(mockQuery).toHaveBeenCalledWith(expect.stringContaining('WHERE ea.name = ?'), [
-        'Chaser',
-      ]);
+      expect(mockQuery).toHaveBeenCalledWith(expect.stringContaining('WHERE ea.name = ?'), ['Chaser']);
     });
 
     it('should return null when no AI with that name exists', async () => {
@@ -305,10 +296,7 @@ describe('EnemyAI Service', () => {
       // Wrote source and compiled files
       expect(mockWriteFileSync).toHaveBeenCalledTimes(2);
       expect(mockWriteFileSync).toHaveBeenCalledWith(expect.stringContaining('source.ts'), source);
-      expect(mockWriteFileSync).toHaveBeenCalledWith(
-        expect.stringContaining('compiled.js'),
-        'var TestEnemy = ...;',
-      );
+      expect(mockWriteFileSync).toHaveBeenCalledWith(expect.stringContaining('compiled.js'), 'var TestEnemy = ...;');
 
       // Inserted DB row
       expect(mockExecute).toHaveBeenCalledWith(expect.stringContaining('INSERT INTO enemy_ais'), [
@@ -434,10 +422,10 @@ describe('EnemyAI Service', () => {
 
       await updateEnemyAI('enemy-ai-1', { name: 'New Name' }, 1);
 
-      expect(mockExecute).toHaveBeenCalledWith(
-        expect.stringContaining('UPDATE enemy_ais SET name = ?'),
-        ['New Name', 'enemy-ai-1'],
-      );
+      expect(mockExecute).toHaveBeenCalledWith(expect.stringContaining('UPDATE enemy_ais SET name = ?'), [
+        'New Name',
+        'enemy-ai-1',
+      ]);
       expect(mockExecute).toHaveBeenCalledWith(
         expect.stringContaining('INSERT INTO admin_actions'),
         expect.arrayContaining([1, 'update_enemy_ai', 'enemy_ai', 0]),
@@ -450,10 +438,7 @@ describe('EnemyAI Service', () => {
 
       await updateEnemyAI('enemy-ai-1', { description: 'New desc' }, 1);
 
-      expect(mockExecute).toHaveBeenCalledWith(expect.stringContaining('description = ?'), [
-        'New desc',
-        'enemy-ai-1',
-      ]);
+      expect(mockExecute).toHaveBeenCalledWith(expect.stringContaining('description = ?'), ['New desc', 'enemy-ai-1']);
     });
 
     it('should load AI in registry when activating', async () => {
@@ -462,10 +447,7 @@ describe('EnemyAI Service', () => {
 
       await updateEnemyAI('enemy-ai-1', { isActive: true }, 1);
 
-      expect(mockExecute).toHaveBeenCalledWith(expect.stringContaining('is_active = ?'), [
-        true,
-        'enemy-ai-1',
-      ]);
+      expect(mockExecute).toHaveBeenCalledWith(expect.stringContaining('is_active = ?'), [true, 'enemy-ai-1']);
       // An upload always runs isolated.
       expect(mockLoadAI).toHaveBeenCalledWith('enemy-ai-1');
       expect(mockLoadBuiltinEnemyAI).not.toHaveBeenCalled();
@@ -502,9 +484,7 @@ describe('EnemyAI Service', () => {
     it('should throw when AI not found', async () => {
       mockQuery.mockResolvedValue([]);
 
-      await expect(updateEnemyAI('nonexistent', { name: 'Nope' }, 1)).rejects.toThrow(
-        'Enemy AI not found',
-      );
+      await expect(updateEnemyAI('nonexistent', { name: 'Nope' }, 1)).rejects.toThrow('Enemy AI not found');
     });
 
     it('should return early without DB update when no updates provided', async () => {
@@ -521,10 +501,12 @@ describe('EnemyAI Service', () => {
 
       await updateEnemyAI('enemy-ai-1', { name: 'X', description: 'Y', isActive: true }, 1);
 
-      expect(mockExecute).toHaveBeenCalledWith(
-        expect.stringContaining('name = ?, description = ?, is_active = ?'),
-        ['X', 'Y', true, 'enemy-ai-1'],
-      );
+      expect(mockExecute).toHaveBeenCalledWith(expect.stringContaining('name = ?, description = ?, is_active = ?'), [
+        'X',
+        'Y',
+        true,
+        'enemy-ai-1',
+      ]);
     });
 
     it('should catch and log error when loadAI fails on activate', async () => {
@@ -564,10 +546,7 @@ describe('EnemyAI Service', () => {
 
       // Wrote updated files
       expect(mockWriteFileSync).toHaveBeenCalledWith(expect.stringContaining('source.ts'), source);
-      expect(mockWriteFileSync).toHaveBeenCalledWith(
-        expect.stringContaining('compiled.js'),
-        'var ReEnemy = ...;',
-      );
+      expect(mockWriteFileSync).toHaveBeenCalledWith(expect.stringContaining('compiled.js'), 'var ReEnemy = ...;');
 
       // Updated DB with version increment
       expect(mockExecute).toHaveBeenCalledWith(expect.stringContaining('version = version + 1'), [
@@ -627,9 +606,7 @@ describe('EnemyAI Service', () => {
     it('should throw when AI not found', async () => {
       mockQuery.mockResolvedValue([]);
 
-      await expect(reuploadEnemyAI('nonexistent', fileBuffer, 'f.ts', 1)).rejects.toThrow(
-        'Enemy AI not found',
-      );
+      await expect(reuploadEnemyAI('nonexistent', fileBuffer, 'f.ts', 1)).rejects.toThrow('Enemy AI not found');
     });
 
     it('should catch and log error when reloadAI fails after re-upload', async () => {
@@ -671,9 +648,7 @@ describe('EnemyAI Service', () => {
       });
 
       // Deleted DB row
-      expect(mockExecute).toHaveBeenCalledWith(expect.stringContaining('DELETE FROM enemy_ais'), [
-        'enemy-ai-1',
-      ]);
+      expect(mockExecute).toHaveBeenCalledWith(expect.stringContaining('DELETE FROM enemy_ais'), ['enemy-ai-1']);
 
       // Audit logged
       expect(mockExecute).toHaveBeenCalledWith(

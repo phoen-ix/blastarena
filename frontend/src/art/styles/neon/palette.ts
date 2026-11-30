@@ -1,8 +1,7 @@
 import type { World } from '../../painters/types';
 
 /** Surface motif drawn on floors and walls of a world. */
-type NeonMotif =
-  'panel' | 'moss' | 'sand' | 'crystal' | 'magma' | 'void' | 'rune' | 'swamp' | 'cloud';
+type NeonMotif = 'panel' | 'moss' | 'sand' | 'crystal' | 'magma' | 'void' | 'rune' | 'swamp' | 'cloud';
 
 export interface NeonWorld {
   floor: string;

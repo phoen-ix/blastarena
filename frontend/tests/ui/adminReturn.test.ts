@@ -91,9 +91,7 @@ describe('MatchesTab', () => {
   function answer(path: string) {
     if (path.startsWith('/admin/matches?')) {
       return {
-        matches: [
-          { id: 5, room_code: 'ABCD', game_mode: 'ffa', player_count: 2, status: 'completed' },
-        ],
+        matches: [{ id: 5, room_code: 'ABCD', game_mode: 'ffa', player_count: 2, status: 'completed' }],
         total: 60,
         page: 3,
         limit: 20,

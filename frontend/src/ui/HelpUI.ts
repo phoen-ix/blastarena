@@ -99,8 +99,7 @@ export class HelpUI {
     const isStaff = role === 'admin' || role === 'moderator';
     const allTabs = getAllTabs();
     this.tabs = isStaff ? [...allTabs] : allTabs.filter((tab) => !tab.staffOnly);
-    this.activeTabId =
-      initialTab && this.tabs.some((tab) => tab.id === initialTab) ? initialTab : 'getting-started';
+    this.activeTabId = initialTab && this.tabs.some((tab) => tab.id === initialTab) ? initialTab : 'getting-started';
   }
 
   private async switchTab(tabId: string): Promise<void> {
@@ -379,11 +378,7 @@ export class HelpUI {
       const destC = renderTileCanvas('destructible', 28, palette);
       cell.appendChild(wallC);
       cell.appendChild(destC);
-      insertHtml(
-        cell,
-        'beforeend',
-        `<div class="help-theme-label">${CAMPAIGN_THEME_NAMES[theme]}</div>`,
-      );
+      insertHtml(cell, 'beforeend', `<div class="help-theme-label">${CAMPAIGN_THEME_NAMES[theme]}</div>`);
       themeGrid.appendChild(cell);
     }
     themeSection.appendChild(themeGrid);
@@ -458,11 +453,7 @@ export class HelpUI {
     wrapper.appendChild(refSection);
 
     // Helper to create a tile row with canvas + description
-    const tileRow = (
-      tiles: Parameters<typeof renderTileCanvas>[0][],
-      text: string,
-      spaced = true,
-    ): HTMLDivElement => {
+    const tileRow = (tiles: Parameters<typeof renderTileCanvas>[0][], text: string, spaced = true): HTMLDivElement => {
       const row = document.createElement('div');
       row.className = spaced ? 'help-row help-row-spaced' : 'help-row';
       for (const tile of tiles) {
@@ -481,23 +472,16 @@ export class HelpUI {
     refSection.appendChild(basicHeading);
     refSection.appendChild(tileRow(['wall'], t('help:levelEditor.wall')));
     refSection.appendChild(tileRow(['destructible'], t('help:levelEditor.destructible')));
-    refSection.appendChild(
-      tileRow(['destructible_cracked'], t('help:levelEditor.destructibleCracked')),
-    );
+    refSection.appendChild(tileRow(['destructible_cracked'], t('help:levelEditor.destructibleCracked')));
 
     // Mechanics
     const mechHeading = document.createElement('div');
     mechHeading.className = 'help-subheading';
     mechHeading.textContent = t('help:levelEditor.mechanics');
     refSection.appendChild(mechHeading);
+    refSection.appendChild(tileRow(['teleporter_a', 'teleporter_b'], t('help:levelEditor.teleporter')));
     refSection.appendChild(
-      tileRow(['teleporter_a', 'teleporter_b'], t('help:levelEditor.teleporter')),
-    );
-    refSection.appendChild(
-      tileRow(
-        ['conveyor_right', 'conveyor_up', 'conveyor_down', 'conveyor_left'],
-        t('help:levelEditor.conveyor'),
-      ),
+      tileRow(['conveyor_right', 'conveyor_up', 'conveyor_down', 'conveyor_left'], t('help:levelEditor.conveyor')),
     );
 
     // Campaign-Only Tiles
@@ -514,14 +498,9 @@ export class HelpUI {
     puzzleHeading.textContent = t('help:levelEditor.puzzleTiles');
     refSection.appendChild(puzzleHeading);
     refSection.appendChild(
-      tileRow(
-        ['switch_red', 'switch_blue', 'switch_green', 'switch_yellow'],
-        t('help:levelEditor.switch'),
-      ),
+      tileRow(['switch_red', 'switch_blue', 'switch_green', 'switch_yellow'], t('help:levelEditor.switch')),
     );
-    refSection.appendChild(
-      tileRow(['gate_red', 'gate_blue', 'gate_green', 'gate_yellow'], t('help:levelEditor.gate')),
-    );
+    refSection.appendChild(tileRow(['gate_red', 'gate_blue', 'gate_green', 'gate_yellow'], t('help:levelEditor.gate')));
     refSection.appendChild(tileRow(['crumbling'], t('help:levelEditor.crumbling')));
 
     // Hazard Tiles
@@ -558,10 +537,7 @@ export class HelpUI {
       const html = await this.fetchAndParseDoc('/api/docs/campaign.md');
       setHtml(markdownEl, html);
     } catch {
-      setHtml(
-        markdownEl,
-        `<div class="help-status-error">${t('help:failedToLoadLevelEditor')}</div>`,
-      );
+      setHtml(markdownEl, `<div class="help-status-error">${t('help:failedToLoadLevelEditor')}</div>`);
     }
   }
 
@@ -599,10 +575,7 @@ export class HelpUI {
           setHtml(el, await this.fetchAndParseDoc(`/api/docs/admin/${doc.filename}`));
         } catch {
           loaded = false; // let the next toggle retry
-          setHtml(
-            el,
-            `<div class="help-status-error">${t('help:failedToLoadDoc', { title: doc.title })}</div>`,
-          );
+          setHtml(el, `<div class="help-status-error">${t('help:failedToLoadDoc', { title: doc.title })}</div>`);
         }
       };
       section.addEventListener('toggle', load);
@@ -619,9 +592,7 @@ export class HelpUI {
     // one configuration. Sanitising twice, with two different configs, was how `target="_blank"`
     // silently disappeared from the docs. (audit CSP-1)
     // The OpenAPI spec is YAML, not markdown — shown verbatim in a <pre>.
-    const html = url.endsWith('.yaml')
-      ? `<pre><code>${escapeHtml(raw)}</code></pre>`
-      : await marked.parse(raw);
+    const html = url.endsWith('.yaml') ? `<pre><code>${escapeHtml(raw)}</code></pre>` : await marked.parse(raw);
     this.markdownCache.set(url, html);
     return html;
   }
@@ -684,7 +655,9 @@ export class HelpUI {
     });
 
     this.contentEl = this.container.querySelector('#help-tab-content');
-    this.contentEl?.addEventListener('click', (e) => { this.onDocLinkClick(e); });
+    this.contentEl?.addEventListener('click', (e) => {
+      this.onDocLinkClick(e);
+    });
     await this.renderActiveTab();
     // No gamepad context of its own: the lobby's covers .main-body, sidebar and Back.
   }
@@ -728,15 +701,15 @@ export class HelpUI {
   private async showImprintTab(): Promise<void> {
     if (!this.contentEl) return;
     // Deactivate all tabs, activate imprint
-    this.container.querySelectorAll('.admin-tab').forEach((el) => { el.classList.remove('active'); });
+    this.container.querySelectorAll('.admin-tab').forEach((el) => {
+      el.classList.remove('active');
+    });
     this.container.querySelector('[data-tab="imprint"]')?.classList.add('active');
     this.activeTabId = '';
 
     setHtml(this.contentEl, `<div class="help-section"><p>${t('help:imprint.loading')}</p></div>`);
     try {
-      const resp = await ApiClient.get<{ enabled: boolean; text: string }>(
-        '/admin/settings/imprint',
-      );
+      const resp = await ApiClient.get<{ enabled: boolean; text: string }>('/admin/settings/imprint');
       const text = resp.text || t('help:imprint.noInfo');
       const escaped = text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
       setHtml(

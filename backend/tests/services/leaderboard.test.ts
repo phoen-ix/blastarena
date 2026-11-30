@@ -198,10 +198,7 @@ describe('Leaderboard Service', () => {
     it('should return paginated entries with default page and limit', async () => {
       mockGetSetting.mockResolvedValue(null); // uses DEFAULT_RANK_CONFIG
 
-      const rows = [
-        leaderboardRow(),
-        leaderboardRow({ user_id: 2, username: 'player2', elo_rating: 1400 }),
-      ];
+      const rows = [leaderboardRow(), leaderboardRow({ user_id: 2, username: 'player2', elo_rating: 1400 })];
       mockQuery
         .mockResolvedValueOnce(rows) // data rows
         .mockResolvedValueOnce([{ total: 2 }]); // count
@@ -262,10 +259,7 @@ describe('Leaderboard Service', () => {
       expect(mockGetSeasonById).toHaveBeenCalledWith(5);
       expect(result.season).toEqual(season);
       expect(result.entries).toHaveLength(1);
-      expect(mockQuery).toHaveBeenCalledWith(
-        expect.stringContaining('FROM season_elo se'),
-        [5, 25, 0],
-      );
+      expect(mockQuery).toHaveBeenCalledWith(expect.stringContaining('FROM season_elo se'), [5, 25, 0]);
       // Total order, or pages overlap and gap. (audit LEADERBOARD-PAGE-1)
       expect(mockQuery).toHaveBeenCalledWith(
         expect.stringContaining('ORDER BY se.elo_rating DESC, se.id ASC'),
@@ -289,10 +283,7 @@ describe('Leaderboard Service', () => {
       const result = await getLeaderboard({});
 
       expect(result.season).toEqual(activeSeason);
-      expect(mockQuery).toHaveBeenCalledWith(
-        expect.stringContaining('FROM season_elo se'),
-        [3, 25, 0],
-      );
+      expect(mockQuery).toHaveBeenCalledWith(expect.stringContaining('FROM season_elo se'), [3, 25, 0]);
       expect(mockQuery).toHaveBeenCalledWith(
         expect.stringContaining('ORDER BY se.elo_rating DESC, se.id ASC'),
         [3, 25, 0],
@@ -308,10 +299,7 @@ describe('Leaderboard Service', () => {
       const result = await getLeaderboard({});
 
       expect(result.season).toBeNull();
-      expect(mockQuery).toHaveBeenCalledWith(
-        expect.stringContaining('FROM user_stats us'),
-        [25, 0],
-      );
+      expect(mockQuery).toHaveBeenCalledWith(expect.stringContaining('FROM user_stats us'), [25, 0]);
       // user_id DESC, not ASC: the tiebreaker has to run the same direction as the index scan
       // or MariaDB adds a filesort. See the comment on getLeaderboard.
       expect(mockQuery).toHaveBeenCalledWith(
@@ -432,10 +420,7 @@ describe('Leaderboard Service', () => {
 
       await getPublicProfile(77);
 
-      expect(mockQuery).toHaveBeenCalledWith(
-        expect.stringContaining('WHERE u.id = ? AND u.is_deactivated = 0'),
-        [77],
-      );
+      expect(mockQuery).toHaveBeenCalledWith(expect.stringContaining('WHERE u.id = ? AND u.is_deactivated = 0'), [77]);
     });
 
     it('should call dependent services with the user id', async () => {
@@ -560,10 +545,7 @@ describe('Leaderboard Service', () => {
 
       await getUserRank(55);
 
-      expect(mockQuery).toHaveBeenCalledWith(
-        expect.stringContaining('FROM user_stats WHERE user_id = ?'),
-        [55],
-      );
+      expect(mockQuery).toHaveBeenCalledWith(expect.stringContaining('FROM user_stats WHERE user_id = ?'), [55]);
     });
 
     it('should use custom rank config from settings', async () => {

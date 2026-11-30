@@ -63,8 +63,7 @@ export function loadP2Identity(): LocalCoopP2Identity {
       return {
         mode: 'guest',
         guestName: parsed.guestName || 'Player 2',
-        guestColor:
-          typeof parsed.guestColor === 'number' ? parsed.guestColor : DEFAULT_P2_GUEST_COLOR,
+        guestColor: typeof parsed.guestColor === 'number' ? parsed.guestColor : DEFAULT_P2_GUEST_COLOR,
       };
     }
   } catch {
@@ -189,7 +188,9 @@ export class LocalCoopInput {
     };
     // A key held while the window loses focus never gets its keyup, and the player kept walking
     // until it was pressed again.
-    this.blurHandler = () => { this.keysDown.clear(); };
+    this.blurHandler = () => {
+      this.keysDown.clear();
+    };
     window.addEventListener('keydown', this.keyDownHandler);
     window.addEventListener('keyup', this.keyUpHandler);
     window.addEventListener('blur', this.blurHandler);

@@ -71,8 +71,7 @@ async function sendFriendRequestLocked(fromUserId: number, targetUserId: number)
     );
     const existing = existingRows[0];
     if (existing) {
-      if (existing.status === 'accepted')
-        throw new AppError('Already friends', 409, 'ALREADY_FRIENDS');
+      if (existing.status === 'accepted') throw new AppError('Already friends', 409, 'ALREADY_FRIENDS');
       throw new AppError('Friend request already sent', 409, 'REQUEST_PENDING');
     }
 
@@ -157,20 +156,22 @@ async function assertFriendCapacity(conn: PoolConnection, userId: number): Promi
 }
 
 export async function declineFriendRequest(userId: number, fromUserId: number): Promise<void> {
-  const result = await execute(
-    'DELETE FROM friendships WHERE user_id = ? AND friend_id = ? AND status = ?',
-    [fromUserId, userId, 'pending'],
-  );
+  const result = await execute('DELETE FROM friendships WHERE user_id = ? AND friend_id = ? AND status = ?', [
+    fromUserId,
+    userId,
+    'pending',
+  ]);
   if (result.affectedRows === 0) {
     throw new AppError('No pending friend request found', 404, 'REQUEST_NOT_FOUND');
   }
 }
 
 export async function cancelFriendRequest(userId: number, toUserId: number): Promise<void> {
-  const result = await execute(
-    'DELETE FROM friendships WHERE user_id = ? AND friend_id = ? AND status = ?',
-    [userId, toUserId, 'pending'],
-  );
+  const result = await execute('DELETE FROM friendships WHERE user_id = ? AND friend_id = ? AND status = ?', [
+    userId,
+    toUserId,
+    'pending',
+  ]);
   if (result.affectedRows === 0) {
     throw new AppError('No pending friend request found', 404, 'REQUEST_NOT_FOUND');
   }
@@ -179,14 +180,14 @@ export async function cancelFriendRequest(userId: number, toUserId: number): Pro
 /** Returns whether there was a friendship (or request) between the two to remove. */
 export async function removeFriend(userId: number, friendId: number): Promise<boolean> {
   return withTransaction(async (conn) => {
-    const [a] = await conn.execute<ResultSetHeader>(
-      'DELETE FROM friendships WHERE user_id = ? AND friend_id = ?',
-      [userId, friendId],
-    );
-    const [b] = await conn.execute<ResultSetHeader>(
-      'DELETE FROM friendships WHERE user_id = ? AND friend_id = ?',
-      [friendId, userId],
-    );
+    const [a] = await conn.execute<ResultSetHeader>('DELETE FROM friendships WHERE user_id = ? AND friend_id = ?', [
+      userId,
+      friendId,
+    ]);
+    const [b] = await conn.execute<ResultSetHeader>('DELETE FROM friendships WHERE user_id = ? AND friend_id = ?', [
+      friendId,
+      userId,
+    ]);
     return a.affectedRows + b.affectedRows > 0;
   });
 }
@@ -197,10 +198,7 @@ export async function blockUser(blockerId: number, blockedId: number): Promise<b
     throw new AppError('Cannot block yourself', 400, 'INVALID_TARGET');
   }
 
-  const [targetUser] = await query<UserRow[]>(
-    'SELECT id FROM users WHERE id = ? AND is_deactivated = 0',
-    [blockedId],
-  );
+  const [targetUser] = await query<UserRow[]>('SELECT id FROM users WHERE id = ? AND is_deactivated = 0', [blockedId]);
   if (!targetUser) {
     throw new AppError('User not found', 404, 'USER_NOT_FOUND');
   }
@@ -212,19 +210,13 @@ export async function blockUser(blockerId: number, blockedId: number): Promise<b
       [blockerId, blockedId, blockedId, blockerId],
     );
     // Insert block
-    await conn.execute('INSERT IGNORE INTO user_blocks (blocker_id, blocked_id) VALUES (?, ?)', [
-      blockerId,
-      blockedId,
-    ]);
+    await conn.execute('INSERT IGNORE INTO user_blocks (blocker_id, blocked_id) VALUES (?, ?)', [blockerId, blockedId]);
     return removed.affectedRows > 0;
   });
 }
 
 export async function unblockUser(blockerId: number, blockedId: number): Promise<void> {
-  await execute('DELETE FROM user_blocks WHERE blocker_id = ? AND blocked_id = ?', [
-    blockerId,
-    blockedId,
-  ]);
+  await execute('DELETE FROM user_blocks WHERE blocker_id = ? AND blocked_id = ?', [blockerId, blockedId]);
 }
 
 export async function getFriends(userId: number): Promise<Friend[]> {
@@ -256,10 +248,10 @@ export async function getFriends(userId: number): Promise<Friend[]> {
 }
 
 export async function getFriendIds(userId: number): Promise<number[]> {
-  const rows = await query<FriendshipRow[]>(
-    'SELECT friend_id FROM friendships WHERE user_id = ? AND status = ?',
-    [userId, 'accepted'],
-  );
+  const rows = await query<FriendshipRow[]>('SELECT friend_id FROM friendships WHERE user_id = ? AND status = ?', [
+    userId,
+    'accepted',
+  ]);
   return rows.map((r) => r.friend_id);
 }
 
@@ -307,10 +299,10 @@ export async function areFriends(userId1: number, userId2: number): Promise<bool
 }
 
 export async function isBlocked(blockerId: number, blockedId: number): Promise<boolean> {
-  const [row] = await query<UserBlockRow[]>(
-    'SELECT id FROM user_blocks WHERE blocker_id = ? AND blocked_id = ?',
-    [blockerId, blockedId],
-  );
+  const [row] = await query<UserBlockRow[]>('SELECT id FROM user_blocks WHERE blocker_id = ? AND blocked_id = ?', [
+    blockerId,
+    blockedId,
+  ]);
   return !!row;
 }
 
@@ -322,9 +314,7 @@ async function isBlockedEither(userId1: number, userId2: number): Promise<boolea
   return !!row;
 }
 
-export async function getBlockedUsers(
-  userId: number,
-): Promise<{ userId: number; username: string }[]> {
+export async function getBlockedUsers(userId: number): Promise<{ userId: number; username: string }[]> {
   const rows = await query<UserBlockRow[]>(
     `SELECT b.blocked_id, u.username
      FROM user_blocks b

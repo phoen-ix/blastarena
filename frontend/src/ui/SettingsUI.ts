@@ -268,15 +268,10 @@ export class SettingsUI {
     // Save username
     this.contentEl.querySelector('#acct-save-profile')!.addEventListener('click', async () => {
       const statusEl = this.contentEl!.querySelector('#acct-profile-status')!;
-      const newUsername = (
-        this.contentEl!.querySelector('#acct-username') as HTMLInputElement
-      ).value.trim();
+      const newUsername = (this.contentEl!.querySelector('#acct-username') as HTMLInputElement).value.trim();
 
       if (!newUsername) {
-        setHtml(
-          statusEl,
-          `<span class="text-danger">${t('settings.account.usernameEmpty')}</span>`,
-        );
+        setHtml(statusEl, `<span class="text-danger">${t('settings.account.usernameEmpty')}</span>`);
         return;
       }
 
@@ -293,10 +288,7 @@ export class SettingsUI {
         profile = updated;
         this.profileCache = updated;
         this.authManager.updateUser({ username: updated.username });
-        setHtml(
-          statusEl,
-          `<span class="text-success">${t('settings.account.profileUpdated')}</span>`,
-        );
+        setHtml(statusEl, `<span class="text-success">${t('settings.account.profileUpdated')}</span>`);
       } catch (err: unknown) {
         setHtml(statusEl, `<span class="text-danger">${escapeHtml(getErrorMessage(err))}</span>`);
       }
@@ -305,9 +297,7 @@ export class SettingsUI {
     // Change email
     this.contentEl.querySelector('#acct-change-email')!.addEventListener('click', async () => {
       const statusEl = this.contentEl!.querySelector('#acct-email-status')!;
-      const newEmail = (
-        this.contentEl!.querySelector('#acct-new-email') as HTMLInputElement
-      ).value.trim();
+      const newEmail = (this.contentEl!.querySelector('#acct-new-email') as HTMLInputElement).value.trim();
 
       if (!newEmail) {
         setHtml(statusEl, `<span class="text-danger">${t('settings.account.emailEmpty')}</span>`);
@@ -318,9 +308,7 @@ export class SettingsUI {
         await ApiClient.post('/user/email', { email: newEmail });
         this.profileCache = null; // pendingEmailHint / emailHint changed server-side
         // The server's message is English; say it in the UI's language.
-        const done = isAdmin
-          ? t('auth:verification.emailChanged')
-          : t('settings.account.emailConfirmationSent');
+        const done = isAdmin ? t('auth:verification.emailChanged') : t('settings.account.emailConfirmationSent');
         setHtml(statusEl, `<span class="text-success">${done}</span>`);
         (this.contentEl!.querySelector('#acct-new-email') as HTMLInputElement).value = '';
       } catch (err: unknown) {
@@ -331,34 +319,20 @@ export class SettingsUI {
     // Change password
     this.contentEl.querySelector('#acct-change-password')!.addEventListener('click', async () => {
       const statusEl = this.contentEl!.querySelector('#acct-password-status')!;
-      const currentPassword = (
-        this.contentEl!.querySelector('#acct-current-password') as HTMLInputElement
-      ).value;
-      const newPassword = (this.contentEl!.querySelector('#acct-new-password') as HTMLInputElement)
-        .value;
-      const confirmPassword = (
-        this.contentEl!.querySelector('#acct-confirm-password') as HTMLInputElement
-      ).value;
+      const currentPassword = (this.contentEl!.querySelector('#acct-current-password') as HTMLInputElement).value;
+      const newPassword = (this.contentEl!.querySelector('#acct-new-password') as HTMLInputElement).value;
+      const confirmPassword = (this.contentEl!.querySelector('#acct-confirm-password') as HTMLInputElement).value;
 
       if (!currentPassword || !newPassword) {
-        setHtml(
-          statusEl,
-          `<span class="text-danger">${t('settings.account.passwordFieldsRequired')}</span>`,
-        );
+        setHtml(statusEl, `<span class="text-danger">${t('settings.account.passwordFieldsRequired')}</span>`);
         return;
       }
       if (newPassword.length < 8) {
-        setHtml(
-          statusEl,
-          `<span class="text-danger">${t('settings.account.passwordTooShort')}</span>`,
-        );
+        setHtml(statusEl, `<span class="text-danger">${t('settings.account.passwordTooShort')}</span>`);
         return;
       }
       if (newPassword !== confirmPassword) {
-        setHtml(
-          statusEl,
-          `<span class="text-danger">${t('settings.account.passwordMismatch')}</span>`,
-        );
+        setHtml(statusEl, `<span class="text-danger">${t('settings.account.passwordMismatch')}</span>`);
         return;
       }
 
@@ -399,13 +373,17 @@ export class SettingsUI {
     // Disable 2FA
     const disable2faBtn = this.contentEl.querySelector('#acct-disable-2fa');
     if (disable2faBtn) {
-      disable2faBtn.addEventListener('click', () => { this.showDisable2FAModal(); });
+      disable2faBtn.addEventListener('click', () => {
+        this.showDisable2FAModal();
+      });
     }
 
     // Delete account
     const deleteBtn = this.contentEl.querySelector('#acct-delete-account');
     if (deleteBtn) {
-      deleteBtn.addEventListener('click', () => { this.showDeleteAccountModal(); });
+      deleteBtn.addEventListener('click', () => {
+        this.showDeleteAccountModal();
+      });
     }
   }
 
@@ -568,10 +546,7 @@ export class SettingsUI {
       const code = (modal.querySelector('#disable-2fa-code') as HTMLInputElement).value.trim();
       const statusEl = modal.querySelector('#disable-2fa-status')!;
       if (!password || !code) {
-        setHtml(
-          statusEl,
-          `<span class="text-danger">${t('settings.account.passwordFieldsRequired')}</span>`,
-        );
+        setHtml(statusEl, `<span class="text-danger">${t('settings.account.passwordFieldsRequired')}</span>`);
         return;
       }
       const btn = modal.querySelector('#disable-2fa-confirm') as HTMLButtonElement;
@@ -641,10 +616,7 @@ export class SettingsUI {
       const password = (modal.querySelector('#delete-password') as HTMLInputElement).value;
       const statusEl = modal.querySelector('#delete-status')!;
       if (!password) {
-        setHtml(
-          statusEl,
-          `<span class="text-danger">${t('settings.account.deleteModal.passwordRequired')}</span>`,
-        );
+        setHtml(statusEl, `<span class="text-danger">${t('settings.account.deleteModal.passwordRequired')}</span>`);
         return;
       }
       const btn = modal.querySelector('#delete-confirm') as HTMLButtonElement;
@@ -907,8 +879,9 @@ export class SettingsUI {
       if (!id) return;
       themeManager.setTheme(id);
       // Update active states
-      this.contentEl!.querySelectorAll('.theme-swatch').forEach((s) => { s.classList.remove('active'); },
-      );
+      this.contentEl!.querySelectorAll('.theme-swatch').forEach((s) => {
+        s.classList.remove('active');
+      });
       btn.classList.add('active');
     });
 
@@ -918,8 +891,9 @@ export class SettingsUI {
       const id = btn?.dataset.artStyle;
       if (!btn || !id || !availableStyles().includes(id as never)) return;
       artStyleManager.set(id as never);
-      this.contentEl!.querySelectorAll('.art-style-card').forEach((c) => { c.setAttribute('aria-pressed', String(c === btn)); },
-      );
+      this.contentEl!.querySelectorAll('.art-style-card').forEach((c) => {
+        c.setAttribute('aria-pressed', String(c === btn));
+      });
     });
     this.drawArtStylePreviews();
 
@@ -931,8 +905,9 @@ export class SettingsUI {
       const current = getSettings();
       current.quality = q;
       saveSettings(current);
-      this.contentEl!.querySelectorAll('#quality-picker [data-quality]').forEach((c) => { c.setAttribute('aria-pressed', String(c === btn)); },
-      );
+      this.contentEl!.querySelectorAll('#quality-picker [data-quality]').forEach((c) => {
+        c.setAttribute('aria-pressed', String(c === btn));
+      });
     });
 
     // Language selector
@@ -1189,9 +1164,7 @@ export class SettingsUI {
                 // config.hex is '#rrggbb' (admin editor) or a 0x number; prefixing '#' to the string
                 // form produced '##rrggbb', an invalid colour, so every swatch rendered blank.
                 const swatch = c.type === 'color' ? toCssHex(c.config.hex) : null;
-                const preview = swatch
-                  ? `<span class="cosmetic-color-dot" style="background:${swatch}"></span>`
-                  : '';
+                const preview = swatch ? `<span class="cosmetic-color-dot" style="background:${swatch}"></span>` : '';
                 return `
                   <button class="cosmetic-item ${isEquipped ? 'equipped' : ''}" data-slot="${slot.type}" data-cosmetic-id="${c.id}"
                     ${!owned ? 'disabled' : ''}>
@@ -1276,9 +1249,7 @@ export class SettingsUI {
     }
 
     // Draw player sprite
-    const playerCanvas = this.contentEl.querySelector(
-      '#cosmetic-preview-player',
-    ) as HTMLCanvasElement;
+    const playerCanvas = this.contentEl.querySelector('#cosmetic-preview-player') as HTMLCanvasElement;
     if (playerCanvas) {
       const ctx = playerCanvas.getContext('2d');
       if (ctx) {

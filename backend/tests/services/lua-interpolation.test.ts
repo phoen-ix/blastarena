@@ -61,10 +61,7 @@ const serviceFiles = fs
 describe('Redis Lua scripts', () => {
   it('finds the Lua scripts it is meant to be guarding', () => {
     expect(serviceFiles.length).toBeGreaterThan(0);
-    const total = serviceFiles.reduce(
-      (n, p) => n + luaScriptsIn(fs.readFileSync(p, 'utf-8')).length,
-      0,
-    );
+    const total = serviceFiles.reduce((n, p) => n + luaScriptsIn(fs.readFileSync(p, 'utf-8')).length, 0);
     expect(total).toBeGreaterThan(0);
   });
 

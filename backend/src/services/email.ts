@@ -111,11 +111,7 @@ async function sendEmail(to: string, subject: string, html: string, text: string
   }
 }
 
-export async function sendVerificationEmail(
-  email: string,
-  token: string,
-  language = 'en',
-): Promise<void> {
+export async function sendVerificationEmail(email: string, token: string, language = 'en'): Promise<void> {
   const t = getFixedT(language);
   const config = getConfig();
   const url = `${config.APP_URL}/api/auth/verify-email/${token}`;
@@ -132,11 +128,7 @@ export async function sendVerificationEmail(
   );
 }
 
-export async function sendEmailChangeEmail(
-  newEmail: string,
-  token: string,
-  language = 'en',
-): Promise<void> {
+export async function sendEmailChangeEmail(newEmail: string, token: string, language = 'en'): Promise<void> {
   const t = getFixedT(language);
   const config = getConfig();
   const url = `${config.APP_URL}/api/user/confirm-email/${token}`;
@@ -155,11 +147,7 @@ export async function sendEmailChangeEmail(
   );
 }
 
-export async function sendPasswordResetEmail(
-  email: string,
-  token: string,
-  language = 'en',
-): Promise<void> {
+export async function sendPasswordResetEmail(email: string, token: string, language = 'en'): Promise<void> {
   const t = getFixedT(language);
   const config = getConfig();
   const url = `${config.APP_URL}/reset-password?token=${token}`;
@@ -177,10 +165,7 @@ export async function sendPasswordResetEmail(
   );
 }
 
-export async function sendEmailTakenRegistrationWarning(
-  email: string,
-  language = 'en',
-): Promise<void> {
+export async function sendEmailTakenRegistrationWarning(email: string, language = 'en'): Promise<void> {
   const t = getFixedT(language);
   const config = getConfig();
   const resetUrl = `${config.APP_URL}/forgot-password`;

@@ -52,8 +52,7 @@ export function parseRoom(json: string): Room {
     }
   }
   if (!Array.isArray(room.players)) {
-    room.players =
-      room.players && typeof room.players === 'object' ? Object.values(room.players) : [];
+    room.players = room.players && typeof room.players === 'object' ? Object.values(room.players) : [];
   }
   return room;
 }
@@ -84,13 +83,7 @@ export async function createRoom(
 
     // NX: a code that is already live is never overwritten. A plain SET replaced the other room
     // in place, players and all, whenever two creations drew the same six hex digits.
-    const created = await redis.set(
-      `room:${code}`,
-      JSON.stringify(room),
-      'EX',
-      ROOM_TTL_SECONDS,
-      'NX',
-    );
+    const created = await redis.set(`room:${code}`, JSON.stringify(room), 'EX', ROOM_TTL_SECONDS, 'NX');
     if (created !== 'OK') continue;
 
     await redis.set(`player:${host.id}:room`, code, 'EX', ROOM_TTL_SECONDS);
@@ -493,13 +486,7 @@ export async function leaveRoom(code: string, userId: number): Promise<Room | nu
 export async function setPlayerReady(code: string, userId: number, ready: boolean): Promise<Room> {
   const redis = getRedis();
 
-  const result = (await redis.eval(
-    SET_READY_LUA,
-    1,
-    `room:${code}`,
-    String(userId),
-    String(ready),
-  )) as string;
+  const result = (await redis.eval(SET_READY_LUA, 1, `room:${code}`, String(userId), String(ready))) as string;
 
   if (result === 'ERR:NOT_FOUND') throw new AppError('Room not found', 404, 'NOT_FOUND');
   if (result === 'ERR:NOT_IN_ROOM') throw new AppError('Not in this room', 400, 'NOT_IN_ROOM');
@@ -525,10 +512,8 @@ export async function setPlayerTeamAsHost(
   )) as string;
 
   if (result === 'ERR:NOT_FOUND') throw new AppError('Room not found', 404, 'NOT_FOUND');
-  if (result === 'ERR:NOT_HOST')
-    throw new AppError('Only the host can assign teams', 403, 'NOT_HOST');
-  if (result === 'ERR:NOT_IN_ROOM')
-    throw new AppError('Player not in this room', 400, 'NOT_IN_ROOM');
+  if (result === 'ERR:NOT_HOST') throw new AppError('Only the host can assign teams', 403, 'NOT_HOST');
+  if (result === 'ERR:NOT_IN_ROOM') throw new AppError('Player not in this room', 400, 'NOT_IN_ROOM');
 
   return parseRoom(result);
 }
@@ -551,10 +536,8 @@ export async function setBotTeamAsHost(
   )) as string;
 
   if (result === 'ERR:NOT_FOUND') throw new AppError('Room not found', 404, 'NOT_FOUND');
-  if (result === 'ERR:NOT_HOST')
-    throw new AppError('Only the host can assign bot teams', 403, 'NOT_HOST');
-  if (result === 'ERR:INVALID_BOT_INDEX')
-    throw new AppError('Invalid bot index', 400, 'INVALID_BOT_INDEX');
+  if (result === 'ERR:NOT_HOST') throw new AppError('Only the host can assign bot teams', 403, 'NOT_HOST');
+  if (result === 'ERR:INVALID_BOT_INDEX') throw new AppError('Invalid bot index', 400, 'INVALID_BOT_INDEX');
 
   return parseRoom(result);
 }
@@ -567,13 +550,7 @@ export async function setBotTeamAsHost(
 export async function startRoom(code: string, requestingUserId: number): Promise<Room> {
   const redis = getRedis();
 
-  const result = (await redis.eval(
-    START_ROOM_LUA,
-    1,
-    `room:${code}`,
-    'countdown',
-    String(requestingUserId),
-  )) as string;
+  const result = (await redis.eval(START_ROOM_LUA, 1, `room:${code}`, 'countdown', String(requestingUserId))) as string;
 
   return parseRoom(throwIfScriptError(result, START_ERROR_MAP));
 }

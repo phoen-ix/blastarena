@@ -1,30 +1,7 @@
-import {
-  blit,
-  circle,
-  ease,
-  clamp,
-  glow,
-  hexagon,
-  icon,
-  poly,
-  rgba,
-  rng,
-  rr,
-  shade,
-  sprite,
-  star,
-} from '../../paint';
+import { blit, circle, ease, clamp, glow, hexagon, icon, poly, rgba, rng, rr, shade, sprite, star } from '../../paint';
 import { PU_COLORS_NEW, PU_SHAPE } from '../../paint';
 import type { PowerUpType } from '@blast-arena/shared';
-import type {
-  BombOpts,
-  BombType,
-  ChunkOpts,
-  FlameOpts,
-  FxOpts,
-  PowerUpOpts,
-  ScorchOpts,
-} from '../../painters/types';
+import type { BombOpts, BombType, ChunkOpts, FlameOpts, FxOpts, PowerUpOpts, ScorchOpts } from '../../painters/types';
 import { INK, ell, fl, seg, st } from './common';
 import type { G } from './common';
 import { chunkColors } from './tiles';
@@ -182,16 +159,7 @@ function mapper(rot: number): Mapper {
   return (u, side) => [-u, 1 - side];
 }
 
-function bandPath(
-  g: G,
-  L: number,
-  s: number,
-  t: number,
-  map: Mapper,
-  u0: number,
-  u1: number,
-  uTip?: number,
-): void {
+function bandPath(g: G, L: number, s: number, t: number, map: Mapper, u0: number, u1: number, uTip?: number): void {
   const h = LAY[L].h * s;
   const wl = LAY[L].w;
   const step = 3;
@@ -327,8 +295,7 @@ export const POWERUP_FRAMES = 6;
 
 function tokenPath(g: G, shape: string, dy: number, r: number): void {
   if (shape === 'hex') hexagon(g, 0, dy, r * 1.08, Math.PI / 6);
-  else if (shape === 'diamond')
-    poly(g, [0, dy - r * 1.2, r * 1.2, dy, 0, dy + r * 1.2, -r * 1.2, dy]);
+  else if (shape === 'diamond') poly(g, [0, dy - r * 1.2, r * 1.2, dy, 0, dy + r * 1.2, -r * 1.2, dy]);
   else if (shape === 'shield') {
     const w = r * 1.02;
     g.beginPath();

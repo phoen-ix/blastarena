@@ -21,12 +21,7 @@ import path from 'path';
  */
 
 const SOCKET_TS = path.join(__dirname, '../../../backend/src/socket.ts');
-const sf = ts.createSourceFile(
-  SOCKET_TS,
-  fs.readFileSync(SOCKET_TS, 'utf-8'),
-  ts.ScriptTarget.Latest,
-  true,
-);
+const sf = ts.createSourceFile(SOCKET_TS, fs.readFileSync(SOCKET_TS, 'utf-8'), ts.ScriptTarget.Latest, true);
 // Comments are stripped so the audit notes in socket.ts (which name the old code) cannot
 // satisfy or defeat a `toContain` here.
 const printer = ts.createPrinter({ removeComments: true });
@@ -106,12 +101,8 @@ describe('socket.ts audit fixes', () => {
   });
 
   it('B16: lobby:subscribe / lobby:unsubscribe are rate limited', () => {
-    expect(handlerSource('lobby:subscribe')).toContain(
-      'lobbySubscribeLimiter.isAllowed(socket.id)',
-    );
-    expect(handlerSource('lobby:unsubscribe')).toContain(
-      'lobbySubscribeLimiter.isAllowed(socket.id)',
-    );
+    expect(handlerSource('lobby:subscribe')).toContain('lobbySubscribeLimiter.isAllowed(socket.id)');
+    expect(handlerSource('lobby:unsubscribe')).toContain('lobbySubscribeLimiter.isAllowed(socket.id)');
   });
 
   it('B16: admin:spectate is rate limited and validates the room code before socket.join', () => {
@@ -169,9 +160,7 @@ describe('socket.ts audit fixes', () => {
     expect(start).toContain('progressService.isLevelUnlocked(socket.data.userId, level.id)');
     // Checked before any attempt is recorded or a session is created.
     expect(start.indexOf('isLevelUnlocked(')).toBeLessThan(start.indexOf('recordAttempt('));
-    expect(start.indexOf('isLevelUnlocked(')).toBeLessThan(
-      start.indexOf('campaignManager.startLevel('),
-    );
+    expect(start.indexOf('isLevelUnlocked(')).toBeLessThan(start.indexOf('campaignManager.startLevel('));
   });
 
   it('G7: no spectator:actionApplied broadcast', () => {

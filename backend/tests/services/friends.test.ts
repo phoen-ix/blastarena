@@ -31,9 +31,7 @@ describe('Friends Service', () => {
     mockGetPresenceBatch.mockResolvedValue(new Map());
     connQuery = vi.fn<AnyFn>();
     connExecute = vi.fn<AnyFn>().mockResolvedValue([{ affectedRows: 1 }]);
-    mockWithTransaction.mockImplementation(async (fn: AnyFn) =>
-      fn({ query: connQuery, execute: connExecute }),
-    );
+    mockWithTransaction.mockImplementation(async (fn: AnyFn) => fn({ query: connQuery, execute: connExecute }));
   });
 
   describe('sendFriendRequest', () => {
@@ -57,16 +55,12 @@ describe('Friends Service', () => {
         expect.stringMatching(/SELECT id, status FROM friendships .* FOR UPDATE/),
         [1, 2],
       );
-      expect(connQuery).toHaveBeenNthCalledWith(
+      expect(connQuery).toHaveBeenNthCalledWith(2, expect.stringMatching(/SELECT id FROM friendships .* FOR UPDATE/), [
         2,
-        expect.stringMatching(/SELECT id FROM friendships .* FOR UPDATE/),
-        [2, 1, 'pending'],
-      );
-      expect(connExecute).toHaveBeenCalledWith(expect.stringContaining('INSERT INTO friendships'), [
         1,
-        2,
         'pending',
       ]);
+      expect(connExecute).toHaveBeenCalledWith(expect.stringContaining('INSERT INTO friendships'), [1, 2, 'pending']);
       // Nothing about friendships is written outside the transaction.
       expect(mockExecute).not.toHaveBeenCalled();
     });
@@ -111,9 +105,7 @@ describe('Friends Service', () => {
       mockQuery.mockResolvedValueOnce([{ id: 2, username: 'bob' }]).mockResolvedValueOnce([]);
       connQuery.mockResolvedValueOnce([[{ id: 1, status: 'pending' }]]);
 
-      await expect(friendsService.sendFriendRequest(1, 'bob')).rejects.toThrow(
-        'Friend request already sent',
-      );
+      await expect(friendsService.sendFriendRequest(1, 'bob')).rejects.toThrow('Friend request already sent');
     });
 
     it('should throw when max friends reached', async () => {
@@ -125,9 +117,7 @@ describe('Friends Service', () => {
         .mockResolvedValueOnce([[]]) // no incoming
         .mockResolvedValueOnce([[{ total: 200 }]]); // at max
 
-      await expect(friendsService.sendFriendRequest(1, 'bob')).rejects.toThrow(
-        'Friend list is full',
-      );
+      await expect(friendsService.sendFriendRequest(1, 'bob')).rejects.toThrow('Friend list is full');
       expect(connExecute).not.toHaveBeenCalled();
     });
 
@@ -159,10 +149,11 @@ describe('Friends Service', () => {
       });
 
       expect(mockWithTransaction).toHaveBeenCalledTimes(1);
-      expect(connExecute).toHaveBeenCalledWith(
-        expect.stringContaining('UPDATE friendships SET status'),
-        ['accepted', 2, 1],
-      );
+      expect(connExecute).toHaveBeenCalledWith(expect.stringContaining('UPDATE friendships SET status'), [
+        'accepted',
+        2,
+        1,
+      ]);
       expect(connExecute).toHaveBeenCalledWith(expect.stringContaining('INSERT INTO friendships'), [
         1,
         2,
@@ -196,14 +187,12 @@ describe('Friends Service', () => {
 
       await friendsService.acceptFriendRequest(2, 1);
 
-      expect(connQuery).toHaveBeenCalledWith(
-        expect.stringContaining('SELECT id FROM friendships'),
-        [1, 2, 'pending'],
-      );
-      expect(connExecute).toHaveBeenCalledWith(
-        expect.stringContaining('UPDATE friendships SET status'),
-        ['accepted', 1, 2],
-      );
+      expect(connQuery).toHaveBeenCalledWith(expect.stringContaining('SELECT id FROM friendships'), [1, 2, 'pending']);
+      expect(connExecute).toHaveBeenCalledWith(expect.stringContaining('UPDATE friendships SET status'), [
+        'accepted',
+        1,
+        2,
+      ]);
       expect(connExecute).toHaveBeenCalledWith(expect.stringContaining('INSERT INTO friendships'), [
         2,
         1,
@@ -215,9 +204,7 @@ describe('Friends Service', () => {
     it('should throw when no pending request', async () => {
       connQuery.mockResolvedValue([[]]);
 
-      await expect(friendsService.acceptFriendRequest(2, 1)).rejects.toThrow(
-        'No pending friend request found',
-      );
+      await expect(friendsService.acceptFriendRequest(2, 1)).rejects.toThrow('No pending friend request found');
     });
 
     // (audit B11) — the recipient's list was never checked, and the sender's only at send time.
@@ -248,19 +235,13 @@ describe('Friends Service', () => {
       mockExecute.mockResolvedValue({ affectedRows: 1 });
 
       await friendsService.declineFriendRequest(2, 1);
-      expect(mockExecute).toHaveBeenCalledWith(expect.stringContaining('DELETE'), [
-        1,
-        2,
-        'pending',
-      ]);
+      expect(mockExecute).toHaveBeenCalledWith(expect.stringContaining('DELETE'), [1, 2, 'pending']);
     });
 
     it('should throw when no pending request', async () => {
       mockExecute.mockResolvedValue({ affectedRows: 0 });
 
-      await expect(friendsService.declineFriendRequest(2, 1)).rejects.toThrow(
-        'No pending friend request found',
-      );
+      await expect(friendsService.declineFriendRequest(2, 1)).rejects.toThrow('No pending friend request found');
     });
   });
 
@@ -269,20 +250,14 @@ describe('Friends Service', () => {
       mockExecute.mockResolvedValue({ affectedRows: 1 });
 
       await friendsService.cancelFriendRequest(1, 2);
-      expect(mockExecute).toHaveBeenCalledWith(expect.stringContaining('DELETE'), [
-        1,
-        2,
-        'pending',
-      ]);
+      expect(mockExecute).toHaveBeenCalledWith(expect.stringContaining('DELETE'), [1, 2, 'pending']);
     });
   });
 
   describe('removeFriend', () => {
     it('should delete both reciprocal rows', async () => {
       const connExecute = vi.fn<AnyFn>().mockResolvedValue([{ affectedRows: 1 }]);
-      mockWithTransaction.mockImplementation(async (fn: AnyFn) =>
-        fn({ query: vi.fn<AnyFn>(), execute: connExecute }),
-      );
+      mockWithTransaction.mockImplementation(async (fn: AnyFn) => fn({ query: vi.fn<AnyFn>(), execute: connExecute }));
 
       await friendsService.removeFriend(1, 2);
 
@@ -297,20 +272,12 @@ describe('Friends Service', () => {
       mockQuery.mockResolvedValueOnce([{ id: 2 }]); // user exists
 
       const connExecute = vi.fn<AnyFn>().mockResolvedValue([{ affectedRows: 1 }]);
-      mockWithTransaction.mockImplementation(async (fn: AnyFn) =>
-        fn({ query: vi.fn<AnyFn>(), execute: connExecute }),
-      );
+      mockWithTransaction.mockImplementation(async (fn: AnyFn) => fn({ query: vi.fn<AnyFn>(), execute: connExecute }));
 
       await friendsService.blockUser(1, 2);
 
-      expect(connExecute).toHaveBeenCalledWith(
-        expect.stringContaining('DELETE FROM friendships'),
-        [1, 2, 2, 1],
-      );
-      expect(connExecute).toHaveBeenCalledWith(
-        expect.stringContaining('INSERT IGNORE INTO user_blocks'),
-        [1, 2],
-      );
+      expect(connExecute).toHaveBeenCalledWith(expect.stringContaining('DELETE FROM friendships'), [1, 2, 2, 1]);
+      expect(connExecute).toHaveBeenCalledWith(expect.stringContaining('INSERT IGNORE INTO user_blocks'), [1, 2]);
     });
 
     it('should throw when blocking self', async () => {
@@ -356,12 +323,8 @@ describe('Friends Service', () => {
   describe('getPendingRequests', () => {
     it('should return incoming and outgoing requests', async () => {
       mockQuery
-        .mockResolvedValueOnce([
-          { friend_id: 3, created_at: new Date('2026-01-01'), username: 'carol' },
-        ]) // incoming
-        .mockResolvedValueOnce([
-          { friend_id: 4, created_at: new Date('2026-01-02'), username: 'dave' },
-        ]); // outgoing
+        .mockResolvedValueOnce([{ friend_id: 3, created_at: new Date('2026-01-01'), username: 'carol' }]) // incoming
+        .mockResolvedValueOnce([{ friend_id: 4, created_at: new Date('2026-01-02'), username: 'dave' }]); // outgoing
 
       const pending = await friendsService.getPendingRequests(1);
 

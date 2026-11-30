@@ -141,9 +141,7 @@ describe('OpenWorldManager', () => {
       mockConfig.OPEN_WORLD_SEED = seed;
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       await openWorldManager.init(io as any);
-      const names = [1, 2, 3].map(
-        (i) => openWorldManager.handleJoin(`sock-${seed}-${i}`, 0, '', true).username,
-      );
+      const names = [1, 2, 3].map((i) => openWorldManager.handleJoin(`sock-${seed}-${i}`, 0, '', true).username);
       const res = openWorldManager.handleJoin(`sock-${seed}-4`, 0, '', true);
       return { mapSeed: res.state!.map.seed, names };
     }
@@ -191,9 +189,8 @@ describe('OpenWorldManager', () => {
     it('breaks score ties by kill count', () => {
       openWorldManager.handleJoin('a', 1, 'Alice', false);
       openWorldManager.handleJoin('b', 2, 'Bob', false);
-      const players = (
-        openWorldManager as unknown as { players: Map<number, { score: number; kills: number }> }
-      ).players;
+      const players = (openWorldManager as unknown as { players: Map<number, { score: number; kills: number }> })
+        .players;
       players.get(1)!.score = 4;
       players.get(1)!.kills = 2;
       players.get(2)!.score = 4;
@@ -265,8 +262,7 @@ describe('OpenWorldManager', () => {
 
     it('emits a score update for a self-kill without crediting a killer', () => {
       openWorldManager.handleJoin('a', 1, 'Alice', false);
-      const players = (openWorldManager as unknown as { players: Map<number, { score: number }> })
-        .players;
+      const players = (openWorldManager as unknown as { players: Map<number, { score: number }> }).players;
       players.get(1)!.score = 4;
       emitted.length = 0;
 

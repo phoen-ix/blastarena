@@ -1,8 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import {
-  createSocketRateLimiter,
-  createRateLimiters,
-} from '../../../backend/src/utils/socketRateLimit';
+import { createSocketRateLimiter, createRateLimiters } from '../../../backend/src/utils/socketRateLimit';
 
 describe('createSocketRateLimiter', () => {
   beforeEach(() => {

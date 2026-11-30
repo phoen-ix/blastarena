@@ -29,16 +29,10 @@ export async function getActiveSeason(): Promise<Season | null> {
   return rows.length > 0 ? toSeason(rows[0]) : null;
 }
 
-export async function getSeasons(
-  page = 1,
-  limit = 20,
-): Promise<{ seasons: Season[]; total: number }> {
+export async function getSeasons(page = 1, limit = 20): Promise<{ seasons: Season[]; total: number }> {
   const offset = (page - 1) * limit;
   const [rows, countRows] = await Promise.all([
-    query<SeasonRow[]>('SELECT * FROM seasons ORDER BY start_date DESC, id DESC LIMIT ? OFFSET ?', [
-      limit,
-      offset,
-    ]),
+    query<SeasonRow[]>('SELECT * FROM seasons ORDER BY start_date DESC, id DESC LIMIT ? OFFSET ?', [limit, offset]),
     query<CountRow[]>('SELECT COUNT(*) as total FROM seasons'),
   ]);
   return { seasons: rows.map(toSeason), total: countRows[0].total };
@@ -49,17 +43,14 @@ export async function getSeasonById(id: number): Promise<Season | null> {
   return rows.length > 0 ? toSeason(rows[0]) : null;
 }
 
-export async function createSeason(
-  name: string,
-  startDate: string,
-  endDate: string,
-): Promise<Season> {
+export async function createSeason(name: string, startDate: string, endDate: string): Promise<Season> {
   assertDateRange(startDate, endDate);
 
-  const result = await execute(
-    'INSERT INTO seasons (name, start_date, end_date) VALUES (?, ?, ?)',
-    [name, startDate, endDate],
-  );
+  const result = await execute('INSERT INTO seasons (name, start_date, end_date) VALUES (?, ?, ?)', [
+    name,
+    startDate,
+    endDate,
+  ]);
 
   return { id: result.insertId, name, startDate, endDate, isActive: false };
 }
@@ -127,15 +118,9 @@ export async function activateSeason(id: number): Promise<void> {
     if (found[0].has_ended) {
       throw new AppError('This season has already ended', 400, 'SEASON_ENDED');
     }
-    const [active] = await conn.execute<RowDataPacket[]>(
-      'SELECT id FROM seasons WHERE is_active = TRUE FOR UPDATE',
-    );
+    const [active] = await conn.execute<RowDataPacket[]>('SELECT id FROM seasons WHERE is_active = TRUE FOR UPDATE');
     if (active.length > 0) {
-      throw new AppError(
-        'Another season is active; end it before activating this one',
-        409,
-        'SEASON_ALREADY_ACTIVE',
-      );
+      throw new AppError('Another season is active; end it before activating this one', 409, 'SEASON_ALREADY_ACTIVE');
     }
     await conn.execute('UPDATE seasons SET is_active = TRUE WHERE id = ?', [id]);
     // Every player starts the season on their current (already reset) global rating
@@ -151,10 +136,7 @@ export async function endSeason(id: number, resetMode: 'hard' | 'soft'): Promise
   await withTransaction(async (conn) => {
     // Only the active season can end. Ending an unknown or already ended one used to reset every
     // player's Elo all the same.
-    const [found] = await conn.execute<RowDataPacket[]>(
-      'SELECT is_active FROM seasons WHERE id = ? FOR UPDATE',
-      [id],
-    );
+    const [found] = await conn.execute<RowDataPacket[]>('SELECT is_active FROM seasons WHERE id = ? FOR UPDATE', [id]);
     if (found.length === 0) throw notFound();
     if (!found[0].is_active) {
       throw new AppError('Only the active season can be ended', 409, 'SEASON_NOT_ACTIVE');
@@ -165,9 +147,7 @@ export async function endSeason(id: number, resetMode: 'hard' | 'soft'): Promise
       await conn.execute('UPDATE user_stats SET elo_rating = 1000');
     } else {
       // Soft reset: compress toward 1000
-      await conn.execute(
-        'UPDATE user_stats SET elo_rating = ROUND(1000 + (elo_rating - 1000) * 0.5)',
-      );
+      await conn.execute('UPDATE user_stats SET elo_rating = ROUND(1000 + (elo_rating - 1000) * 0.5)');
     }
     // No peak_elo update: a reset only moves ratings toward 1000, peak_elo starts at 1000 and
     // never falls below elo_rating, so GREATEST(peak_elo, elo_rating) here could not change a row.
@@ -183,9 +163,7 @@ export async function getUserSeasonHistory(userId: number): Promise<
     matchesPlayed: number;
   }[]
 > {
-  const rows = await query<
-    (SeasonRow & { elo_rating: number; peak_elo: number; matches_played: number })[]
-  >(
+  const rows = await query<(SeasonRow & { elo_rating: number; peak_elo: number; matches_played: number })[]>(
     `SELECT s.id, s.name, se.elo_rating, se.peak_elo, se.matches_played
      FROM season_elo se
      JOIN seasons s ON s.id = se.season_id

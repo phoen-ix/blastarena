@@ -23,12 +23,7 @@ import {
   XpUpdateResult,
 } from '@blast-arena/shared';
 
-type TypedServer = Server<
-  ClientToServerEvents,
-  ServerToClientEvents,
-  InterServerEvents,
-  SocketData
->;
+type TypedServer = Server<ClientToServerEvents, ServerToClientEvents, InterServerEvents, SocketData>;
 import { GameStateManager, GameConfig } from './GameState';
 import { GameLoop } from './GameLoop';
 import type { RowDataPacket } from 'mysql2';
@@ -128,10 +123,7 @@ export class GameRoom {
     });
 
     // Add bots (capped so total doesn't exceed maxPlayers)
-    const botCount = Math.min(
-      room.config.botCount || 0,
-      room.config.maxPlayers - room.players.length,
-    );
+    const botCount = Math.min(room.config.botCount || 0, room.config.maxPlayers - room.players.length);
     const botTeams = room.config.botTeams || [];
     for (let i = 0; i < botCount; i++) {
       const botId = -(i + 1); // Negative IDs for bots
@@ -160,19 +152,11 @@ export class GameRoom {
 
     // Replay recorder for game replay (conditional on room config)
     if (room.config.recordGame !== false) {
-      this.replayRecorder = new ReplayRecorder(
-        room.code,
-        room.config.gameMode,
-        this.gameState.toState(),
-      );
+      this.replayRecorder = new ReplayRecorder(room.code, room.config.gameMode, this.gameState.toState());
     }
 
     // Game logger for detailed analysis
-    this.gameState.gameLogger = new GameLogger(
-      room.code,
-      room.config.gameMode,
-      room.players.length + botCount,
-    );
+    this.gameState.gameLogger = new GameLogger(room.code, room.config.gameMode, room.players.length + botCount);
     if (this.replayRecorder) {
       this.gameState.gameLogger.replayRecorder = this.replayRecorder;
     }
@@ -197,7 +181,9 @@ export class GameRoom {
 
     this.gameLoop = new GameLoop(
       this.gameState,
-      (serialize) => { this.broadcastState(serialize()); },
+      (serialize) => {
+        this.broadcastState(serialize());
+      },
       () => this.onGameOver(),
     );
   }
@@ -226,9 +212,7 @@ export class GameRoom {
       const humans = [...this.gameState.players.values()].filter((p) => !p.isBot);
       if (humans.length > 0) {
         await execute(
-          `INSERT INTO match_players (match_id, user_id, team) VALUES ${humans
-            .map(() => '(?, ?, ?)')
-            .join(', ')}`,
+          `INSERT INTO match_players (match_id, user_id, team) VALUES ${humans.map(() => '(?, ?, ?)').join(', ')}`,
           humans.flatMap((p) => [this.matchId, p.id, p.team]),
         );
       }
@@ -317,10 +301,7 @@ export class GameRoom {
     if (player?.alive) {
       this.gameState.gameLogger?.logPlayerLeave(playerId, player.username);
       this.gameState.killPlayer(playerId, null);
-      logger.info(
-        { code: this.code, playerId, username: player.username },
-        'Player left game voluntarily',
-      );
+      logger.info({ code: this.code, playerId, username: player.username }, 'Player left game voluntarily');
     }
     if (player && !player.isBot) this.departedHumans.add(playerId);
     // Never respawn a player who left. (audit G3)
@@ -338,10 +319,7 @@ export class GameRoom {
     if (!player || (!player.alive && !this.hasRespawn())) return false;
 
     this.disconnectedPlayers.delete(playerId);
-    logger.info(
-      { code: this.code, playerId, username: player.username },
-      'Player reconnected during grace period',
-    );
+    logger.info({ code: this.code, playerId, username: player.username }, 'Player reconnected during grace period');
     return true;
   }
 
@@ -355,10 +333,7 @@ export class GameRoom {
         if (player?.alive) {
           this.gameState.gameLogger?.logPlayerDisconnectKill(playerId, player.username);
           this.gameState.killPlayer(playerId, null);
-          logger.info(
-            { code: this.code, playerId },
-            'Player killed after disconnect grace period expired',
-          );
+          logger.info({ code: this.code, playerId }, 'Player killed after disconnect grace period expired');
         }
         if (player && !player.isBot) this.departedHumans.add(playerId);
         this.gameState.markDeparted(playerId);
@@ -447,9 +422,7 @@ export class GameRoom {
     // tick state and only needs the live grid as a fallback. (audit REPLAY-DIFF-1)
     if (this.replayRecorder && state.status === 'playing') {
       const replayState =
-        state.tileDiffs !== undefined
-          ? { ...state, map: { ...state.map, tiles: this.gameState.map.tiles } }
-          : state;
+        state.tileDiffs !== undefined ? { ...state, map: { ...state.map, tiles: this.gameState.map.tiles } } : state;
       this.replayRecorder.recordTick(replayState, events);
     } else if (this.replayRecorder) {
       // Countdown ticks carry each player's cosmetics once; the recorder keeps them for the frames.
@@ -552,8 +525,7 @@ export class GameRoom {
     const placementOf = (p: { placement: number | null }): number => p.placement ?? 999;
     // Time actually spent alive, per player: every row used to get the match length, so a player
     // who died in the first seconds of a long match earned survival achievements. (audit V6)
-    const survivedSeconds = (p: { aliveTicks: number }): number =>
-      Math.floor(p.aliveTicks / TICK_RATE);
+    const survivedSeconds = (p: { aliveTicks: number }): number => Math.floor(p.aliveTicks / TICK_RATE);
 
     // 1. Match record + per-player match rows, atomically. The per-player rows go out as one
     // multi-row upsert instead of N sequential UPDATEs. (audit GAME-END-BATCH-1)

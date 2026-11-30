@@ -48,7 +48,9 @@ beforeAll(async () => {
 
 afterAll(async () => {
   await new Promise<void>((resolve, reject) =>
-    server.close((err) => { err ? reject(err) : resolve(); }),
+    server.close((err) => {
+      err ? reject(err) : resolve();
+    }),
   );
 });
 
@@ -76,18 +78,15 @@ describe('CSRF token on the cookie-authenticated auth routes', () => {
     expect(second.token).toBe(first.token);
   });
 
-  it.each(['/api/auth/refresh', '/api/auth/logout'])(
-    '%s refuses a request without the token',
-    async (path) => {
-      const { cookie } = await issue();
-      const res = await fetch(`${base}${path}`, {
-        method: 'POST',
-        headers: { cookie: `${cookie}; refreshToken=rt` },
-      });
-      expect(res.status).toBe(403);
-      expect(await res.json()).toEqual({ error: 'Invalid CSRF token', code: 'CSRF_INVALID' });
-    },
-  );
+  it.each(['/api/auth/refresh', '/api/auth/logout'])('%s refuses a request without the token', async (path) => {
+    const { cookie } = await issue();
+    const res = await fetch(`${base}${path}`, {
+      method: 'POST',
+      headers: { cookie: `${cookie}; refreshToken=rt` },
+    });
+    expect(res.status).toBe(403);
+    expect(await res.json()).toEqual({ error: 'Invalid CSRF token', code: 'CSRF_INVALID' });
+  });
 
   it.each(['/api/auth/refresh', '/api/auth/logout'])(
     '%s refuses a token that does not match the cookie',

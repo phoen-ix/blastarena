@@ -233,9 +233,7 @@ describe('CollisionSystem', () => {
     const players = [{ x: 2, y: 2, id: 7 }];
     const blocked = new Set(['2,1', '2,2']);
     for (const dir of ['up', 'down', 'left', 'right'] as Direction[]) {
-      expect(cs.canMoveToKeyed(1, 1, dir, blocked)).toEqual(
-        cs.canMoveTo(1, 1, dir, bombs, players),
-      );
+      expect(cs.canMoveToKeyed(1, 1, dir, blocked)).toEqual(cs.canMoveTo(1, 1, dir, bombs, players));
     }
   });
 
@@ -367,8 +365,7 @@ describe('ReplayRecorder with trimmed tick states', () => {
     expect(playing.players[0].cosmetics).toBeUndefined();
     recorder.recordTick({ ...playing, map: { ...playing.map, tiles: gs.map.tiles } }, events);
 
-    const frames = (recorder as unknown as { frames: { players: { cosmetics?: unknown }[] }[] })
-      .frames;
+    const frames = (recorder as unknown as { frames: { players: { cosmetics?: unknown }[] }[] }).frames;
     expect(frames).toHaveLength(1);
     expect(frames[0].players[0].cosmetics).toEqual({ colorHex: 0x3366ff });
   });

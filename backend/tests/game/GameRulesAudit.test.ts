@@ -1,11 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { GameStateManager } from '../../../backend/src/game/GameState';
 import { Bomb } from '../../../backend/src/game/Bomb';
-import {
-  DEATHMATCH_KILL_TARGET,
-  DEATHMATCH_RESPAWN_TICKS,
-  calculateXpGained,
-} from '@blast-arena/shared';
+import { DEATHMATCH_KILL_TARGET, DEATHMATCH_RESPAWN_TICKS, calculateXpGained } from '@blast-arena/shared';
 
 // Regressions for the Phase 2 game-rule fixes (audit G2, G3, G5, G8, G10).
 

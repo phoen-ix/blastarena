@@ -76,9 +76,7 @@ test(
       await expect(toast(admin, 'User registration enabled')).toBeVisible();
       await visitor.goto('/');
       await visitor.getByRole('button', { name: 'Register' }).click();
-      await expect(
-        visitor.locator('.auth-form').getByRole('heading', { name: /CREATE/ }),
-      ).toBeVisible();
+      await expect(visitor.locator('.auth-form').getByRole('heading', { name: /CREATE/ })).toBeVisible();
     } finally {
       await given.setting('registration_enabled', { enabled: true });
     }
@@ -89,11 +87,7 @@ test(
   'U17 chat modes: lobby chat for staff, direct messages off, party chat for admins only',
   GLOBAL,
   async ({ browser }) => {
-    const [mod, player, friend] = [
-      await given.user('moderator', 'm'),
-      await given.user(),
-      await given.user(),
-    ];
+    const [mod, player, friend] = [await given.user('moderator', 'm'), await given.user(), await given.user()];
     await given.friends(player, friend);
     const admin = await browserOf(browser, THE_ADMIN);
     await dashboard(admin);
@@ -113,10 +107,7 @@ test(
 
       // Direct messages off: the conversation says so and takes nothing; on again, it sends.
       await openView(page, 'friends');
-      await page
-        .locator('.friend-card', { hasText: friend.username })
-        .getByRole('button', { name: 'Msg' })
-        .click();
+      await page.locator('.friend-card', { hasText: friend.username }).getByRole('button', { name: 'Msg' }).click();
       const dm = page.getByRole('textbox', { name: 'Direct message' });
       await expect(dm).toBeVisible();
       await admin.getByRole('combobox', { name: 'Direct Messages' }).selectOption('disabled');
@@ -130,9 +121,7 @@ test(
       await dm.press('Enter');
       const theirs = await browserOf(browser, friend);
       await openView(theirs, 'messages');
-      await expect(
-        theirs.locator('.messages-conv-item', { hasText: player.username }),
-      ).toContainText(text);
+      await expect(theirs.locator('.messages-conv-item', { hasText: player.username })).toContainText(text);
 
       // Party chat for admins only: the player's party loses its chat box, and gets it back.
       await openView(page, 'party');
@@ -392,29 +381,25 @@ async function openWorldSettings(admin: Page, fields: Record<string, string>): P
   await expect(toast(admin, 'Open World settings saved')).toBeVisible();
 }
 
-test(
-  'U24 an AFK timeout the admin sets sends an idle player out of the open world',
-  GLOBAL,
-  async ({ browser }) => {
-    const person = await given.user();
-    const back = await given.kept('open_world');
-    const admin = await browserOf(browser, THE_ADMIN);
-    await dashboard(admin);
-    try {
-      await openWorldSettings(admin, { 'AFK Timeout (s)': '10' });
-      const page = await browserOf(browser);
-      await tryToSignIn(page, person.username, person.password);
-      await expect(page.locator('.hud-ow-board')).toBeVisible({ timeout: 60_000 });
-      // Checked every 5 s; a new round restarts the idle clock, so allow one round boundary.
-      await expect(page.getByRole('button', { name: 'Join World' })).toBeVisible({
-        timeout: 60_000,
-      });
-      await expect(page.locator('.hud-ow-board')).toHaveCount(0);
-    } finally {
-      await back();
-    }
-  },
-);
+test('U24 an AFK timeout the admin sets sends an idle player out of the open world', GLOBAL, async ({ browser }) => {
+  const person = await given.user();
+  const back = await given.kept('open_world');
+  const admin = await browserOf(browser, THE_ADMIN);
+  await dashboard(admin);
+  try {
+    await openWorldSettings(admin, { 'AFK Timeout (s)': '10' });
+    const page = await browserOf(browser);
+    await tryToSignIn(page, person.username, person.password);
+    await expect(page.locator('.hud-ow-board')).toBeVisible({ timeout: 60_000 });
+    // Checked every 5 s; a new round restarts the idle clock, so allow one round boundary.
+    await expect(page.getByRole('button', { name: 'Join World' })).toBeVisible({
+      timeout: 60_000,
+    });
+    await expect(page.locator('.hud-ow-board')).toHaveCount(0);
+  } finally {
+    await back();
+  }
+});
 
 test(
   'U25 a round time the admin sets ends the round a player is in, and the next one starts',

@@ -45,12 +45,7 @@ export function getSwitchTile(color: PuzzleColor, active: boolean): TileType {
 
 const GATE_CLOSED_TILES: TileType[] = ['gate_red', 'gate_blue', 'gate_green', 'gate_yellow'];
 
-const GATE_OPEN_TILES: TileType[] = [
-  'gate_red_open',
-  'gate_blue_open',
-  'gate_green_open',
-  'gate_yellow_open',
-];
+const GATE_OPEN_TILES: TileType[] = ['gate_red_open', 'gate_blue_open', 'gate_green_open', 'gate_yellow_open'];
 
 export function isGateTile(tile: TileType): boolean {
   return GATE_CLOSED_TILES.includes(tile) || GATE_OPEN_TILES.includes(tile);

@@ -82,8 +82,7 @@ function listenerCounts(el: HTMLElement) {
   const removes = vi.spyOn(el, 'removeEventListener');
   return {
     live: (type: string) =>
-      adds.mock.calls.filter((c) => c[0] === type).length -
-      removes.mock.calls.filter((c) => c[0] === type).length,
+      adds.mock.calls.filter((c) => c[0] === type).length - removes.mock.calls.filter((c) => c[0] === type).length,
   };
 }
 

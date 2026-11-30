@@ -7,14 +7,7 @@ import { escapeHtml, escapeAttr, setHtml } from '../../utils/html';
 import { createModal } from '../../utils/modal';
 import { t } from '../../i18n';
 
-const AVATAR_COLORS = [
-  'var(--primary)',
-  'var(--info)',
-  'var(--success)',
-  'var(--warning)',
-  '#bb44ff',
-  'var(--accent)',
-];
+const AVATAR_COLORS = ['var(--primary)', 'var(--info)', 'var(--success)', 'var(--warning)', '#bb44ff', 'var(--accent)'];
 
 export class PartyView implements ILobbyView {
   readonly viewId = 'party';
@@ -222,12 +215,12 @@ export class PartyView implements ILobbyView {
     }
 
     // Leave / disband (the leader leaving disbands) — through the bar, which notifies both
-    this.container
-      .querySelector('#party-page-leave')
-      ?.addEventListener('click', () => { this.partyBar.leaveParty(); });
-    this.container
-      .querySelector('#party-page-disband')
-      ?.addEventListener('click', () => { this.partyBar.leaveParty(); });
+    this.container.querySelector('#party-page-leave')?.addEventListener('click', () => {
+      this.partyBar.leaveParty();
+    });
+    this.container.querySelector('#party-page-disband')?.addEventListener('click', () => {
+      this.partyBar.leaveParty();
+    });
 
     // Kick buttons
     this.container.querySelectorAll('.party-kick-btn').forEach((btn) => {

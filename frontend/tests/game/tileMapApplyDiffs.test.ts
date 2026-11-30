@@ -95,8 +95,7 @@ describe('TileMapRenderer.applyTileDiffs', () => {
     const full = grid();
     for (const d of diffs) full[d.y][d.x] = d.type;
 
-    const byPos = (a: { x: number; y: number }, b: { x: number; y: number }) =>
-      a.y - b.y || a.x - b.x;
+    const byPos = (a: { x: number; y: number }, b: { x: number; y: number }) => a.y - b.y || a.x - b.x;
     const destroyedA = viaDiffs.map.applyTileDiffs(diffs).sort(byPos);
     const destroyedB = viaFull.map.updateTiles(full).sort(byPos);
 

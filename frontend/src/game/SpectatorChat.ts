@@ -54,8 +54,7 @@ export class SpectatorChat {
 
     this.container = document.createElement('div');
     this.container.id = 'spectator-chat';
-    this.container.style.cssText =
-      'position:fixed;bottom:16px;left:16px;z-index:150;font-family:DM Sans,sans-serif;';
+    this.container.style.cssText = 'position:fixed;bottom:16px;left:16px;z-index:150;font-family:DM Sans,sans-serif;';
     parent.appendChild(this.container);
 
     this.setupSocketListeners();

@@ -93,7 +93,9 @@ export function scaleConfig(): Phaser.Types.Core.ScaleConfig {
  */
 export function installHiDpi(game: Phaser.Game): void {
   patchTextResolution();
-  const reapply = () => { apply(game); };
+  const reapply = () => {
+    apply(game);
+  };
   window.addEventListener('resize', reapply);
   let mq: MediaQueryList | null = null;
   const watchDpr = () => {
@@ -161,12 +163,7 @@ export function hiResGraphics(scene: Phaser.Scene): Phaser.GameObjects.Graphics 
 }
 
 /** Generate texture `key` (`w`×`h` units) from a `hiResGraphics` and record its scale. */
-export function bakeGraphics(
-  gfx: Phaser.GameObjects.Graphics,
-  key: string,
-  w: number,
-  h: number,
-): void {
+export function bakeGraphics(gfx: Phaser.GameObjects.Graphics, key: string, w: number, h: number): void {
   const r = textureRatio();
   gfx.generateTexture(key, Math.ceil(w * r), Math.ceil(h * r));
   const scene = gfx.scene;

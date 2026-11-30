@@ -67,11 +67,7 @@ export function rng(seed: number): () => number {
 
 /** Deterministic 0..1 value for a grid position. */
 export function hash2(x: number, y: number, seed = 0): number {
-  let h =
-    (Math.imul(x | 0, 374761393) +
-      Math.imul(y | 0, 668265263) +
-      Math.imul((seed | 0) + 1, 1442695041)) |
-    0;
+  let h = (Math.imul(x | 0, 374761393) + Math.imul(y | 0, 668265263) + Math.imul((seed | 0) + 1, 1442695041)) | 0;
   h = Math.imul(h ^ (h >>> 13), 1274126177);
   return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
 }
@@ -93,14 +89,7 @@ export const ease = {
 
 /* ---------------- paths ---------------- */
 
-export function rr(
-  g: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  w: number,
-  h: number,
-  r: number,
-): void {
+export function rr(g: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number): void {
   r = Math.max(0, Math.min(r, w / 2, h / 2));
   g.beginPath();
   g.moveTo(x + r, y);
@@ -142,13 +131,7 @@ export function star(
   g.closePath();
 }
 
-export function hexagon(
-  g: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  r: number,
-  rot = 0,
-): void {
+export function hexagon(g: CanvasRenderingContext2D, x: number, y: number, r: number, rot = 0): void {
   g.beginPath();
   for (let i = 0; i < 6; i++) {
     const a = rot + (i * Math.PI) / 3;
@@ -159,13 +142,7 @@ export function hexagon(
 }
 
 /** Path for a colour-blind marker shape of radius ~s. */
-export function marker(
-  g: CanvasRenderingContext2D,
-  shape: MarkerShape,
-  x: number,
-  y: number,
-  s: number,
-): void {
+export function marker(g: CanvasRenderingContext2D, shape: MarkerShape, x: number, y: number, s: number): void {
   switch (shape) {
     case 'triangle':
       poly(g, [x, y - s, x + s * 0.95, y + s * 0.75, x - s * 0.95, y + s * 0.75]);
@@ -286,14 +263,7 @@ export function sprite(
 }
 
 /** Draw a cached sprite with its origin at (x, y), optionally scaled about that origin. */
-export function blit(
-  g: CanvasRenderingContext2D,
-  spr: CachedSprite,
-  x: number,
-  y: number,
-  sx = 1,
-  sy = sx,
-): void {
+export function blit(g: CanvasRenderingContext2D, spr: CachedSprite, x: number, y: number, sx = 1, sy = sx): void {
   if (spr.canvas) {
     g.drawImage(spr.canvas, x - spr.ox * sx, y - spr.oy * sy, spr.w * sx, spr.h * sy);
     return;
@@ -306,14 +276,7 @@ export function blit(
 }
 
 /** Soft radial glow of radius r. */
-export function glow(
-  g: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  r: number,
-  color: string,
-  alpha = 1,
-): void {
+export function glow(g: CanvasRenderingContext2D, x: number, y: number, r: number, color: string, alpha = 1): void {
   if (r <= 0 || alpha <= 0) return;
   const gr = g.createRadialGradient(x, y, 0, x, y, r);
   gr.addColorStop(0, rgba(color, alpha));
@@ -365,13 +328,7 @@ export const PU_TYPES: PowerUpType[] = [
 ];
 
 /** The white power-up glyph (shared with the classic textures), centred on (cx, cy). */
-export function icon(
-  g: CanvasRenderingContext2D,
-  type: PowerUpType,
-  cx: number,
-  cy: number,
-  s = 1,
-): void {
+export function icon(g: CanvasRenderingContext2D, type: PowerUpType, cx: number, cy: number, s = 1): void {
   const draw = POWERUP_ICON_DRAWERS[type];
   if (!draw) return;
   g.save();

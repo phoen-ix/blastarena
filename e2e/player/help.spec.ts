@@ -25,16 +25,12 @@ test('a player gets every player tab and the guides load', async ({ page }) => {
   for (const id of PLAYER_TABS) await helpTab(page, id);
   // Exactly these tabs: a new one fails here until it is visited too.
   const tabs = page.locator('#help-tab-bar [data-tab]');
-  expect(await tabs.evaluateAll((els) => els.map((e) => e.getAttribute('data-tab')))).toEqual(
-    PLAYER_TABS,
-  );
+  expect(await tabs.evaluateAll((els) => els.map((e) => e.getAttribute('data-tab')))).toEqual(PLAYER_TABS);
   // Guides: each section expands into rendered Markdown.
   const guides = page.locator('.help-guide-section');
   await expect(guides).toHaveCount(4);
   await guides.first().locator('summary').click();
-  await expect(
-    guides.first().locator('.help-markdown h1, .help-markdown h2').first(),
-  ).toBeVisible();
+  await expect(guides.first().locator('.help-markdown h1, .help-markdown h2').first()).toBeVisible();
   await expect(page.locator('.help-status')).toHaveCount(0);
 
   const staffDoc = await page.request.get('/api/docs/admin/testing.md', {

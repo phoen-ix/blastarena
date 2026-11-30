@@ -26,11 +26,7 @@ vi.mock('../../../backend/src/services/cosmetics', () => ({
 
 import { getAchievementProgress } from '../../../backend/src/services/achievements';
 
-function achievementRow(
-  id: number,
-  conditionType: string,
-  conditionConfig: Record<string, unknown>,
-) {
+function achievementRow(id: number, conditionType: string, conditionConfig: Record<string, unknown>) {
   return {
     id,
     name: `A${id}`,
@@ -133,10 +129,7 @@ describe('getAchievementProgress (audit E2)', () => {
 
   it('treats a missing campaign_user_state row as zero', async () => {
     routeQueries([
-      [
-        /FROM achievements/,
-        [achievementRow(1, 'campaign', { subType: 'total_stars', threshold: 30 })],
-      ],
+      [/FROM achievements/, [achievementRow(1, 'campaign', { subType: 'total_stars', threshold: 30 })]],
       ...baseRoutes,
       [/total_stars/, [{ total_stars: null, levels_completed: 0 }]],
     ]);
@@ -211,10 +204,7 @@ describe('getAchievementProgress (audit E2)', () => {
 
   it('skips the aggregates for achievements that are already unlocked', async () => {
     routeQueries([
-      [
-        /FROM achievements/,
-        [achievementRow(1, 'mode_specific', { mode: 'ffa', stat: 'wins', threshold: 10 })],
-      ],
+      [/FROM achievements/, [achievementRow(1, 'mode_specific', { mode: 'ffa', stat: 'wins', threshold: 10 })]],
       [/FROM user_achievements/, [{ user_id: 9, achievement_id: 1, unlocked_at: new Date() }]],
       [/FROM user_stats/, []],
       [/MAX\(kills\)/, []],

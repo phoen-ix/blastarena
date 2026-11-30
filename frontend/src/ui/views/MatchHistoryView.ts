@@ -57,9 +57,7 @@ export class MatchHistoryView implements ILobbyView {
     );
 
     try {
-      const data = await ApiClient.get<MatchHistoryResponse>(
-        `/user/matches?page=${this.page}&limit=20`,
-      );
+      const data = await ApiClient.get<MatchHistoryResponse>(`/user/matches?page=${this.page}&limit=20`);
       this.renderMatches(data);
     } catch {
       if (!this.container) return; // view left while loading
@@ -83,10 +81,7 @@ export class MatchHistoryView implements ILobbyView {
     }
 
     // Per-mode aggregate stats
-    const modeStats = new Map<
-      string,
-      { wins: number; games: number; kills: number; deaths: number }
-    >();
+    const modeStats = new Map<string, { wins: number; games: number; kills: number; deaths: number }>();
     // These are just for the current page, but we show them as a summary
     for (const m of data.matches) {
       const s = modeStats.get(m.gameMode) || { wins: 0, games: 0, kills: 0, deaths: 0 };

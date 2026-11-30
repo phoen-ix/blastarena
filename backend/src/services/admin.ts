@@ -8,14 +8,7 @@ import { hashPassword, hashEmail, generateEmailHint } from '../utils/crypto';
 import { getConfig } from '../config';
 import { hasReplay, getReplayPlacements } from './replay';
 import * as lobbyService from './lobby';
-import {
-  CountRow,
-  IdRow,
-  AdminUserRow,
-  MatchRow,
-  MatchPlayerRow,
-  AdminActionRow,
-} from '../db/types';
+import { CountRow, IdRow, AdminUserRow, MatchRow, MatchPlayerRow, AdminActionRow } from '../db/types';
 import * as cosmeticsService from './cosmetics';
 import { revokeAccess, revokeAllAccess } from './auth';
 
@@ -31,10 +24,10 @@ export async function createUser(
   const emailHash = hashEmail(normalizedEmail, config.EMAIL_PEPPER);
   const emailHint = generateEmailHint(normalizedEmail);
 
-  const existing = await query<IdRow[]>(
-    'SELECT id FROM users WHERE username = ? OR email_hash = ?',
-    [username, emailHash],
-  );
+  const existing = await query<IdRow[]>('SELECT id FROM users WHERE username = ? OR email_hash = ?', [
+    username,
+    emailHash,
+  ]);
   if (existing.length > 0) {
     throw new AppError('Username or email already taken', 409, 'CONFLICT');
   }
@@ -61,13 +54,7 @@ export async function createUser(
   // equip attempt failed with COSMETIC_NOT_OWNED.
   await cosmeticsService.unlockDefaultCosmetics(result.insertId);
 
-  await logAdminAction(
-    adminId,
-    'create_user',
-    'user',
-    result.insertId,
-    `${username} (${userRole})`,
-  );
+  await logAdminAction(adminId, 'create_user', 'user', result.insertId, `${username} (${userRole})`);
 
   return { id: result.insertId, username };
 }
@@ -134,11 +121,7 @@ async function assertUserExists(userId: number): Promise<void> {
   if (rows.length === 0) throw new AppError('User not found', 404, 'NOT_FOUND');
 }
 
-export async function changeUserRole(
-  adminId: number,
-  userId: number,
-  role: UserRole,
-): Promise<void> {
+export async function changeUserRole(adminId: number, userId: number, role: UserRole): Promise<void> {
   if (adminId === userId) {
     throw new AppError('Cannot change your own role', 400, 'SELF_ACTION');
   }
@@ -153,11 +136,7 @@ export async function changeUserRole(
   await revokeAccess(userId);
 }
 
-export async function deactivateUser(
-  adminId: number,
-  userId: number,
-  deactivated: boolean,
-): Promise<void> {
+export async function deactivateUser(adminId: number, userId: number, deactivated: boolean): Promise<void> {
   if (adminId === userId) {
     throw new AppError('Cannot deactivate yourself', 400, 'SELF_ACTION');
   }
@@ -220,13 +199,7 @@ export async function revokeAllSessions(adminId: number): Promise<void> {
     logger.warn({ err: getErrorMessage(err) }, 'Could not disconnect sockets after revoke-all');
   }
 
-  await logAdminAction(
-    adminId,
-    'revoke_all_sessions',
-    'system',
-    0,
-    JSON.stringify({ socketCount }),
-  );
+  await logAdminAction(adminId, 'revoke_all_sessions', 'system', 0, JSON.stringify({ socketCount }));
 }
 
 export async function deleteUser(adminId: number, userId: number): Promise<void> {
@@ -252,11 +225,7 @@ export async function deleteUser(adminId: number, userId: number): Promise<void>
   await execute('DELETE FROM users WHERE id = ?', [userId]);
 }
 
-export async function resetUserPassword(
-  adminId: number,
-  userId: number,
-  newPassword: string,
-): Promise<void> {
+export async function resetUserPassword(adminId: number, userId: number, newPassword: string): Promise<void> {
   const rows = await query<AdminUserRow[]>('SELECT id, username FROM users WHERE id = ?', [userId]);
   if (rows.length === 0) {
     throw new AppError('User not found', 404, 'NOT_FOUND');
@@ -273,10 +242,7 @@ export async function resetUserPassword(
 }
 
 export async function resetUserTotp(adminId: number, userId: number): Promise<void> {
-  const rows = await query<AdminUserRow[]>(
-    'SELECT id, username, totp_enabled FROM users WHERE id = ?',
-    [userId],
-  );
+  const rows = await query<AdminUserRow[]>('SELECT id, username, totp_enabled FROM users WHERE id = ?', [userId]);
   if (rows.length === 0) {
     throw new AppError('User not found', 404, 'NOT_FOUND');
   }
@@ -284,10 +250,9 @@ export async function resetUserTotp(adminId: number, userId: number): Promise<vo
     throw new AppError('User does not have 2FA enabled', 400, 'TOTP_NOT_ENABLED');
   }
 
-  await execute(
-    'UPDATE users SET totp_secret = NULL, totp_enabled = FALSE, totp_backup_codes = NULL WHERE id = ?',
-    [userId],
-  );
+  await execute('UPDATE users SET totp_secret = NULL, totp_enabled = FALSE, totp_backup_codes = NULL WHERE id = ?', [
+    userId,
+  ]);
 
   await logAdminAction(adminId, 'reset_totp', 'user', userId, rows[0].username);
 }
@@ -487,10 +452,7 @@ export async function setBanner(adminId: number, message: string): Promise<void>
   );
 
   // Insert new banner
-  await execute("INSERT INTO announcements (admin_id, type, message) VALUES (?, 'banner', ?)", [
-    adminId,
-    message,
-  ]);
+  await execute("INSERT INTO announcements (admin_id, type, message) VALUES (?, 'banner', ?)", [adminId, message]);
 
   try {
     const io = getIO();
@@ -569,18 +531,11 @@ function buildCleanupWhere(
 
 export async function previewCleanup(type: CleanupType, days?: number): Promise<{ count: number }> {
   const { where, params } = buildCleanupWhere(type, days);
-  const [row] = await query<CountRow[]>(
-    `SELECT COUNT(*) as total FROM users WHERE ${where}`,
-    params,
-  );
+  const [row] = await query<CountRow[]>(`SELECT COUNT(*) as total FROM users WHERE ${where}`, params);
   return { count: row.total };
 }
 
-export async function executeCleanup(
-  adminId: number,
-  type: CleanupType,
-  days?: number,
-): Promise<{ deleted: number }> {
+export async function executeCleanup(adminId: number, type: CleanupType, days?: number): Promise<{ deleted: number }> {
   const { where, params } = buildCleanupWhere(type, days, adminId);
 
   // Get IDs of users to delete (for socket disconnect)

@@ -50,13 +50,7 @@ export class StylePost {
     cam.setBackgroundColor(painters.bg);
     if (!isWebGL(this.scene) || !qualityAtLeast('medium')) return;
     this.vignettes.push(
-      cam.filters.external.addVignette(
-        0.5,
-        0.5,
-        0.85,
-        0.18,
-        parseInt(painters.palette.vignette.replace('#', ''), 16),
-      ),
+      cam.filters.external.addVignette(0.5, 0.5, 0.85, 0.18, parseInt(painters.palette.vignette.replace('#', ''), 16)),
     );
   }
 
@@ -135,10 +129,7 @@ export class AmbientParticles {
       scale: { start: 0.45 / art.scale, end: 0.2 / art.scale },
       alpha: { values: [0, 0.8, 0.6, 0] },
       frequency: a.rate,
-      blendMode:
-        a.kind === 'ember' || a.kind === 'firefly'
-          ? Phaser.BlendModes.ADD
-          : Phaser.BlendModes.NORMAL,
+      blendMode: a.kind === 'ember' || a.kind === 'firefly' ? Phaser.BlendModes.ADD : Phaser.BlendModes.NORMAL,
       emitting: true,
     });
     this.emitter.setDepth(depth);

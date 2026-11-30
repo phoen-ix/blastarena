@@ -18,8 +18,7 @@ interface ModalResult {
 }
 
 /** Elements a gamepad can reach inside a modal. */
-const MODAL_GAMEPAD_TARGETS =
-  'input, select, textarea, button, .btn, [tabindex]:not([tabindex="-1"])';
+const MODAL_GAMEPAD_TARGETS = 'input, select, textarea, button, .btn, [tabindex]:not([tabindex="-1"])';
 
 let modalSeq = 0;
 
@@ -115,7 +114,9 @@ export function confirmModal(options: ConfirmOptions): Promise<boolean> {
       ariaLabel: options.title,
       style: 'max-width:420px;',
       parent: document.getElementById('ui-overlay') ?? document.body,
-      onClose: () => { resolve(confirmed); },
+      onClose: () => {
+        resolve(confirmed);
+      },
     });
     setHtml(
       content,

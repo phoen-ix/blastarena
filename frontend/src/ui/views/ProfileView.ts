@@ -61,16 +61,10 @@ export class ProfileView implements ILobbyView {
     if (!this.container) return;
 
     const kd =
-      p.stats.totalDeaths > 0
-        ? (p.stats.totalKills / p.stats.totalDeaths).toFixed(2)
-        : p.stats.totalKills.toString();
+      p.stats.totalDeaths > 0 ? (p.stats.totalKills / p.stats.totalDeaths).toFixed(2) : p.stats.totalKills.toString();
     const playtime = this.formatPlaytime(p.stats.totalPlaytime ?? 0);
     const roleColor =
-      p.role === 'admin'
-        ? 'var(--primary)'
-        : p.role === 'moderator'
-          ? 'var(--info)'
-          : 'var(--text-dim)';
+      p.role === 'admin' ? 'var(--primary)' : p.role === 'moderator' ? 'var(--info)' : 'var(--text-dim)';
     const roleBadge =
       p.role !== 'user'
         ? `<span class="profile-role-badge" style="color:${roleColor}">${escapeHtml(t(`common:roles.${p.role}`, { defaultValue: p.role }))}</span>`
@@ -78,9 +72,7 @@ export class ProfileView implements ILobbyView {
     // Resolve player color: cosmetic color > the first palette colour (a user id is not a palette
     // index; using it gave each profile an arbitrary colour)
     const cosmeticHex = p.cosmeticData?.colorHex;
-    const playerColor = cosmeticHex
-      ? `#${cosmeticHex.toString(16).padStart(6, '0')}`
-      : getPlayerColorHex(0);
+    const playerColor = cosmeticHex ? `#${cosmeticHex.toString(16).padStart(6, '0')}` : getPlayerColorHex(0);
     const eyeStyle = p.cosmeticData?.eyeStyle;
     const joinDate = new Date(p.createdAt).toLocaleDateString(i18n.language || undefined, {
       year: 'numeric',
@@ -143,9 +135,7 @@ export class ProfileView implements ILobbyView {
     );
 
     // Draw player sprite on avatar canvas
-    const avatarCanvas = this.container.querySelector(
-      '#profile-avatar-canvas',
-    ) as HTMLCanvasElement;
+    const avatarCanvas = this.container.querySelector('#profile-avatar-canvas') as HTMLCanvasElement;
     if (avatarCanvas) {
       const ctx = avatarCanvas.getContext('2d');
       if (ctx) {
@@ -305,9 +295,7 @@ export class ProfileView implements ILobbyView {
     if (!progressContainer) return;
 
     try {
-      const res = await ApiClient.get<{ progress: AchievementProgress[] }>(
-        '/achievements/progress',
-      );
+      const res = await ApiClient.get<{ progress: AchievementProgress[] }>('/achievements/progress');
       const locked = res.progress.filter((p) => !p.unlocked && p.threshold > 0);
       if (locked.length === 0) return;
 

@@ -74,9 +74,7 @@ vi.mock('../../../backend/src/services/campaign-progress', () => ({
 
 // The level import's write phase runs in a transaction; the fake connection is passed through
 const fakeConn = vi.hoisted(() => ({ fakeConnection: true }));
-const mockWithTransaction = vi.hoisted(() =>
-  vi.fn<AnyFn>(async (fn: (conn: unknown) => unknown) => fn(fakeConn)),
-);
+const mockWithTransaction = vi.hoisted(() => vi.fn<AnyFn>(async (fn: (conn: unknown) => unknown) => fn(fakeConn)));
 vi.mock('../../../backend/src/db/connection', () => ({
   withTransaction: mockWithTransaction,
 }));
@@ -99,9 +97,7 @@ vi.mock('../../../backend/src/middleware/admin', () => ({
   adminOnlyMiddleware: mockAdminOnlyMiddleware,
 }));
 
-const mockValidate = vi.hoisted(() =>
-  vi.fn<AnyFn>(() => (_req: any, _res: any, next: any) => next()),
-);
+const mockValidate = vi.hoisted(() => vi.fn<AnyFn>(() => (_req: any, _res: any, next: any) => next()));
 
 vi.mock('../../../backend/src/middleware/validation', () => ({
   validate: mockValidate,
@@ -367,9 +363,7 @@ describe('GET /campaign/worlds/:worldId/levels', () => {
     const next = vi.fn();
     await handler(req, res, next);
 
-    expect(next).toHaveBeenCalledWith(
-      expect.objectContaining({ message: 'Invalid worldId', statusCode: 400 }),
-    );
+    expect(next).toHaveBeenCalledWith(expect.objectContaining({ message: 'Invalid worldId', statusCode: 400 }));
   });
 
   it('passes error to next() on service failure', async () => {
@@ -428,9 +422,7 @@ describe('GET /campaign/levels/:levelId', () => {
     const next = vi.fn();
     await handler(req, res, next);
 
-    expect(next).toHaveBeenCalledWith(
-      expect.objectContaining({ message: 'Invalid levelId', statusCode: 400 }),
-    );
+    expect(next).toHaveBeenCalledWith(expect.objectContaining({ message: 'Invalid levelId', statusCode: 400 }));
   });
 
   it('passes error to next() on service failure', async () => {
@@ -647,9 +639,7 @@ describe('PUT /admin/campaign/worlds/:id', () => {
     const next = vi.fn();
     await handler(req, res, next);
 
-    expect(next).toHaveBeenCalledWith(
-      expect.objectContaining({ message: 'Invalid id', statusCode: 400 }),
-    );
+    expect(next).toHaveBeenCalledWith(expect.objectContaining({ message: 'Invalid id', statusCode: 400 }));
   });
 
   it('passes error to next() on service failure', async () => {
@@ -685,9 +675,7 @@ describe('DELETE /admin/campaign/worlds/:id', () => {
     const next = vi.fn();
     await handler(req, res, next);
 
-    expect(next).toHaveBeenCalledWith(
-      expect.objectContaining({ message: 'Invalid id', statusCode: 400 }),
-    );
+    expect(next).toHaveBeenCalledWith(expect.objectContaining({ message: 'Invalid id', statusCode: 400 }));
   });
 
   it('passes error to next() on service failure', async () => {
@@ -723,9 +711,7 @@ describe('PUT /admin/campaign/worlds/:id/order', () => {
     const next = vi.fn();
     await handler(req, res, next);
 
-    expect(next).toHaveBeenCalledWith(
-      expect.objectContaining({ message: 'Invalid id', statusCode: 400 }),
-    );
+    expect(next).toHaveBeenCalledWith(expect.objectContaining({ message: 'Invalid id', statusCode: 400 }));
   });
 
   it('passes error to next() on service failure', async () => {
@@ -769,9 +755,7 @@ describe('GET /admin/campaign/levels', () => {
     const next = vi.fn();
     await handler(req, res, next);
 
-    expect(next).toHaveBeenCalledWith(
-      expect.objectContaining({ message: 'Invalid worldId', statusCode: 400 }),
-    );
+    expect(next).toHaveBeenCalledWith(expect.objectContaining({ message: 'Invalid worldId', statusCode: 400 }));
   });
 
   it('passes error to next() on service failure', async () => {
@@ -801,11 +785,7 @@ describe('POST /admin/campaign/levels', () => {
     const res = mockRes();
     await handler(req, res, vi.fn());
 
-    expect(mockCreateLevel).toHaveBeenCalledWith(
-      3,
-      { worldId: 3, name: 'New Level', tiles: [['empty']] },
-      1,
-    );
+    expect(mockCreateLevel).toHaveBeenCalledWith(3, { worldId: 3, name: 'New Level', tiles: [['empty']] }, 1);
     expect(res._status).toBe(201);
     expect(res._json).toEqual({ id: 15 });
   });
@@ -834,9 +814,7 @@ describe('POST /admin/campaign/levels', () => {
     const next = vi.fn();
     await handler(req, res, next);
 
-    expect(next).toHaveBeenCalledWith(
-      expect.objectContaining({ message: 'Invalid worldId', statusCode: 400 }),
-    );
+    expect(next).toHaveBeenCalledWith(expect.objectContaining({ message: 'Invalid worldId', statusCode: 400 }));
   });
 
   it('passes error to next() on service failure', async () => {
@@ -887,9 +865,7 @@ describe('GET /admin/campaign/levels/:id', () => {
     const next = vi.fn();
     await handler(req, res, next);
 
-    expect(next).toHaveBeenCalledWith(
-      expect.objectContaining({ message: 'Invalid id', statusCode: 400 }),
-    );
+    expect(next).toHaveBeenCalledWith(expect.objectContaining({ message: 'Invalid id', statusCode: 400 }));
   });
 
   it('passes error to next() on service failure', async () => {
@@ -928,9 +904,7 @@ describe('PUT /admin/campaign/levels/:id', () => {
     const next = vi.fn();
     await handler(req, res, next);
 
-    expect(next).toHaveBeenCalledWith(
-      expect.objectContaining({ message: 'Invalid id', statusCode: 400 }),
-    );
+    expect(next).toHaveBeenCalledWith(expect.objectContaining({ message: 'Invalid id', statusCode: 400 }));
   });
 
   it('passes error to next() on service failure', async () => {
@@ -966,9 +940,7 @@ describe('DELETE /admin/campaign/levels/:id', () => {
     const next = vi.fn();
     await handler(req, res, next);
 
-    expect(next).toHaveBeenCalledWith(
-      expect.objectContaining({ message: 'Invalid id', statusCode: 400 }),
-    );
+    expect(next).toHaveBeenCalledWith(expect.objectContaining({ message: 'Invalid id', statusCode: 400 }));
   });
 
   it('passes error to next() on service failure', async () => {
@@ -1004,9 +976,7 @@ describe('PUT /admin/campaign/levels/:id/order', () => {
     const next = vi.fn();
     await handler(req, res, next);
 
-    expect(next).toHaveBeenCalledWith(
-      expect.objectContaining({ message: 'Invalid id', statusCode: 400 }),
-    );
+    expect(next).toHaveBeenCalledWith(expect.objectContaining({ message: 'Invalid id', statusCode: 400 }));
   });
 
   it('passes error to next() on service failure', async () => {
@@ -1130,9 +1100,7 @@ describe('PUT /admin/campaign/enemy-types/:id', () => {
     const next = vi.fn();
     await handler(req, res, next);
 
-    expect(next).toHaveBeenCalledWith(
-      expect.objectContaining({ message: 'Invalid id', statusCode: 400 }),
-    );
+    expect(next).toHaveBeenCalledWith(expect.objectContaining({ message: 'Invalid id', statusCode: 400 }));
   });
 
   it('passes error to next() on service failure', async () => {
@@ -1168,9 +1136,7 @@ describe('DELETE /admin/campaign/enemy-types/:id', () => {
     const next = vi.fn();
     await handler(req, res, next);
 
-    expect(next).toHaveBeenCalledWith(
-      expect.objectContaining({ message: 'Invalid id', statusCode: 400 }),
-    );
+    expect(next).toHaveBeenCalledWith(expect.objectContaining({ message: 'Invalid id', statusCode: 400 }));
   });
 
   it('passes error to next() on service failure', async () => {
@@ -1203,9 +1169,7 @@ describe('GET /admin/campaign/levels/:id/export', () => {
 
     expect(mockGetLevel).toHaveBeenCalledWith(10);
     expect(res._headers['Content-Type']).toBe('application/json');
-    expect(res._headers['Content-Disposition']).toBe(
-      'attachment; filename="level-Test_Level.json"',
-    );
+    expect(res._headers['Content-Disposition']).toBe('attachment; filename="level-Test_Level.json"');
 
     const body = res._json as any;
     expect(body._format).toBe('blast-arena-level');
@@ -1229,9 +1193,7 @@ describe('GET /admin/campaign/levels/:id/export', () => {
     const res = mockRes();
     await handler(req, res, vi.fn());
 
-    expect(res._headers['Content-Disposition']).toBe(
-      'attachment; filename="level-Level_______1_.json"',
-    );
+    expect(res._headers['Content-Disposition']).toBe('attachment; filename="level-Level_______1_.json"');
   });
 
   it('returns 404 when level does not exist', async () => {
@@ -1251,9 +1213,7 @@ describe('GET /admin/campaign/levels/:id/export', () => {
     const next = vi.fn();
     await handler(req, res, next);
 
-    expect(next).toHaveBeenCalledWith(
-      expect.objectContaining({ message: 'Invalid id', statusCode: 400 }),
-    );
+    expect(next).toHaveBeenCalledWith(expect.objectContaining({ message: 'Invalid id', statusCode: 400 }));
   });
 
   it('passes error to next() on service failure', async () => {
@@ -1320,9 +1280,7 @@ describe('GET /admin/campaign/levels/:id/export-bundle', () => {
       config: et8.config,
     });
 
-    expect(res._headers['Content-Disposition']).toBe(
-      'attachment; filename="level-bundle-Bundle_Level.json"',
-    );
+    expect(res._headers['Content-Disposition']).toBe('attachment; filename="level-bundle-Bundle_Level.json"');
     expect(res._headers['Content-Type']).toBe('application/json');
   });
 
@@ -1391,9 +1349,7 @@ describe('GET /admin/campaign/enemy-types/:id/export', () => {
 
     expect(mockGetEnemyType).toHaveBeenCalledWith(5);
     expect(res._headers['Content-Type']).toBe('application/json');
-    expect(res._headers['Content-Disposition']).toBe(
-      'attachment; filename="enemy-Blob_Monster.json"',
-    );
+    expect(res._headers['Content-Disposition']).toBe('attachment; filename="enemy-Blob_Monster.json"');
 
     const body = res._json as any;
     expect(body._format).toBe('blast-arena-enemy-type');
@@ -1424,9 +1380,7 @@ describe('GET /admin/campaign/enemy-types/:id/export', () => {
     const next = vi.fn();
     await handler(req, res, next);
 
-    expect(next).toHaveBeenCalledWith(
-      expect.objectContaining({ message: 'Invalid id', statusCode: 400 }),
-    );
+    expect(next).toHaveBeenCalledWith(expect.objectContaining({ message: 'Invalid id', statusCode: 400 }));
   });
 
   it('passes error to next() on service failure', async () => {
@@ -1626,9 +1580,7 @@ describe('POST /admin/campaign/levels/import', () => {
           tiles: [['empty']],
           enemyPlacements: [{ enemyTypeId: 5, x: 1, y: 1 }],
         },
-        enemyTypes: [
-          { originalId: 5, name: 'Bundle Blob', description: '', config: enemyConfig() },
-        ],
+        enemyTypes: [{ originalId: 5, name: 'Bundle Blob', description: '', config: enemyConfig() }],
       },
     });
     const res = mockRes();
@@ -1658,9 +1610,7 @@ describe('POST /admin/campaign/levels/import', () => {
           tiles: [['empty']],
           enemyPlacements: [{ enemyTypeId: 99, x: 1, y: 1 }],
         },
-        enemyTypes: [
-          { originalId: 99, name: 'New Monster', description: '', config: enemyConfig() },
-        ],
+        enemyTypes: [{ originalId: 99, name: 'New Monster', description: '', config: enemyConfig() }],
       },
     });
     const res = mockRes();
@@ -1738,9 +1688,7 @@ describe('POST /admin/campaign/levels/import', () => {
           tiles: [['empty']],
           enemyPlacements: [{ enemyTypeId: 50, x: 1, y: 1 }],
         },
-        enemyTypes: [
-          { originalId: 50, name: 'Created Monster', description: 'desc', config: enemyConfig() },
-        ],
+        enemyTypes: [{ originalId: 50, name: 'Created Monster', description: 'desc', config: enemyConfig() }],
         enemyIdMap: { '50': 'create' },
       },
     });
@@ -1951,12 +1899,7 @@ describe('POST /admin/campaign/levels/import', () => {
     await handler(req, res, vi.fn());
 
     expect(res._status).toBe(201);
-    expect(mockCreateLevel).toHaveBeenCalledWith(
-      1,
-      expect.objectContaining({ name: 'Top Bundle Level' }),
-      1,
-      fakeConn,
-    );
+    expect(mockCreateLevel).toHaveBeenCalledWith(1, expect.objectContaining({ name: 'Top Bundle Level' }), 1, fakeConn);
   });
 
   it('handles create action with empty description in bundled enemy type', async () => {
@@ -1979,13 +1922,7 @@ describe('POST /admin/campaign/levels/import', () => {
     const res = mockRes();
     await handler(req, res, vi.fn());
 
-    expect(mockCreateEnemyType).toHaveBeenCalledWith(
-      'Monster',
-      '',
-      expect.objectContaining({ speed: 1 }),
-      1,
-      fakeConn,
-    );
+    expect(mockCreateEnemyType).toHaveBeenCalledWith('Monster', '', expect.objectContaining({ speed: 1 }), 1, fakeConn);
   });
 
   it('handles create action when no bundled enemy type matches originalId', async () => {
@@ -2097,9 +2034,7 @@ describe('POST /admin/campaign/levels/import', () => {
             { enemyTypeId: 30, x: 3, y: 3 },
           ],
         },
-        enemyTypes: [
-          { originalId: 10, name: 'Create Me', description: 'new', config: enemyConfig() },
-        ],
+        enemyTypes: [{ originalId: 10, name: 'Create Me', description: 'new', config: enemyConfig() }],
         enemyIdMap: {
           '10': 'create',
           '20': 'skip',
@@ -2209,9 +2144,7 @@ describe('POST /admin/campaign/levels/import', () => {
   });
 
   it('answers 400 when a numeric mapping names an unknown enemy type, creating nothing', async () => {
-    mockGetEnemyType.mockImplementation(async (id: number) =>
-      id === 404 ? null : sampleEnemyType({ id }),
-    );
+    mockGetEnemyType.mockImplementation(async (id: number) => (id === 404 ? null : sampleEnemyType({ id })));
     const res = mockRes();
     await handler(
       bundleImport({
@@ -2522,9 +2455,7 @@ describe('parseIntParam validation', () => {
     const next = vi.fn();
     await handler(req, res, next);
 
-    expect(next).toHaveBeenCalledWith(
-      expect.objectContaining({ message: 'Invalid id', statusCode: 400 }),
-    );
+    expect(next).toHaveBeenCalledWith(expect.objectContaining({ message: 'Invalid id', statusCode: 400 }));
   });
 
   it('rejects float-like strings as id', async () => {
@@ -2563,12 +2494,7 @@ describe('campaign admin routes write the audit log', () => {
       method: 'put',
       path: '/admin/campaign/worlds/:id',
       req: { params: { id: '4' }, body: { name: 'W2', isPublished: true } },
-      log: [
-        'campaign_world_update',
-        'campaign_world',
-        4,
-        JSON.stringify({ fields: ['name', 'isPublished'] }),
-      ],
+      log: ['campaign_world_update', 'campaign_world', 4, JSON.stringify({ fields: ['name', 'isPublished'] })],
       missing: [mockUpdateWorld, 'World not found'],
     },
     {
@@ -2590,12 +2516,7 @@ describe('campaign admin routes write the audit log', () => {
       path: '/admin/campaign/levels',
       req: { body: { worldId: 4, name: 'L' } },
       setup: () => mockCreateLevel.mockResolvedValue(9),
-      log: [
-        'campaign_level_create',
-        'campaign_level',
-        9,
-        JSON.stringify({ worldId: 4, name: 'L' }),
-      ],
+      log: ['campaign_level_create', 'campaign_level', 9, JSON.stringify({ worldId: 4, name: 'L' })],
     },
     {
       method: 'put',

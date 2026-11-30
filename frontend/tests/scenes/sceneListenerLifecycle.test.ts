@@ -110,9 +110,7 @@ describe('scene listener lifecycle', () => {
 
   it('registers shutdown explicitly in any scene that defines it', () => {
     // Phaser does NOT call shutdown() for you — it has to be wired to the scene event.
-    const offenders = scenes
-      .filter((s) => s.hasShutdown && !s.registersShutdown)
-      .map((s) => s.file);
+    const offenders = scenes.filter((s) => s.hasShutdown && !s.registersShutdown).map((s) => s.file);
     expect(offenders.join('\n')).toBe('');
   });
 });

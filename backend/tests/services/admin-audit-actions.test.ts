@@ -35,12 +35,7 @@ const dynamic: string[] = [];
 /** Staff socket events (`admin:*`, `sim:*`): event -> does the handler call logAdminAction? */
 const staffSocketEvents = new Map<string, boolean>();
 for (const file of tsFiles(SRC)) {
-  const sf = ts.createSourceFile(
-    file,
-    fs.readFileSync(file, 'utf-8'),
-    ts.ScriptTarget.Latest,
-    true,
-  );
+  const sf = ts.createSourceFile(file, fs.readFileSync(file, 'utf-8'), ts.ScriptTarget.Latest, true);
   const visit = (node: ts.Node): void => {
     if (
       ts.isCallExpression(node) &&
@@ -54,11 +49,7 @@ for (const file of tsFiles(SRC)) {
       const body = node.arguments[1].getText(sf);
       staffSocketEvents.set(node.arguments[0].text, body.includes('logAdminAction('));
     }
-    if (
-      ts.isCallExpression(node) &&
-      ts.isIdentifier(node.expression) &&
-      node.expression.text === 'logAdminAction'
-    ) {
+    if (ts.isCallExpression(node) && ts.isIdentifier(node.expression) && node.expression.text === 'logAdminAction') {
       const found = literals(node.arguments[1]);
       if (found) written.push(...found);
       else dynamic.push(`${path.relative(SRC, file)}: ${node.arguments[1].getText(sf)}`);
@@ -89,12 +80,7 @@ describe('audited admin actions', () => {
 
   it('every staff socket event that changes something writes an audit entry', () => {
     // Read-only: they only join or leave a socket room to watch.
-    const readOnly = new Set([
-      'admin:spectate',
-      'admin:unspectate',
-      'sim:spectate',
-      'sim:unspectate',
-    ]);
+    const readOnly = new Set(['admin:spectate', 'admin:unspectate', 'sim:spectate', 'sim:unspectate']);
     expect(staffSocketEvents.size).toBeGreaterThan(readOnly.size);
     const unlogged = [...staffSocketEvents]
       .filter(([event, logs]) => !logs && !readOnly.has(event))

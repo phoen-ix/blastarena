@@ -118,9 +118,7 @@ export class PuzzleTileProcessor {
       const isBlasted = explodedPositions.has(key);
       const wasBlasted = this.prevSwitchBlasted.has(key);
       const blastHit = isBlasted && !wasBlasted; // rising edge — first tick of explosion
-      const color = getSwitchColor(
-        gameState.map.tiles[Number(key.split(',')[1])][Number(key.split(',')[0])],
-      );
+      const color = getSwitchColor(gameState.map.tiles[Number(key.split(',')[1])][Number(key.split(',')[0])]);
       if (!color) continue;
 
       let newActive = wasActive;
@@ -201,10 +199,7 @@ export class PuzzleTileProcessor {
     }
   }
 
-  private processCrumblingFloors(
-    gameState: PuzzleGameState,
-    enemies?: Iterable<CrumblingEntity>,
-  ): void {
+  private processCrumblingFloors(gameState: PuzzleGameState, enemies?: Iterable<CrumblingEntity>): void {
     const tick = gameState.tick;
 
     // Build set of currently occupied crumbling positions

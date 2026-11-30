@@ -43,12 +43,18 @@ async function shortcut(page: Page, key: 'z' | 'y'): Promise<void> {
     fire('keyup', 'Control', 17, false);
   }, key);
   await page.evaluate(
-    () => new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => { r(); }))),
+    () =>
+      new Promise<void>((r) =>
+        requestAnimationFrame(() =>
+          requestAnimationFrame(() => {
+            r();
+          }),
+        ),
+      ),
   );
 }
 
-const tool = (page: Page, name: string) =>
-  editor(page).getByRole('button', { name, exact: true }).click();
+const tool = (page: Page, name: string) => editor(page).getByRole('button', { name, exact: true }).click();
 
 async function myMaps(user: Account): Promise<MapRow[]> {
   return (await ok<{ maps: MapRow[] }>('GET', '/maps/mine', await token(user.username))).maps;
@@ -144,9 +150,7 @@ test('undo, redo, eraser and resize', async ({ page }) => {
   await editor(page).getByLabel('Name').fill(name);
   /** Saves, then reads back which of (3,1), (5,1), (7,1) are destructible. */
   const saved = async (): Promise<string> => {
-    const m = (await ok<{ maps: MapRow[] }>('GET', '/maps/mine', t)).maps.find(
-      (x) => x.name === name,
-    );
+    const m = (await ok<{ maps: MapRow[] }>('GET', '/maps/mine', t)).maps.find((x) => x.name === name);
     if (!m) return '';
     const row = (await ok<{ map: MapRow }>('GET', `/maps/${m.id}`, t)).map.tiles[1]!;
     return [3, 5, 7].filter((x) => row[x] === 'destructible').join(',');

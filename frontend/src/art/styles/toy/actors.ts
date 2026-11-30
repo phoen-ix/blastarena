@@ -12,14 +12,7 @@ const FEET_Y = 19;
 
 /* ================================================================== bomber */
 
-function drawEyes(
-  g: G,
-  eyes: EyeStyle,
-  cx: number,
-  cy: number,
-  closed: boolean,
-  side: boolean,
-): void {
+function drawEyes(g: G, eyes: EyeStyle, cx: number, cy: number, closed: boolean, side: boolean): void {
   const xs = eyes === 'cyclops' || side ? [cx] : [cx - 4.2, cx + 4.2];
   if (closed) {
     for (const ex of xs) {
@@ -59,14 +52,7 @@ function drawEyes(
  * The bomber at origin = tile centre. `frame` -1 = standing, 0..7 = the walk cycle the prototype
  * used (two steps per cycle).
  */
-function drawBomber(
-  g: G,
-  color: string,
-  dir: Direction,
-  eyes: EyeStyle,
-  frame: number,
-  closed: boolean,
-): void {
+function drawBomber(g: G, color: string, dir: Direction, eyes: EyeStyle, frame: number, closed: boolean): void {
   const side = dir === 'left' || dir === 'right';
   if (dir === 'left') g.scale(-1, 1);
   const ph = frame < 0 ? 0 : (frame / 8) * Math.PI * 2;
@@ -398,13 +384,7 @@ function enemyEyes(
   }
 }
 
-function drawEnemyBody(
-  g: G,
-  sprite: EnemySpriteConfig,
-  look: EnemyLook,
-  dir: Direction,
-  sq: number,
-): void {
+function drawEnemyBody(g: G, sprite: EnemySpriteConfig, look: EnemyLook, dir: Direction, sq: number): void {
   const shape = sprite.bodyShape;
   const side = dir === 'left' || dir === 'right';
   const back = dir === 'up';
@@ -516,13 +496,7 @@ function drawEnemyBody(
   }
 }
 
-function drawEnemyExtras(
-  g: G,
-  sprite: EnemySpriteConfig,
-  look: EnemyLook,
-  dir: Direction,
-  front: boolean,
-): void {
+function drawEnemyExtras(g: G, sprite: EnemySpriteConfig, look: EnemyLook, dir: Direction, front: boolean): void {
   const shape = sprite.bodyShape;
   const side = dir === 'left' || dir === 'right';
   const back = dir === 'up';
@@ -546,14 +520,7 @@ function drawEnemyExtras(
       const ty = side ? 6 : back ? 14 : 10;
       seg(g, [tx * 0.6, ty, tx, ty + 2, tx + (side ? -5 : 4), ty - 4], INK, 4.6);
       seg(g, [tx * 0.6, ty, tx, ty + 2, tx + (side ? -5 : 4), ty - 4], look.secondary, 2.8);
-      poly(g, [
-        tx + (side ? -5 : 4) - 3,
-        ty - 4,
-        tx + (side ? -5 : 4),
-        ty - 10,
-        tx + (side ? -5 : 4) + 3,
-        ty - 4,
-      ]);
+      poly(g, [tx + (side ? -5 : 4) - 3, ty - 4, tx + (side ? -5 : 4), ty - 10, tx + (side ? -5 : 4) + 3, ty - 4]);
       fl(g, look.secondary);
       st(g, INK, 1);
     }

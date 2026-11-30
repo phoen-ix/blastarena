@@ -1,10 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import {
-  validateUsername,
-  validatePassword,
-  validateEmail,
-  EMAIL_RE,
-} from '../src/utils/validation';
+import { validateUsername, validatePassword, validateEmail, EMAIL_RE } from '../src/utils/validation';
 
 describe('Validation Utils', () => {
   describe('validateUsername', () => {

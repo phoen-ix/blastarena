@@ -26,9 +26,9 @@ describe('guest packet gate', () => {
   // Every other event socket.ts handles, read from its source: a new handler is gated the day it
   // is added, or this fails.
   const src = fs.readFileSync(path.join(__dirname, '../../../backend/src/socket.ts'), 'utf-8');
-  const forbidden = [
-    ...new Set([...src.matchAll(/socket\.on\('([^']+)'/g)].map((m) => m[1])),
-  ].filter((e) => !GUEST_ALLOWED_EVENTS.has(e) && e !== 'disconnect');
+  const forbidden = [...new Set([...src.matchAll(/socket\.on\('([^']+)'/g)].map((m) => m[1]))].filter(
+    (e) => !GUEST_ALLOWED_EVENTS.has(e) && e !== 'disconnect',
+  );
 
   it('reads the handlers', () => {
     expect(forbidden.length).toBeGreaterThan(25);
@@ -65,9 +65,7 @@ describe('guest packet gate', () => {
   // added here too, or guests silently cannot reach it.
   it('covers exactly the openworld:* handlers registered in socket.ts', () => {
     const src = fs.readFileSync(path.join(__dirname, '../../../backend/src/socket.ts'), 'utf-8');
-    const registered = new Set(
-      [...src.matchAll(/socket\.on\('(openworld:[^']+)'/g)].map((m) => m[1]),
-    );
+    const registered = new Set([...src.matchAll(/socket\.on\('(openworld:[^']+)'/g)].map((m) => m[1]));
     expect(registered.size).toBeGreaterThan(0);
     expect([...GUEST_ALLOWED_EVENTS].sort()).toEqual([...registered].sort());
   });

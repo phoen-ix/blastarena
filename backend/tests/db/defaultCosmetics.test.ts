@@ -73,9 +73,7 @@ describeDb('default cosmetics reach the accounts that already exist (MariaDB)', 
   });
 
   it('one an import creates as default is unlocked for every account', async () => {
-    const created = await withTransaction((conn) =>
-      createCosmetic(colour('Moss', 'default'), conn),
-    );
+    const created = await withTransaction((conn) => createCosmetic(colour('Moss', 'default'), conn));
     expect(await owners(created.id)).toEqual(players);
   });
 
@@ -86,10 +84,7 @@ describeDb('default cosmetics reach the accounts that already exist (MariaDB)', 
     );
     expect(await owners(made.insertId)).toEqual([]);
     const sql = fs.readFileSync(
-      path.resolve(
-        __dirname,
-        '../../../backend/src/db/migrations/049_default_cosmetics_for_every_account.sql',
-      ),
+      path.resolve(__dirname, '../../../backend/src/db/migrations/049_default_cosmetics_for_every_account.sql'),
       'utf-8',
     );
     for (const run of [1, 2]) {

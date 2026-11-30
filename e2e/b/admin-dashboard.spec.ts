@@ -53,17 +53,13 @@ test('toggles and chat modes save and survive a reload', { tag: '@global' }, asy
     const registration = page.getByLabel('User Registration');
     await registration.uncheck();
     await toast(page, 'User registration disabled');
-    expect(
-      (await api<{ enabled: boolean }>('GET', '/admin/settings/registration_enabled')).data.enabled,
-    ).toBe(false);
+    expect((await api<{ enabled: boolean }>('GET', '/admin/settings/registration_enabled')).data.enabled).toBe(false);
     await registration.check();
     await toast(page, 'User registration enabled');
 
     await page.getByRole('combobox', { name: 'Default Art Style' }).selectOption('neon');
     await toast(page, 'Default art style set to Neon Arena');
-    expect(
-      (await api<{ style: string }>('GET', '/admin/settings/default_art_style')).data.style,
-    ).toBe('neon');
+    expect((await api<{ style: string }>('GET', '/admin/settings/default_art_style')).data.style).toBe('neon');
 
     await page.getByRole('combobox', { name: 'Party Chat' }).selectOption('staff');
     await toast(page, 'Party chat set to: Staff Only');
@@ -80,17 +76,9 @@ test('toggles and chat modes save and survive a reload', { tag: '@global' }, asy
     for (const name of modes) {
       await expect(page.getByRole('combobox', { name })).toHaveValue('admin_only');
     }
-    expect((await api<{ mode: string }>('GET', '/admin/settings/dm_mode')).data.mode).toBe(
-      'admin_only',
-    );
+    expect((await api<{ mode: string }>('GET', '/admin/settings/dm_mode')).data.mode).toBe('admin_only');
   } finally {
-    for (const k of [
-      'party_chat_mode',
-      'lobby_chat_mode',
-      'dm_mode',
-      'emote_mode',
-      'spectator_chat_mode',
-    ]) {
+    for (const k of ['party_chat_mode', 'lobby_chat_mode', 'dm_mode', 'emote_mode', 'spectator_chat_mode']) {
       await ok('PUT', `/admin/settings/${k}`, token, { mode: 'everyone' });
     }
     await ok('PUT', '/admin/settings/registration_enabled', token, { enabled: true });
@@ -114,50 +102,44 @@ test('XP multiplier is range-checked and saved', { tag: '@global' }, async ({ pa
     await xp.fill('1.5');
     await save.click();
     await toast(page, 'XP multiplier set to 1.5');
-    expect(
-      (await api<{ multiplier: number }>('GET', '/admin/settings/xp_multiplier')).data.multiplier,
-    ).toBe(1.5);
+    expect((await api<{ multiplier: number }>('GET', '/admin/settings/xp_multiplier')).data.multiplier).toBe(1.5);
   } finally {
     await ok('PUT', '/admin/settings/xp_multiplier', token, { multiplier: 1 });
   }
 });
 
-test(
-  'imprint and GitHub link appear on the sign-in form',
-  { tag: '@global' },
-  async ({ page, browser }) => {
-    const { token } = await adminSession();
-    await dashboard(page);
-    const text = `BlastArena e2e imprint ${uid()}\nExample Street 1, Vienna`;
-    try {
-      await page.getByLabel('Display Imprint').check();
-      await toast(page, 'Imprint enabled');
-      await page.getByRole('textbox', { name: 'Imprint Text' }).fill(text);
-      await page.getByRole('button', { name: 'Save Imprint' }).click();
-      await toast(page, 'Imprint text saved');
-      await page.getByLabel('Display GitHub Link').check();
-      await toast(page, 'GitHub link enabled');
+test('imprint and GitHub link appear on the sign-in form', { tag: '@global' }, async ({ page, browser }) => {
+  const { token } = await adminSession();
+  await dashboard(page);
+  const text = `BlastArena e2e imprint ${uid()}\nExample Street 1, Vienna`;
+  try {
+    await page.getByLabel('Display Imprint').check();
+    await toast(page, 'Imprint enabled');
+    await page.getByRole('textbox', { name: 'Imprint Text' }).fill(text);
+    await page.getByRole('button', { name: 'Save Imprint' }).click();
+    await toast(page, 'Imprint text saved');
+    await page.getByLabel('Display GitHub Link').check();
+    await toast(page, 'GitHub link enabled');
 
-      const ctx = await browser.newContext();
-      const guest = await ctx.newPage();
-      await landing(guest);
-      await guest.getByRole('button', { name: 'Login' }).click();
-      await expect(guest.getByRole('link', { name: 'GitHub' })).toHaveAttribute(
-        'href',
-        /github\.com\/phoen-ix\/blastarena/,
-      );
-      await guest.getByRole('link', { name: 'Imprint' }).click();
-      await expect(guest.getByRole('dialog')).toContainText('Example Street 1, Vienna');
-      await ctx.close();
+    const ctx = await browser.newContext();
+    const guest = await ctx.newPage();
+    await landing(guest);
+    await guest.getByRole('button', { name: 'Login' }).click();
+    await expect(guest.getByRole('link', { name: 'GitHub' })).toHaveAttribute(
+      'href',
+      /github\.com\/phoen-ix\/blastarena/,
+    );
+    await guest.getByRole('link', { name: 'Imprint' }).click();
+    await expect(guest.getByRole('dialog')).toContainText('Example Street 1, Vienna');
+    await ctx.close();
 
-      await page.getByLabel('Display Imprint').uncheck();
-      await expect(page.getByRole('textbox', { name: 'Imprint Text' })).toBeHidden();
-    } finally {
-      await ok('PUT', '/admin/settings/imprint', token, { enabled: false, text: '' });
-      await ok('PUT', '/admin/settings/display_github', token, { enabled: false });
-    }
-  },
-);
+    await page.getByLabel('Display Imprint').uncheck();
+    await expect(page.getByRole('textbox', { name: 'Imprint Text' })).toBeHidden();
+  } finally {
+    await ok('PUT', '/admin/settings/imprint', token, { enabled: false, text: '' });
+    await ok('PUT', '/admin/settings/display_github', token, { enabled: false });
+  }
+});
 
 test('open world settings save', { tag: '@global' }, async ({ page }) => {
   const { token } = await adminSession();
@@ -167,8 +149,7 @@ test('open world settings save', { tag: '@global' }, async ({ page }) => {
     await page.getByRole('spinbutton', { name: 'Respawn Delay (s)' }).fill('5');
     await page.getByRole('button', { name: 'Save Open World Settings' }).click();
     await toast(page, 'Open World settings saved');
-    const after = (await api<{ respawnDelay: number }>('GET', '/admin/settings/open_world', token))
-      .data;
+    const after = (await api<{ respawnDelay: number }>('GET', '/admin/settings/open_world', token)).data;
     expect(after.respawnDelay).toBe(5);
   } finally {
     await ok('PUT', '/admin/settings/open_world', token, before);
@@ -223,8 +204,7 @@ for (const d of [
     const section = page.getByRole('button', { name: d.section });
     const body = page.locator(`#${d.id}-body`);
     const stored = async () =>
-      (await ok<{ defaults: Record<string, unknown> }>('GET', `/admin/settings/${d.key}`, token))
-        .defaults[d.prop];
+      (await ok<{ defaults: Record<string, unknown> }>('GET', `/admin/settings/${d.key}`, token)).defaults[d.prop];
     try {
       await section.click();
       await body.getByRole('combobox', { name: d.field, exact: true }).selectOption(d.value);

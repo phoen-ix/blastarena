@@ -109,9 +109,7 @@ router.post(
       if (passwordError) return res.status(400).json({ error: passwordError });
 
       if (currentPassword === newPassword) {
-        return res
-          .status(400)
-          .json({ error: 'New password must be different from current password' });
+        return res.status(400).json({ error: 'New password must be different from current password' });
       }
 
       await userService.changePassword(req.user!.userId, currentPassword, newPassword);
@@ -169,19 +167,14 @@ router.put('/user/language', authMiddleware, validate(languageSchema), async (re
 
 // --- Buddy Settings ---
 
-router.get(
-  '/user/buddy-settings',
-  authMiddleware,
-  emailVerifiedMiddleware,
-  async (req, res, next) => {
-    try {
-      const settings = await buddyService.getBuddySettings(req.user!.userId);
-      res.json(settings);
-    } catch (err) {
-      next(err);
-    }
-  },
-);
+router.get('/user/buddy-settings', authMiddleware, emailVerifiedMiddleware, async (req, res, next) => {
+  try {
+    const settings = await buddyService.getBuddySettings(req.user!.userId);
+    res.json(settings);
+  } catch (err) {
+    next(err);
+  }
+});
 
 const buddySettingsSchema = z.object({
   name: z.string().min(1).max(20).optional(),
@@ -254,7 +247,10 @@ router.get(
     } catch (err) {
       // An expired or already-used link (often opened by a mail scanner first) lands in the app
       // with a message instead of raw JSON, as /auth/verify-email does.
-      if (err instanceof AppError) { res.redirect(`${getConfig().APP_URL}?emailChanged=false`); return; }
+      if (err instanceof AppError) {
+        res.redirect(`${getConfig().APP_URL}?emailChanged=false`);
+        return;
+      }
       next(err);
     }
   },

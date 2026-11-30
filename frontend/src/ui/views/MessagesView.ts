@@ -47,8 +47,12 @@ export class MessagesView implements ILobbyView {
       this.initialTarget = { userId: options.userId, username: options.username };
     }
 
-    this.dmReceiveHandler = (message: DirectMessage) => { this.handleDMReceive(message); };
-    this.dmReadHandler = (data) => { this.handleDMRead(data); };
+    this.dmReceiveHandler = (message: DirectMessage) => {
+      this.handleDMReceive(message);
+    };
+    this.dmReadHandler = (data) => {
+      this.handleDMRead(data);
+    };
     this.settingsChangedHandler = (data) => {
       if (data.key === 'dm_mode') {
         this.dmMode = data.value as ChatMode;
@@ -81,9 +85,7 @@ export class MessagesView implements ILobbyView {
 
     // Conversation list clicks
     this.clickHandler = (e: Event) => {
-      const convItem = (e.target as HTMLElement).closest(
-        '.messages-conv-item',
-      ) as HTMLElement | null;
+      const convItem = (e.target as HTMLElement).closest('.messages-conv-item') as HTMLElement | null;
       if (convItem) {
         const userId = parseInt(convItem.dataset.convUserId!);
         const username = convItem.dataset.convUsername!;
@@ -133,24 +135,20 @@ export class MessagesView implements ILobbyView {
     const text = input.value.trim();
     if (!text || !this.activeConversation) return;
 
-    this.deps.socketClient.emit(
-      'dm:send',
-      { toUserId: this.activeConversation.userId, message: text },
-      (res) => {
-        if (res.success && res.message) {
-          this.messages.push(res.message);
-          this.renderMessages();
-          this.scrollToBottom();
-          const conv = this.conversations.find((c) => c.userId === this.activeConversation?.userId);
-          if (conv) {
-            conv.lastMessage = text;
-            conv.lastMessageAt = res.message.createdAt;
-          }
-        } else {
-          this.deps.notifications.error(res.error || t('ui:messages.sendFailed'));
+    this.deps.socketClient.emit('dm:send', { toUserId: this.activeConversation.userId, message: text }, (res) => {
+      if (res.success && res.message) {
+        this.messages.push(res.message);
+        this.renderMessages();
+        this.scrollToBottom();
+        const conv = this.conversations.find((c) => c.userId === this.activeConversation?.userId);
+        if (conv) {
+          conv.lastMessage = text;
+          conv.lastMessageAt = res.message.createdAt;
         }
-      },
-    );
+      } else {
+        this.deps.notifications.error(res.error || t('ui:messages.sendFailed'));
+      }
+    });
     input.value = '';
   }
 
@@ -353,8 +351,7 @@ export class MessagesView implements ILobbyView {
         .map((conv) => {
           const color = avatarColors[conv.userId % avatarColors.length];
           const isActive = this.activeConversation?.userId === conv.userId;
-          const preview =
-            conv.lastMessage.length > 40 ? conv.lastMessage.slice(0, 40) + '...' : conv.lastMessage;
+          const preview = conv.lastMessage.length > 40 ? conv.lastMessage.slice(0, 40) + '...' : conv.lastMessage;
 
           return `
           <div class="messages-conv-item ${isActive ? 'active' : ''}" data-conv-user-id="${conv.userId}" data-conv-username="${escapeAttr(conv.username)}" role="button" tabindex="0"${isActive ? ' aria-current="true"' : ''}>
@@ -392,9 +389,7 @@ export class MessagesView implements ILobbyView {
           const isSent = msg.senderId === this.userId;
           const timeStr = this.formatMessageTime(msg.createdAt);
           const readIndicator =
-            isSent && msg.readAt
-              ? '<span class="messages-read-indicator">&#10003;&#10003;</span>'
-              : '';
+            isSent && msg.readAt ? '<span class="messages-read-indicator">&#10003;&#10003;</span>' : '';
 
           return `
           <div class="messages-msg ${isSent ? 'sent' : 'received'}">
@@ -409,7 +404,10 @@ export class MessagesView implements ILobbyView {
 
   private focusMessageInput(): void {
     const input = this.container?.querySelector('[data-msg-input]') as HTMLInputElement;
-    if (input) requestAnimationFrame(() => { input.focus(); });
+    if (input)
+      requestAnimationFrame(() => {
+        input.focus();
+      });
   }
 
   private scrollToBottom(): void {

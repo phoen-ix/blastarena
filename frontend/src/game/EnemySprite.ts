@@ -46,9 +46,7 @@ export class EnemySpriteRenderer {
   }
 
   /** Remember each enemy type's size and body; drawn styles also bake its frames. */
-  setEnemyTypes(
-    types: { id: number; config: { sprite: unknown; sizeMultiplier?: number } }[],
-  ): void {
+  setEnemyTypes(types: { id: number; config: { sprite: unknown; sizeMultiplier?: number } }[]): void {
     for (const t of types) {
       this.sizeByType.set(t.id, Math.max(1, Math.min(3, t.config.sizeMultiplier ?? 1)));
       const sprite = t.config.sprite as { bodyShape?: string } | null;
@@ -98,11 +96,7 @@ export class EnemySpriteRenderer {
         sprite.setDepth(DEPTH.ENEMY);
         this.sprites.set(enemy.id, sprite);
       }
-      if (
-        this.ghostTypes.has(enemy.enemyTypeId) &&
-        !this.dying.has(enemy.id) &&
-        sprite.alpha === 1
-      ) {
+      if (this.ghostTypes.has(enemy.enemyTypeId) && !this.dying.has(enemy.id) && sprite.alpha === 1) {
         sprite.setAlpha(0.7);
       }
 
@@ -205,10 +199,7 @@ export class EnemySpriteRenderer {
       if (this.dying.has(id)) continue;
       const target = this.targets.get(id);
       if (!target) continue;
-      sprite.setPosition(
-        sprite.x + (target.x - sprite.x) * k,
-        sprite.y + (target.y - sprite.y) * k,
-      );
+      sprite.setPosition(sprite.x + (target.x - sprite.x) * k, sprite.y + (target.y - sprite.y) * k);
       if (this.fx) setDepthIfChanged(sprite, ySortDepth(sprite.y + 20, Y_BIAS.ENEMY));
       this.hpBars.get(id)?.setPosition(sprite.x, sprite.y);
     }

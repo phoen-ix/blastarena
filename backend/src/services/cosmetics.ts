@@ -25,9 +25,7 @@ function toCosmetic(row: CosmeticRow): Cosmetic {
 
 export async function getAllCosmetics(activeOnly = false): Promise<Cosmetic[]> {
   const whereClause = activeOnly ? 'WHERE is_active = TRUE' : '';
-  const rows = await query<CosmeticRow[]>(
-    `SELECT * FROM cosmetics ${whereClause} ORDER BY type, sort_order, id`,
-  );
+  const rows = await query<CosmeticRow[]>(`SELECT * FROM cosmetics ${whereClause} ORDER BY type, sort_order, id`);
   return rows.map(toCosmetic);
 }
 
@@ -71,9 +69,7 @@ export async function createCosmetic(
     if (data.unlockType === 'default') {
       await conn.execute(UNLOCK_FOR_EVERY_ACCOUNT, [result.insertId]);
     }
-    const [rows] = await conn.execute<CosmeticRow[]>('SELECT * FROM cosmetics WHERE id = ?', [
-      result.insertId,
-    ]);
+    const [rows] = await conn.execute<CosmeticRow[]>('SELECT * FROM cosmetics WHERE id = ?', [result.insertId]);
     return toCosmetic(rows[0]);
   }
   const result = await execute(sql, params);
@@ -170,17 +166,13 @@ export async function getUserCosmetics(userId: number): Promise<Cosmetic[]> {
 }
 
 export async function unlockCosmetic(userId: number, cosmeticId: number): Promise<void> {
-  await execute('INSERT IGNORE INTO user_cosmetics (user_id, cosmetic_id) VALUES (?, ?)', [
-    userId,
-    cosmeticId,
-  ]);
+  await execute('INSERT IGNORE INTO user_cosmetics (user_id, cosmetic_id) VALUES (?, ?)', [userId, cosmeticId]);
 }
 
 export async function getEquippedCosmetics(userId: number): Promise<EquippedCosmetics> {
-  const rows = await query<UserEquippedCosmeticsRow[]>(
-    'SELECT * FROM user_equipped_cosmetics WHERE user_id = ?',
-    [userId],
-  );
+  const rows = await query<UserEquippedCosmeticsRow[]>('SELECT * FROM user_equipped_cosmetics WHERE user_id = ?', [
+    userId,
+  ]);
 
   if (rows.length === 0) {
     return { colorId: null, eyesId: null, trailId: null, bombSkinId: null };
@@ -194,11 +186,7 @@ export async function getEquippedCosmetics(userId: number): Promise<EquippedCosm
   };
 }
 
-export async function equipCosmetic(
-  userId: number,
-  slot: CosmeticType,
-  cosmeticId: number | null,
-): Promise<void> {
+export async function equipCosmetic(userId: number, slot: CosmeticType, cosmeticId: number | null): Promise<void> {
   // If equipping (not unequipping), verify user owns the cosmetic
   if (cosmeticId !== null) {
     const [owned] = await query<CountRow[]>(
@@ -246,9 +234,7 @@ function toColorNumber(value: unknown): number | undefined {
   return Number.isFinite(parsed) ? parsed : undefined;
 }
 
-export async function getPlayerCosmeticsForGame(
-  userIds: number[],
-): Promise<Map<number, PlayerCosmeticData>> {
+export async function getPlayerCosmeticsForGame(userIds: number[]): Promise<Map<number, PlayerCosmeticData>> {
   const result = new Map<number, PlayerCosmeticData>();
   if (userIds.length === 0) return result;
 
@@ -281,21 +267,18 @@ export async function getPlayerCosmeticsForGame(
     const data: PlayerCosmeticData = {};
 
     if (row.color_config) {
-      const colorConf =
-        typeof row.color_config === 'string' ? JSON.parse(row.color_config) : row.color_config;
+      const colorConf = typeof row.color_config === 'string' ? JSON.parse(row.color_config) : row.color_config;
       const colorHex = toColorNumber(colorConf.hex);
       if (colorHex !== undefined) data.colorHex = colorHex;
     }
 
     if (row.eyes_config) {
-      const eyesConf =
-        typeof row.eyes_config === 'string' ? JSON.parse(row.eyes_config) : row.eyes_config;
+      const eyesConf = typeof row.eyes_config === 'string' ? JSON.parse(row.eyes_config) : row.eyes_config;
       if (eyesConf.style) data.eyeStyle = eyesConf.style;
     }
 
     if (row.trail_config) {
-      const trailConf =
-        typeof row.trail_config === 'string' ? JSON.parse(row.trail_config) : row.trail_config;
+      const trailConf = typeof row.trail_config === 'string' ? JSON.parse(row.trail_config) : row.trail_config;
       if (trailConf.particleKey) {
         data.trailConfig = {
           particleKey: trailConf.particleKey,
@@ -307,9 +290,7 @@ export async function getPlayerCosmeticsForGame(
 
     if (row.bomb_skin_config) {
       const bombConf =
-        typeof row.bomb_skin_config === 'string'
-          ? JSON.parse(row.bomb_skin_config)
-          : row.bomb_skin_config;
+        typeof row.bomb_skin_config === 'string' ? JSON.parse(row.bomb_skin_config) : row.bomb_skin_config;
       const baseColor = toColorNumber(bombConf.baseColor);
       if (baseColor !== undefined) {
         data.bombSkinConfig = {
@@ -348,9 +329,7 @@ export async function checkLevelMilestoneUnlocks(userId: number, level: number):
   for (const row of rows) {
     try {
       const req =
-        typeof row.unlock_requirement === 'string'
-          ? JSON.parse(row.unlock_requirement)
-          : row.unlock_requirement;
+        typeof row.unlock_requirement === 'string' ? JSON.parse(row.unlock_requirement) : row.unlock_requirement;
       if (req && typeof req.level === 'number' && level >= req.level) {
         await unlockCosmetic(userId, row.id);
         unlocked.push(row.id);
@@ -362,10 +341,7 @@ export async function checkLevelMilestoneUnlocks(userId: number, level: number):
   return unlocked;
 }
 
-export async function checkCampaignStarUnlocks(
-  userId: number,
-  totalStars: number,
-): Promise<number[]> {
+export async function checkCampaignStarUnlocks(userId: number, totalStars: number): Promise<number[]> {
   interface UnlockableRow extends RowDataPacket {
     id: number;
     unlock_requirement: string;
@@ -382,9 +358,7 @@ export async function checkCampaignStarUnlocks(
 
   for (const row of rows) {
     const req =
-      typeof row.unlock_requirement === 'string'
-        ? JSON.parse(row.unlock_requirement)
-        : row.unlock_requirement;
+      typeof row.unlock_requirement === 'string' ? JSON.parse(row.unlock_requirement) : row.unlock_requirement;
     if (req?.totalStars !== undefined && totalStars >= req.totalStars) {
       await unlockCosmetic(userId, row.id);
       unlockedIds.push(row.id);

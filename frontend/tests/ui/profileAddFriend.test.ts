@@ -97,11 +97,7 @@ describe('ProfileView Add Friend', () => {
     btn.click();
     await flush();
 
-    expect(emit).toHaveBeenCalledWith(
-      'friend:request',
-      { username: 'rival' },
-      expect.any(Function),
-    );
+    expect(emit).toHaveBeenCalledWith('friend:request', { username: 'rival' }, expect.any(Function));
     expect(apiPost).not.toHaveBeenCalled(); // no /friends/search
     expect(btn.textContent).toBe('ui:profile.requestSentBtn');
     expect(btn.disabled).toBe(true);
@@ -144,9 +140,7 @@ describe('ProfileView Add Friend', () => {
     const rank = container.querySelector<HTMLElement>('.profile-page-rank-value')!;
     expect(rank.getAttribute('style')).toBe('color:var(--primary)');
     expect(container.querySelector('.profile-page-achievement img')).toBeNull();
-    expect(container.querySelector('.profile-page-achievement-icon')!.textContent).toBe(
-      '<img src=x onerror=alert(1)>',
-    );
+    expect(container.querySelector('.profile-page-achievement-icon')!.textContent).toBe('<img src=x onerror=alert(1)>');
     // Labels are translated, not hard-coded English
     expect(container.textContent).toContain('ui:profile.rank');
     expect(container.textContent).not.toContain('Peak:');

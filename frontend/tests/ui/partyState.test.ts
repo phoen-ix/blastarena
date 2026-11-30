@@ -89,11 +89,7 @@ function deps(socket: ReturnType<typeof fakeSocket>): ViewDeps {
 }
 
 function makeBar(socket: ReturnType<typeof fakeSocket>) {
-  const bar = new PartyBar(
-    socket as unknown as SocketClient,
-    notifications as unknown as NotificationUI,
-    1,
-  );
+  const bar = new PartyBar(socket as unknown as SocketClient, notifications as unknown as NotificationUI, 1);
   const host = document.createElement('div');
   document.body.appendChild(host);
   bar.mount(host);

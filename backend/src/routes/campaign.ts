@@ -65,13 +65,7 @@ const enemyTypeSchema = z.object({
   description: z.string().max(2000).optional().default(''),
   config: z.object({
     speed: z.number().min(0.1).max(5),
-    movementPattern: z.enum([
-      'random_walk',
-      'chase_player',
-      'patrol_path',
-      'wall_follow',
-      'stationary',
-    ]),
+    movementPattern: z.enum(['random_walk', 'chase_player', 'patrol_path', 'wall_follow', 'stationary']),
     canPassWalls: z.boolean(),
     canPassBombs: z.boolean(),
     canBomb: z.boolean(),
@@ -164,9 +158,7 @@ const levelSchema = z.object({
   powerupDropRate: z.number().min(0).max(1).optional(),
   reinforcedWalls: z.boolean().optional(),
   hazardTiles: z.boolean().optional(),
-  coveredTiles: z
-    .array(z.object({ x: z.number().int(), y: z.number().int(), type: z.string() }))
-    .optional(),
+  coveredTiles: z.array(z.object({ x: z.number().int(), y: z.number().int(), type: z.string() })).optional(),
   puzzleConfig: z
     .object({
       switchVariants: z.record(z.string(), z.enum(['toggle', 'pressure', 'oneshot'])).optional(),
@@ -202,90 +194,65 @@ router.get('/campaign/worlds', authMiddleware, emailVerifiedMiddleware, async (r
 });
 
 // List published levels in a world with user progress
-router.get(
-  '/campaign/worlds/:worldId/levels',
-  authMiddleware,
-  emailVerifiedMiddleware,
-  async (req, res, next) => {
-    try {
-      const userId = req.user!.userId;
-      const worldId = parseIntParam(param(req.params.worldId), 'worldId');
-      const levels = await campaignService.listLevelsWithProgress(worldId, userId);
-      res.json({ levels });
-    } catch (err) {
-      next(err);
-    }
-  },
-);
+router.get('/campaign/worlds/:worldId/levels', authMiddleware, emailVerifiedMiddleware, async (req, res, next) => {
+  try {
+    const userId = req.user!.userId;
+    const worldId = parseIntParam(param(req.params.worldId), 'worldId');
+    const levels = await campaignService.listLevelsWithProgress(worldId, userId);
+    res.json({ levels });
+  } catch (err) {
+    next(err);
+  }
+});
 
 // Get full level data (published only)
-router.get(
-  '/campaign/levels/:levelId',
-  authMiddleware,
-  emailVerifiedMiddleware,
-  async (req, res, next) => {
-    try {
-      const levelId = parseIntParam(param(req.params.levelId), 'levelId');
-      const level = await campaignService.getLevel(levelId);
-      if (!level?.isPublished) {
-        return res.status(404).json({ error: 'Level not found' });
-      }
-      res.json({ level });
-    } catch (err) {
-      next(err);
+router.get('/campaign/levels/:levelId', authMiddleware, emailVerifiedMiddleware, async (req, res, next) => {
+  try {
+    const levelId = parseIntParam(param(req.params.levelId), 'levelId');
+    const level = await campaignService.getLevel(levelId);
+    if (!level?.isPublished) {
+      return res.status(404).json({ error: 'Level not found' });
     }
-  },
-);
+    res.json({ level });
+  } catch (err) {
+    next(err);
+  }
+});
 
 // User's overall campaign state
-router.get(
-  '/campaign/progress',
-  authMiddleware,
-  emailVerifiedMiddleware,
-  async (req, res, next) => {
-    try {
-      const userId = req.user!.userId;
-      const state = await progressService.getUserState(userId);
-      res.json({ state });
-    } catch (err) {
-      next(err);
-    }
-  },
-);
+router.get('/campaign/progress', authMiddleware, emailVerifiedMiddleware, async (req, res, next) => {
+  try {
+    const userId = req.user!.userId;
+    const state = await progressService.getUserState(userId);
+    res.json({ state });
+  } catch (err) {
+    next(err);
+  }
+});
 
 // List all enemy types (for texture generation on client)
-router.get(
-  '/campaign/enemy-types',
-  authMiddleware,
-  emailVerifiedMiddleware,
-  async (_req, res, next) => {
-    try {
-      const types = await enemyTypeService.listEnemyTypes();
-      res.json({ enemyTypes: types });
-    } catch (err) {
-      next(err);
-    }
-  },
-);
+router.get('/campaign/enemy-types', authMiddleware, emailVerifiedMiddleware, async (_req, res, next) => {
+  try {
+    const types = await enemyTypeService.listEnemyTypes();
+    res.json({ enemyTypes: types });
+  } catch (err) {
+    next(err);
+  }
+});
 
 // ==========================
 // Admin endpoints
 // ==========================
 
 // --- Worlds ---
-router.get(
-  '/admin/campaign/worlds',
-  authMiddleware,
-  adminOnlyMiddleware,
-  async (_req, res, next) => {
-    try {
-      const worlds = await campaignService.listWorlds(true);
-      res.json({ worlds });
-    } catch (err) {
-      next(err);
-    }
-  },
-);
+router.get('/admin/campaign/worlds', authMiddleware, adminOnlyMiddleware, async (_req, res, next) => {
+  try {
+    const worlds = await campaignService.listWorlds(true);
+    res.json({ worlds });
+  } catch (err) {
+    next(err);
+  }
+});
 
 router.post(
   '/admin/campaign/worlds',
@@ -296,19 +263,8 @@ router.post(
     try {
       const userId = req.user!.userId;
       const { name, description, theme } = req.body;
-      const id = await campaignService.createWorld(
-        name,
-        description || '',
-        theme || 'classic',
-        userId,
-      );
-      await logAdminAction(
-        userId,
-        'campaign_world_create',
-        'campaign_world',
-        id,
-        JSON.stringify({ name }),
-      );
+      const id = await campaignService.createWorld(name, description || '', theme || 'classic', userId);
+      await logAdminAction(userId, 'campaign_world_create', 'campaign_world', id, JSON.stringify({ name }));
       res.status(201).json({ id });
     } catch (err) {
       next(err);
@@ -324,8 +280,7 @@ router.put(
   async (req, res, next) => {
     try {
       const id = parseIntParam(param(req.params.id), 'id');
-      if (!(await campaignService.updateWorld(id, req.body)))
-        return res.status(404).json({ error: 'World not found' });
+      if (!(await campaignService.updateWorld(id, req.body))) return res.status(404).json({ error: 'World not found' });
       await logAdminAction(
         req.user!.userId,
         'campaign_world_update',
@@ -340,22 +295,16 @@ router.put(
   },
 );
 
-router.delete(
-  '/admin/campaign/worlds/:id',
-  authMiddleware,
-  adminOnlyMiddleware,
-  async (req, res, next) => {
-    try {
-      const id = parseIntParam(param(req.params.id), 'id');
-      if (!(await campaignService.deleteWorld(id)))
-        return res.status(404).json({ error: 'World not found' });
-      await logAdminAction(req.user!.userId, 'campaign_world_delete', 'campaign_world', id, null);
-      res.json({ success: true });
-    } catch (err) {
-      next(err);
-    }
-  },
-);
+router.delete('/admin/campaign/worlds/:id', authMiddleware, adminOnlyMiddleware, async (req, res, next) => {
+  try {
+    const id = parseIntParam(param(req.params.id), 'id');
+    if (!(await campaignService.deleteWorld(id))) return res.status(404).json({ error: 'World not found' });
+    await logAdminAction(req.user!.userId, 'campaign_world_delete', 'campaign_world', id, null);
+    res.json({ success: true });
+  } catch (err) {
+    next(err);
+  }
+});
 
 router.put(
   '/admin/campaign/worlds/:id/order',
@@ -382,20 +331,15 @@ router.put(
 );
 
 // --- Levels ---
-router.get(
-  '/admin/campaign/levels',
-  authMiddleware,
-  adminOnlyMiddleware,
-  async (req, res, next) => {
-    try {
-      const worldId = parseIntParam(req.query.worldId as string, 'worldId');
-      const levels = await campaignService.listLevels(worldId, true);
-      res.json({ levels });
-    } catch (err) {
-      next(err);
-    }
-  },
-);
+router.get('/admin/campaign/levels', authMiddleware, adminOnlyMiddleware, async (req, res, next) => {
+  try {
+    const worldId = parseIntParam(req.query.worldId as string, 'worldId');
+    const levels = await campaignService.listLevels(worldId, true);
+    res.json({ levels });
+  } catch (err) {
+    next(err);
+  }
+});
 
 router.post(
   '/admin/campaign/levels',
@@ -421,21 +365,16 @@ router.post(
   },
 );
 
-router.get(
-  '/admin/campaign/levels/:id',
-  authMiddleware,
-  adminOnlyMiddleware,
-  async (req, res, next) => {
-    try {
-      const id = parseIntParam(param(req.params.id), 'id');
-      const level = await campaignService.getLevel(id);
-      if (!level) return res.status(404).json({ error: 'Level not found' });
-      res.json({ level });
-    } catch (err) {
-      next(err);
-    }
-  },
-);
+router.get('/admin/campaign/levels/:id', authMiddleware, adminOnlyMiddleware, async (req, res, next) => {
+  try {
+    const id = parseIntParam(param(req.params.id), 'id');
+    const level = await campaignService.getLevel(id);
+    if (!level) return res.status(404).json({ error: 'Level not found' });
+    res.json({ level });
+  } catch (err) {
+    next(err);
+  }
+});
 
 router.put(
   '/admin/campaign/levels/:id',
@@ -445,8 +384,7 @@ router.put(
   async (req, res, next) => {
     try {
       const id = parseIntParam(param(req.params.id), 'id');
-      if (!(await campaignService.updateLevel(id, req.body)))
-        return res.status(404).json({ error: 'Level not found' });
+      if (!(await campaignService.updateLevel(id, req.body))) return res.status(404).json({ error: 'Level not found' });
       await logAdminAction(
         req.user!.userId,
         'campaign_level_update',
@@ -461,22 +399,16 @@ router.put(
   },
 );
 
-router.delete(
-  '/admin/campaign/levels/:id',
-  authMiddleware,
-  adminOnlyMiddleware,
-  async (req, res, next) => {
-    try {
-      const id = parseIntParam(param(req.params.id), 'id');
-      if (!(await campaignService.deleteLevel(id)))
-        return res.status(404).json({ error: 'Level not found' });
-      await logAdminAction(req.user!.userId, 'campaign_level_delete', 'campaign_level', id, null);
-      res.json({ success: true });
-    } catch (err) {
-      next(err);
-    }
-  },
-);
+router.delete('/admin/campaign/levels/:id', authMiddleware, adminOnlyMiddleware, async (req, res, next) => {
+  try {
+    const id = parseIntParam(param(req.params.id), 'id');
+    if (!(await campaignService.deleteLevel(id))) return res.status(404).json({ error: 'Level not found' });
+    await logAdminAction(req.user!.userId, 'campaign_level_delete', 'campaign_level', id, null);
+    res.json({ success: true });
+  } catch (err) {
+    next(err);
+  }
+});
 
 router.put(
   '/admin/campaign/levels/:id/order',
@@ -503,19 +435,14 @@ router.put(
 );
 
 // --- Enemy Types ---
-router.get(
-  '/admin/campaign/enemy-types',
-  authMiddleware,
-  adminOnlyMiddleware,
-  async (_req, res, next) => {
-    try {
-      const types = await enemyTypeService.listEnemyTypes();
-      res.json({ enemyTypes: types });
-    } catch (err) {
-      next(err);
-    }
-  },
-);
+router.get('/admin/campaign/enemy-types', authMiddleware, adminOnlyMiddleware, async (_req, res, next) => {
+  try {
+    const types = await enemyTypeService.listEnemyTypes();
+    res.json({ enemyTypes: types });
+  } catch (err) {
+    next(err);
+  }
+});
 
 router.post(
   '/admin/campaign/enemy-types',
@@ -559,22 +486,16 @@ router.put(
   },
 );
 
-router.delete(
-  '/admin/campaign/enemy-types/:id',
-  authMiddleware,
-  adminOnlyMiddleware,
-  async (req, res, next) => {
-    try {
-      const id = parseIntParam(param(req.params.id), 'id');
-      if (!(await enemyTypeService.deleteEnemyType(id)))
-        return res.status(404).json({ error: 'Enemy type not found' });
-      await logAdminAction(req.user!.userId, 'enemy_type_delete', 'enemy_type', id, null);
-      res.json({ success: true });
-    } catch (err) {
-      next(err);
-    }
-  },
-);
+router.delete('/admin/campaign/enemy-types/:id', authMiddleware, adminOnlyMiddleware, async (req, res, next) => {
+  try {
+    const id = parseIntParam(param(req.params.id), 'id');
+    if (!(await enemyTypeService.deleteEnemyType(id))) return res.status(404).json({ error: 'Enemy type not found' });
+    await logAdminAction(req.user!.userId, 'enemy_type_delete', 'enemy_type', id, null);
+    res.json({ success: true });
+  } catch (err) {
+    next(err);
+  }
+});
 
 // --- Export/Import ---
 
@@ -598,122 +519,107 @@ function stripEnemyTypeDbFields(et: EnemyTypeEntry) {
 }
 
 // Export single level
-router.get(
-  '/admin/campaign/levels/:id/export',
-  authMiddleware,
-  adminOnlyMiddleware,
-  async (req, res, next) => {
-    try {
-      const id = parseIntParam(param(req.params.id), 'id');
-      const level = await campaignService.getLevel(id);
-      if (!level) return res.status(404).json({ error: 'Level not found' });
+router.get('/admin/campaign/levels/:id/export', authMiddleware, adminOnlyMiddleware, async (req, res, next) => {
+  try {
+    const id = parseIntParam(param(req.params.id), 'id');
+    const level = await campaignService.getLevel(id);
+    if (!level) return res.status(404).json({ error: 'Level not found' });
 
-      const data = {
-        _format: 'blast-arena-level',
-        _version: 1,
-        ...stripLevelDbFields(level),
-      };
+    const data = {
+      _format: 'blast-arena-level',
+      _version: 1,
+      ...stripLevelDbFields(level),
+    };
 
-      const filename = `level-${level.name.replace(/[^a-zA-Z0-9_-]/g, '_')}.json`;
-      res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
-      res.setHeader('Content-Type', 'application/json');
-      res.json(data);
-    } catch (err) {
-      next(err);
-    }
-  },
-);
+    const filename = `level-${level.name.replace(/[^a-zA-Z0-9_-]/g, '_')}.json`;
+    res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+    res.setHeader('Content-Type', 'application/json');
+    res.json(data);
+  } catch (err) {
+    next(err);
+  }
+});
 
 // Export level bundle (level + enemy types)
-router.get(
-  '/admin/campaign/levels/:id/export-bundle',
-  authMiddleware,
-  adminOnlyMiddleware,
-  async (req, res, next) => {
-    try {
-      const id = parseIntParam(param(req.params.id), 'id');
-      const level = await campaignService.getLevel(id);
-      if (!level) return res.status(404).json({ error: 'Level not found' });
+router.get('/admin/campaign/levels/:id/export-bundle', authMiddleware, adminOnlyMiddleware, async (req, res, next) => {
+  try {
+    const id = parseIntParam(param(req.params.id), 'id');
+    const level = await campaignService.getLevel(id);
+    if (!level) return res.status(404).json({ error: 'Level not found' });
 
-      // Collect unique enemy type IDs from placements
-      const enemyTypeIds = [...new Set(level.enemyPlacements.map((ep) => ep.enemyTypeId))];
-      const enemyTypes: Record<string, unknown>[] = [];
+    // Collect unique enemy type IDs from placements
+    const enemyTypeIds = [...new Set(level.enemyPlacements.map((ep) => ep.enemyTypeId))];
+    const enemyTypes: Record<string, unknown>[] = [];
 
-      for (const etId of enemyTypeIds) {
-        const et = await enemyTypeService.getEnemyType(etId);
-        if (et) {
-          const etEntry: Record<string, unknown> = {
-            originalId: et.id,
-            name: et.name,
-            description: et.description,
-            config: et.config,
-          };
-          // Bundle AI source if custom AI is assigned
-          if (et.config.enemyAiId) {
-            const aiSource = await enemyaiService.downloadEnemyAISource(et.config.enemyAiId);
-            const aiEntry = await enemyaiService.getEnemyAI(et.config.enemyAiId);
-            if (aiSource && aiEntry) {
-              etEntry.enemyAiSource = aiSource.content.toString('utf-8');
-              etEntry.enemyAiName = aiEntry.name;
-            }
+    for (const etId of enemyTypeIds) {
+      const et = await enemyTypeService.getEnemyType(etId);
+      if (et) {
+        const etEntry: Record<string, unknown> = {
+          originalId: et.id,
+          name: et.name,
+          description: et.description,
+          config: et.config,
+        };
+        // Bundle AI source if custom AI is assigned
+        if (et.config.enemyAiId) {
+          const aiSource = await enemyaiService.downloadEnemyAISource(et.config.enemyAiId);
+          const aiEntry = await enemyaiService.getEnemyAI(et.config.enemyAiId);
+          if (aiSource && aiEntry) {
+            etEntry.enemyAiSource = aiSource.content.toString('utf-8');
+            etEntry.enemyAiName = aiEntry.name;
           }
-          enemyTypes.push(etEntry);
         }
+        enemyTypes.push(etEntry);
       }
-
-      const data = {
-        _format: 'blast-arena-level-bundle',
-        _version: 2,
-        level: stripLevelDbFields(level),
-        enemyTypes,
-      };
-
-      const filename = `level-bundle-${level.name.replace(/[^a-zA-Z0-9_-]/g, '_')}.json`;
-      res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
-      res.setHeader('Content-Type', 'application/json');
-      res.json(data);
-    } catch (err) {
-      next(err);
     }
-  },
-);
+
+    const data = {
+      _format: 'blast-arena-level-bundle',
+      _version: 2,
+      level: stripLevelDbFields(level),
+      enemyTypes,
+    };
+
+    const filename = `level-bundle-${level.name.replace(/[^a-zA-Z0-9_-]/g, '_')}.json`;
+    res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+    res.setHeader('Content-Type', 'application/json');
+    res.json(data);
+  } catch (err) {
+    next(err);
+  }
+});
 
 // Export single enemy type
-router.get(
-  '/admin/campaign/enemy-types/:id/export',
-  authMiddleware,
-  adminOnlyMiddleware,
-  async (req, res, next) => {
-    try {
-      const id = parseIntParam(param(req.params.id), 'id');
-      const et = await enemyTypeService.getEnemyType(id);
-      if (!et) return res.status(404).json({ error: 'Enemy type not found' });
+router.get('/admin/campaign/enemy-types/:id/export', authMiddleware, adminOnlyMiddleware, async (req, res, next) => {
+  try {
+    const id = parseIntParam(param(req.params.id), 'id');
+    const et = await enemyTypeService.getEnemyType(id);
+    if (!et) return res.status(404).json({ error: 'Enemy type not found' });
 
-      const data: Record<string, unknown> = {
-        _format: 'blast-arena-enemy-type',
-        _version: 2,
-        ...stripEnemyTypeDbFields(et),
-      };
+    const data: Record<string, unknown> = {
+      _format: 'blast-arena-enemy-type',
+      _version: 2,
+      ...stripEnemyTypeDbFields(et),
+    };
 
-      // Bundle AI source if custom AI is assigned
-      if (et.config.enemyAiId) {
-        const aiSource = await enemyaiService.downloadEnemyAISource(et.config.enemyAiId);
-        const aiEntry = await enemyaiService.getEnemyAI(et.config.enemyAiId);
-        if (aiSource && aiEntry) {
-          data.enemyAiSource = aiSource.content.toString('utf-8');
-          data.enemyAiName = aiEntry.name;
-        }
+    // Bundle AI source if custom AI is assigned
+    if (et.config.enemyAiId) {
+      const aiSource = await enemyaiService.downloadEnemyAISource(et.config.enemyAiId);
+      const aiEntry = await enemyaiService.getEnemyAI(et.config.enemyAiId);
+      if (aiSource && aiEntry) {
+        data.enemyAiSource = aiSource.content.toString('utf-8');
+        data.enemyAiName = aiEntry.name;
       }
-
-      const filename = `enemy-${et.name.replace(/[^a-zA-Z0-9_-]/g, '_')}.json`;
-      res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
-      res.setHeader('Content-Type', 'application/json');
-      res.json(data);
-    } catch (err) {
-      next(err);
     }
-  },
-);
+
+    const filename = `enemy-${et.name.replace(/[^a-zA-Z0-9_-]/g, '_')}.json`;
+    res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+    res.setHeader('Content-Type', 'application/json');
+    res.json(data);
+  } catch (err) {
+    next(err);
+  }
+});
 
 // An enemy type bundled with a level export: the create schema plus the id it had at the source.
 // Bundles used to be trusted as is and stored straight into campaign_enemy_types.
@@ -732,9 +638,7 @@ const importLevelSchema = z.object({
   level: z.any(),
   enemyTypes: z.array(z.any()).optional(),
   worldId: z.number().int(),
-  enemyIdMap: z
-    .record(z.string(), z.union([z.number(), z.literal('create'), z.literal('skip')]))
-    .optional(),
+  enemyIdMap: z.record(z.string(), z.union([z.number(), z.literal('create'), z.literal('skip')])).optional(),
 });
 
 router.post(
@@ -805,9 +709,7 @@ router.post(
       }
 
       // Collect enemy type IDs referenced in placements
-      const referencedIds = [
-        ...new Set((levelData.enemyPlacements || []).map((ep: EnemyPlacement) => ep.enemyTypeId)),
-      ];
+      const referencedIds = [...new Set((levelData.enemyPlacements || []).map((ep: EnemyPlacement) => ep.enemyTypeId))];
 
       // Phase 1: Check for conflicts if no enemyIdMap provided
       if (!enemyIdMap && referencedIds.length > 0) {
@@ -956,9 +858,7 @@ const importEnemyTypeSchema = z.object({
   config: enemyTypeSchema.shape.config,
   enemyAiSource: z.string().optional(),
   enemyAiName: z.string().optional(),
-  enemyAiAction: z
-    .union([z.literal('create'), z.literal('skip'), z.string().regex(/^use-existing:.+/)])
-    .optional(),
+  enemyAiAction: z.union([z.literal('create'), z.literal('skip'), z.string().regex(/^use-existing:.+/)]).optional(),
 });
 
 router.post(

@@ -1,11 +1,4 @@
-import {
-  test as base,
-  expect,
-  type Browser,
-  type BrowserContext,
-  type Locator,
-  type Page,
-} from '@playwright/test';
+import { test as base, expect, type Browser, type BrowserContext, type Locator, type Page } from '@playwright/test';
 
 import {
   ADMIN_NAME,
@@ -23,15 +16,7 @@ import {
   uid,
   type Account,
 } from '../b/support';
-import {
-  befriend,
-  clickCanvas,
-  countdownOver,
-  expectScene,
-  gameOver,
-  seedWorld,
-  selfDestruct,
-} from '../player/lib';
+import { befriend, clickCanvas, countdownOver, expectScene, gameOver, seedWorld, selfDestruct } from '../player/lib';
 
 /* Use cases: a chain in which one person hands something to another - an account, a mailed link,
  * a setting, a piece of content, a room - and the second person USES it (COVERAGE.c.md).
@@ -80,10 +65,7 @@ export const test = base.extend<{ guard: void }>({
 
 /** A person's own browser - their own cookies - signed in through the form when `who` is
  * given, and then in the lobby. */
-export async function browserOf(
-  browser: Browser,
-  who?: { username: string; password: string },
-): Promise<Page> {
+export async function browserOf(browser: Browser, who?: { username: string; password: string }): Promise<Page> {
   const context = await browser.newContext({
     viewport: { width: 1280, height: 800 },
     locale: 'en-GB',
@@ -173,8 +155,7 @@ export async function userRow(adminPage: Page, username: string) {
   return row;
 }
 
-export const toast = (page: Page, text: string | RegExp) =>
-  page.locator('.toast').filter({ hasText: text }).first();
+export const toast = (page: Page, text: string | RegExp) => page.locator('.toast').filter({ hasText: text }).first();
 
 /** The Dashboard: Admin > Dashboard with its settings loaded. */
 export async function dashboard(adminPage: Page): Promise<void> {
@@ -251,8 +232,7 @@ export const file = (name: string, text: string) => ({
  * but is not about. Never the act under test, and never the check of its outcome. */
 export const given = {
   /** An account that already exists (made by an admin, verified). */
-  user: (role: Account['role'] = 'user', prefix = 'u'): Promise<Account> =>
-    createUser(role, prefix),
+  user: (role: Account['role'] = 'user', prefix = 'u'): Promise<Account> => createUser(role, prefix),
   /** Two players who are already friends. */
   friends: async (a: Account, b: Account) => {
     const user = async (x: Account) => ({ ...x, token: await token(x.username) });

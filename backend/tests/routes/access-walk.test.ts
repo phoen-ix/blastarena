@@ -137,12 +137,7 @@ const BEARERS: Person[] = [
   'revokingAdmin',
 ];
 /** Their tokens were issued before the walk's revocations. */
-const EARLY: Person[] = [
-  'tokenBeforeChange',
-  'tokenBeforeRevoke',
-  'tokenBeforeRevokeAll',
-  'revokingAdmin',
-];
+const EARLY: Person[] = ['tokenBeforeChange', 'tokenBeforeRevoke', 'tokenBeforeRevokeAll', 'revokingAdmin'];
 /** A minute before the walk starts, in seconds. */
 const EARLY_IAT = Math.floor(Date.now() / 1000) - 60;
 
@@ -173,12 +168,9 @@ function servedRoutes(): { all: string[]; walked: string[] } {
   const walked: string[] = [];
   for (const [prefix, r] of mounts) {
     for (const layer of r.stack) {
-      const route = layer.route as
-        { path: string; methods: object; stack: { handle: unknown }[] } | undefined;
+      const route = layer.route as { path: string; methods: object; stack: { handle: unknown }[] } | undefined;
       if (!route) continue;
-      const gated = route.stack.some(
-        (l) => l.handle === staffMiddleware || l.handle === adminOnlyMiddleware,
-      );
+      const gated = route.stack.some((l) => l.handle === staffMiddleware || l.handle === adminOnlyMiddleware);
       for (const method of Object.keys(route.methods)) {
         const key = `${method.toUpperCase()} ${prefix}${route.path}`;
         all.push(key);
@@ -197,16 +189,13 @@ function tokenOf(person: Person): string | undefined {
   // Issued now, to the millisecond as the app's tokens are (after the marks the walk itself
   // sets), or for the tokens from before the revocations a minute before the walk.
   const iat = EARLY.includes(person) ? EARLY_IAT : Date.now() / 1000;
-  return jwt.sign(
-    { userId: p.id, username: person, role: p.token, emailVerified: true, typ: 'access', iat },
-    SECRET,
-    { expiresIn: '15m' },
-  );
+  return jwt.sign({ userId: p.id, username: person, role: p.token, emailVerified: true, typ: 'access', iat }, SECRET, {
+    expiresIn: '15m',
+  });
 }
 
 function outcome(status: number, body: { code?: string; error?: string }): Outcome {
-  if (status === 401 && (body.code === 'UNAUTHORIZED' || body.code === 'INVALID_TOKEN'))
-    return 'sign in';
+  if (status === 401 && (body.code === 'UNAUTHORIZED' || body.code === 'INVALID_TOKEN')) return 'sign in';
   if (status === 401 && body.code === 'USER_NOT_FOUND') return 'gone';
   if (status === 403 && body.code === 'DEACTIVATED') return 'deactivated';
   if (status === 403 && body.error === 'Staff access required') return 'staff only';
@@ -267,15 +256,15 @@ describe('access at the served routes', () => {
     await revokeUserSessions(PEOPLE.admin.id, PEOPLE.tokenBeforeRevoke.id);
     await walk(['tokenBeforeChange', 'tokenBeforeRevoke']);
     await revokeAllSessions(PEOPLE.revokingAdmin.id);
-    await walk([
-      'tokenBeforeRevokeAll',
-      'revokingAdmin',
-      ...PERSONS.filter((p) => !EARLY.includes(p)),
-    ]);
+    await walk(['tokenBeforeRevokeAll', 'revokingAdmin', ...PERSONS.filter((p) => !EARLY.includes(p))]);
   }, 120_000);
 
   afterAll(async () => {
-    await new Promise<void>((resolve) => server.close(() => { resolve(); }));
+    await new Promise<void>((resolve) =>
+      server.close(() => {
+        resolve();
+      }),
+    );
   });
 
   const staffGated = () => ROUTES.filter((r) => seen.get(r)!.user === 'staff only');
@@ -295,16 +284,12 @@ describe('access at the served routes', () => {
     const admin = SERVED.filter((r) => r.split(' ')[1].startsWith('/api/admin/'));
     const open = admin.filter((r) => seen.get(r)!.anonymous === 'in');
     expect(open.sort()).toEqual([...PUBLIC_ADMIN_ROUTES].sort());
-    expect(admin.filter((r) => !open.includes(r)).sort()).toEqual(
-      admin.filter((r) => staffGated().includes(r)).sort(),
-    );
+    expect(admin.filter((r) => !open.includes(r)).sort()).toEqual(admin.filter((r) => staffGated().includes(r)).sort());
   });
 
   it('every route behind the sign-in refuses a token issued before the change or the revoke', () => {
     // The routes where the token decides: anonymous is sent to sign in, the user is not.
-    const signedIn = SERVED.filter(
-      (r) => seen.get(r)!.anonymous === 'sign in' && seen.get(r)!.user !== 'sign in',
-    );
+    const signedIn = SERVED.filter((r) => seen.get(r)!.anonymous === 'sign in' && seen.get(r)!.user !== 'sign in');
     expect(signedIn.filter((r) => !ROUTES.includes(r)).length).toBeGreaterThan(40);
     expect(signedIn).toContain('GET /api/user/profile');
     expect(signedIn).toContain('POST /api/user/email');

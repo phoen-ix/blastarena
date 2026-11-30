@@ -179,10 +179,7 @@ describe('Docs Routes', () => {
       const res = mockRes();
       await handler(req, res);
 
-      expect(mockReadFile).toHaveBeenCalledWith(
-        expect.stringContaining('admin-and-systems.md'),
-        'utf-8',
-      );
+      expect(mockReadFile).toHaveBeenCalledWith(expect.stringContaining('admin-and-systems.md'), 'utf-8');
       expect(res._sent).toBe('# Admin Guide');
     });
 
@@ -192,17 +189,11 @@ describe('Docs Routes', () => {
       mockReadFile.mockResolvedValue('# BlastArena admin guide');
 
       const staffRes = mockRes();
-      await getHandler('get', '/docs/admin/:filename')(
-        mockReq({ params: { filename: 'admin-guide.md' } }),
-        staffRes,
-      );
+      await getHandler('get', '/docs/admin/:filename')(mockReq({ params: { filename: 'admin-guide.md' } }), staffRes);
       expect(staffRes._sent).toBe('# BlastArena admin guide');
 
       const publicRes = mockRes();
-      await getHandler('get', '/docs/:filename')(
-        mockReq({ params: { filename: 'admin-guide.md' } }),
-        publicRes,
-      );
+      await getHandler('get', '/docs/:filename')(mockReq({ params: { filename: 'admin-guide.md' } }), publicRes);
       expect(publicRes._status).toBe(400);
     });
 

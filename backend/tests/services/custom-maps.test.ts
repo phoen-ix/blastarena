@@ -66,10 +66,7 @@ describe('Custom Maps Service', () => {
 
       await customMapsService.listMyMaps(42);
 
-      expect(mockQuery).toHaveBeenCalledWith(
-        expect.stringContaining('WHERE m.created_by = ?'),
-        [42],
-      );
+      expect(mockQuery).toHaveBeenCalledWith(expect.stringContaining('WHERE m.created_by = ?'), [42]);
     });
 
     it('should order results by updated_at DESC', async () => {
@@ -77,10 +74,7 @@ describe('Custom Maps Service', () => {
 
       await customMapsService.listMyMaps(42);
 
-      expect(mockQuery).toHaveBeenCalledWith(
-        expect.stringContaining('ORDER BY m.updated_at DESC'),
-        [42],
-      );
+      expect(mockQuery).toHaveBeenCalledWith(expect.stringContaining('ORDER BY m.updated_at DESC'), [42]);
     });
 
     it('should map rows to CustomMapSummary with spawnCount', async () => {
@@ -134,9 +128,7 @@ describe('Custom Maps Service', () => {
 
       await customMapsService.listPublishedMaps();
 
-      expect(mockQuery).toHaveBeenCalledWith(
-        expect.stringContaining('WHERE m.is_published = TRUE'),
-      );
+      expect(mockQuery).toHaveBeenCalledWith(expect.stringContaining('WHERE m.is_published = TRUE'));
     });
 
     it('should order by rating then play_count DESC', async () => {
@@ -144,9 +136,7 @@ describe('Custom Maps Service', () => {
 
       await customMapsService.listPublishedMaps();
 
-      expect(mockQuery).toHaveBeenCalledWith(
-        expect.stringContaining('ORDER BY r.avg_rating DESC, m.play_count DESC'),
-      );
+      expect(mockQuery).toHaveBeenCalledWith(expect.stringContaining('ORDER BY r.avg_rating DESC, m.play_count DESC'));
     });
 
     it('should return summaries for multiple published maps', async () => {
@@ -339,20 +329,17 @@ describe('Custom Maps Service', () => {
         42,
       );
 
-      expect(mockExecute).toHaveBeenCalledWith(
-        expect.stringContaining('WHERE id = ? AND created_by = ?'),
-        [
-          'Updated',
-          'New desc',
-          13,
-          13,
-          JSON.stringify([['wall']]),
-          JSON.stringify([{ x: 0, y: 0 }]),
-          true,
-          10,
-          42,
-        ],
-      );
+      expect(mockExecute).toHaveBeenCalledWith(expect.stringContaining('WHERE id = ? AND created_by = ?'), [
+        'Updated',
+        'New desc',
+        13,
+        13,
+        JSON.stringify([['wall']]),
+        JSON.stringify([{ x: 0, y: 0 }]),
+        true,
+        10,
+        42,
+      ]);
     });
 
     it('should return true when update succeeds (affectedRows > 0)', async () => {
@@ -427,10 +414,7 @@ describe('Custom Maps Service', () => {
 
       await customMapsService.incrementPlayCount(15);
 
-      expect(mockExecute).toHaveBeenCalledWith(
-        expect.stringContaining('play_count = play_count + 1'),
-        [15],
-      );
+      expect(mockExecute).toHaveBeenCalledWith(expect.stringContaining('play_count = play_count + 1'), [15]);
     });
   });
 
@@ -441,10 +425,7 @@ describe('Custom Maps Service', () => {
       const result = await customMapsService.getMapName(5);
 
       expect(result).toBe('Cool Arena');
-      expect(mockQuery).toHaveBeenCalledWith(
-        expect.stringContaining('SELECT name FROM custom_maps WHERE id = ?'),
-        [5],
-      );
+      expect(mockQuery).toHaveBeenCalledWith(expect.stringContaining('SELECT name FROM custom_maps WHERE id = ?'), [5]);
     });
 
     it('should return null when map not found', async () => {

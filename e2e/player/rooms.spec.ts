@@ -19,11 +19,7 @@ import { GAME_MODES } from '../../shared/src/constants/modes';
  * bombs, game over, Play Again), and two humans in two browser contexts (live room list, join,
  * ready, teams, start, rematch vote). */
 
-test('create room form: cancel, then create a room with bots and leave it', async ({
-  page,
-  browser,
-  guard,
-}) => {
+test('create room form: cancel, then create a room with bots and leave it', async ({ page, browser, guard }) => {
   const [u, watcher] = [await createUser('rm'), await createUser('rmw')];
   const pageB = await newPage(browser, guard);
   await openLobby(page, u);
@@ -99,11 +95,7 @@ test('a solo match against a bot: HUD, bomb, game over, play again', async ({ pa
   await expect(page.locator('.view-root table')).toContainText(/Free for All/i);
 });
 
-test('two players: live list, join, ready, start, rematch vote', async ({
-  page,
-  browser,
-  guard,
-}) => {
+test('two players: live list, join, ready, start, rematch vote', async ({ page, browser, guard }) => {
   test.setTimeout(240_000);
   const [host, guest] = [await createUser('hst'), await createUser('gst')];
   const pageB = await newPage(browser, guard);
@@ -219,11 +211,7 @@ test('teams: the host assigns teams the other player sees', async ({ page, brows
   await pageB.context().close();
 });
 
-test('spectating after death: banner, spectator chat and actions', async ({
-  page,
-  browser,
-  guard,
-}) => {
+test('spectating after death: banner, spectator chat and actions', async ({ page, browser, guard }) => {
   test.setTimeout(180_000);
   // Two other humans idle at their spawns, so the match goes on after this player is out (it ends
   // at one survivor, and bots blow each other up within seconds).
@@ -288,11 +276,7 @@ test('spectating after death: banner, spectator chat and actions', async ({
   for (const p of others) await p.context().close();
 });
 
-test('the lobby reconnects after the connection drops and stays live', async ({
-  page,
-  browser,
-  guard,
-}) => {
+test('the lobby reconnects after the connection drops and stays live', async ({ page, browser, guard }) => {
   // socket.io notices a dead connection by its ping (25 s interval, 60 s timeout) at the latest.
   test.setTimeout(240_000);
   const [a, b] = [await createUser('rcn'), await createUser('rco')];

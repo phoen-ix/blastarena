@@ -19,7 +19,10 @@ import { collectHtmlLiterals, hostTagFor } from '../helpers/htmlLiterals';
  */
 
 const TRUSTED = Symbol.for('test.trustedHTML');
-interface Branded { [TRUSTED]: true; toString(): string }
+interface Branded {
+  [TRUSTED]: true;
+  toString(): string;
+}
 
 const isBranded = (v: unknown): boolean =>
   typeof v === 'object' && v !== null && (v as Record<symbol, unknown>)[TRUSTED] === true;
@@ -146,9 +149,13 @@ describe('Trusted Types enforcement', () => {
     parent.appendChild(anchor);
 
     for (const position of ['beforebegin', 'afterbegin', 'beforeend', 'afterend'] as const) {
-      expect(() => { insertHtml(anchor, position, '<b>x</b>'); }).not.toThrow();
+      expect(() => {
+        insertHtml(anchor, position, '<b>x</b>');
+      }).not.toThrow();
     }
-    expect(() => { setHtml(parent, ''); }).not.toThrow();
+    expect(() => {
+      setHtml(parent, '');
+    }).not.toThrow();
   });
 
   it('the HUD player list renders under enforcement', async () => {
@@ -161,12 +168,13 @@ describe('Trusted Types enforcement', () => {
       { id: 2, username: '<img src=x>', alive: false, team: 1, isBot: true },
       { id: -3, username: 'buddy', alive: true, team: 1, isBot: false, isBuddy: true },
     ];
-    expect(() => { list.render(el, players as any, {
+    expect(() => {
+      list.render(el, players as any, {
         localPlayerDead: true,
         kothScores: { 1: 5, 2: 2, [-3]: 0 },
         controllingPlayerId: 1,
-      }); },
-    ).not.toThrow();
+      });
+    }).not.toThrow();
     expect(el.querySelectorAll('.hud-player-item')).toHaveLength(3);
     // The username was escaped: the only images are the list's own drawn icons.
     expect(el.querySelector('img:not(.hud-icon)')).toBeNull();

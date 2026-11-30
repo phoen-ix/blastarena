@@ -65,11 +65,7 @@ test('two solo matches in a row: the second starts clean', async ({ page }) => {
   }
 });
 
-test('a rematch twice: two players vote into a second match and back again', async ({
-  page,
-  browser,
-  guard,
-}) => {
+test('a rematch twice: two players vote into a second match and back again', async ({ page, browser, guard }) => {
   test.setTimeout(300_000);
   const [host, guest] = [await createUser('rrh'), await createUser('rrg')];
   const pageB = await newPage(browser, guard);
@@ -124,10 +120,7 @@ test('two direct messages in a row: each arrives once', async ({ page, browser, 
   await openLobby(pageB, b);
   await openView(pageB, 'messages');
   await openView(page, 'friends');
-  await page
-    .locator('.friend-card', { hasText: b.username })
-    .getByRole('button', { name: 'Msg' })
-    .click();
+  await page.locator('.friend-card', { hasText: b.username }).getByRole('button', { name: 'Msg' }).click();
   const box = page.getByRole('textbox', { name: 'Direct message' });
   const texts = [uniq('one '), uniq('two ')];
   for (const text of texts) {
@@ -145,11 +138,7 @@ test('two direct messages in a row: each arrives once', async ({ page, browser, 
   await pageB.context().close();
 });
 
-test('two lobby and two party chat messages in a row: each arrives once', async ({
-  page,
-  browser,
-  guard,
-}) => {
+test('two lobby and two party chat messages in a row: each arrives once', async ({ page, browser, guard }) => {
   const [a, b] = [await createUser('rla'), await createUser('rlb')];
   await befriend(a, b);
   const pageB = await newPage(browser, guard);

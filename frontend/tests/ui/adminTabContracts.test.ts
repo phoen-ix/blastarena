@@ -288,9 +288,7 @@ describe('admin tabs render the backend response shapes', () => {
     await tab.render(parent);
     expectRendered('4211', '377', '9120');
     // Values from the settings responses reached the form
-    expect(
-      parent.querySelector<HTMLInputElement>('#ow-max-players, [id*="max-players"]')?.value,
-    ).toBe('32');
+    expect(parent.querySelector<HTMLInputElement>('#ow-max-players, [id*="max-players"]')?.value).toBe('32');
     tab.destroy();
   });
 

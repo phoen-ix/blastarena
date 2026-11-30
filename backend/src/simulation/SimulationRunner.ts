@@ -55,10 +55,7 @@ export class SimulationRunner extends EventEmitter {
   }
 
   async run(): Promise<void> {
-    logger.info(
-      { batchId: this.batchId, totalGames: this.config.totalGames },
-      'Simulation batch started',
-    );
+    logger.info({ batchId: this.batchId, totalGames: this.config.totalGames }, 'Simulation batch started');
 
     try {
       for (let i = 0; i < this.config.totalGames; i++) {
@@ -263,10 +260,7 @@ export class SimulationRunner extends EventEmitter {
         results: this.results,
       };
 
-      fs.writeFileSync(
-        path.join(this.logDir, 'batch_summary.json'),
-        JSON.stringify(summary, null, 2),
-      );
+      fs.writeFileSync(path.join(this.logDir, 'batch_summary.json'), JSON.stringify(summary, null, 2));
     } catch (err) {
       logger.error({ err, batchId: this.batchId }, 'Failed to write batch summary');
     }

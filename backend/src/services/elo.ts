@@ -108,10 +108,11 @@ async function applyEloResults(
   await withTransaction(async (conn) => {
     for (const r of results) {
       // Update global elo + peak
-      await conn.execute(
-        `UPDATE user_stats SET elo_rating = ?, peak_elo = GREATEST(peak_elo, ?) WHERE user_id = ?`,
-        [r.newElo, r.newElo, r.userId],
-      );
+      await conn.execute(`UPDATE user_stats SET elo_rating = ?, peak_elo = GREATEST(peak_elo, ?) WHERE user_id = ?`, [
+        r.newElo,
+        r.newElo,
+        r.userId,
+      ]);
 
       // Season Elo moves by this match's delta from the player's own season rating. It used to
       // be overwritten with the global rating, so it mirrored global Elo. A player without a row

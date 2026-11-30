@@ -6,9 +6,7 @@ import type { TileType } from '@blast-arena/shared';
 
 function emptyTiles(w: number, h: number): TileType[][] {
   return Array.from({ length: h }, (_, y) =>
-    Array.from({ length: w }, (_, x) =>
-      x === 0 || y === 0 || x === w - 1 || y === h - 1 ? 'wall' : 'empty',
-    ),
+    Array.from({ length: w }, (_, x) => (x === 0 || y === 0 || x === w - 1 || y === h - 1 ? 'wall' : 'empty')),
   );
 }
 
@@ -108,9 +106,7 @@ describe('deathmatch respawn safety', () => {
     for (let i = 0; i < DEATHMATCH_RESPAWN_TICKS + 2; i++) gs.processTick();
 
     expect(a.alive).toBe(true);
-    const onBomb = [...gs.bombs.values()].some(
-      (b) => b.position.x === a.position.x && b.position.y === a.position.y,
-    );
+    const onBomb = [...gs.bombs.values()].some((b) => b.position.x === a.position.x && b.position.y === a.position.y);
     expect(onBomb).toBe(false);
     expect({ x: a.position.x, y: a.position.y }).toEqual({ x: free.x, y: free.y });
   });

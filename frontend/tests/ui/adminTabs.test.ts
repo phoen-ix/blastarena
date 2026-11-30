@@ -225,9 +225,7 @@ describe('LogsTab', () => {
       expect(apiGet.mock.calls.at(-1)![0]).toContain(`page=${expected}`);
     }
     const container = parent.firstElementChild as HTMLElement;
-    const clickAdds = adds.mock.calls.filter(
-      (c, i) => c[0] === 'click' && adds.mock.contexts[i] === container,
-    );
+    const clickAdds = adds.mock.calls.filter((c, i) => c[0] === 'click' && adds.mock.contexts[i] === container);
     expect(clickAdds).toHaveLength(1);
     adds.mockRestore();
 

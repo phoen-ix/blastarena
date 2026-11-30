@@ -23,10 +23,7 @@ function toAchievement(row: AchievementRow): Achievement {
     icon: row.icon,
     category: row.category,
     conditionType: row.condition_type as AchievementConditionType,
-    conditionConfig:
-      typeof row.condition_config === 'string'
-        ? JSON.parse(row.condition_config)
-        : row.condition_config,
+    conditionConfig: typeof row.condition_config === 'string' ? JSON.parse(row.condition_config) : row.condition_config,
     rewardType: row.reward_type as AchievementRewardType,
     rewardId: row.reward_id,
     isActive: !!row.is_active, // TINYINT(1): 0/1 from the driver
@@ -78,9 +75,7 @@ export async function createAchievement(
   if (conn) {
     // Read back on the same connection: the row is not visible to the pool until commit
     const [result] = await conn.execute<ResultSetHeader>(sql, params);
-    const [rows] = await conn.execute<AchievementRow[]>('SELECT * FROM achievements WHERE id = ?', [
-      result.insertId,
-    ]);
+    const [rows] = await conn.execute<AchievementRow[]>('SELECT * FROM achievements WHERE id = ?', [result.insertId]);
     return toAchievement(rows[0]);
   }
   const result = await execute(sql, params);
@@ -158,18 +153,11 @@ export async function deleteAchievement(id: number): Promise<boolean> {
 }
 
 export async function getUserAchievements(userId: number): Promise<UserAchievement[]> {
-  const rows = await query<UserAchievementRow[]>(
-    `SELECT * FROM user_achievements WHERE user_id = ?`,
-    [userId],
-  );
+  const rows = await query<UserAchievementRow[]>(`SELECT * FROM user_achievements WHERE user_id = ?`, [userId]);
   return rows.map((r) => ({
     achievementId: r.achievement_id,
     unlockedAt: r.unlocked_at ? r.unlocked_at.toISOString() : null,
-    progress: r.progress
-      ? typeof r.progress === 'string'
-        ? JSON.parse(r.progress)
-        : r.progress
-      : null,
+    progress: r.progress ? (typeof r.progress === 'string' ? JSON.parse(r.progress) : r.progress) : null,
   }));
 }
 
@@ -192,10 +180,7 @@ export async function getUserAchievementsPublic(userId: number): Promise<UserAch
       icon: r.icon!,
       category: r.category!,
       conditionType: r.condition_type as AchievementConditionType,
-      conditionConfig:
-        typeof r.condition_config === 'string'
-          ? JSON.parse(r.condition_config!)
-          : r.condition_config,
+      conditionConfig: typeof r.condition_config === 'string' ? JSON.parse(r.condition_config!) : r.condition_config,
       rewardType: r.reward_type as AchievementRewardType,
       rewardId: r.reward_id ?? null,
       isActive: !!r.is_active,
@@ -358,10 +343,7 @@ async function checkCampaign(userId: number, config: Record<string, unknown>): P
     interface StarRow extends RowDataPacket {
       total_stars: number;
     }
-    const [row] = await query<StarRow[]>(
-      'SELECT total_stars FROM campaign_user_state WHERE user_id = ?',
-      [userId],
-    );
+    const [row] = await query<StarRow[]>('SELECT total_stars FROM campaign_user_state WHERE user_id = ?', [userId]);
     return (row?.total_stars ?? 0) >= (threshold ?? 0);
   }
 
@@ -369,10 +351,9 @@ async function checkCampaign(userId: number, config: Record<string, unknown>): P
     interface LevelRow extends RowDataPacket {
       total_levels_completed: number;
     }
-    const [row] = await query<LevelRow[]>(
-      'SELECT total_levels_completed FROM campaign_user_state WHERE user_id = ?',
-      [userId],
-    );
+    const [row] = await query<LevelRow[]>('SELECT total_levels_completed FROM campaign_user_state WHERE user_id = ?', [
+      userId,
+    ]);
     return (row?.total_levels_completed ?? 0) >= (threshold ?? 0);
   }
 
@@ -396,9 +377,7 @@ async function checkCampaign(userId: number, config: Record<string, unknown>): P
   return false;
 }
 
-export async function evaluateAfterGame(
-  gameData: GameAchievementData,
-): Promise<AchievementUnlockEvent> {
+export async function evaluateAfterGame(gameData: GameAchievementData): Promise<AchievementUnlockEvent> {
   const userId = gameData.userId;
 
   // Fetch active achievements NOT yet unlocked by this user
@@ -426,9 +405,7 @@ export async function evaluateAfterGame(
     switch (achievement.conditionType) {
       case 'cumulative': {
         if (!statsLoaded) {
-          [statsRow] = await query<StatsRow[]>('SELECT * FROM user_stats WHERE user_id = ?', [
-            userId,
-          ]);
+          [statsRow] = await query<StatsRow[]>('SELECT * FROM user_stats WHERE user_id = ?', [userId]);
           statsLoaded = true;
         }
         met = checkCumulative(statsRow, achievement.conditionConfig);
@@ -462,10 +439,7 @@ export async function evaluateAfterGame(
   return { achievements: newlyUnlocked, rewards };
 }
 
-export async function evaluateAfterCampaign(
-  userId: number,
-  totalStars: number,
-): Promise<AchievementUnlockEvent> {
+export async function evaluateAfterCampaign(userId: number, totalStars: number): Promise<AchievementUnlockEvent> {
   // Fetch active campaign achievements NOT yet unlocked
   const achievements = await query<AchievementRow[]>(
     `SELECT a.* FROM achievements a
@@ -529,9 +503,7 @@ export async function getAchievementProgress(userId: number): Promise<Achievemen
     total_xp: number;
     level: number;
   }
-  const statsRows = await query<ProgressStatsRow[]>('SELECT * FROM user_stats WHERE user_id = ?', [
-    userId,
-  ]);
+  const statsRows = await query<ProgressStatsRow[]>('SELECT * FROM user_stats WHERE user_id = ?', [userId]);
   // Numeric stat lookup by column name (achievement configs reference numeric columns only)
   const stats: Record<string, number | undefined> = statsRows[0] || {};
 
@@ -595,7 +567,11 @@ export async function getAchievementProgress(userId: number): Promise<Achievemen
     wins: number | string;
     kills: number | string;
   }
-  interface ModeTotals { matches: number; wins: number; kills: number }
+  interface ModeTotals {
+    matches: number;
+    wins: number;
+    kills: number;
+  }
   let modeTotals: Map<string, ModeTotals> | null = null;
   const getModeTotals = async (): Promise<Map<string, ModeTotals>> => {
     if (modeTotals) return modeTotals;
@@ -612,10 +588,7 @@ export async function getAchievementProgress(userId: number): Promise<Achievemen
     );
     // SUM() comes back as a DECIMAL string from mysql2; normalise once here.
     modeTotals = new Map(
-      rows.map((r) => [
-        r.game_mode,
-        { matches: Number(r.matches), wins: Number(r.wins), kills: Number(r.kills) },
-      ]),
+      rows.map((r) => [r.game_mode, { matches: Number(r.matches), wins: Number(r.wins), kills: Number(r.kills) }]),
     );
     return modeTotals;
   };

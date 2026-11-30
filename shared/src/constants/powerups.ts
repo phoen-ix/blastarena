@@ -74,10 +74,7 @@ export const POWERUP_DEFINITIONS: Record<PowerUpType, PowerUpDefinition> = {
   },
 };
 
-export function getRandomPowerUpType(
-  random: () => number,
-  enabledTypes?: PowerUpType[],
-): PowerUpType {
+export function getRandomPowerUpType(random: () => number, enabledTypes?: PowerUpType[]): PowerUpType {
   const defs = enabledTypes
     ? Object.values(POWERUP_DEFINITIONS).filter((d) => enabledTypes.includes(d.type))
     : Object.values(POWERUP_DEFINITIONS);

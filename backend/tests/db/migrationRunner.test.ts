@@ -14,9 +14,7 @@ describe('rollbackMigration irreversible guard (audit DMIG-1)', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     // 1st execute: CREATE TABLE IF NOT EXISTS _migrations. 2nd: SELECT last N applied migrations.
-    mockExecute
-      .mockResolvedValueOnce([[]])
-      .mockResolvedValueOnce([[{ name: '030_finalize_email_hashing.sql' }]]);
+    mockExecute.mockResolvedValueOnce([[]]).mockResolvedValueOnce([[{ name: '030_finalize_email_hashing.sql' }]]);
   });
 
   it('refuses to roll back the irreversible email migration without force', async () => {

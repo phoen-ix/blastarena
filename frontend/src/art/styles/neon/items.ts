@@ -1,12 +1,4 @@
-import type {
-  BombOpts,
-  BombType,
-  ChunkOpts,
-  FlameOpts,
-  FxOpts,
-  PowerUpOpts,
-  ScorchOpts,
-} from '../../painters/types';
+import type { BombOpts, BombType, ChunkOpts, FlameOpts, FxOpts, PowerUpOpts, ScorchOpts } from '../../painters/types';
 import {
   circle,
   clamp,
@@ -199,25 +191,14 @@ const STOPS: Record<'normal' | 'pierce', Stops> = {
   ],
 };
 
-function linGrad(
-  g: CanvasRenderingContext2D,
-  y0: number,
-  y1: number,
-  stops: Stops,
-): CanvasGradient {
+function linGrad(g: CanvasRenderingContext2D, y0: number, y1: number, stops: Stops): CanvasGradient {
   const gr = g.createLinearGradient(0, y0, 0, y1);
   for (const [o, c] of stops) gr.addColorStop(o, c);
   for (let i = stops.length - 1; i >= 0; i--) gr.addColorStop(1 - stops[i][0], stops[i][1]);
   return gr;
 }
 
-function radGrad(
-  g: CanvasRenderingContext2D,
-  cx: number,
-  cy: number,
-  r: number,
-  stops: Stops,
-): CanvasGradient {
+function radGrad(g: CanvasRenderingContext2D, cx: number, cy: number, r: number, stops: Stops): CanvasGradient {
   const gr = g.createRadialGradient(cx, cy, 0, cx, cy, r);
   gr.addColorStop(0, stops[stops.length - 1][1]);
   for (let i = stops.length - 1; i >= 0; i--) gr.addColorStop(1 - 2 * stops[i][0], stops[i][1]);
@@ -526,12 +507,7 @@ export function scorch(g: CanvasRenderingContext2D, o: ScorchOpts): void {
     for (let i = 0; i < 3; i++) {
       const a = r() * TAU;
       const d = r() * 9;
-      polyline(g, [
-        Math.cos(a) * d,
-        Math.sin(a) * d,
-        Math.cos(a + 0.4) * (d + 5),
-        Math.sin(a + 0.4) * (d + 5),
-      ]);
+      polyline(g, [Math.cos(a) * d, Math.sin(a) * d, Math.cos(a + 0.4) * (d + 5), Math.sin(a + 0.4) * (d + 5)]);
       g.strokeStyle = 'rgba(255,110,50,0.35)';
       g.lineWidth = 0.9;
       g.stroke();

@@ -26,11 +26,7 @@ interface EmailCheckRow extends RowDataPacket {
  * than being treated as unverified, so deploying this does not sign out every session in flight.
  * The fallback is also what still catches a deleted user. (audit EMAILVERIFIED-CLAIM-1)
  */
-export async function emailVerifiedMiddleware(
-  req: Request,
-  res: Response,
-  next: NextFunction,
-): Promise<void> {
+export async function emailVerifiedMiddleware(req: Request, res: Response, next: NextFunction): Promise<void> {
   if (!req.user) {
     res.status(401).json({ error: 'Authentication required', code: 'UNAUTHORIZED' });
     return;
@@ -47,9 +43,7 @@ export async function emailVerifiedMiddleware(
 
   // Legacy token with no claim — ask the database.
   try {
-    const rows = await query<EmailCheckRow[]>('SELECT email_verified FROM users WHERE id = ?', [
-      req.user.userId,
-    ]);
+    const rows = await query<EmailCheckRow[]>('SELECT email_verified FROM users WHERE id = ?', [req.user.userId]);
     if (rows.length === 0) {
       res.status(401).json({ error: 'User not found', code: 'USER_NOT_FOUND' });
       return;
@@ -61,10 +55,7 @@ export async function emailVerifiedMiddleware(
     next();
   } catch (err) {
     // Was a bare `catch {}` — the 500 went out with no record of what failed. (audit APPERROR-LOG-1)
-    logger.error(
-      { err: getErrorMessage(err), userId: req.user?.userId },
-      'Email verification check failed',
-    );
+    logger.error({ err: getErrorMessage(err), userId: req.user?.userId }, 'Email verification check failed');
     res.status(500).json({ error: 'Internal server error', code: 'INTERNAL_ERROR' });
   }
 }

@@ -9,12 +9,8 @@ import {
 
 describe('BattleRoyaleZone', () => {
   it('should start at the half-diagonal, just covering every tile', () => {
-    expect(new BattleRoyaleZone(15, 11).toState().currentRadius).toBe(
-      Math.ceil(Math.hypot(15, 11) / 2),
-    );
-    expect(new BattleRoyaleZone(9, 13).toState().currentRadius).toBe(
-      Math.ceil(Math.hypot(9, 13) / 2),
-    );
+    expect(new BattleRoyaleZone(15, 11).toState().currentRadius).toBe(Math.ceil(Math.hypot(15, 11) / 2));
+    expect(new BattleRoyaleZone(9, 13).toState().currentRadius).toBe(Math.ceil(Math.hypot(9, 13) / 2));
     expect(new BattleRoyaleZone(39, 31).toState().currentRadius).toBe(25);
   });
 

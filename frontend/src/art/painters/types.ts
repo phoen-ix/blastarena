@@ -37,8 +37,7 @@ export type EyeStyle = 'default' | 'angry' | 'cyclops' | 'dot';
 type CrateKind = 'crate' | 'cracked';
 export type BombType = 'normal' | 'pierce' | 'remote';
 export type FlamePiece = 'center' | 'arm' | 'end';
-export type MarkerShape =
-  'circle' | 'triangle' | 'square' | 'diamond' | 'star' | 'plus' | 'hex' | 'heart';
+export type MarkerShape = 'circle' | 'triangle' | 'square' | 'diamond' | 'star' | 'plus' | 'hex' | 'heart';
 
 /** Neighbour bits for wall connectivity: set when that neighbour is an indestructible wall. */
 export const MASK_N = 1;

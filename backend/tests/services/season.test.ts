@@ -59,9 +59,7 @@ describe('Season Service', () => {
         endDate: '2026-03-31',
         isActive: true,
       });
-      expect(mockQuery).toHaveBeenCalledWith(
-        expect.stringContaining('SELECT * FROM seasons WHERE is_active = TRUE'),
-      );
+      expect(mockQuery).toHaveBeenCalledWith(expect.stringContaining('SELECT * FROM seasons WHERE is_active = TRUE'));
     });
 
     it('should return null when no active season exists', async () => {
@@ -171,10 +169,7 @@ describe('Season Service', () => {
         endDate: '2026-09-30',
         isActive: false,
       });
-      expect(mockQuery).toHaveBeenCalledWith(
-        expect.stringContaining('SELECT * FROM seasons WHERE id = ?'),
-        [3],
-      );
+      expect(mockQuery).toHaveBeenCalledWith(expect.stringContaining('SELECT * FROM seasons WHERE id = ?'), [3]);
     });
 
     it('should return null when season not found', async () => {
@@ -266,10 +261,7 @@ describe('Season Service', () => {
 
       await updateSeason(2, { startDate: '2026-05-01' });
 
-      expect(mockExecute).toHaveBeenCalledWith(expect.stringContaining('start_date = ?'), [
-        '2026-05-01',
-        2,
-      ]);
+      expect(mockExecute).toHaveBeenCalledWith(expect.stringContaining('start_date = ?'), ['2026-05-01', 2]);
     });
 
     it('should update endDate only', async () => {
@@ -277,10 +269,7 @@ describe('Season Service', () => {
 
       await updateSeason(3, { endDate: '2026-12-31' });
 
-      expect(mockExecute).toHaveBeenCalledWith(expect.stringContaining('end_date = ?'), [
-        '2026-12-31',
-        3,
-      ]);
+      expect(mockExecute).toHaveBeenCalledWith(expect.stringContaining('end_date = ?'), ['2026-12-31', 3]);
     });
 
     it('should update multiple fields at once', async () => {
@@ -312,10 +301,7 @@ describe('Season Service', () => {
 
       await deleteSeason(5);
 
-      expect(mockExecute).toHaveBeenCalledWith(
-        expect.stringContaining('DELETE FROM seasons WHERE id = ?'),
-        [5],
-      );
+      expect(mockExecute).toHaveBeenCalledWith(expect.stringContaining('DELETE FROM seasons WHERE id = ?'), [5]);
     });
 
     it('answers 404 for an unknown id', async () => {
@@ -342,9 +328,7 @@ describe('Season Service', () => {
       const connExecute = vi.fn<AnyFn>();
       for (const r of results) connExecute.mockResolvedValueOnce([r, []]);
       connExecute.mockResolvedValue([{}, []]);
-      mockWithTransaction.mockImplementation(async (fn: AnyFn) =>
-        fn({ query: vi.fn<AnyFn>(), execute: connExecute }),
-      );
+      mockWithTransaction.mockImplementation(async (fn: AnyFn) => fn({ query: vi.fn<AnyFn>(), execute: connExecute }));
       return connExecute;
     }
 
@@ -407,9 +391,7 @@ describe('Season Service', () => {
     function activeSeasonConn() {
       const connExecute = vi.fn<AnyFn>();
       connExecute.mockResolvedValueOnce([[{ is_active: 1 }], []]).mockResolvedValue([{}, []]);
-      mockWithTransaction.mockImplementation(async (fn: AnyFn) =>
-        fn({ query: vi.fn<AnyFn>(), execute: connExecute }),
-      );
+      mockWithTransaction.mockImplementation(async (fn: AnyFn) => fn({ query: vi.fn<AnyFn>(), execute: connExecute }));
       return connExecute;
     }
 
@@ -424,9 +406,7 @@ describe('Season Service', () => {
       expect(connExecute.mock.calls[0][0]).toContain('SELECT is_active FROM seasons');
 
       // Second call: deactivate season
-      expect(connExecute.mock.calls[1][0]).toContain(
-        'UPDATE seasons SET is_active = FALSE WHERE id = ?',
-      );
+      expect(connExecute.mock.calls[1][0]).toContain('UPDATE seasons SET is_active = FALSE WHERE id = ?');
       expect(connExecute.mock.calls[1][1]).toEqual([3]);
 
       // Third call: hard reset
@@ -440,9 +420,7 @@ describe('Season Service', () => {
       // Ending one used to reset every player's Elo all the same
       const connExecute = vi.fn<AnyFn>();
       connExecute.mockResolvedValueOnce([[], []]).mockResolvedValueOnce([[{ is_active: 0 }], []]);
-      mockWithTransaction.mockImplementation(async (fn: AnyFn) =>
-        fn({ query: vi.fn<AnyFn>(), execute: connExecute }),
-      );
+      mockWithTransaction.mockImplementation(async (fn: AnyFn) => fn({ query: vi.fn<AnyFn>(), execute: connExecute }));
 
       await expect(endSeason(99, 'hard')).rejects.toMatchObject({ statusCode: 404 });
       await expect(endSeason(3, 'hard')).rejects.toMatchObject({
@@ -460,9 +438,7 @@ describe('Season Service', () => {
       expect(mockWithTransaction).toHaveBeenCalledTimes(1);
 
       // Second call: deactivate season
-      expect(connExecute.mock.calls[1][0]).toContain(
-        'UPDATE seasons SET is_active = FALSE WHERE id = ?',
-      );
+      expect(connExecute.mock.calls[1][0]).toContain('UPDATE seasons SET is_active = FALSE WHERE id = ?');
       expect(connExecute.mock.calls[1][1]).toEqual([4]);
 
       // Third call: soft compression

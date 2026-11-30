@@ -26,7 +26,9 @@ function campaignScene(paused: boolean, success: boolean) {
   Object.assign(scene, {
     registry: { get: (key: string) => (key === 'notifications' ? notifications : undefined) },
     socketClient: {
-      emit: (_event: string, ack: (res: { success: boolean }) => void) => { ack({ success }); },
+      emit: (_event: string, ack: (res: { success: boolean }) => void) => {
+        ack({ success });
+      },
     },
     campaignMode: true,
     paused,

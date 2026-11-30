@@ -324,10 +324,7 @@ function buildEnemyBootstrap(compiledCode: string, argsLiteral: string): string 
 }
 
 export type AIModuleCheck =
-  | { status: 'ok' }
-  | { status: 'no_class' }
-  | { status: 'no_method' }
-  | { status: 'ctor_error'; message: string };
+  { status: 'ok' } | { status: 'no_class' } | { status: 'no_method' } | { status: 'ctor_error'; message: string };
 
 /**
  * Upload-time structure check, run inside a throwaway isolate: finds the exported class with
@@ -623,23 +620,13 @@ export class IsolatedBotAI implements IBotAI {
     options?: IsolatedAIOptions,
   ) {
     // The seed is also the constructor's third argument, matching the built-in BotAI's signature.
-    this.runner = new IsolatedAIRunner(
-      'bot',
-      compiledCode,
-      [difficulty, mapSize, seed],
-      undefined,
-      {
-        ...options,
-        seed,
-      },
-    );
+    this.runner = new IsolatedAIRunner('bot', compiledCode, [difficulty, mapSize, seed], undefined, {
+      ...options,
+      seed,
+    });
   }
 
-  generateInput(
-    self: Player,
-    state: GameStateManager,
-    _logger?: GameLogger | null,
-  ): PlayerInput | null {
+  generateInput(self: Player, state: GameStateManager, _logger?: GameLogger | null): PlayerInput | null {
     const budget = budgetFor(state, state.tick);
     if (overBudget(budget, 'bot')) return null;
     const started = performance.now();

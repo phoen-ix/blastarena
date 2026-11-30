@@ -16,12 +16,7 @@ export class Bomb {
   public conveyorCooldown = 0;
   public readonly bombType: BombType;
 
-  constructor(
-    position: Position,
-    ownerId: number,
-    fireRange: number,
-    bombType: BombType = 'normal',
-  ) {
+  constructor(position: Position, ownerId: number, fireRange: number, bombType: BombType = 'normal') {
     this.id = randomUUID();
     this.position = { ...position };
     this.ownerId = ownerId;

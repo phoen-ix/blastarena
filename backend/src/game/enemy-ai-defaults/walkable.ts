@@ -12,9 +12,7 @@ const AVOIDED = new Set(['quicksand', 'spikes', 'spikes_active', 'dark_rift']);
  * goal, teleporters and conveyors, so the AIs could not path across switches, open gates,
  * crumbling floor or slowing hazards that the engine lets them walk on. (audit AI8)
  */
-export const WALKABLE_FN_SOURCE = `var WALKABLE_TILES = ${JSON.stringify(
-  [...WALKABLE].filter((t) => !AVOIDED.has(t)),
-)};
+export const WALKABLE_FN_SOURCE = `var WALKABLE_TILES = ${JSON.stringify([...WALKABLE].filter((t) => !AVOIDED.has(t)))};
 function walkable(tile, ghost) {
   if (!tile) return false;
   if (tile === 'wall') return false;

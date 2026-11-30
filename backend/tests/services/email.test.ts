@@ -6,9 +6,7 @@ type AnyFn = (...args: any[]) => any;
 // ── Mock: nodemailer ────────────────────────────────────────────────────────
 
 const mockSendMail = vi.hoisted(() => vi.fn<AnyFn>());
-const mockCreateTransport = vi.hoisted(() =>
-  vi.fn<AnyFn>().mockReturnValue({ sendMail: mockSendMail }),
-);
+const mockCreateTransport = vi.hoisted(() => vi.fn<AnyFn>().mockReturnValue({ sendMail: mockSendMail }));
 vi.mock('nodemailer', () => ({
   default: { createTransport: mockCreateTransport },
   __esModule: true,
@@ -204,9 +202,7 @@ describe('email service', () => {
 
       await sendTestEmail('test@example.com');
 
-      expect(mockCreateTransport).toHaveBeenCalledWith(
-        expect.objectContaining({ name: 'mail.blast.test' }),
-      );
+      expect(mockCreateTransport).toHaveBeenCalledWith(expect.objectContaining({ name: 'mail.blast.test' }));
     });
 
     it('uses the From Email domain as the EHLO name when the setting is empty', async () => {
@@ -214,9 +210,7 @@ describe('email service', () => {
 
       await sendTestEmail('test@example.com');
 
-      expect(mockCreateTransport).toHaveBeenCalledWith(
-        expect.objectContaining({ name: 'mail.blast.test' }),
-      );
+      expect(mockCreateTransport).toHaveBeenCalledWith(expect.objectContaining({ name: 'mail.blast.test' }));
     });
 
     it('omits auth when SMTP user is empty', async () => {
@@ -224,9 +218,7 @@ describe('email service', () => {
 
       await sendTestEmail('test@example.com');
 
-      expect(mockCreateTransport).toHaveBeenCalledWith(
-        expect.objectContaining({ auth: undefined }),
-      );
+      expect(mockCreateTransport).toHaveBeenCalledWith(expect.objectContaining({ auth: undefined }));
     });
 
     it('caches transporter across multiple sends', async () => {
@@ -323,9 +315,7 @@ describe('email service', () => {
     it('logs a warning about SMTP not being configured', async () => {
       await sendTestEmail('test@example.com');
 
-      expect(mockLogger.warn).toHaveBeenCalledWith(
-        'SMTP not configured, emails will be logged only',
-      );
+      expect(mockLogger.warn).toHaveBeenCalledWith('SMTP not configured, emails will be logged only');
     });
 
     it('does not create a transporter', async () => {
@@ -529,9 +519,7 @@ describe('email service', () => {
       await sendEmailChangeEmail('new@example.com', 'change-tok');
 
       const callArgs = mockSendMail.mock.calls[0][0];
-      expect(callArgs.html).toContain(
-        'https://blast.example.com/api/user/confirm-email/change-tok',
-      );
+      expect(callArgs.html).toContain('https://blast.example.com/api/user/confirm-email/change-tok');
     });
 
     it('constructs confirm URL using APP_URL from config', async () => {
@@ -785,17 +773,13 @@ describe('email service', () => {
     it('propagates error from sendMail for verification emails', async () => {
       mockSendMail.mockRejectedValueOnce(new Error('SMTP timeout'));
 
-      await expect(sendVerificationEmail('user@example.com', 'tok')).rejects.toThrow(
-        'SMTP timeout',
-      );
+      await expect(sendVerificationEmail('user@example.com', 'tok')).rejects.toThrow('SMTP timeout');
     });
 
     it('propagates error from sendMail for password reset emails', async () => {
       mockSendMail.mockRejectedValueOnce(new Error('DNS failure'));
 
-      await expect(sendPasswordResetEmail('user@example.com', 'tok')).rejects.toThrow(
-        'DNS failure',
-      );
+      await expect(sendPasswordResetEmail('user@example.com', 'tok')).rejects.toThrow('DNS failure');
     });
 
     it('propagates error from sendMail for email change emails', async () => {
@@ -879,9 +863,7 @@ describe('email service', () => {
 
       await sendTestEmail('test@example.com');
 
-      expect(mockCreateTransport).toHaveBeenCalledWith(
-        expect.objectContaining({ host: 'db-smtp.example.com' }),
-      );
+      expect(mockCreateTransport).toHaveBeenCalledWith(expect.objectContaining({ host: 'db-smtp.example.com' }));
       expect(mockSendMail).toHaveBeenCalledWith(
         expect.objectContaining({
           from: { name: 'DbName', address: 'db@blast.test' },
@@ -899,9 +881,7 @@ describe('email service', () => {
 
       await sendTestEmail('test@example.com');
 
-      expect(mockCreateTransport).toHaveBeenCalledWith(
-        expect.objectContaining({ host: 'env-smtp.example.com' }),
-      );
+      expect(mockCreateTransport).toHaveBeenCalledWith(expect.objectContaining({ host: 'env-smtp.example.com' }));
       expect(mockSendMail).toHaveBeenCalledWith(
         expect.objectContaining({
           from: { name: 'EnvName', address: 'env@blast.test' },
@@ -946,9 +926,7 @@ describe('email service', () => {
 
       await sendTestEmail('test@example.com');
 
-      expect(mockCreateTransport).toHaveBeenCalledWith(
-        expect.objectContaining({ host: 'db-override.example.com' }),
-      );
+      expect(mockCreateTransport).toHaveBeenCalledWith(expect.objectContaining({ host: 'db-override.example.com' }));
       expect(mockSendMail).toHaveBeenCalledTimes(1);
     });
   });
@@ -975,9 +953,7 @@ describe('email service', () => {
 
       await sendTestEmail('test@example.com');
 
-      expect(mockCreateTransport).toHaveBeenCalledWith(
-        expect.objectContaining({ auth: undefined }),
-      );
+      expect(mockCreateTransport).toHaveBeenCalledWith(expect.objectContaining({ auth: undefined }));
     });
 
     it('uses DB SMTP user for auth when available', async () => {
@@ -1020,9 +996,7 @@ describe('email service', () => {
       // Correct subjects
       expect(mockSendMail.mock.calls[0][0].subject).toBe('Verify your BlastArena account');
       expect(mockSendMail.mock.calls[1][0].subject).toBe('Reset your BlastArena password');
-      expect(mockSendMail.mock.calls[2][0].subject).toBe(
-        'Confirm your new email address — BlastArena',
-      );
+      expect(mockSendMail.mock.calls[2][0].subject).toBe('Confirm your new email address — BlastArena');
       expect(mockSendMail.mock.calls[3][0].subject).toBe('BlastArena — Test Email');
     });
 

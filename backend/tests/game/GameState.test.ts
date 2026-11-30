@@ -1393,10 +1393,7 @@ describe('GameStateManager', () => {
       let destructibleY = -1;
       for (let dx = 1; dx <= 5; dx++) {
         const tx = spawnPos.x + dx;
-        if (
-          tx < reinforcedGs.map.width - 1 &&
-          reinforcedGs.map.tiles[spawnPos.y][tx] === 'destructible'
-        ) {
+        if (tx < reinforcedGs.map.width - 1 && reinforcedGs.map.tiles[spawnPos.y][tx] === 'destructible') {
           destructibleX = tx;
           destructibleY = spawnPos.y;
           break;

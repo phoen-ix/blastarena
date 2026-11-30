@@ -49,9 +49,7 @@ export class LogsTab {
     const logRow = target.closest('.log-row') as HTMLElement | null;
     if (logRow && this.container) {
       const index = logRow.dataset.logIndex;
-      const detailRow = this.container.querySelector(
-        `[data-detail-index="${index}"]`,
-      ) as HTMLElement | null;
+      const detailRow = this.container.querySelector(`[data-detail-index="${index}"]`) as HTMLElement | null;
       if (detailRow) {
         const isVisible = detailRow.style.display !== 'none';
         detailRow.style.display = isVisible ? 'none' : 'table-row';
@@ -133,10 +131,7 @@ export class LogsTab {
       });
     } catch {
       if (!this.container) return;
-      setHtml(
-        this.container,
-        `<div style="color:var(--danger);">${t('admin:logs.failedToLoad')}</div>`,
-      );
+      setHtml(this.container, `<div style="color:var(--danger);">${t('admin:logs.failedToLoad')}</div>`);
     }
   }
 

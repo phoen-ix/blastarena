@@ -14,18 +14,8 @@ import { createSocketRateLimiter } from '../utils/socketRateLimit';
 import { ackOf, validateSocket, dmReadSchema, clientError } from '../utils/socketValidation';
 import { logger } from '../utils/logger';
 
-type TypedServer = Server<
-  ClientToServerEvents,
-  ServerToClientEvents,
-  InterServerEvents,
-  SocketData
->;
-type TypedSocket = Socket<
-  ClientToServerEvents,
-  ServerToClientEvents,
-  InterServerEvents,
-  SocketData
->;
+type TypedServer = Server<ClientToServerEvents, ServerToClientEvents, InterServerEvents, SocketData>;
+type TypedSocket = Socket<ClientToServerEvents, ServerToClientEvents, InterServerEvents, SocketData>;
 
 const dmChatLimiter = createSocketRateLimiter(5);
 const dmReadLimiter = createSocketRateLimiter(5);
@@ -40,7 +30,8 @@ export function setupDMHandlers(socket: TypedSocket, io: TypedServer): void {
     // calling back loses the message silently, with the connection still showing as healthy.
     // (audit SOCKET-TRYCATCH-2)
     if (!dmChatLimiter.isAllowed(socket.id)) {
-      callback({ success: false, error: 'Rate limited' }); return;
+      callback({ success: false, error: 'Rate limited' });
+      return;
     }
 
     // The try opens here, not below: `getDMMode` reads `server_settings` through a 5s cache, so
@@ -48,17 +39,24 @@ export function setupDMHandlers(socket: TypedSocket, io: TypedServer): void {
     // the try, that rejection escaped as an unhandled promise and the ack never fired.
     try {
       const dmMode = await settingsService.getDMMode();
-      if (dmMode === 'disabled')
-        { callback({ success: false, error: 'Direct messages are disabled' }); return; }
-      if (!chatModeAllows(dmMode, socket.data.role))
-        { callback({ success: false, error: 'Direct messages are restricted' }); return; }
+      if (dmMode === 'disabled') {
+        callback({ success: false, error: 'Direct messages are disabled' });
+        return;
+      }
+      if (!chatModeAllows(dmMode, socket.data.role)) {
+        callback({ success: false, error: 'Direct messages are restricted' });
+        return;
+      }
 
-      const message =
-        typeof data.message === 'string' ? data.message.trim().substring(0, DM_MAX_LENGTH) : '';
-      if (!message) { callback({ success: false, error: 'Message cannot be empty' }); return; }
+      const message = typeof data.message === 'string' ? data.message.trim().substring(0, DM_MAX_LENGTH) : '';
+      if (!message) {
+        callback({ success: false, error: 'Message cannot be empty' });
+        return;
+      }
 
       if (typeof data.toUserId !== 'number' || data.toUserId <= 0) {
-        callback({ success: false, error: 'Invalid input' }); return;
+        callback({ success: false, error: 'Invalid input' });
+        return;
       }
 
       const msg = await messageService.sendMessage(userId, data.toUserId, message);

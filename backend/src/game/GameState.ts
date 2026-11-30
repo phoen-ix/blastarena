@@ -349,8 +349,7 @@ export class GameStateManager {
     }
 
     this.map =
-      config.customMap ??
-      generateMap(mapWidth, mapHeight, mapSeed, wallDensity, hazardTiles, puzzleTiles, wrapping);
+      config.customMap ?? generateMap(mapWidth, mapHeight, mapSeed, wallDensity, hazardTiles, puzzleTiles, wrapping);
     this.collisionSystem = new CollisionSystem(
       this.map.tiles,
       this.map.width,
@@ -415,10 +414,7 @@ export class GameStateManager {
     // a second one here (without the switch variants, so every switch acted as 'toggle') flipped
     // the same tiles again — a oneshot switch stepped off and on closed its gates for good.
     // (audit G1)
-    if (
-      gameMode !== 'campaign' &&
-      (puzzleTiles.length > 0 || this.map.puzzleConfig || config.customMap)
-    ) {
+    if (gameMode !== 'campaign' && (puzzleTiles.length > 0 || this.map.puzzleConfig || config.customMap)) {
       const processor = new PuzzleTileProcessor(this, this.map.puzzleConfig);
       if (processor.hasPuzzleTiles) {
         this.puzzleProcessor = processor;
@@ -470,8 +466,7 @@ export class GameStateManager {
     isBuddy = false,
     buddyOwnerId: number | null = null,
   ): Player {
-    const spawnIndex =
-      this.shuffledSpawnIndices[this.players.size % this.shuffledSpawnIndices.length];
+    const spawnIndex = this.shuffledSpawnIndices[this.players.size % this.shuffledSpawnIndices.length];
     const spawnPos = this.map.spawnPoints[spawnIndex];
     const player = new Player(id, username, spawnPos, team, isBot, isBuddy, buddyOwnerId);
     this.players.set(id, player);
@@ -570,11 +565,7 @@ export class GameStateManager {
       const x = Math.floor(this.rng.next() * this.map.width);
       const y = Math.floor(this.rng.next() * this.map.height);
       const key = `${x},${y}`;
-      if (
-        this.collisionSystem.isWalkable(x, y) &&
-        !explosionCells.has(key) &&
-        !playerCells.has(key)
-      ) {
+      if (this.collisionSystem.isWalkable(x, y) && !explosionCells.has(key) && !playerCells.has(key)) {
         return { x, y };
       }
     }
@@ -875,8 +866,7 @@ export class GameStateManager {
       // (audit TEAMS-WIN-1)
       if (
         isFinishing &&
-        (this.winnerId === player.id ||
-          (this.winnerTeam !== null && player.team === this.winnerTeam))
+        (this.winnerId === player.id || (this.winnerTeam !== null && player.team === this.winnerTeam))
       ) {
         continue;
       }
@@ -981,12 +971,7 @@ export class GameStateManager {
           } else {
             player.applyPowerUp(powerUp.type);
           }
-          this.gameLogger?.logPowerupPickup(
-            player.id,
-            player.username,
-            powerUp.type,
-            powerUp.position,
-          );
+          this.gameLogger?.logPowerupPickup(player.id, player.username, powerUp.type, powerUp.position);
           this.powerUps.delete(powerUp.id);
         }
       }
@@ -1112,10 +1097,7 @@ export class GameStateManager {
       }
 
       // Wall collapse every 45-60 seconds
-      if (
-        this.enabledMapEventTypes.has('wall_collapse') &&
-        this.tick >= this.nextWallCollapseTick
-      ) {
+      if (this.enabledMapEventTypes.has('wall_collapse') && this.tick >= this.nextWallCollapseTick) {
         // Find 3x3 areas with at least 1 destructible wall
         const candidates: Position[] = [];
         for (let y = 1; y <= this.map.height - 4; y++) {
@@ -1243,11 +1225,7 @@ export class GameStateManager {
         }
 
         // Process freeze wave impacts
-        if (
-          event.type === 'freeze_wave' &&
-          this.tick >= event.tick &&
-          this.frozenTiles.size === 0
-        ) {
+        if (event.type === 'freeze_wave' && this.tick >= event.tick && this.frozenTiles.size === 0) {
           const idx = event.index!;
           const isRow = event.direction === 'row';
           const len = isRow ? this.map.width : this.map.height;
@@ -1276,10 +1254,7 @@ export class GameStateManager {
               for (let y = 1; y < this.map.height - 1; y++) {
                 for (let x = 1; x < this.map.width - 1; x++) {
                   const tile = this.map.tiles[y][x];
-                  if (
-                    (tile === 'empty' || tile === 'spawn') &&
-                    !(x === player.position.x && y === player.position.y)
-                  ) {
+                  if ((tile === 'empty' || tile === 'spawn') && !(x === player.position.x && y === player.position.y)) {
                     walkableTiles.push({ x, y });
                   }
                 }
@@ -1338,8 +1313,7 @@ export class GameStateManager {
         // ticks after the win was declared, so game:over showed the winner dead. (audit GRACE-GATE-1)
         if (
           isFinishing &&
-          (this.winnerId === player.id ||
-            (this.winnerTeam !== null && player.team === this.winnerTeam))
+          (this.winnerId === player.id || (this.winnerTeam !== null && player.team === this.winnerTeam))
         ) {
           continue;
         }
@@ -1632,10 +1606,7 @@ export class GameStateManager {
       for (let y = 0; y < this.map.height; y++) {
         for (let x = 0; x < this.map.width; x++) {
           const t = this.collisionSystem.getTileAt(x, y);
-          if (
-            (t === 'empty' || t === 'spawn') &&
-            !(x === player.position.x && y === player.position.y)
-          ) {
+          if ((t === 'empty' || t === 'spawn') && !(x === player.position.x && y === player.position.y)) {
             emptyTiles.push({ x, y });
           }
         }
@@ -1693,15 +1664,13 @@ export class GameStateManager {
     type: SpectatorActionType,
     position: Position,
   ): { success: boolean; error?: string } {
-    if (!this.enableSpectatorActions)
-      return { success: false, error: 'Spectator actions disabled' };
+    if (!this.enableSpectatorActions) return { success: false, error: 'Spectator actions disabled' };
     if (this.status !== 'playing') return { success: false, error: 'Game not in progress' };
     if (this.finishTick !== null) return { success: false, error: 'Game is finishing' };
 
     const player = this.players.get(playerId);
     if (!player) return { success: false, error: 'Player not found' };
-    if (player.alive)
-      return { success: false, error: 'Only dead players can use spectator actions' };
+    if (player.alive) return { success: false, error: 'Only dead players can use spectator actions' };
     if (player.isBot) return { success: false, error: 'Bots cannot use spectator actions' };
 
     // Energy check
@@ -1782,10 +1751,7 @@ export class GameStateManager {
       }
       const current = this.spectatorEnergy.get(player.id) ?? 0;
       if (current < SPECTATOR_MAX_ENERGY) {
-        this.spectatorEnergy.set(
-          player.id,
-          Math.min(current + SPECTATOR_ENERGY_PER_TICK, SPECTATOR_MAX_ENERGY),
-        );
+        this.spectatorEnergy.set(player.id, Math.min(current + SPECTATOR_ENERGY_PER_TICK, SPECTATOR_MAX_ENERGY));
       }
     }
 
@@ -1797,10 +1763,7 @@ export class GameStateManager {
           // the tile in between, and the wall would have entombed them. Refund instead.
           if (!this.applySpectatorWall(action.position)) {
             const energy = this.spectatorEnergy.get(action.playerId) ?? 0;
-            this.spectatorEnergy.set(
-              action.playerId,
-              Math.min(SPECTATOR_MAX_ENERGY, energy + SPECTATOR_WALL_COST),
-            );
+            this.spectatorEnergy.set(action.playerId, Math.min(SPECTATOR_MAX_ENERGY, energy + SPECTATOR_WALL_COST));
           }
           break;
         case 'trigger_meteor':
@@ -2016,11 +1979,7 @@ export class GameStateManager {
 
       if (player.isBuddy) {
         // Buddy passes through destructible walls and bombs, doesn't collide with owner
-        newPos = this.collisionSystem.canBuddyMoveTo(
-          player.position.x,
-          player.position.y,
-          input.direction,
-        );
+        newPos = this.collisionSystem.canBuddyMoveTo(player.position.x, player.position.y, input.direction);
       } else {
         // Self and own buddy are exempted inside canMoveTo (selfId) — no filtered copy per call
         newPos = this.collisionSystem.canMoveTo(
@@ -2101,11 +2060,7 @@ export class GameStateManager {
     // Bomb placement
     if (input.action === 'bomb' && player.canPlaceBomb()) {
       // Determine bomb type
-      const bombType: BombType = player.hasRemoteBomb
-        ? 'remote'
-        : player.hasPierceBomb
-          ? 'pierce'
-          : 'normal';
+      const bombType: BombType = player.hasRemoteBomb ? 'remote' : player.hasPierceBomb ? 'pierce' : 'normal';
 
       if (player.hasLineBomb) {
         // Line bomb: place bombs in the player's facing direction on consecutive empty tiles
@@ -2122,13 +2077,7 @@ export class GameStateManager {
           sharedBombPositions.push(bomb.position);
           player.bombCount++;
           player.bombsPlaced++;
-          this.gameLogger?.logBomb(
-            'place',
-            player.id,
-            player.username,
-            player.position,
-            player.fireRange,
-          );
+          this.gameLogger?.logBomb('place', player.id, player.username, player.position, player.fireRange);
         }
 
         // Then place bombs in the facing direction
@@ -2169,24 +2118,14 @@ export class GameStateManager {
           sharedBombPositions.push(bomb.position);
           player.bombCount++;
           player.bombsPlaced++;
-          this.gameLogger?.logBomb(
-            'place',
-            player.id,
-            player.username,
-            player.position,
-            player.fireRange,
-          );
+          this.gameLogger?.logBomb('place', player.id, player.username, player.position, player.fireRange);
         }
       }
     }
 
     // Bomb throw: throw a bomb in facing direction, flying over walls/obstacles
     if (input.action === 'throw' && player.hasBombThrow && player.canPlaceBomb()) {
-      const bombType: BombType = player.hasRemoteBomb
-        ? 'remote'
-        : player.hasPierceBomb
-          ? 'pierce'
-          : 'normal';
+      const bombType: BombType = player.hasRemoteBomb ? 'remote' : player.hasPierceBomb ? 'pierce' : 'normal';
 
       const dir = player.direction;
       const dx = dir === 'left' ? -1 : dir === 'right' ? 1 : 0;
@@ -2402,13 +2341,7 @@ export class GameStateManager {
     if (owner) {
       owner.bombCount = Math.max(0, owner.bombCount - 1);
     }
-    this.gameLogger?.logBomb(
-      'detonate',
-      bomb.ownerId,
-      owner?.username || '?',
-      bomb.position,
-      bomb.fireRange,
-    );
+    this.gameLogger?.logBomb('detonate', bomb.ownerId, owner?.username || '?', bomb.position, bomb.fireRange);
 
     // Calculate explosion cells (pass pierce flag)
     // Use tile snapshot if provided to prevent chain reactions blasting through already-destroyed walls

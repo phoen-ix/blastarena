@@ -31,9 +31,7 @@ test('replay a recorded match: play, pause, speed, seek, log, back', async ({ pa
 
   // The replay file is written when the match ends.
   let matchId = '';
-  await expect
-    .poll(() => (matchId = sql(`SELECT id FROM matches WHERE room_code = '${code}'`).trim()))
-    .not.toBe('');
+  await expect.poll(() => (matchId = sql(`SELECT id FROM matches WHERE room_code = '${code}'`).trim())).not.toBe('');
 
   await openView(page, 'admin');
   await page.locator('#admin-tab-bar [data-tab="matches"]').click();
@@ -58,9 +56,7 @@ test('replay a recorded match: play, pause, speed, seek, log, back', async ({ pa
   const frame = controls.getByRole('slider');
   const pausedAt = await frame.inputValue();
   const since = Date.now();
-  await expect
-    .poll(async () => (await frame.inputValue()) !== pausedAt || Date.now() - since > 1_500)
-    .toBe(true);
+  await expect.poll(async () => (await frame.inputValue()) !== pausedAt || Date.now() - since > 1_500).toBe(true);
   await expect(frame).toHaveValue(pausedAt);
 
   await controls.getByTitle('Cycle speed').click();

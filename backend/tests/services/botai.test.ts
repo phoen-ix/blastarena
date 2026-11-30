@@ -257,9 +257,7 @@ describe('BotAI Service', () => {
 
       expect(result).not.toBeNull();
       expect(result!.id).toBe('uuid-1');
-      expect(mockQuery).toHaveBeenCalledWith(expect.stringContaining('WHERE ba.id = ?'), [
-        'uuid-1',
-      ]);
+      expect(mockQuery).toHaveBeenCalledWith(expect.stringContaining('WHERE ba.id = ?'), ['uuid-1']);
     });
 
     it('should return null when AI is not found', async () => {
@@ -304,10 +302,7 @@ describe('BotAI Service', () => {
       // Wrote source and compiled files
       expect(mockWriteFileSync).toHaveBeenCalledTimes(2);
       expect(mockWriteFileSync).toHaveBeenCalledWith(expect.stringContaining('source.ts'), source);
-      expect(mockWriteFileSync).toHaveBeenCalledWith(
-        expect.stringContaining('compiled.js'),
-        'var TestAI = ...;',
-      );
+      expect(mockWriteFileSync).toHaveBeenCalledWith(expect.stringContaining('compiled.js'), 'var TestAI = ...;');
 
       // Inserted DB row
       expect(mockExecute).toHaveBeenCalledWith(expect.stringContaining('INSERT INTO bot_ais'), [
@@ -365,8 +360,7 @@ describe('BotAI Service', () => {
     });
 
     it('should calculate file_size from source buffer byte length', async () => {
-      const unicodeSource =
-        'export class AI { /* \u00e9\u00e0\u00fc */ generateInput() { return null; } }';
+      const unicodeSource = 'export class AI { /* \u00e9\u00e0\u00fc */ generateInput() { return null; } }';
       const unicodeBuffer = Buffer.from(unicodeSource);
       mockCompileBotAI.mockResolvedValue({
         success: true,
@@ -394,10 +388,10 @@ describe('BotAI Service', () => {
 
       await updateAI('uuid-1', { name: 'New Name' }, 1);
 
-      expect(mockExecute).toHaveBeenCalledWith(
-        expect.stringContaining('UPDATE bot_ais SET name = ?'),
-        ['New Name', 'uuid-1'],
-      );
+      expect(mockExecute).toHaveBeenCalledWith(expect.stringContaining('UPDATE bot_ais SET name = ?'), [
+        'New Name',
+        'uuid-1',
+      ]);
       expect(mockExecute).toHaveBeenCalledWith(
         expect.stringContaining('INSERT INTO admin_actions'),
         expect.arrayContaining([1, 'update_ai', 'bot_ai', 0]),
@@ -410,10 +404,7 @@ describe('BotAI Service', () => {
 
       await updateAI('uuid-1', { description: 'New desc' }, 1);
 
-      expect(mockExecute).toHaveBeenCalledWith(expect.stringContaining('description = ?'), [
-        'New desc',
-        'uuid-1',
-      ]);
+      expect(mockExecute).toHaveBeenCalledWith(expect.stringContaining('description = ?'), ['New desc', 'uuid-1']);
     });
 
     it('should load AI in registry when activating a non-builtin AI', async () => {
@@ -422,10 +413,7 @@ describe('BotAI Service', () => {
 
       await updateAI('uuid-1', { isActive: true }, 1);
 
-      expect(mockExecute).toHaveBeenCalledWith(expect.stringContaining('is_active = ?'), [
-        true,
-        'uuid-1',
-      ]);
+      expect(mockExecute).toHaveBeenCalledWith(expect.stringContaining('is_active = ?'), [true, 'uuid-1']);
       expect(mockLoadAI).toHaveBeenCalledWith('uuid-1');
     });
 
@@ -468,10 +456,12 @@ describe('BotAI Service', () => {
 
       await updateAI('uuid-1', { name: 'X', description: 'Y', isActive: true }, 1);
 
-      expect(mockExecute).toHaveBeenCalledWith(
-        expect.stringContaining('name = ?, description = ?, is_active = ?'),
-        ['X', 'Y', true, 'uuid-1'],
-      );
+      expect(mockExecute).toHaveBeenCalledWith(expect.stringContaining('name = ?, description = ?, is_active = ?'), [
+        'X',
+        'Y',
+        true,
+        'uuid-1',
+      ]);
     });
 
     it('should catch and log error when loadAI fails on activate', async () => {
@@ -511,10 +501,7 @@ describe('BotAI Service', () => {
 
       // Wrote updated files
       expect(mockWriteFileSync).toHaveBeenCalledWith(expect.stringContaining('source.ts'), source);
-      expect(mockWriteFileSync).toHaveBeenCalledWith(
-        expect.stringContaining('compiled.js'),
-        'var ReBot = ...;',
-      );
+      expect(mockWriteFileSync).toHaveBeenCalledWith(expect.stringContaining('compiled.js'), 'var ReBot = ...;');
 
       // Updated DB with version increment
       expect(mockExecute).toHaveBeenCalledWith(expect.stringContaining('version = version + 1'), [
@@ -566,17 +553,13 @@ describe('BotAI Service', () => {
     it('should throw when trying to re-upload builtin AI', async () => {
       mockQuery.mockResolvedValue([makeRow({ is_builtin: true })]);
 
-      await expect(reuploadAI('uuid-1', fileBuffer, 'f.ts', 1)).rejects.toThrow(
-        'Cannot re-upload built-in AI',
-      );
+      await expect(reuploadAI('uuid-1', fileBuffer, 'f.ts', 1)).rejects.toThrow('Cannot re-upload built-in AI');
     });
 
     it('should throw when AI not found', async () => {
       mockQuery.mockResolvedValue([]);
 
-      await expect(reuploadAI('nonexistent', fileBuffer, 'f.ts', 1)).rejects.toThrow(
-        'AI not found',
-      );
+      await expect(reuploadAI('nonexistent', fileBuffer, 'f.ts', 1)).rejects.toThrow('AI not found');
     });
 
     it('should catch and log error when reloadAI fails after re-upload', async () => {
@@ -618,9 +601,7 @@ describe('BotAI Service', () => {
       });
 
       // Deleted DB row
-      expect(mockExecute).toHaveBeenCalledWith(expect.stringContaining('DELETE FROM bot_ais'), [
-        'uuid-1',
-      ]);
+      expect(mockExecute).toHaveBeenCalledWith(expect.stringContaining('DELETE FROM bot_ais'), ['uuid-1']);
 
       // Audit logged
       expect(mockExecute).toHaveBeenCalledWith(
@@ -711,9 +692,7 @@ describe('BotAI Service', () => {
         realPath.resolve(__dirname, '../../../docker/backend/Dockerfile'),
         'utf-8',
       );
-      expect(dockerfile).toMatch(
-        /^COPY backend\/src\/game\/BotAI\.ts \.\/backend\/src\/game\/BotAI\.ts$/m,
-      );
+      expect(dockerfile).toMatch(/^COPY backend\/src\/game\/BotAI\.ts \.\/backend\/src\/game\/BotAI\.ts$/m);
     });
 
     it('should return null for builtin AI when neither path exists', async () => {

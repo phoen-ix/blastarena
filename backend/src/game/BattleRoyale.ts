@@ -34,15 +34,9 @@ export class BattleRoyaleZone {
     this.currentRadius = Math.ceil(Math.hypot(mapWidth, mapHeight) / 2);
     this.targetRadius = this.currentRadius;
 
-    const delaySeconds = Math.min(
-      BR_ZONE_INITIAL_DELAY_SECONDS,
-      roundTimeSeconds * MAX_DELAY_FRACTION,
-    );
+    const delaySeconds = Math.min(BR_ZONE_INITIAL_DELAY_SECONDS, roundTimeSeconds * MAX_DELAY_FRACTION);
     const shrinkSeconds = roundTimeSeconds * SHRINK_COMPLETE_FRACTION - delaySeconds;
-    const steps = Math.max(
-      1,
-      Math.ceil((this.currentRadius - BR_ZONE_MIN_RADIUS) / BR_ZONE_SHRINK_AMOUNT),
-    );
+    const steps = Math.max(1, Math.ceil((this.currentRadius - BR_ZONE_MIN_RADIUS) / BR_ZONE_SHRINK_AMOUNT));
     this.shrinkIntervalTicks = Math.max(1, Math.floor((shrinkSeconds * TICK_RATE) / steps));
     this.nextShrinkTick = Math.round(delaySeconds * TICK_RATE);
   }

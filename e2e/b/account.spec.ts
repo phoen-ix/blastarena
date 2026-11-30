@@ -86,9 +86,7 @@ test.describe('register and verify', () => {
 
     const mail = await mailTo(email, /Verify your BlastArena account/);
     await page.goto(firstLink(mail.html));
-    await expect(
-      page.locator('.toast').filter({ hasText: 'Email verified successfully!' }),
-    ).toBeVisible();
+    await expect(page.locator('.toast').filter({ hasText: 'Email verified successfully!' })).toBeVisible();
     // Still signed in (refresh cookie): straight into the game.
     await expect(page.locator('.hud-ow-board')).toBeVisible();
     // The link is single-use: a second open lands in the app with the failure flag.
@@ -141,39 +139,31 @@ test.describe('register and verify', () => {
     await mailTo(owner.email, /tried to create a BlastArena account/);
   });
 
-  test(
-    'with registration off there is no way to register',
-    { tag: '@global' },
-    async ({ page }) => {
-      const { token: t } = await adminSession();
-      await ok('PUT', '/admin/settings/registration_enabled', t, { enabled: false });
-      try {
-        await landing(page);
-        await expect(page.getByRole('button', { name: 'Login' })).toBeVisible();
-        await expect(page.getByRole('button', { name: 'Register' })).toHaveCount(0);
-        // Nor on the guest's in-game bar.
-        await page.getByRole('button', { name: 'Play as Guest' }).click();
-        await expect(
-          page.locator('.hud-auth-bar').getByRole('button', { name: 'Login' }),
-        ).toBeVisible();
-        await expect(
-          page.locator('.hud-auth-bar').getByRole('button', { name: 'Register' }),
-        ).toHaveCount(0);
-        await landing(page);
-        await page.getByRole('button', { name: 'Login' }).click();
-        await expect(authForm(page).getByRole('button', { name: 'Register' })).toHaveCount(0);
-        resetRateLimits();
-        const res = await api('POST', '/auth/register', undefined, {
-          username: `r${uid()}`,
-          email: `r${uid()}@blast-e2e.example`,
-          password: PASSWORD,
-        });
-        expect(res.status).toBe(403);
-      } finally {
-        await ok('PUT', '/admin/settings/registration_enabled', t, { enabled: true });
-      }
-    },
-  );
+  test('with registration off there is no way to register', { tag: '@global' }, async ({ page }) => {
+    const { token: t } = await adminSession();
+    await ok('PUT', '/admin/settings/registration_enabled', t, { enabled: false });
+    try {
+      await landing(page);
+      await expect(page.getByRole('button', { name: 'Login' })).toBeVisible();
+      await expect(page.getByRole('button', { name: 'Register' })).toHaveCount(0);
+      // Nor on the guest's in-game bar.
+      await page.getByRole('button', { name: 'Play as Guest' }).click();
+      await expect(page.locator('.hud-auth-bar').getByRole('button', { name: 'Login' })).toBeVisible();
+      await expect(page.locator('.hud-auth-bar').getByRole('button', { name: 'Register' })).toHaveCount(0);
+      await landing(page);
+      await page.getByRole('button', { name: 'Login' }).click();
+      await expect(authForm(page).getByRole('button', { name: 'Register' })).toHaveCount(0);
+      resetRateLimits();
+      const res = await api('POST', '/auth/register', undefined, {
+        username: `r${uid()}`,
+        email: `r${uid()}@blast-e2e.example`,
+        password: PASSWORD,
+      });
+      expect(res.status).toBe(403);
+    } finally {
+      await ok('PUT', '/admin/settings/registration_enabled', t, { enabled: true });
+    }
+  });
 });
 
 test.describe('password reset', () => {
@@ -273,9 +263,7 @@ test.describe('two-factor authentication', () => {
 
   async function codeStep(page: Page, user: Account): Promise<void> {
     await signIn(page, user);
-    await expect(
-      authForm(page).getByRole('heading', { name: 'Two-Factor Authentication' }),
-    ).toBeVisible();
+    await expect(authForm(page).getByRole('heading', { name: 'Two-Factor Authentication' })).toBeVisible();
   }
 
   test('enable, sign in with a code and with a backup code, then disable', async ({ page }) => {
@@ -338,12 +326,7 @@ test.describe('two-factor authentication', () => {
     const { token: t } = await adminSession();
     await ok('POST', `/admin/users/${user.id}/reset-totp`, t);
     resetRateLimits();
-    const login = await api<{ accessToken?: string; totpRequired?: boolean }>(
-      'POST',
-      '/auth/login',
-      undefined,
-      user,
-    );
+    const login = await api<{ accessToken?: string; totpRequired?: boolean }>('POST', '/auth/login', undefined, user);
     expect(login.data.totpRequired).toBeFalsy();
     expect(login.data.accessToken).toBeTruthy();
   });
@@ -440,9 +423,7 @@ test.describe('settings: account', () => {
     expect(refused.status()).toBe(302);
     expect(refused.headers().location).toMatch(/\?emailChanged=false$/);
     await page.goto(link);
-    await expect(
-      page.locator('.toast').filter({ hasText: 'Email address updated!' }),
-    ).toBeVisible();
+    await expect(page.locator('.toast').filter({ hasText: 'Email address updated!' })).toBeVisible();
     // Password reset now goes to the new address.
     resetRateLimits();
     await ok('POST', '/auth/forgot-password', undefined, { email: second });

@@ -59,10 +59,7 @@ export class EnemyAIRegistry {
         logger.info({ aiId: row.id, name: row.name }, 'Loaded EnemyAI');
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : String(err);
-        logger.warn(
-          { aiId: row.id, name: row.name, error: msg },
-          'Failed to load custom EnemyAI, skipping',
-        );
+        logger.warn({ aiId: row.id, name: row.name, error: msg }, 'Failed to load custom EnemyAI, skipping');
       }
     }
 

@@ -2,12 +2,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import * as zlib from 'zlib';
 import { promisify } from 'util';
-import {
-  SimulationConfig,
-  SimulationBatchStatus,
-  SimulationGameResult,
-  ReplayData,
-} from '@blast-arena/shared';
+import { SimulationConfig, SimulationBatchStatus, SimulationGameResult, ReplayData } from '@blast-arena/shared';
 import { SimulationRunner } from './SimulationRunner';
 import { getIO } from '../game/registry';
 import { logger } from '../utils/logger';
@@ -182,10 +177,7 @@ export class SimulationManager {
     return statuses;
   }
 
-  async getHistory(
-    page = 1,
-    limit = 20,
-  ): Promise<{ batches: SimulationBatchStatus[]; total: number }> {
+  async getHistory(page = 1, limit = 20): Promise<{ batches: SimulationBatchStatus[]; total: number }> {
     const history: SimulationBatchStatus[] = [];
 
     // Include queued entries
@@ -262,9 +254,7 @@ export class SimulationManager {
 
       // Look for the replay file starting with gameIndex_
       const files = await fs.promises.readdir(batch.dirPath);
-      const replayFile = files.find(
-        (f) => f.startsWith(`${gameIndex}_`) && f.endsWith('.replay.json.gz'),
-      );
+      const replayFile = files.find((f) => f.startsWith(`${gameIndex}_`) && f.endsWith('.replay.json.gz'));
       if (!replayFile) return null;
 
       const compressed = await fs.promises.readFile(path.join(batch.dirPath, replayFile));
@@ -290,7 +280,9 @@ export class SimulationManager {
     if (runner) {
       if (runner.isActive()) {
         await new Promise<void>((resolve) => {
-          runner.once('completed', () => { resolve(); });
+          runner.once('completed', () => {
+            resolve();
+          });
           runner.cancel();
         });
       }
@@ -391,9 +383,7 @@ export class SimulationManager {
   private async readDiskBatch(dirPath: string): Promise<DiskBatch | null> {
     let configData: { batchId?: unknown; config?: SimulationConfig; startedAt?: string };
     try {
-      configData = JSON.parse(
-        await fs.promises.readFile(path.join(dirPath, 'batch_config.json'), 'utf-8'),
-      );
+      configData = JSON.parse(await fs.promises.readFile(path.join(dirPath, 'batch_config.json'), 'utf-8'));
     } catch {
       // Missing or malformed batch_config.json — skip the directory
       return null;
@@ -414,9 +404,7 @@ export class SimulationManager {
 
   private async readSummary(dirPath: string): Promise<Record<string, unknown> | null> {
     try {
-      return JSON.parse(
-        await fs.promises.readFile(path.join(dirPath, 'batch_summary.json'), 'utf-8'),
-      );
+      return JSON.parse(await fs.promises.readFile(path.join(dirPath, 'batch_summary.json'), 'utf-8'));
     } catch {
       // Not finished yet, or malformed
       return null;

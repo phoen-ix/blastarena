@@ -109,9 +109,7 @@ describe('Elo Service', () => {
 
   describe('calculateFfaElo', () => {
     it('should return [] for fewer than 2 players', () => {
-      const result = calculateFfaElo([
-        { userId: 1, placement: 1, currentElo: 1000, matchesPlayed: 10 },
-      ]);
+      const result = calculateFfaElo([{ userId: 1, placement: 1, currentElo: 1000, matchesPlayed: 10 }]);
       expect(result).toEqual([]);
     });
 
@@ -246,15 +244,11 @@ describe('Elo Service', () => {
 
   describe('calculateTeamElo', () => {
     it('should return [] when winners array is empty', () => {
-      expect(calculateTeamElo([], [{ userId: 2, currentElo: 1000, matchesPlayed: 10 }])).toEqual(
-        [],
-      );
+      expect(calculateTeamElo([], [{ userId: 2, currentElo: 1000, matchesPlayed: 10 }])).toEqual([]);
     });
 
     it('should return [] when losers array is empty', () => {
-      expect(calculateTeamElo([{ userId: 1, currentElo: 1000, matchesPlayed: 10 }], [])).toEqual(
-        [],
-      );
+      expect(calculateTeamElo([{ userId: 1, currentElo: 1000, matchesPlayed: 10 }], [])).toEqual([]);
     });
 
     it('should return [] when both arrays are empty', () => {
@@ -341,8 +335,12 @@ describe('Elo Service', () => {
       const winners = results.filter((r) => r.userId <= 2);
       const losers = results.filter((r) => r.userId >= 3);
 
-      winners.forEach((w) => { expect(w.delta).toBeGreaterThan(0); });
-      losers.forEach((l) => { expect(l.delta).toBeLessThan(0); });
+      winners.forEach((w) => {
+        expect(w.delta).toBeGreaterThan(0);
+      });
+      losers.forEach((l) => {
+        expect(l.delta).toBeLessThan(0);
+      });
     });
 
     it('should floor elo at 0 for losers', () => {
@@ -410,10 +408,7 @@ describe('Elo Service', () => {
       const results = await processMatchElo('ffa', players, 100);
 
       expect(results).toHaveLength(2);
-      expect(mockQuery).toHaveBeenCalledWith(
-        expect.stringContaining('SELECT user_id, elo_rating'),
-        [1, 2],
-      );
+      expect(mockQuery).toHaveBeenCalledWith(expect.stringContaining('SELECT user_id, elo_rating'), [1, 2]);
 
       const winner = results.find((r) => r.userId === 1)!;
       const loser = results.find((r) => r.userId === 2)!;
@@ -534,9 +529,7 @@ describe('Elo Service', () => {
 
     it('should default to 1000 elo for players not found in DB', async () => {
       // Only return data for user 1, user 2 is missing from DB
-      mockQuery
-        .mockResolvedValueOnce([{ user_id: 1, elo_rating: 1200, matches_played: 40 }])
-        .mockResolvedValueOnce([]); // getActiveSeason
+      mockQuery.mockResolvedValueOnce([{ user_id: 1, elo_rating: 1200, matches_played: 40 }]).mockResolvedValueOnce([]); // getActiveSeason
 
       const players = [
         { userId: 1, placement: 1, team: null, isWinner: true },
@@ -622,23 +615,14 @@ describe('Elo Service', () => {
         100,
       );
 
-      const seasonCalls = connExecute.mock.calls.filter(([sql]) =>
-        (sql as string).includes('INSERT INTO season_elo'),
-      );
+      const seasonCalls = connExecute.mock.calls.filter(([sql]) => (sql as string).includes('INSERT INTO season_elo'));
       expect(seasonCalls).toHaveLength(2);
       for (const [sql, params] of seasonCalls) {
         const r = results.find((x) => x.userId === params[0])!;
         expect(sql).toContain('elo_rating = GREATEST(0, elo_rating + ?)');
         expect(sql).not.toMatch(/elo_rating = \?/);
         // [user, season, new-row rating, new-row peak, delta, delta]
-        expect(params).toEqual([
-          r.userId,
-          9,
-          r.newElo,
-          Math.max(r.oldElo, r.newElo),
-          r.delta,
-          r.delta,
-        ]);
+        expect(params).toEqual([r.userId, 9, r.newElo, Math.max(r.oldElo, r.newElo), r.delta, r.delta]);
       }
       expect(results.find((x) => x.userId === 1)!.delta).toBeGreaterThan(0);
     });

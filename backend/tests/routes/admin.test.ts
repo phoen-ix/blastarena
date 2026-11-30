@@ -167,9 +167,7 @@ vi.mock('../../../backend/src/middleware/admin', () => ({
   adminOnlyMiddleware: mockAdminOnlyMiddleware,
 }));
 
-const mockValidate = vi.hoisted(() =>
-  vi.fn<AnyFn>(() => (_req: any, _res: any, next: any) => next()),
-);
+const mockValidate = vi.hoisted(() => vi.fn<AnyFn>(() => (_req: any, _res: any, next: any) => next()));
 
 vi.mock('../../../backend/src/middleware/validation', () => ({
   validate: mockValidate,
@@ -888,16 +886,13 @@ describe('PUT /admin/settings/email_settings', () => {
     ['host', { smtpHost: 'attacker.example', smtpPassword: '••••••••' }],
     ['user', { smtpUser: 'someone-else', smtpPassword: '••••••••' }],
     ['host (password left out)', { smtpHost: 'attacker.example' }],
-  ])(
-    'a changed %s without a new password drops the stored one instead of sending it there',
-    async (_what, body) => {
-      mockGetEmailSettings.mockResolvedValue({ smtpPassword: 'stored-secret' });
-      mockSetEmailSettings.mockResolvedValue(undefined);
-      await handler(mockReq({ body }), mockRes(), vi.fn());
-      // '' rather than absent: absent would fall back to SMTP_PASSWORD, for the new server too
-      expect(mockSetEmailSettings.mock.calls[0][0].smtpPassword).toBe('');
-    },
-  );
+  ])('a changed %s without a new password drops the stored one instead of sending it there', async (_what, body) => {
+    mockGetEmailSettings.mockResolvedValue({ smtpPassword: 'stored-secret' });
+    mockSetEmailSettings.mockResolvedValue(undefined);
+    await handler(mockReq({ body }), mockRes(), vi.fn());
+    // '' rather than absent: absent would fall back to SMTP_PASSWORD, for the new server too
+    expect(mockSetEmailSettings.mock.calls[0][0].smtpPassword).toBe('');
+  });
 
   it('keeps the password when host and user are those it was entered for (here from .env)', async () => {
     mockGetEmailSettings.mockResolvedValue({ smtpPassword: 'stored-secret' });
@@ -919,11 +914,7 @@ describe('PUT /admin/settings/email_settings', () => {
   it('a changed host with a new password stores the new password', async () => {
     mockGetEmailSettings.mockResolvedValue({ smtpPassword: 'stored-secret' });
     mockSetEmailSettings.mockResolvedValue(undefined);
-    await handler(
-      mockReq({ body: { smtpHost: 'new.example', smtpPassword: 'new-secret' } }),
-      mockRes(),
-      vi.fn(),
-    );
+    await handler(mockReq({ body: { smtpHost: 'new.example', smtpPassword: 'new-secret' } }), mockRes(), vi.fn());
     expect(mockSetEmailSettings.mock.calls[0][0].smtpPassword).toBe('new-secret');
   });
 
@@ -1048,13 +1039,7 @@ describe('POST /admin/users', () => {
     });
     const res = mockRes();
     await handler(req, res, vi.fn());
-    expect(mockCreateUser).toHaveBeenCalledWith(
-      10,
-      'newmod',
-      'mod@example.com',
-      'securepass',
-      'moderator',
-    );
+    expect(mockCreateUser).toHaveBeenCalledWith(10, 'newmod', 'mod@example.com', 'securepass', 'moderator');
   });
 
   it('creates user without explicit role (optional)', async () => {
@@ -1064,13 +1049,7 @@ describe('POST /admin/users', () => {
     });
     const res = mockRes();
     await handler(req, res, vi.fn());
-    expect(mockCreateUser).toHaveBeenCalledWith(
-      1,
-      'basic',
-      'basic@example.com',
-      'pass123',
-      undefined,
-    );
+    expect(mockCreateUser).toHaveBeenCalledWith(1, 'basic', 'basic@example.com', 'pass123', undefined);
   });
 
   it('passes error to next() on failure', async () => {
@@ -1819,10 +1798,7 @@ describe('DELETE /admin/campaign-replays/:sessionId', () => {
     const res = mockRes();
     await handler(mockReq({ params: { sessionId: 'abc-123' } }), res, vi.fn());
     expect(res._status).toBe(200);
-    expect(mockExecute).toHaveBeenCalledWith(
-      expect.stringContaining('INSERT INTO admin_actions'),
-      expect.anything(),
-    );
+    expect(mockExecute).toHaveBeenCalledWith(expect.stringContaining('INSERT INTO admin_actions'), expect.anything());
   });
 
   it('answers 404 for an unknown session and logs nothing', async () => {
@@ -2108,13 +2084,7 @@ describe('POST /admin/ai', () => {
     });
     const res = mockRes();
     await handler(req, res, vi.fn());
-    expect(mockUploadAI).toHaveBeenCalledWith(
-      'TestAI',
-      'A test AI',
-      Buffer.from('// AI code'),
-      'test.ts',
-      1,
-    );
+    expect(mockUploadAI).toHaveBeenCalledWith('TestAI', 'A test AI', Buffer.from('// AI code'), 'test.ts', 1);
     expect(res._status).toBe(201);
     expect(res._json).toEqual({ ai: entry });
   });
@@ -2451,8 +2421,7 @@ describe('Middleware presence', () => {
   // that actually gunzip a whole replay, and reachable by moderators via the router-level
   // staffMiddleware — were left ungated. (audit DOS-4)
   it('replay read routes share the filesystem read limiter with the simulation routes', () => {
-    const handlesOf = (method: string, path: string) =>
-      getRouteStack(method, path).map((e) => e.handle);
+    const handlesOf = (method: string, path: string) => getRouteStack(method, path).map((e) => e.handle);
 
     const simHandles = handlesOf('get', '/admin/simulations');
     const limiter = simHandles.find(
@@ -2460,11 +2429,7 @@ describe('Middleware presence', () => {
     );
     expect(limiter).toBeDefined();
 
-    for (const path of [
-      '/admin/replays',
-      '/admin/replays/:matchId',
-      '/admin/campaign-replays/:sessionId',
-    ]) {
+    for (const path of ['/admin/replays', '/admin/replays/:matchId', '/admin/campaign-replays/:sessionId']) {
       expect(handlesOf('get', path)).toContain(limiter);
     }
   });

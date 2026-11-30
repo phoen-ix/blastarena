@@ -29,15 +29,7 @@ describe('backup code shape guard', () => {
   });
 
   it('rejects other junk that would otherwise cost ten hash comparisons', () => {
-    for (const junk of [
-      '',
-      'a',
-      'abcd-efghi',
-      'abcde-fgh',
-      'abcd_efgh',
-      'abcd efgh',
-      'x'.repeat(64),
-    ]) {
+    for (const junk of ['', 'a', 'abcd-efghi', 'abcde-fgh', 'abcd_efgh', 'abcd efgh', 'x'.repeat(64)]) {
       expect(junk).not.toMatch(BACKUP_CODE_SHAPE);
     }
   });

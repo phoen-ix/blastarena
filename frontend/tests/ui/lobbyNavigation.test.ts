@@ -190,8 +190,7 @@ describe('LobbyUI navigation token (item 11)', () => {
     await flush();
     const slow = created.find((v) => v.id === 'matchHistory')!;
     expect(slow.render).toHaveBeenCalledTimes(1);
-    const lobbyPushes = () =>
-      gamepad.pushContext.mock.calls.filter((c) => c[0].id === 'lobby').length;
+    const lobbyPushes = () => gamepad.pushContext.mock.calls.filter((c) => c[0].id === 'lobby').length;
     const pushesBefore = lobbyPushes();
 
     document.querySelector<HTMLElement>('#nav-maps')!.click();

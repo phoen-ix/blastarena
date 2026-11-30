@@ -54,10 +54,7 @@ export function getPool(): mysql.Pool {
  */
 type SqlParams = Parameters<mysql.Pool['execute']>[1];
 
-export async function query<T extends mysql.RowDataPacket[]>(
-  sql: string,
-  params?: unknown[],
-): Promise<T> {
+export async function query<T extends mysql.RowDataPacket[]>(sql: string, params?: unknown[]): Promise<T> {
   const [rows] = await getPool().execute<T>(sql, params as SqlParams);
   return rows;
 }
@@ -85,9 +82,7 @@ export function isDuplicateKeyError(err: unknown): boolean {
  * Execute a function within a database transaction.
  * Automatically commits on success, rolls back on error.
  */
-export async function withTransaction<T>(
-  fn: (conn: mysql.PoolConnection) => Promise<T>,
-): Promise<T> {
+export async function withTransaction<T>(fn: (conn: mysql.PoolConnection) => Promise<T>): Promise<T> {
   const conn = await getPool().getConnection();
   try {
     await conn.beginTransaction();

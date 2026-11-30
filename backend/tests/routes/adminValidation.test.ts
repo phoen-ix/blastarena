@@ -18,8 +18,7 @@ const noopService = vi.hoisted(
     new Proxy(
       {},
       {
-        get: (_t, key) =>
-          key === 'then' ? undefined : vi.fn<AnyFn>().mockResolvedValue(undefined),
+        get: (_t, key) => (key === 'then' ? undefined : vi.fn<AnyFn>().mockResolvedValue(undefined)),
       },
     ),
 );
@@ -117,8 +116,12 @@ import { OPENWORLD_MAX_AFK_TIMEOUT } from '@blast-arena/shared';
 import { getAchievementById } from '../../../backend/src/services/achievements';
 import { getCosmeticById } from '../../../backend/src/services/cosmetics';
 
-interface Layer { handle: Function }
-interface RouteLayer { route?: { path: string; methods: Record<string, boolean>; stack: Layer[] } }
+interface Layer {
+  handle: Function;
+}
+interface RouteLayer {
+  route?: { path: string; methods: Record<string, boolean>; stack: Layer[] };
+}
 
 function routeStack(method: string, path: string): Layer[] {
   const stack = (adminRouter as any).stack as RouteLayer[];
@@ -379,10 +382,7 @@ describe('PUT /admin/settings/open_world afkTimeoutSeconds', () => {
     });
     expect(next).not.toHaveBeenCalled();
     expect(res.body).toEqual({ message: 'Open world settings updated' });
-    expect(mockSetSetting).toHaveBeenCalledWith(
-      'open_world_afk_timeout',
-      String(afkTimeoutSeconds),
-    );
+    expect(mockSetSetting).toHaveBeenCalledWith('open_world_afk_timeout', String(afkTimeoutSeconds));
   });
 
   it.each([OPENWORLD_MAX_AFK_TIMEOUT + 1, 3600, -1])('rejects %i s', async (afkTimeoutSeconds) => {

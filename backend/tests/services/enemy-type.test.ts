@@ -158,9 +158,7 @@ describe('Enemy Type Service', () => {
 
       await listEnemyTypes();
 
-      expect(mockQuery).toHaveBeenCalledWith(
-        expect.stringContaining('ORDER BY is_boss ASC, name ASC'),
-      );
+      expect(mockQuery).toHaveBeenCalledWith(expect.stringContaining('ORDER BY is_boss ASC, name ASC'));
     });
 
     it('should return mapped entries for all rows', async () => {
@@ -240,10 +238,7 @@ describe('Enemy Type Service', () => {
 
       await getEnemyTypeConfigs([1, 2, 3]);
 
-      expect(mockQuery).toHaveBeenCalledWith(
-        expect.stringContaining('WHERE id IN (?,?,?)'),
-        [1, 2, 3],
-      );
+      expect(mockQuery).toHaveBeenCalledWith(expect.stringContaining('WHERE id IN (?,?,?)'), [1, 2, 3]);
     });
 
     it('should return Map with id-to-config entries', async () => {
@@ -295,10 +290,13 @@ describe('Enemy Type Service', () => {
 
       await createEnemyType('Goblin', 'A sneaky goblin', config, 1);
 
-      expect(mockExecute).toHaveBeenCalledWith(
-        expect.stringContaining('INSERT INTO campaign_enemy_types'),
-        ['Goblin', 'A sneaky goblin', JSON.stringify(config), false, 1],
-      );
+      expect(mockExecute).toHaveBeenCalledWith(expect.stringContaining('INSERT INTO campaign_enemy_types'), [
+        'Goblin',
+        'A sneaky goblin',
+        JSON.stringify(config),
+        false,
+        1,
+      ]);
     });
 
     it('should JSON.stringify the config', async () => {
@@ -356,10 +354,7 @@ describe('Enemy Type Service', () => {
 
       await updateEnemyType(5, { name: 'Renamed' });
 
-      expect(mockExecute).toHaveBeenCalledWith(expect.stringContaining('SET name = ?'), [
-        'Renamed',
-        5,
-      ]);
+      expect(mockExecute).toHaveBeenCalledWith(expect.stringContaining('SET name = ?'), ['Renamed', 5]);
     });
 
     it('should update description only', async () => {
@@ -367,10 +362,7 @@ describe('Enemy Type Service', () => {
 
       await updateEnemyType(5, { description: 'New desc' });
 
-      expect(mockExecute).toHaveBeenCalledWith(expect.stringContaining('SET description = ?'), [
-        'New desc',
-        5,
-      ]);
+      expect(mockExecute).toHaveBeenCalledWith(expect.stringContaining('SET description = ?'), ['New desc', 5]);
     });
 
     it('should update config and set is_boss column', async () => {
@@ -401,10 +393,7 @@ describe('Enemy Type Service', () => {
 
       await updateEnemyType(5, { config });
 
-      expect(mockExecute).toHaveBeenCalledWith(
-        expect.stringContaining('is_boss = ?'),
-        expect.any(Array),
-      );
+      expect(mockExecute).toHaveBeenCalledWith(expect.stringContaining('is_boss = ?'), expect.any(Array));
     });
 
     it('should update multiple fields at once', async () => {

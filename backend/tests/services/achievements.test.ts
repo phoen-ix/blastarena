@@ -198,20 +198,17 @@ describe('Achievements Service', () => {
       expect(result.id).toBe(10);
       expect(result.name).toBe('Bomb Master');
       expect(mockExecute).toHaveBeenCalledTimes(1);
-      expect(mockExecute).toHaveBeenCalledWith(
-        expect.stringContaining('INSERT INTO achievements'),
-        [
-          'Bomb Master',
-          'Place 100 bombs',
-          '🏆',
-          'general',
-          'cumulative',
-          JSON.stringify({ stat: 'total_bombs', threshold: 100 }),
-          'none',
-          null,
-          0,
-        ],
-      );
+      expect(mockExecute).toHaveBeenCalledWith(expect.stringContaining('INSERT INTO achievements'), [
+        'Bomb Master',
+        'Place 100 bombs',
+        '🏆',
+        'general',
+        'cumulative',
+        JSON.stringify({ stat: 'total_bombs', threshold: 100 }),
+        'none',
+        null,
+        0,
+      ]);
     });
 
     it('should use provided optional values', async () => {
@@ -231,20 +228,17 @@ describe('Achievements Service', () => {
         sortOrder: 10,
       });
 
-      expect(mockExecute).toHaveBeenCalledWith(
-        expect.stringContaining('INSERT INTO achievements'),
-        [
-          'Special',
-          'A special achievement',
-          '⭐',
-          'special',
-          'per_game',
-          JSON.stringify({ stat: 'kills', threshold: 5 }),
-          'cosmetic',
-          42,
-          10,
-        ],
-      );
+      expect(mockExecute).toHaveBeenCalledWith(expect.stringContaining('INSERT INTO achievements'), [
+        'Special',
+        'A special achievement',
+        '⭐',
+        'special',
+        'per_game',
+        JSON.stringify({ stat: 'kills', threshold: 5 }),
+        'cosmetic',
+        42,
+        10,
+      ]);
     });
   });
 
@@ -286,11 +280,7 @@ describe('Achievements Service', () => {
 
       await updateAchievement(3, { isActive: false, sortOrder: 5 });
 
-      expect(mockExecute).toHaveBeenCalledWith(expect.stringContaining('is_active = ?'), [
-        false,
-        5,
-        3,
-      ]);
+      expect(mockExecute).toHaveBeenCalledWith(expect.stringContaining('is_active = ?'), [false, 5, 3]);
     });
   });
 
@@ -302,10 +292,7 @@ describe('Achievements Service', () => {
 
       await deleteAchievement(7);
 
-      expect(mockExecute).toHaveBeenCalledWith(
-        expect.stringContaining('DELETE FROM achievements WHERE id = ?'),
-        [7],
-      );
+      expect(mockExecute).toHaveBeenCalledWith(expect.stringContaining('DELETE FROM achievements WHERE id = ?'), [7]);
     });
 
     it('reports whether a row was deleted (false for an unknown id)', async () => {
@@ -497,10 +484,7 @@ describe('Achievements Service', () => {
 
         expect(result.achievements).toHaveLength(1);
         expect(result.achievements[0].id).toBe(1);
-        expect(mockExecute).toHaveBeenCalledWith(
-          expect.stringContaining('INSERT INTO user_achievements'),
-          [1, 1],
-        );
+        expect(mockExecute).toHaveBeenCalledWith(expect.stringContaining('INSERT INTO user_achievements'), [1, 1]);
       });
 
       it('should not unlock when cumulative stat is below threshold', async () => {
@@ -681,16 +665,12 @@ describe('Achievements Service', () => {
           }),
         });
         mockQuery.mockResolvedValueOnce([pacifist, speed]);
-        const lost = await evaluateAfterGame(
-          makeGameData({ isWinner: false, selfKills: 0, survivedSeconds: 30 }),
-        );
+        const lost = await evaluateAfterGame(makeGameData({ isWinner: false, selfKills: 0, survivedSeconds: 30 }));
         expect(lost.achievements).toHaveLength(0);
 
         mockQuery.mockResolvedValueOnce([pacifist, speed]);
         mockExecute.mockResolvedValue({});
-        const won = await evaluateAfterGame(
-          makeGameData({ isWinner: true, selfKills: 0, survivedSeconds: 30 }),
-        );
+        const won = await evaluateAfterGame(makeGameData({ isWinner: true, selfKills: 0, survivedSeconds: 30 }));
         expect(won.achievements.map((a) => a.id)).toEqual([11, 12]);
       });
     });
@@ -954,10 +934,7 @@ describe('Achievements Service', () => {
 
         expect(result.achievements).toHaveLength(1);
         expect(result.achievements[0].id).toBe(40);
-        expect(mockExecute).toHaveBeenCalledWith(
-          expect.stringContaining('INSERT INTO user_achievements'),
-          [1, 40],
-        );
+        expect(mockExecute).toHaveBeenCalledWith(expect.stringContaining('INSERT INTO user_achievements'), [1, 40]);
       });
 
       it('should not unlock when total stars are below threshold', async () => {

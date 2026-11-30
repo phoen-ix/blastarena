@@ -87,10 +87,7 @@ describe('errorHandler middleware', () => {
 
     errorHandler(err, req, res, next);
 
-    expect(mockLogger.error).toHaveBeenCalledWith(
-      { err, path: '/api/users', method: 'GET' },
-      'Unhandled error',
-    );
+    expect(mockLogger.error).toHaveBeenCalledWith({ err, path: '/api/users', method: 'GET' }, 'Unhandled error');
   });
 
   // ── AppError logging (audit APPERROR-LOG-1) ───────────────────────────────────────────────
@@ -107,10 +104,7 @@ describe('errorHandler middleware', () => {
 
     errorHandler(err, mockReq({ path: '/api/auth/totp' }), res, next);
 
-    expect(mockLogger.error).toHaveBeenCalledWith(
-      { err, path: '/api/auth/totp', method: 'POST' },
-      'Request failed',
-    );
+    expect(mockLogger.error).toHaveBeenCalledWith({ err, path: '/api/auth/totp', method: 'POST' }, 'Request failed');
     expect(res.status).toHaveBeenCalledWith(500);
     expect(res.json).toHaveBeenCalledWith({
       error: 'Failed to decrypt 2FA secret',
@@ -121,12 +115,7 @@ describe('errorHandler middleware', () => {
   it('keeps ordinary 4xx validation out of error and warn', () => {
     // These fire constantly on a busy server; at warn they would bury the malformed-request
     // warnings, which is the opposite of the point.
-    errorHandler(
-      new AppError('Cannot message yourself', 400, 'INVALID_RECIPIENT'),
-      mockReq(),
-      mockRes(),
-      next,
-    );
+    errorHandler(new AppError('Cannot message yourself', 400, 'INVALID_RECIPIENT'), mockReq(), mockRes(), next);
 
     expect(mockLogger.error).not.toHaveBeenCalled();
     expect(mockLogger.warn).not.toHaveBeenCalled();
@@ -227,12 +216,7 @@ describe('errorHandler middleware', () => {
   }
 
   it('answers malformed JSON with 400 INVALID_JSON, not 500', () => {
-    const err = bodyParserError(
-      'Unexpected token n in JSON at position 1',
-      'entity.parse.failed',
-      400,
-      '{not json',
-    );
+    const err = bodyParserError('Unexpected token n in JSON at position 1', 'entity.parse.failed', 400, '{not json');
     const res = mockRes();
 
     errorHandler(err, mockReq(), res, next);
@@ -248,12 +232,7 @@ describe('errorHandler middleware', () => {
     // The regression this guards: `logger.error({ err, ... })` where err.body is the payload the
     // caller just sent. Asserting on the whole serialised call, rather than named fields, is what
     // makes this catch a future `{ err }` being reintroduced.
-    const err = bodyParserError(
-      'Unexpected token',
-      'entity.parse.failed',
-      400,
-      '{"password":"hunter2"',
-    );
+    const err = bodyParserError('Unexpected token', 'entity.parse.failed', 400, '{"password":"hunter2"');
     errorHandler(err, mockReq(), mockRes(), next);
 
     expect(mockLogger.error).not.toHaveBeenCalled();
@@ -344,7 +323,9 @@ describe('errorHandler middleware', () => {
   it('does not throw when something non-Error is thrown', () => {
     const res = mockRes();
 
-    expect(() => { errorHandler('boom', mockReq(), res, next); }).not.toThrow();
+    expect(() => {
+      errorHandler('boom', mockReq(), res, next);
+    }).not.toThrow();
     expect(res.status).toHaveBeenCalledWith(500);
   });
 });

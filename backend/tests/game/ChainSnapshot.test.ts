@@ -45,13 +45,10 @@ describe('chain reaction tile snapshot', () => {
 
   /** Cells of the explosion produced by a specific bomb owner on the tick just processed. */
   function cellsOf(gs: GameStateManager, ownerId: number): Position[] {
-    return gs.tickEvents.explosions
-      .filter((e) => e.ownerId === ownerId)
-      .flatMap((e) => e.cells as Position[]);
+    return gs.tickEvents.explosions.filter((e) => e.ownerId === ownerId).flatMap((e) => e.cells as Position[]);
   }
 
-  const has = (cells: Position[], x: number, y: number) =>
-    cells.some((c) => c.x === x && c.y === y);
+  const has = (cells: Position[], x: number, y: number) => cells.some((c) => c.x === x && c.y === y);
 
   it('does not let the first bomb widen the second bomb blast in the same tick', () => {
     const gs = setup();

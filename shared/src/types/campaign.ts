@@ -2,8 +2,7 @@ import { type Position, type Direction, type TileType, type PowerUpType, type Ga
 
 // --- Enemy Configuration ---
 
-export type EnemyMovementPattern =
-  'random_walk' | 'chase_player' | 'patrol_path' | 'wall_follow' | 'stationary';
+export type EnemyMovementPattern = 'random_walk' | 'chase_player' | 'patrol_path' | 'wall_follow' | 'stationary';
 
 export type EnemyBodyShape = 'blob' | 'spiky' | 'ghost' | 'robot' | 'bug' | 'skull';
 export type EnemyEyeStyle = 'round' | 'angry' | 'sleepy' | 'crazy';

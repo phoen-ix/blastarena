@@ -27,12 +27,7 @@ const cache = new Map<string, Px>();
  * A w x h pixel canvas painted once and cached by key. Where no 2D canvas exists (tests), the
  * returned sprite paints straight into the target instead.
  */
-export function spr(
-  key: string,
-  w: number,
-  h: number,
-  paint: (g: CanvasRenderingContext2D) => void,
-): Px {
+export function spr(key: string, w: number, h: number, paint: (g: CanvasRenderingContext2D) => void): Px {
   let p = cache.get(key);
   if (p) return p;
   let canvas: HTMLCanvasElement | null = null;
@@ -84,14 +79,7 @@ export function anchor(g: CanvasRenderingContext2D, ux: number, uy: number): voi
 
 /* ---------------- primitives (art pixels) ---------------- */
 
-export function R(
-  g: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  w: number,
-  h: number,
-  c: string,
-): void {
+export function R(g: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, c: string): void {
   g.fillStyle = c;
   g.fillRect(x, y, w, h);
 }
@@ -179,7 +167,9 @@ export function gridSprite(key: string, make: () => Grid): Px {
   const cached = cache.get(key);
   if (cached) return cached;
   const g = make();
-  return spr(key, g.w, g.h, (ctx) => { paintGrid(ctx, g); });
+  return spr(key, g.w, g.h, (ctx) => {
+    paintGrid(ctx, g);
+  });
 }
 
 /* ---------------- dithering and shading ---------------- */
@@ -202,14 +192,7 @@ export function H(x: number, y: number, s: number): number {
 }
 
 /** Shaded pixel ellipse, light from the top left, dithered between ramp steps (ramp of 5). */
-export function blobInto(
-  g: Grid,
-  cx: number,
-  cy: number,
-  rx: number,
-  ry: number,
-  ramp: readonly string[],
-): void {
+export function blobInto(g: Grid, cx: number, cy: number, rx: number, ry: number, ramp: readonly string[]): void {
   for (let y = 0; y < g.h; y++) {
     for (let x = 0; x < g.w; x++) {
       const nx = (x + 0.5 - cx) / rx;

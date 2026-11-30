@@ -21,9 +21,7 @@ vi.mock('../../../backend/src/middleware/auth', () => ({
   authMiddleware: mockAuthMiddleware,
 }));
 
-const mockValidate = vi.hoisted(() =>
-  vi.fn<AnyFn>(() => (_req: any, _res: any, next: any) => next()),
-);
+const mockValidate = vi.hoisted(() => vi.fn<AnyFn>(() => (_req: any, _res: any, next: any) => next()));
 vi.mock('../../../backend/src/middleware/validation', () => ({
   validate: mockValidate,
 }));

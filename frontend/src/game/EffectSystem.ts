@@ -34,13 +34,10 @@ export class EffectSystem {
    */
   private debrisEmitter: Phaser.GameObjects.Particles.ParticleEmitter | null = null;
 
-  private explosionHandler:
-    ((data: { cells: { x: number; y: number }[]; ownerId: number }) => void) | null = null;
-  private playerDiedHandler:
-    ((data: { playerId: number; killerId: number | null }) => void) | null = null;
+  private explosionHandler: ((data: { cells: { x: number; y: number }[]; ownerId: number }) => void) | null = null;
+  private playerDiedHandler: ((data: { playerId: number; killerId: number | null }) => void) | null = null;
   private powerupCollectedHandler:
-    | ((data: { playerId: number; type: string; position: { x: number; y: number } }) => void)
-    | null = null;
+    ((data: { playerId: number; type: string; position: { x: number; y: number } }) => void) | null = null;
 
   /** Set for the drawn art styles; null keeps the classic particles. */
   private styled: StyledFx | null = null;
@@ -218,7 +215,9 @@ export class EffectSystem {
         alpha: 0,
         duration: 800,
         ease: 'Power2',
-        onComplete: () => { text.destroy(); },
+        onComplete: () => {
+          text.destroy();
+        },
       });
     }
   }
@@ -238,12 +237,8 @@ export class EffectSystem {
       // The camera centre can lie outside [0, world) (scrollX stays inside it, the centre adds
       // half a screen), so the inline min(d, world - d) went negative and a far blast shook,
       // flashed and boomed like one at the player's feet. (audit N1)
-      const dx = this.wrappingMapSize
-        ? wrapDistance(px, camCenterX, worldW)
-        : Math.abs(px - camCenterX);
-      const dy = this.wrappingMapSize
-        ? wrapDistance(py, camCenterY, worldH)
-        : Math.abs(py - camCenterY);
+      const dx = this.wrappingMapSize ? wrapDistance(px, camCenterX, worldW) : Math.abs(px - camCenterX);
+      const dy = this.wrappingMapSize ? wrapDistance(py, camCenterY, worldH) : Math.abs(py - camCenterY);
       const dist = dx + dy;
       if (dist < minDist) minDist = dist;
     }

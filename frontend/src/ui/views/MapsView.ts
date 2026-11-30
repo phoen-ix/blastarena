@@ -182,9 +182,7 @@ export class MapsView implements ILobbyView {
         spawnPoints: full.spawnPoints,
         isPublished: publish,
       });
-      this.deps.notifications.success(
-        publish ? t('ui:maps.mapPublished') : t('ui:maps.mapUnpublished'),
-      );
+      this.deps.notifications.success(publish ? t('ui:maps.mapPublished') : t('ui:maps.mapUnpublished'));
       await this.loadMaps();
       this.renderContent();
     } catch (err) {

@@ -98,10 +98,7 @@ export class LobbyChatPanel {
     // views' bottom-right buttons (Messages' Send, Create Room) and swallow their clicks - and,
     // while the chat is open, room for all of it (the open chat covered Create Room and Start).
     this.container.parentElement?.classList.toggle('has-lobby-chat', getSettings().lobbyChat);
-    this.container.parentElement?.classList.toggle(
-      'lobby-chat-open',
-      getSettings().lobbyChat && this.expanded,
-    );
+    this.container.parentElement?.classList.toggle('lobby-chat-open', getSettings().lobbyChat && this.expanded);
 
     // User-level disable
     if (!getSettings().lobbyChat) {

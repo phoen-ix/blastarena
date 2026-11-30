@@ -29,9 +29,7 @@ vi.mock('../../../backend/src/middleware/auth', () => ({
   authMiddleware: mockAuthMiddleware,
 }));
 
-const mockValidate = vi.hoisted(() =>
-  vi.fn<AnyFn>(() => (_req: any, _res: any, next: any) => next()),
-);
+const mockValidate = vi.hoisted(() => vi.fn<AnyFn>(() => (_req: any, _res: any, next: any) => next()));
 vi.mock('../../../backend/src/middleware/validation', () => ({
   validate: mockValidate,
 }));
@@ -301,9 +299,7 @@ describe('Cosmetics Routes', () => {
 
   describe('GET /achievements/mine', () => {
     it('returns user achievements', async () => {
-      const achievements = [
-        { id: 1, name: 'First Blood', progress: 1, target: 1, unlockedAt: '2026-01-15' },
-      ];
+      const achievements = [{ id: 1, name: 'First Blood', progress: 1, target: 1, unlockedAt: '2026-01-15' }];
       mockGetUserAchievements.mockResolvedValue(achievements);
 
       const handler = getHandler('get', '/achievements/mine');

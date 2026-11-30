@@ -47,9 +47,7 @@ export interface ClientToServerEvents {
   'room:leave': () => void;
   'room:ready': (data: { ready: boolean }) => void;
   'room:start': () => void;
-  'room:restart': (
-    callback: (response: { success: boolean; room?: Room; error?: string }) => void,
-  ) => void;
+  'room:restart': (callback: (response: { success: boolean; room?: Room; error?: string }) => void) => void;
   'game:input': (input: PlayerInput) => void;
   'room:setTeam': (data: { userId: number; team: number | null }) => void;
   'room:setBotTeam': (data: { botIndex: number; team: number | null }) => void;
@@ -80,10 +78,7 @@ export interface ClientToServerEvents {
       error?: string;
     }) => void,
   ) => void;
-  'sim:cancel': (
-    data: { batchId: string },
-    callback: (response: { success: boolean; error?: string }) => void,
-  ) => void;
+  'sim:cancel': (data: { batchId: string }, callback: (response: { success: boolean; error?: string }) => void) => void;
   'sim:spectate': (
     data: { batchId: string },
     callback: (response: { success: boolean; error?: string }) => void,
@@ -145,12 +140,8 @@ export interface ClientToServerEvents {
 
   // Party
   /** Current party membership (null when not in one), for a freshly built party UI. */
-  'party:sync': (
-    callback: (response: { success: boolean; party?: Party | null; error?: string }) => void,
-  ) => void;
-  'party:create': (
-    callback: (response: { success: boolean; party?: Party; error?: string }) => void,
-  ) => void;
+  'party:sync': (callback: (response: { success: boolean; party?: Party | null; error?: string }) => void) => void;
+  'party:create': (callback: (response: { success: boolean; party?: Party; error?: string }) => void) => void;
   'party:invite': (
     data: { userId: number },
     callback: (response: { success: boolean; error?: string }) => void,
@@ -161,10 +152,7 @@ export interface ClientToServerEvents {
   ) => void;
   'party:declineInvite': (data: { inviteId: string }) => void;
   'party:leave': (callback: (response: { success: boolean; error?: string }) => void) => void;
-  'party:kick': (
-    data: { userId: number },
-    callback: (response: { success: boolean; error?: string }) => void,
-  ) => void;
+  'party:kick': (data: { userId: number }, callback: (response: { success: boolean; error?: string }) => void) => void;
   'party:chat': (data: { message: string }) => void;
 
   // Lobby chat
@@ -193,10 +181,7 @@ export interface ClientToServerEvents {
   ) => void;
 
   // Rematch voting
-  'rematch:vote': (
-    data: { vote: boolean },
-    callback: (response: { success: boolean; error?: string }) => void,
-  ) => void;
+  'rematch:vote': (data: { vote: boolean }, callback: (response: { success: boolean; error?: string }) => void) => void;
 
   // Open world
   'openworld:join': (
@@ -216,10 +201,7 @@ export interface ClientToServerEvents {
   'openworld:input': (input: PlayerInput) => void;
 
   // Room invites
-  'invite:room': (
-    data: { userId: number },
-    callback: (response: { success: boolean; error?: string }) => void,
-  ) => void;
+  'invite:room': (data: { userId: number }, callback: (response: { success: boolean; error?: string }) => void) => void;
   'invite:acceptRoom': (
     data: { inviteId: string },
     callback: (response: { success: boolean; error?: string }) => void,
@@ -236,22 +218,10 @@ export interface ServerToClientEvents {
   'room:list': (rooms: RoomListItem[]) => void;
   'game:start': (state: GameState) => void;
   'game:state': (state: GameState) => void;
-  'game:bombThrown': (data: {
-    bombId: string;
-    from: { x: number; y: number };
-    to: { x: number; y: number };
-  }) => void;
+  'game:bombThrown': (data: { bombId: string; from: { x: number; y: number }; to: { x: number; y: number } }) => void;
   'game:explosion': (data: { cells: { x: number; y: number }[]; ownerId: number }) => void;
-  'game:powerupCollected': (data: {
-    playerId: number;
-    type: string;
-    position: { x: number; y: number };
-  }) => void;
-  'game:playerDied': (data: {
-    playerId: number;
-    killerId: number | null;
-    cause: KillCause;
-  }) => void;
+  'game:powerupCollected': (data: { playerId: number; type: string; position: { x: number; y: number } }) => void;
+  'game:playerDied': (data: { playerId: number; killerId: number | null; cause: KillCause }) => void;
   'game:over': (data: GameOverData) => void;
   error: (data: { message: string; code?: string }) => void;
   'admin:toast': (data: { message: string }) => void;
@@ -271,11 +241,7 @@ export interface ServerToClientEvents {
   'campaign:gameStart': (data: { state: CampaignGameState; level: CampaignLevelSummary }) => void;
   'campaign:coopStart': (data: CoopStartData) => void;
   'campaign:state': (state: CampaignGameState) => void;
-  'campaign:playerDied': (data: {
-    playerId: number;
-    livesRemaining: number;
-    respawnPosition: Position;
-  }) => void;
+  'campaign:playerDied': (data: { playerId: number; livesRemaining: number; respawnPosition: Position }) => void;
   'campaign:enemyDied': (data: { enemyId: number; position: Position; isBoss: boolean }) => void;
   'campaign:exitOpened': (data: { position: Position }) => void;
   'campaign:playerLockedIn': (data: { playerId: number; position: Position }) => void;
@@ -291,11 +257,7 @@ export interface ServerToClientEvents {
   'campaign:pauseState': (data: { paused: boolean }) => void;
 
   // Friends
-  'friend:update': (data: {
-    friends: Friend[];
-    incoming: FriendRequest[];
-    outgoing: FriendRequest[];
-  }) => void;
+  'friend:update': (data: { friends: Friend[]; incoming: FriendRequest[]; outgoing: FriendRequest[] }) => void;
   'friend:requestReceived': (data: FriendRequest) => void;
   'friend:removed': (data: { userId: number }) => void;
   'friend:online': (data: {

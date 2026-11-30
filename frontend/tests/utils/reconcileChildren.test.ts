@@ -84,14 +84,7 @@ describe('reconcileChildren', () => {
       if (!el) pool.set(id, (el = make(id)));
       return el;
     };
-    const rounds = [
-      ['a', 'b', 'c', 'd'],
-      ['d', 'c', 'b', 'a'],
-      ['b', 'd'],
-      ['e', 'b', 'a', 'd', 'c'],
-      [],
-      ['c', 'a'],
-    ];
+    const rounds = [['a', 'b', 'c', 'd'], ['d', 'c', 'b', 'a'], ['b', 'd'], ['e', 'b', 'a', 'd', 'c'], [], ['c', 'a']];
     for (const round of rounds) {
       reconcileChildren(parent, round.map(get));
       expect(ids()).toEqual(round);

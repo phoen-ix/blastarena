@@ -22,18 +22,13 @@ test('the Create User dialog opened again shows no error from before', async ({ 
     await expect(dialog.getByLabel('Username')).toHaveValue('');
     await dialog.getByLabel('Username').fill(`c${uid()}`);
     await dialog.getByRole('button', { name: 'Create' }).click();
-    await expect(dialog.locator('#cu-error')).toHaveText(
-      'Username, email, and password are required',
-    );
+    await expect(dialog.locator('#cu-error')).toHaveText('Username, email, and password are required');
     await dialog.getByRole('button', { name: 'Cancel' }).click();
     await expect(dialog).toHaveCount(0);
   }
 });
 
-test('two room messages and two kicks in a row reach the player each time', async ({
-  page,
-  browser,
-}) => {
+test('two room messages and two kicks in a row reach the player each time', async ({ page, browser }) => {
   const [host, guest] = [await createUser('user', 'rh'), await createUser('user', 'rg')];
   const [hostPage, guestPage] = [await playerPage(browser, host), await playerPage(browser, guest)];
   const name = `Twice ${uid()}`;

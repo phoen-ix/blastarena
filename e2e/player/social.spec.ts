@@ -1,17 +1,6 @@
 import type { Page } from '@playwright/test';
 
-import {
-  test,
-  expect,
-  befriend,
-  createRoom,
-  createUser,
-  newPage,
-  openLobby,
-  openView,
-  uniq,
-  type User,
-} from './lib';
+import { test, expect, befriend, createRoom, createUser, newPage, openLobby, openView, uniq, type User } from './lib';
 
 /* Friends, direct messages, parties, lobby chat and room invites - always two (or three) players
  * in their own browser contexts, so every update arrives over the real sockets. */
@@ -26,18 +15,11 @@ async function friendsTab(p: Page, tab: 'friends' | 'requests' | 'blocked') {
 async function sendRequest(p: Page, to: User) {
   await p.getByRole('textbox', { name: 'Search by username...' }).fill(to.username);
   await p.getByRole('button', { name: 'Add Friend' }).click();
-  await p
-    .locator('.friend-card', { hasText: to.username })
-    .getByRole('button', { name: 'Add Friend' })
-    .click();
+  await p.locator('.friend-card', { hasText: to.username }).getByRole('button', { name: 'Add Friend' }).click();
   await expect(p.getByText(`Friend request sent to ${to.username}`)).toBeVisible();
 }
 
-test('friend requests: send, decline, cancel, accept, remove, block, unblock', async ({
-  page,
-  browser,
-  guard,
-}) => {
+test('friend requests: send, decline, cancel, accept, remove, block, unblock', async ({ page, browser, guard }) => {
   test.setTimeout(180_000);
   const [a, b, c] = [await createUser('fa'), await createUser('fb'), await createUser('fc')];
   const pageB = await newPage(browser, guard);
@@ -94,11 +76,7 @@ test('friend requests: send, decline, cancel, accept, remove, block, unblock', a
   await pageB.context().close();
 });
 
-test('direct messages arrive live, with unread badge and read receipt', async ({
-  page,
-  browser,
-  guard,
-}) => {
+test('direct messages arrive live, with unread badge and read receipt', async ({ page, browser, guard }) => {
   const [a, b] = [await createUser('dma'), await createUser('dmb')];
   await befriend(a, b);
   const pageB = await newPage(browser, guard);
@@ -132,11 +110,7 @@ test('direct messages arrive live, with unread badge and read receipt', async ({
   await pageB.context().close();
 });
 
-test('party: create, invite, accept, chat, follow into a room, kick, disband', async ({
-  page,
-  browser,
-  guard,
-}) => {
+test('party: create, invite, accept, chat, follow into a room, kick, disband', async ({ page, browser, guard }) => {
   test.setTimeout(180_000);
   const [lead, mate] = [await createUser('pl'), await createUser('pm')];
   await befriend(lead, mate);
@@ -195,10 +169,7 @@ test('party: create, invite, accept, chat, follow into a room, kick, disband', a
   await inviteMate();
   await invite.getByRole('button', { name: 'Accept' }).click();
   await expect(page.locator('.party-member-card')).toHaveCount(2);
-  await page
-    .locator('.party-member-card', { hasText: mate.username })
-    .getByRole('button', { name: 'Kick' })
-    .click();
+  await page.locator('.party-member-card', { hasText: mate.username }).getByRole('button', { name: 'Kick' }).click();
   await expect(page.locator('.party-member-card')).toHaveCount(1);
   await openView(pageB, 'party');
   await expect(pageB.getByRole('heading', { name: 'No Active Party' })).toBeVisible();
@@ -207,11 +178,7 @@ test('party: create, invite, accept, chat, follow into a room, kick, disband', a
   await pageB.context().close();
 });
 
-test('room invite from a friend; joining a friend from the friends list', async ({
-  page,
-  browser,
-  guard,
-}) => {
+test('room invite from a friend; joining a friend from the friends list', async ({ page, browser, guard }) => {
   const [host, f1, f2] = [await createUser('ih'), await createUser('if'), await createUser('ij')];
   await befriend(host, f1);
   await befriend(host, f2);
@@ -226,10 +193,7 @@ test('room invite from a friend; joining a friend from the friends list', async 
   await page.getByRole('button', { name: 'Invite Friend' }).click();
   const picker = page.getByRole('dialog', { name: 'Invite Friend' });
   for (const f of [f1, f2]) {
-    await picker
-      .locator('.party-invite-item', { hasText: f.username })
-      .getByRole('button', { name: 'Invite' })
-      .click();
+    await picker.locator('.party-invite-item', { hasText: f.username }).getByRole('button', { name: 'Invite' }).click();
   }
   await expect(picker.getByRole('button', { name: 'Sent' })).toHaveCount(2);
   await page.keyboard.press('Escape');

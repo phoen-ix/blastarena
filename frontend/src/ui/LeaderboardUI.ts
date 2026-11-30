@@ -3,12 +3,7 @@ import { type NotificationUI } from './NotificationUI';
 import { contrastText, escapeHtml, safeCssColor, setHtml } from '../utils/html';
 import { UIGamepadNavigator } from '../game/UIGamepadNavigator';
 import { t } from '../i18n';
-import {
-  type LeaderboardResponse,
-  type LeaderboardEntry,
-  type Season,
-  getErrorMessage,
-} from '@blast-arena/shared';
+import { type LeaderboardResponse, type LeaderboardEntry, type Season, getErrorMessage } from '@blast-arena/shared';
 
 const PAGE_LIMIT = 25;
 
@@ -120,9 +115,7 @@ export class LeaderboardUI {
     try {
       // Rank tiers used to be fetched here too and stored in a field nothing read; every row
       // already carries its rankTier/rankColor from the server. (audit G4)
-      const seasonsResp = await ApiClient.get<{ seasons: Season[]; total: number }>(
-        '/leaderboard/seasons',
-      );
+      const seasonsResp = await ApiClient.get<{ seasons: Season[]; total: number }>('/leaderboard/seasons');
       if (this.destroyed) return;
       this.seasons = seasonsResp.seasons ?? [];
       this.populateSeasonSelect();

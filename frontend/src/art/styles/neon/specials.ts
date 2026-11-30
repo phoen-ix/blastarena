@@ -241,7 +241,10 @@ function switchTile(g: CanvasRenderingContext2D, c: string, active: boolean): vo
   circle(g, 24, 24, 16);
   g.fillStyle = active ? shade(c, -0.7) : 'rgba(8,10,18,0.92)';
   g.fill();
-  if (active) additive(g, () => { glow(g, 24, 24, 21, c, 0.4); });
+  if (active)
+    additive(g, () => {
+      glow(g, 24, 24, 21, c, 0.4);
+    });
   circle(g, 24, 24, 15);
   neonStroke(g, c, active ? 1.8 : 1.2, active ? 1 : 0.55);
   circle(g, 24, 24, 9.5);

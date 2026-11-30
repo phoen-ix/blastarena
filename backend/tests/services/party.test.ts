@@ -27,7 +27,9 @@ const mockRedis = {
         return p;
       }),
       exec: vi.fn<AnyFn>(() => {
-        ops.forEach((op) => { op(); });
+        ops.forEach((op) => {
+          op();
+        });
         return Promise.resolve(ops.map(() => [null, 'OK']));
       }),
     };
@@ -206,9 +208,7 @@ describe('Party Service', () => {
     it('should throw when already in another party', async () => {
       store.set('player:party:2', 'other-party');
 
-      await expect(partyService.joinParty('p1', 2, 'bob')).rejects.toThrow(
-        'Already in another party',
-      );
+      await expect(partyService.joinParty('p1', 2, 'bob')).rejects.toThrow('Already in another party');
     });
 
     it('checks exclusivity inside the script, not with a separate GET (audit B5)', async () => {
@@ -329,9 +329,7 @@ describe('Party Service', () => {
       };
       store.set('party:p1', JSON.stringify(party));
 
-      await expect(partyService.kickFromParty('p1', 2, 1)).rejects.toThrow(
-        'Only the party leader can kick members',
-      );
+      await expect(partyService.kickFromParty('p1', 2, 1)).rejects.toThrow('Only the party leader can kick members');
     });
 
     it('should throw when kicking self', async () => {
@@ -347,9 +345,7 @@ describe('Party Service', () => {
     });
 
     it('should throw when party not found', async () => {
-      await expect(partyService.kickFromParty('nonexistent', 1, 2)).rejects.toThrow(
-        'Party not found',
-      );
+      await expect(partyService.kickFromParty('nonexistent', 1, 2)).rejects.toThrow('Party not found');
     });
 
     it('should throw when target not in party', async () => {
@@ -361,9 +357,7 @@ describe('Party Service', () => {
       };
       store.set('party:p1', JSON.stringify(party));
 
-      await expect(partyService.kickFromParty('p1', 1, 99)).rejects.toThrow(
-        'User is not in the party',
-      );
+      await expect(partyService.kickFromParty('p1', 1, 99)).rejects.toThrow('User is not in the party');
     });
   });
 

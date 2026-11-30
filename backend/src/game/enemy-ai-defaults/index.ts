@@ -47,10 +47,7 @@ export async function seedDefaultEnemyAIs(): Promise<void> {
 
   for (const def of BUILTIN_ENEMY_AIS) {
     try {
-      const rows = await query<BuiltinRow[]>(
-        'SELECT id, is_active FROM enemy_ais WHERE builtin_key = ?',
-        [def.key],
-      );
+      const rows = await query<BuiltinRow[]>('SELECT id, is_active FROM enemy_ais WHERE builtin_key = ?', [def.key]);
       let id: string;
       let active = true;
       if (rows.length > 0) {

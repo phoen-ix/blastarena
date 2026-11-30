@@ -56,7 +56,9 @@ export class GameLoop {
 
   /** Arm the interval. start()/resume()/setTickRate() used to carry three identical copies of the tick body. */
   private schedule(): void {
-    this.interval = setInterval(() => { this.runTick(); }, 1000 / this.tickRate);
+    this.interval = setInterval(() => {
+      this.runTick();
+    }, 1000 / this.tickRate);
   }
 
   /** One tick: countdown or simulation step, then broadcast; trips the circuit breaker on repeated errors. */
@@ -100,8 +102,9 @@ export class GameLoop {
     try {
       const result = this.onGameOver();
       if (result && typeof (result as Promise<unknown>).then === 'function') {
-        (result as Promise<unknown>).catch((err) => { logger.error({ err }, 'Game over handler failed'); },
-        );
+        (result as Promise<unknown>).catch((err) => {
+          logger.error({ err }, 'Game over handler failed');
+        });
       }
     } catch (err) {
       logger.error({ err }, 'Game over handler failed');

@@ -28,11 +28,7 @@ const read = (rel: string) => fs.readFileSync(path.join(ROOT, rel), 'utf-8');
 
 const EXPECTED_MAJOR = 26;
 
-const DOCKERFILES = [
-  'docker/backend/Dockerfile',
-  'docker/backend/Dockerfile.dev',
-  'docker/nginx/Dockerfile',
-];
+const DOCKERFILES = ['docker/backend/Dockerfile', 'docker/backend/Dockerfile.dev', 'docker/nginx/Dockerfile'];
 
 /** Majors from every `FROM node:<major>...` line, paired with the file they came from. */
 function nodeStages(): { file: string; major: number; line: string }[] {
@@ -60,16 +56,14 @@ describe('Node version consistency', () => {
   it('builds every Docker stage on the same Node major', () => {
     const stages = nodeStages();
     const offenders = stages.filter((s) => s.major !== EXPECTED_MAJOR);
-    expect(offenders.map((s) => `${s.file}: ${s.line} (expected node:${EXPECTED_MAJOR})`)).toEqual(
-      [],
-    );
+    expect(offenders.map((s) => `${s.file}: ${s.line} (expected node:${EXPECTED_MAJOR})`)).toEqual([]);
   });
 
   it('declares the same major in the root package.json engines field', () => {
     const engines = JSON.parse(read('package.json')).engines;
     expect(engines?.node).toBeDefined();
     // Accepts ">=26", "^26", "26.x" — only the major has to line up.
-    expect(Number((/(\d+)/.exec(String(engines.node)))?.[1])).toBe(EXPECTED_MAJOR);
+    expect(Number(/(\d+)/.exec(String(engines.node))?.[1])).toBe(EXPECTED_MAJOR);
   });
 
   it('declares the same major in .nvmrc', () => {

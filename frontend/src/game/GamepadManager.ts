@@ -172,9 +172,7 @@ export class GamepadManager {
     }
   }
 
-  private readDirection(
-    pad: Phaser.Input.Gamepad.Gamepad,
-  ): 'up' | 'down' | 'left' | 'right' | null {
+  private readDirection(pad: Phaser.Input.Gamepad.Gamepad): 'up' | 'down' | 'left' | 'right' | null {
     const dpadUp = pad.buttons[12]?.pressed ?? false;
     const dpadDown = pad.buttons[13]?.pressed ?? false;
     const dpadLeft = pad.buttons[14]?.pressed ?? false;

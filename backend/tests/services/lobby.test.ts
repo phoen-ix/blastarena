@@ -138,8 +138,7 @@ describe('lobby service', () => {
         if (room.status !== 'waiting') return Promise.resolve('ERR:GAME_IN_PROGRESS');
         if (room.players.length >= room.config.maxPlayers) return Promise.resolve('ERR:ROOM_FULL');
         const userId = parseInt(userIdStr);
-        if (room.players.some((p: any) => p.user.id === userId))
-          return Promise.resolve('ERR:ALREADY_IN_ROOM');
+        if (room.players.some((p: any) => p.user.id === userId)) return Promise.resolve('ERR:ALREADY_IN_ROOM');
         const user = JSON.parse(userJson);
         room.players.push({ user, ready: false, team: null });
         const updated = JSON.stringify(room);
@@ -227,13 +226,7 @@ describe('lobby service', () => {
 
       await createRoom(host as any, 'Test Room', config as any);
 
-      expect(mockRedis.set).toHaveBeenCalledWith(
-        'room:ABCDEF',
-        expect.any(String),
-        'EX',
-        3600,
-        'NX',
-      );
+      expect(mockRedis.set).toHaveBeenCalledWith('room:ABCDEF', expect.any(String), 'EX', 3600, 'NX');
     });
 
     it('never overwrites a live room: a taken code is retried, not replaced', async () => {
@@ -241,9 +234,7 @@ describe('lobby service', () => {
 
       await createRoom(makeUser(1, 'alice') as any, 'Test Room', makeConfig() as any);
 
-      const roomWrites = mockRedis.set.mock.calls.filter((c: unknown[]) =>
-        String(c[0]).startsWith('room:'),
-      );
+      const roomWrites = mockRedis.set.mock.calls.filter((c: unknown[]) => String(c[0]).startsWith('room:'));
       expect(roomWrites).toHaveLength(2);
       expect(roomWrites.every((c: unknown[]) => c[4] === 'NX')).toBe(true);
     });

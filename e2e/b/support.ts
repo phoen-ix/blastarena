@@ -91,9 +91,7 @@ export interface Account {
 
 export async function token(username: string, password = PASSWORD): Promise<string> {
   resetRateLimits();
-  return (
-    await ok<{ accessToken: string }>('POST', '/auth/login', undefined, { username, password })
-  ).accessToken;
+  return (await ok<{ accessToken: string }>('POST', '/auth/login', undefined, { username, password })).accessToken;
 }
 
 let admin: { account: Account; token: string; at: number } | null = null;
@@ -147,17 +145,12 @@ interface MailSummary {
 }
 
 /** The newest message to `to` whose subject matches, waiting for it to arrive. */
-export async function mailTo(
-  to: string,
-  subject: RegExp,
-): Promise<{ subject: string; html: string }> {
+export async function mailTo(to: string, subject: RegExp): Promise<{ subject: string; html: string }> {
   let found: MailSummary | undefined;
   await expect
     .poll(
       async () => {
-        const res = await fetch(
-          `${MAILPIT}/api/v1/search?query=${encodeURIComponent(`to:"${to}"`)}`,
-        );
+        const res = await fetch(`${MAILPIT}/api/v1/search?query=${encodeURIComponent(`to:"${to}"`)}`);
         const { messages } = (await res.json()) as { messages: MailSummary[] };
         found = messages.find((m) => subject.test(m.Subject));
         return found?.ID ?? '';
@@ -210,21 +203,13 @@ export function totp(secret: string, offset = 0): string {
 
 export { SUPPORTED_LANGUAGES as LANGUAGES } from '../../shared/src/constants/languages';
 
-export function locale(
-  workspace: 'frontend' | 'backend' | 'shared',
-  lng: string,
-  ns: string,
-): Record<string, unknown> {
+export function locale(workspace: 'frontend' | 'backend' | 'shared', lng: string, ns: string): Record<string, unknown> {
   const dir = workspace === 'shared' ? 'shared/src/i18n' : `${workspace}/src/i18n`;
-  return JSON.parse(
-    readFileSync(new URL(`../../${dir}/locales/${lng}/${ns}.json`, import.meta.url), 'utf8'),
-  );
+  return JSON.parse(readFileSync(new URL(`../../${dir}/locales/${lng}/${ns}.json`, import.meta.url), 'utf8'));
 }
 
 export function key(obj: Record<string, unknown>, path: string): string {
-  return path
-    .split('.')
-    .reduce<unknown>((o, k) => (o as Record<string, unknown>)?.[k], obj) as string;
+  return path.split('.').reduce<unknown>((o, k) => (o as Record<string, unknown>)?.[k], obj) as string;
 }
 
 // ── Browser ─────────────────────────────────────────────────────────
@@ -237,10 +222,7 @@ export async function landing(page: Page): Promise<void> {
 export const authForm = (page: Page) => page.locator('.auth-form');
 
 /** Signs in through the form. The lobby then joins the open world; `stay` keeps it there. */
-export async function signIn(
-  page: Page,
-  who: Pick<Account, 'username' | 'password'>,
-): Promise<void> {
+export async function signIn(page: Page, who: Pick<Account, 'username' | 'password'>): Promise<void> {
   resetRateLimits();
   await landing(page);
   await page.getByRole('button', { name: 'Login' }).click();
@@ -260,10 +242,7 @@ export async function leaveWorld(page: Page): Promise<void> {
 }
 
 /** Signed in, out of the open world again, in the lobby. */
-export async function lobby(
-  page: Page,
-  who: Pick<Account, 'username' | 'password'>,
-): Promise<void> {
+export async function lobby(page: Page, who: Pick<Account, 'username' | 'password'>): Promise<void> {
   // Signed in through the API (the refresh cookie lands in the page's context), so the page
   // starts in the lobby instead of on the landing arena; signIn() covers the form itself.
   resetRateLimits();

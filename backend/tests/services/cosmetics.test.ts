@@ -264,10 +264,7 @@ describe('Cosmetics Service', () => {
 
       await updateCosmetic(5, { name: 'Renamed' });
 
-      expect(mockExecute).toHaveBeenCalledWith(expect.stringContaining('SET name = ?'), [
-        'Renamed',
-        5,
-      ]);
+      expect(mockExecute).toHaveBeenCalledWith(expect.stringContaining('SET name = ?'), ['Renamed', 5]);
     });
 
     it('should update type only', async () => {
@@ -275,10 +272,7 @@ describe('Cosmetics Service', () => {
 
       await updateCosmetic(5, { type: 'eyes' });
 
-      expect(mockExecute).toHaveBeenCalledWith(expect.stringContaining('SET type = ?'), [
-        'eyes',
-        5,
-      ]);
+      expect(mockExecute).toHaveBeenCalledWith(expect.stringContaining('SET type = ?'), ['eyes', 5]);
     });
 
     it('should update config with JSON.stringify', async () => {
@@ -346,10 +340,7 @@ describe('Cosmetics Service', () => {
 
       await deleteCosmetic(12);
 
-      expect(mockExecute).toHaveBeenCalledWith(
-        expect.stringContaining('DELETE FROM cosmetics WHERE id = ?'),
-        [12],
-      );
+      expect(mockExecute).toHaveBeenCalledWith(expect.stringContaining('DELETE FROM cosmetics WHERE id = ?'), [12]);
     });
 
     it('reports whether a row was deleted (false for an unknown id)', async () => {
@@ -466,10 +457,7 @@ describe('Cosmetics Service', () => {
 
       await unlockCosmetic(1, 42);
 
-      expect(mockExecute).toHaveBeenCalledWith(
-        expect.stringContaining('INSERT IGNORE INTO user_cosmetics'),
-        [1, 42],
-      );
+      expect(mockExecute).toHaveBeenCalledWith(expect.stringContaining('INSERT IGNORE INTO user_cosmetics'), [1, 42]);
     });
 
     it('should not throw when cosmetic already unlocked (INSERT IGNORE)', async () => {
@@ -618,18 +606,14 @@ describe('Cosmetics Service', () => {
         .mockResolvedValueOnce([{ total: 1 }])
         .mockResolvedValueOnce([makeCosmeticRow({ id: 10, type: 'eyes' })]); // type is eyes, slot is color
 
-      await expect(equipCosmetic(1, 'color', 10)).rejects.toThrow(
-        'Cosmetic type does not match slot',
-      );
+      await expect(equipCosmetic(1, 'color', 10)).rejects.toThrow('Cosmetic type does not match slot');
       expect(mockExecute).not.toHaveBeenCalled();
     });
 
     it('should throw when cosmetic not found by id', async () => {
       mockQuery.mockResolvedValueOnce([{ total: 1 }]).mockResolvedValueOnce([]); // getCosmeticById returns null
 
-      await expect(equipCosmetic(1, 'color', 999)).rejects.toThrow(
-        'Cosmetic type does not match slot',
-      );
+      await expect(equipCosmetic(1, 'color', 999)).rejects.toThrow('Cosmetic type does not match slot');
       expect(mockExecute).not.toHaveBeenCalled();
     });
 
@@ -639,11 +623,7 @@ describe('Cosmetics Service', () => {
       await equipCosmetic(1, 'color', null);
 
       expect(mockQuery).not.toHaveBeenCalled();
-      expect(mockExecute).toHaveBeenCalledWith(expect.stringContaining('color_id'), [
-        1,
-        null,
-        null,
-      ]);
+      expect(mockExecute).toHaveBeenCalledWith(expect.stringContaining('color_id'), [1, null, null]);
     });
 
     it('should use ON DUPLICATE KEY UPDATE for upsert', async () => {
@@ -654,10 +634,7 @@ describe('Cosmetics Service', () => {
 
       await equipCosmetic(1, 'color', 10);
 
-      expect(mockExecute).toHaveBeenCalledWith(
-        expect.stringContaining('ON DUPLICATE KEY UPDATE'),
-        expect.any(Array),
-      );
+      expect(mockExecute).toHaveBeenCalledWith(expect.stringContaining('ON DUPLICATE KEY UPDATE'), expect.any(Array));
     });
   });
 
@@ -918,10 +895,7 @@ describe('Cosmetics Service', () => {
 
       await unlockDefaultCosmetics(1);
 
-      expect(mockExecute).toHaveBeenCalledWith(
-        expect.stringContaining('INSERT IGNORE INTO user_cosmetics'),
-        [1],
-      );
+      expect(mockExecute).toHaveBeenCalledWith(expect.stringContaining('INSERT IGNORE INTO user_cosmetics'), [1]);
       const sql = mockExecute.mock.calls[0][0] as string;
       expect(sql).toContain("WHERE unlock_type = 'default'");
     });
@@ -947,14 +921,8 @@ describe('Cosmetics Service', () => {
 
       expect(result).toEqual([10, 20]);
       expect(mockExecute).toHaveBeenCalledTimes(2);
-      expect(mockExecute).toHaveBeenCalledWith(
-        expect.stringContaining('INSERT IGNORE INTO user_cosmetics'),
-        [1, 10],
-      );
-      expect(mockExecute).toHaveBeenCalledWith(
-        expect.stringContaining('INSERT IGNORE INTO user_cosmetics'),
-        [1, 20],
-      );
+      expect(mockExecute).toHaveBeenCalledWith(expect.stringContaining('INSERT IGNORE INTO user_cosmetics'), [1, 10]);
+      expect(mockExecute).toHaveBeenCalledWith(expect.stringContaining('INSERT IGNORE INTO user_cosmetics'), [1, 20]);
     });
 
     it('should skip cosmetics where user does not have enough stars', async () => {
@@ -971,9 +939,7 @@ describe('Cosmetics Service', () => {
     });
 
     it('should return empty array when no qualifying cosmetics', async () => {
-      mockQuery.mockResolvedValue([
-        { id: 10, unlock_requirement: JSON.stringify({ totalStars: 50 }) },
-      ]);
+      mockQuery.mockResolvedValue([{ id: 10, unlock_requirement: JSON.stringify({ totalStars: 50 }) }]);
 
       const result = await checkCampaignStarUnlocks(1, 5);
 
@@ -994,10 +960,7 @@ describe('Cosmetics Service', () => {
 
       await checkCampaignStarUnlocks(1, 10);
 
-      expect(mockQuery).toHaveBeenCalledWith(
-        expect.stringContaining("unlock_type = 'campaign_stars'"),
-        [1],
-      );
+      expect(mockQuery).toHaveBeenCalledWith(expect.stringContaining("unlock_type = 'campaign_stars'"), [1]);
       const sql = mockQuery.mock.calls[0][0] as string;
       expect(sql).toContain('is_active = TRUE');
       expect(sql).toContain('uc.user_id IS NULL');
@@ -1013,9 +976,7 @@ describe('Cosmetics Service', () => {
     });
 
     it('should unlock when totalStars equals requirement exactly', async () => {
-      mockQuery.mockResolvedValue([
-        { id: 10, unlock_requirement: JSON.stringify({ totalStars: 10 }) },
-      ]);
+      mockQuery.mockResolvedValue([{ id: 10, unlock_requirement: JSON.stringify({ totalStars: 10 }) }]);
       mockExecute.mockResolvedValue({ affectedRows: 1 });
 
       const result = await checkCampaignStarUnlocks(1, 10);

@@ -51,9 +51,7 @@ export class LobbyUI {
   // Announced on every lobby view, as party and room invites are (it used to be the Friends view
   // only); a match has no lobby, so what came in meanwhile is counted on the way back.
   private friendRequestHandler = (request: FriendRequest) => {
-    this.notifications.info(
-      t('ui:friends.friendRequestReceived', { username: request.fromUsername }),
-    );
+    this.notifications.info(t('ui:friends.friendRequestReceived', { username: request.fromUsername }));
     this.loadFriendRequests();
   };
 
@@ -118,7 +116,9 @@ export class LobbyUI {
     }
 
     // Listen for lobby chat user-setting toggle
-    this.lobbyChatToggleHandler = () => { this.lobbyChatPanel.refreshVisibility(); };
+    this.lobbyChatToggleHandler = () => {
+      this.lobbyChatPanel.refreshVisibility();
+    };
     window.addEventListener('lobbychat-toggle', this.lobbyChatToggleHandler);
 
     // Re-render on language change — with the same view options: without them another player's
@@ -265,7 +265,9 @@ export class LobbyUI {
         return new OpenWorldView(deps);
       }
       case 'rooms': {
-        const view = new RoomsView(deps, (room) => { this.enterRoom(room); });
+        const view = new RoomsView(deps, (room) => {
+          this.enterRoom(room);
+        });
         this.roomsView = view;
         return view;
       }
@@ -279,10 +281,7 @@ export class LobbyUI {
       }
       case 'help': {
         // The help namespace (~11 KB per language) is only needed here. (audit I18N-LOAD-1)
-        const [{ HelpView }] = await Promise.all([
-          import('./views/HelpView'),
-          i18n.loadNamespaces('help'),
-        ]);
+        const [{ HelpView }] = await Promise.all([import('./views/HelpView'), i18n.loadNamespaces('help')]);
         return new HelpView(deps);
       }
       case 'leaderboard': {
@@ -300,7 +299,9 @@ export class LobbyUI {
           (userId: number, username: string) => {
             void this.navigateTo('messages', { userId, username });
           },
-          (room) => { this.enterRoom(room); },
+          (room) => {
+            this.enterRoom(room);
+          },
         );
       }
       case 'messages': {
@@ -317,13 +318,17 @@ export class LobbyUI {
       }
       case 'challenge': {
         const { ChallengeView } = await import('./views/ChallengeView');
-        return new ChallengeView(deps, (room) => { this.enterRoom(room); });
+        return new ChallengeView(deps, (room) => {
+          this.enterRoom(room);
+        });
       }
       case 'create-room': {
         const { CreateRoomView } = await import('./views/CreateRoomView');
         return new CreateRoomView(
           deps,
-          (room) => { this.enterRoom(room); },
+          (room) => {
+            this.enterRoom(room);
+          },
           () => this.navigateTo('rooms'),
         );
       }
@@ -336,7 +341,9 @@ export class LobbyUI {
         return new ProfileView(deps, options);
       }
       default:
-        return new RoomsView(deps, (room) => { this.enterRoom(room); });
+        return new RoomsView(deps, (room) => {
+          this.enterRoom(room);
+        });
     }
   }
 
@@ -539,7 +546,9 @@ export class LobbyUI {
           area,
           `<div class="admin-banner"><span>${escapeHtml(banner.message)}</span><button class="banner-close">&times;</button></div>`,
         );
-        area.querySelector('.banner-close')?.addEventListener('click', () => { setHtml(area, ''); });
+        area.querySelector('.banner-close')?.addEventListener('click', () => {
+          setHtml(area, '');
+        });
       }
     } catch {
       // No banner
@@ -550,45 +559,23 @@ export class LobbyUI {
     const isGuest = this.authManager.isGuest;
 
     // Navigation items — always present
-    this.container
-      .querySelector('#nav-openWorld')!
-      .addEventListener('click', () => this.navigateTo('openWorld'));
-    this.container
-      .querySelector('#nav-rooms')!
-      .addEventListener('click', () => this.navigateTo('rooms'));
-    this.container
-      .querySelector('#nav-settings')!
-      .addEventListener('click', () => this.navigateTo('settings'));
-    this.container
-      .querySelector('#nav-help')!
-      .addEventListener('click', () => this.navigateTo('help'));
+    this.container.querySelector('#nav-openWorld')!.addEventListener('click', () => this.navigateTo('openWorld'));
+    this.container.querySelector('#nav-rooms')!.addEventListener('click', () => this.navigateTo('rooms'));
+    this.container.querySelector('#nav-settings')!.addEventListener('click', () => this.navigateTo('settings'));
+    this.container.querySelector('#nav-help')!.addEventListener('click', () => this.navigateTo('help'));
 
     // Auth-only nav items
     if (!isGuest) {
-      this.container
-        .querySelector('#nav-campaign')
-        ?.addEventListener('click', () => this.navigateTo('campaign'));
-      this.container
-        .querySelector('#nav-maps')
-        ?.addEventListener('click', () => this.navigateTo('maps'));
-      this.container
-        .querySelector('#nav-challenge')
-        ?.addEventListener('click', () => this.navigateTo('challenge'));
-      this.container
-        .querySelector('#nav-friends')
-        ?.addEventListener('click', () => this.navigateTo('friends'));
-      this.container
-        .querySelector('#nav-messages')
-        ?.addEventListener('click', () => this.navigateTo('messages'));
-      this.container
-        .querySelector('#nav-leaderboard')
-        ?.addEventListener('click', () => this.navigateTo('leaderboard'));
+      this.container.querySelector('#nav-campaign')?.addEventListener('click', () => this.navigateTo('campaign'));
+      this.container.querySelector('#nav-maps')?.addEventListener('click', () => this.navigateTo('maps'));
+      this.container.querySelector('#nav-challenge')?.addEventListener('click', () => this.navigateTo('challenge'));
+      this.container.querySelector('#nav-friends')?.addEventListener('click', () => this.navigateTo('friends'));
+      this.container.querySelector('#nav-messages')?.addEventListener('click', () => this.navigateTo('messages'));
+      this.container.querySelector('#nav-leaderboard')?.addEventListener('click', () => this.navigateTo('leaderboard'));
       this.container
         .querySelector('#nav-matchHistory')
         ?.addEventListener('click', () => this.navigateTo('matchHistory'));
-      this.container
-        .querySelector('#nav-party')
-        ?.addEventListener('click', () => this.navigateTo('party'));
+      this.container.querySelector('#nav-party')?.addEventListener('click', () => this.navigateTo('party'));
 
       const profileEl = this.container.querySelector('#sidebar-user-profile');
       if (profileEl) {
@@ -634,19 +621,15 @@ export class LobbyUI {
   private async joinRoom(code: string): Promise<void> {
     if (this.joinPending || this.enteredRoom) return;
     this.joinPending = true;
-    this.socketClient.emit(
-      'room:join',
-      { code },
-      (response: { success: boolean; room?: Room; error?: string }) => {
-        this.joinPending = false;
-        if (response.success && response.room) {
-          this.notifications.success(t('ui:rooms.joined', { name: response.room.name }));
-          this.enterRoom(response.room);
-        } else {
-          this.notifications.error(response.error || t('ui:rooms.joinFailed'));
-        }
-      },
-    );
+    this.socketClient.emit('room:join', { code }, (response: { success: boolean; room?: Room; error?: string }) => {
+      this.joinPending = false;
+      if (response.success && response.room) {
+        this.notifications.success(t('ui:rooms.joined', { name: response.room.name }));
+        this.enterRoom(response.room);
+      } else {
+        this.notifications.error(response.error || t('ui:rooms.joinFailed'));
+      }
+    });
   }
 
   private loadFriendRequests(): void {
@@ -662,10 +645,7 @@ export class LobbyUI {
     const key = `${FRIEND_REQUESTS_SEEN_KEY}-${this.authManager.getUser()?.id}`;
     let seen = localStorage.getItem(key) ?? '';
     if (this.activeViewId === 'friends') {
-      seen = this.incomingRequests.reduce(
-        (max, r) => (r.createdAt > max ? r.createdAt : max),
-        seen,
-      );
+      seen = this.incomingRequests.reduce((max, r) => (r.createdAt > max ? r.createdAt : max), seen);
       localStorage.setItem(key, seen);
     }
     const unseen = this.incomingRequests.filter((r) => r.createdAt > seen).length;

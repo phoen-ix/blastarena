@@ -69,9 +69,7 @@ function paginatedQueriesIn(source: string): PaginatedQuery[] {
 function finalSortColumn(orderBy: string): string {
   const last = orderBy.split(',').pop()!.trim();
   const withoutDirection = last.replace(/\s+(ASC|DESC)$/i, '').trim();
-  return withoutDirection.includes('.')
-    ? withoutDirection.split('.').pop()!.trim()
-    : withoutDirection;
+  return withoutDirection.includes('.') ? withoutDirection.split('.').pop()!.trim() : withoutDirection;
 }
 
 const serviceFiles = fs
@@ -85,10 +83,7 @@ describe('paginated queries have a total order', () => {
     // Without this the whole file passes vacuously if the scan ever stops matching — a renamed
     // directory, a reformatted clause, or the `sql +=` form being missed by the extractor.
     expect(serviceFiles.length).toBeGreaterThan(0);
-    const total = serviceFiles.reduce(
-      (n, p) => n + paginatedQueriesIn(fs.readFileSync(p, 'utf-8')).length,
-      0,
-    );
+    const total = serviceFiles.reduce((n, p) => n + paginatedQueriesIn(fs.readFileSync(p, 'utf-8')).length, 0);
     // 10 since getLeaderboard's explicit-season and active-season branches (the same SQL twice)
     // were merged into one.
     expect(total).toBeGreaterThanOrEqual(10);

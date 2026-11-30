@@ -177,13 +177,9 @@ export class DashboardTab {
       load<{ defaults: GameDefaults }>('gameDefaults', '/admin/settings/game_defaults', (r) => {
         this.gameDefaults = r.defaults ?? {};
       }),
-      load<{ defaults: SimulationDefaults }>(
-        'simulationDefaults',
-        '/admin/settings/simulation_defaults',
-        (r) => {
-          this.simulationDefaults = r.defaults ?? {};
-        },
-      ),
+      load<{ defaults: SimulationDefaults }>('simulationDefaults', '/admin/settings/simulation_defaults', (r) => {
+        this.simulationDefaults = r.defaults ?? {};
+      }),
       load<{ ais: BotAIEntry[] }>('activeAIs', '/admin/ai/active', (r) => {
         this.activeAIs = r.ais ?? [];
       }),
@@ -195,13 +191,9 @@ export class DashboardTab {
       load<{ enabled: boolean }>('github', '/admin/settings/display_github', (r) => {
         this.displayGithub = r.enabled;
       }),
-      load<{ enabled: boolean }>(
-        'spectatorActions',
-        '/admin/settings/spectator_actions_enabled',
-        (r) => {
-          this.spectatorActionsEnabled = r.enabled;
-        },
-      ),
+      load<{ enabled: boolean }>('spectatorActions', '/admin/settings/spectator_actions_enabled', (r) => {
+        this.spectatorActionsEnabled = r.enabled;
+      }),
       load<{ settings: EmailSettings }>('email', '/admin/settings/email_settings', (r) => {
         this.emailSettings = r.settings ?? {};
       }),
@@ -226,9 +218,7 @@ export class DashboardTab {
     const hint = t('admin:dashboard.settingLoadFailedHint');
     for (const key of this.failedSettings) {
       for (const selector of SETTINGS[key].controls) {
-        const el = card.querySelector<HTMLInputElement | HTMLButtonElement | HTMLSelectElement>(
-          selector,
-        );
+        const el = card.querySelector<HTMLInputElement | HTMLButtonElement | HTMLSelectElement>(selector);
         if (!el) continue;
         el.disabled = true;
         el.title = hint;
@@ -503,9 +493,7 @@ export class DashboardTab {
         mapHeight: parseInt((card.querySelector('#ow-map-height') as HTMLInputElement).value),
         wallDensity: parseFloat((card.querySelector('#ow-wall-density') as HTMLInputElement).value),
         respawnDelay: parseInt((card.querySelector('#ow-respawn-delay') as HTMLInputElement).value),
-        afkTimeoutSeconds: parseInt(
-          (card.querySelector('#ow-afk-timeout') as HTMLInputElement).value,
-        ),
+        afkTimeoutSeconds: parseInt((card.querySelector('#ow-afk-timeout') as HTMLInputElement).value),
       };
       try {
         await ApiClient.put('/admin/settings/open_world', settings);
@@ -545,15 +533,9 @@ export class DashboardTab {
         this.lobbyChatMode = m;
       },
     );
-    this.attachChatModeListener(
-      card,
-      '#select-dm-mode',
-      'dm_mode',
-      t('admin:dashboard.directMessagesLabel'),
-      (m) => {
-        this.dmMode = m;
-      },
-    );
+    this.attachChatModeListener(card, '#select-dm-mode', 'dm_mode', t('admin:dashboard.directMessagesLabel'), (m) => {
+      this.dmMode = m;
+    });
     this.attachChatModeListener(
       card,
       '#select-emote-mode',
@@ -597,9 +579,7 @@ export class DashboardTab {
       try {
         await ApiClient.put('/admin/settings/default_theme', { theme: val });
         this.defaultTheme = val as ThemeId;
-        this.notifications.success(
-          t('admin:dashboard.defaultThemeSet', { theme: THEME_NAMES[val as ThemeId] }),
-        );
+        this.notifications.success(t('admin:dashboard.defaultThemeSet', { theme: THEME_NAMES[val as ThemeId] }));
       } catch {
         this.notifications.error(t('admin:dashboard.failedUpdateDefaultTheme'));
       }
@@ -698,9 +678,7 @@ export class DashboardTab {
           admin_only: t('admin:dashboard.chatModeAdminOnly'),
           disabled: t('admin:dashboard.chatModeDisabled'),
         };
-        this.notifications.success(
-          t('admin:dashboard.chatModeSetTo', { label, mode: modeLabels[mode] }),
-        );
+        this.notifications.success(t('admin:dashboard.chatModeSetTo', { label, mode: modeLabels[mode] }));
       } catch {
         select.value = prev;
         this.notifications.error(t('admin:dashboard.failedUpdateSetting'));
@@ -836,9 +814,7 @@ export class DashboardTab {
     pwToggle?.addEventListener('click', () => {
       const show = pwInput.type === 'password';
       pwInput.type = show ? 'text' : 'password';
-      pwToggle.textContent = show
-        ? t('admin:dashboard.hidePassword')
-        : t('admin:dashboard.showPassword');
+      pwToggle.textContent = show ? t('admin:dashboard.hidePassword') : t('admin:dashboard.showPassword');
     });
 
     // Save
@@ -852,8 +828,7 @@ export class DashboardTab {
       if (user) settings.smtpUser = user;
       const password = (card.querySelector('#email-smtpPassword') as HTMLInputElement).value;
       settings.smtpPassword = password; // Send as-is: masked value preserves, empty clears, new value updates
-      settings.smtpSecurity = (card.querySelector('#email-smtpSecurity') as HTMLSelectElement)
-        .value as SmtpSecurity;
+      settings.smtpSecurity = (card.querySelector('#email-smtpSecurity') as HTMLSelectElement).value as SmtpSecurity;
       const ehloName = (card.querySelector('#email-ehloName') as HTMLInputElement).value.trim();
       if (ehloName) settings.ehloName = ehloName;
       const fromEmail = (card.querySelector('#email-fromEmail') as HTMLInputElement).value.trim();
@@ -865,9 +840,7 @@ export class DashboardTab {
         await ApiClient.put('/admin/settings/email_settings', settings);
         this.notifications.success(t('admin:dashboard.emailSettingsSaved'));
         // Reload to get masked password back
-        const resp = await ApiClient.get<{ settings: EmailSettings }>(
-          '/admin/settings/email_settings',
-        );
+        const resp = await ApiClient.get<{ settings: EmailSettings }>('/admin/settings/email_settings');
         this.emailSettings = resp.settings ?? {};
         this.failedSettings.delete('email');
         this.renderSettingsCard();
@@ -888,9 +861,7 @@ export class DashboardTab {
       this.notifications.success(t('admin:dashboard.emailSettingsReset'));
       // Show what the server holds now, never the pre-reset form.
       try {
-        const resp = await ApiClient.get<{ settings: EmailSettings }>(
-          '/admin/settings/email_settings',
-        );
+        const resp = await ApiClient.get<{ settings: EmailSettings }>('/admin/settings/email_settings');
         this.emailSettings = resp.settings ?? {};
         this.failedSettings.delete('email');
       } catch {
@@ -925,10 +896,7 @@ export class DashboardTab {
 
   private renderDefaultsSection(type: 'game' | 'simulation'): string {
     const prefix = type === 'game' ? 'gd' : 'sd';
-    const title =
-      type === 'game'
-        ? t('admin:dashboard.gameCreationDefaults')
-        : t('admin:dashboard.simulationDefaults');
+    const title = type === 'game' ? t('admin:dashboard.gameCreationDefaults') : t('admin:dashboard.simulationDefaults');
     const defaults = type === 'game' ? this.gameDefaults : this.simulationDefaults;
     const hasOverrides = Object.keys(defaults).length > 0;
 
@@ -951,11 +919,7 @@ export class DashboardTab {
     type: 'game' | 'simulation',
     activeAIs: BotAIEntry[] = [],
   ): string {
-    const sel = (
-      id: string,
-      options: { value: string; label: string }[],
-      current?: string | number,
-    ) => {
+    const sel = (id: string, options: { value: string; label: string }[], current?: string | number) => {
       const val = current !== undefined ? String(current) : '';
       // Labels include admin-uploaded bot AI names: escaped like any other data.
       return `<select id="${id}" class="admin-select w-full">
@@ -1137,8 +1101,7 @@ export class DashboardTab {
 
   private attachDefaultsListeners(card: HTMLElement, type: 'game' | 'simulation'): void {
     const prefix = type === 'game' ? 'gd' : 'sd';
-    const endpoint =
-      type === 'game' ? '/admin/settings/game_defaults' : '/admin/settings/simulation_defaults';
+    const endpoint = type === 'game' ? '/admin/settings/game_defaults' : '/admin/settings/simulation_defaults';
 
     // Toggle expand/collapse
     const toggle = card.querySelector(`#${prefix}-toggle`) as HTMLElement;
@@ -1176,17 +1139,13 @@ export class DashboardTab {
           this.simulationDefaults = defaults;
         }
         this.notifications.success(
-          type === 'game'
-            ? t('admin:dashboard.gameDefaultsSaved')
-            : t('admin:dashboard.simulationDefaultsSaved'),
+          type === 'game' ? t('admin:dashboard.gameDefaultsSaved') : t('admin:dashboard.simulationDefaultsSaved'),
         );
         // Re-render to update override count
         this.renderSettingsCard();
       } catch {
         this.notifications.error(
-          type === 'game'
-            ? t('admin:dashboard.failedSaveGameDefaults')
-            : t('admin:dashboard.failedSaveSimDefaults'),
+          type === 'game' ? t('admin:dashboard.failedSaveGameDefaults') : t('admin:dashboard.failedSaveSimDefaults'),
         );
       }
     });
@@ -1201,26 +1160,18 @@ export class DashboardTab {
           this.simulationDefaults = {};
         }
         this.notifications.success(
-          type === 'game'
-            ? t('admin:dashboard.gameDefaultsReset')
-            : t('admin:dashboard.simulationDefaultsReset'),
+          type === 'game' ? t('admin:dashboard.gameDefaultsReset') : t('admin:dashboard.simulationDefaultsReset'),
         );
         this.renderSettingsCard();
       } catch {
         this.notifications.error(
-          type === 'game'
-            ? t('admin:dashboard.failedResetGameDefaults')
-            : t('admin:dashboard.failedResetSimDefaults'),
+          type === 'game' ? t('admin:dashboard.failedResetGameDefaults') : t('admin:dashboard.failedResetSimDefaults'),
         );
       }
     });
   }
 
-  private collectDefaults(
-    card: HTMLElement,
-    prefix: string,
-    type: 'game' | 'simulation',
-  ): SimulationDefaults {
+  private collectDefaults(card: HTMLElement, prefix: string, type: 'game' | 'simulation'): SimulationDefaults {
     const defaults: SimulationDefaults = {};
 
     const getSelect = (field: string) => {
@@ -1273,9 +1224,7 @@ export class DashboardTab {
     // Power-ups: only include if any are unchecked (i.e. user made a deliberate choice)
     const checks = card.querySelectorAll(`.${prefix}-powerup-check`);
     const allChecked = Array.from(checks).every((c) => (c as HTMLInputElement).checked);
-    const hasIndeterminate = Array.from(checks).some(
-      (c) => (c as HTMLInputElement).dataset.indeterminate,
-    );
+    const hasIndeterminate = Array.from(checks).some((c) => (c as HTMLInputElement).dataset.indeterminate);
     if (!allChecked || !hasIndeterminate) {
       defaults.enabledPowerUps = Array.from(checks)
         .filter((c) => (c as HTMLInputElement).checked)

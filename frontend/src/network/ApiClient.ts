@@ -29,11 +29,7 @@ async function toApiError(response: Response): Promise<ApiError> {
       .join(', ');
     message += ` (${fieldErrors})`;
   }
-  return new ApiError(
-    message,
-    response.status,
-    typeof body.code === 'string' ? body.code : undefined,
-  );
+  return new ApiError(message, response.status, typeof body.code === 'string' ? body.code : undefined);
 }
 
 /**
@@ -94,12 +90,7 @@ class ApiClientClass {
       credentials: 'include',
     });
 
-    if (
-      response.status === 401 &&
-      this.authManager &&
-      !skipAuthRetry &&
-      (await isTokenRejection(response))
-    ) {
+    if (response.status === 401 && this.authManager && !skipAuthRetry && (await isTokenRejection(response))) {
       const refreshed = await this.refreshToken();
       if (refreshed) {
         headers.Authorization = `Bearer ${this.authManager.getAccessToken()}`;
@@ -136,11 +127,7 @@ class ApiClientClass {
     return response.json();
   }
 
-  private async request<T>(
-    path: string,
-    options: RequestInit = {},
-    skipAuthRetry = false,
-  ): Promise<T> {
+  private async request<T>(path: string, options: RequestInit = {}, skipAuthRetry = false): Promise<T> {
     const headers: Record<string, string> = {
       'Content-Type': 'application/json',
       'X-Language': i18n.language || 'en',

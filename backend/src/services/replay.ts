@@ -11,10 +11,7 @@ import { logger } from '../utils/logger';
 const gunzip = promisify(zlib.gunzip);
 const REPLAY_DIR = process.env.REPLAY_DIR || '/app/replays';
 
-export async function listReplays(
-  page = 1,
-  limit = 20,
-): Promise<{ replays: ReplayListItem[]; total: number }> {
+export async function listReplays(page = 1, limit = 20): Promise<{ replays: ReplayListItem[]; total: number }> {
   // Previously this stat()ed EVERY file in the directory via Promise.all and built a
   // `WHERE m.id IN (?,?,…)` with one placeholder per replay before slicing to the requested page —
   // thousands of concurrent filesystem calls and a thousands-parameter prepared statement to
@@ -65,8 +62,7 @@ export async function listReplays(
     duration: row.duration || 0,
     playerCount: row.player_count,
     winnerName: row.winner_username,
-    createdAt:
-      row.started_at instanceof Date ? row.started_at.toISOString() : String(row.started_at),
+    createdAt: row.started_at instanceof Date ? row.started_at.toISOString() : String(row.started_at),
     fileSizeKB: sizes.get(row.id) ?? 0,
   }));
 
@@ -114,9 +110,7 @@ export async function hasReplay(matchId: number): Promise<boolean> {
  * Get just the placements from a replay file (lightweight read for match detail).
  * Returns null if no replay exists.
  */
-export async function getReplayPlacements(
-  matchId: number,
-): Promise<ReplayData['gameOver']['placements'] | null> {
+export async function getReplayPlacements(matchId: number): Promise<ReplayData['gameOver']['placements'] | null> {
   const filePath = await findReplayFile(matchId);
   if (!filePath) return null;
 
@@ -259,10 +253,7 @@ export async function listCampaignReplays(
 
   const where = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
 
-  const countRows = await query<CountRow[]>(
-    `SELECT COUNT(*) as total FROM campaign_replays cr ${where}`,
-    params,
-  );
+  const countRows = await query<CountRow[]>(`SELECT COUNT(*) as total FROM campaign_replays cr ${where}`, params);
   const total = countRows[0]?.total ?? 0;
 
   const offset = (page - 1) * limit;
@@ -304,8 +295,7 @@ export async function listCampaignReplays(
     duration: row.duration,
     result: row.result,
     stars: row.stars,
-    createdAt:
-      row.created_at instanceof Date ? row.created_at.toISOString() : String(row.created_at),
+    createdAt: row.created_at instanceof Date ? row.created_at.toISOString() : String(row.created_at),
     fileSizeKB: fileSizes[i],
   }));
 

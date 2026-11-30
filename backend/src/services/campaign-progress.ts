@@ -4,10 +4,7 @@ import { RowDataPacket } from 'mysql2';
 import { CampaignProgressRow, CampaignUserStateRow } from '../db/types';
 
 export async function getUserState(userId: number): Promise<CampaignUserState> {
-  const rows = await query<CampaignUserStateRow[]>(
-    `SELECT * FROM campaign_user_state WHERE user_id = ?`,
-    [userId],
-  );
+  const rows = await query<CampaignUserStateRow[]>(`SELECT * FROM campaign_user_state WHERE user_id = ?`, [userId]);
 
   if (rows.length === 0) {
     return {
@@ -137,10 +134,7 @@ export async function recordCompletion(
   return stars;
 }
 
-export async function updateCarriedPowerups(
-  userId: number,
-  powerups: StartingPowerUps | null,
-): Promise<void> {
+export async function updateCarriedPowerups(userId: number, powerups: StartingPowerUps | null): Promise<void> {
   await execute(
     `INSERT INTO campaign_user_state (user_id, carried_powerups)
      VALUES (?, ?)

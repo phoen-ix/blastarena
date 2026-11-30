@@ -40,11 +40,7 @@ async function clearFailures(userId: number): Promise<void> {
 function getEncryptionKey(): string {
   const key = getConfig().TOTP_ENCRYPTION_KEY;
   if (!key) {
-    throw new AppError(
-      'Two-factor authentication is not configured on this server',
-      400,
-      'TOTP_NOT_CONFIGURED',
-    );
+    throw new AppError('Two-factor authentication is not configured on this server', 400, 'TOTP_NOT_CONFIGURED');
   }
   return key;
 }
@@ -78,10 +74,11 @@ export async function beginSetup(userId: number, username: string): Promise<Totp
 
   // A new secret starts with no used time step: the old secret's last step used to refuse a
   // correct code from the new one for up to a minute after 2FA was turned off and on again.
-  await execute(
-    'UPDATE users SET totp_secret = ?, totp_backup_codes = ?, totp_last_step = NULL WHERE id = ?',
-    [encrypted, JSON.stringify(hashedCodes), userId],
-  );
+  await execute('UPDATE users SET totp_secret = ?, totp_backup_codes = ?, totp_last_step = NULL WHERE id = ?', [
+    encrypted,
+    JSON.stringify(hashedCodes),
+    userId,
+  ]);
 
   const uri = totp.toString();
   const qrDataUri = await QRCode.toDataURL(uri);
@@ -92,10 +89,9 @@ export async function beginSetup(userId: number, username: string): Promise<Totp
 export async function confirmSetup(userId: number, code: string): Promise<void> {
   const key = getEncryptionKey();
 
-  const rows = await query<UserRow[]>(
-    'SELECT totp_secret, totp_enabled, totp_backup_codes FROM users WHERE id = ?',
-    [userId],
-  );
+  const rows = await query<UserRow[]>('SELECT totp_secret, totp_enabled, totp_backup_codes FROM users WHERE id = ?', [
+    userId,
+  ]);
   if (rows.length === 0) {
     throw new AppError('User not found', 404, 'NOT_FOUND');
   }
@@ -107,13 +103,7 @@ export async function confirmSetup(userId: number, code: string): Promise<void> 
   }
 
   // Accept either a TOTP code or one of the just-issued backup codes. (audit TOTP-1)
-  const verified = await verifyCodeInternal(
-    rows[0].totp_secret,
-    rows[0].totp_backup_codes,
-    key,
-    code,
-    userId,
-  );
+  const verified = await verifyCodeInternal(rows[0].totp_secret, rows[0].totp_backup_codes, key, code, userId);
   if (!verified) {
     throw new AppError('Invalid verification code', 400, 'INVALID_TOTP_CODE');
   }
@@ -140,30 +130,20 @@ export async function disable(userId: number, password: string, code: string): P
     throw new AppError('Password is incorrect', 401, 'INVALID_PASSWORD');
   }
 
-  const verified = await verifyCodeInternal(
-    rows[0].totp_secret!,
-    rows[0].totp_backup_codes,
-    key,
-    code,
-    userId,
-  );
+  const verified = await verifyCodeInternal(rows[0].totp_secret!, rows[0].totp_backup_codes, key, code, userId);
   if (!verified) {
     throw new AppError('Invalid verification code', 400, 'INVALID_TOTP_CODE');
   }
 
-  await execute(
-    'UPDATE users SET totp_secret = NULL, totp_enabled = FALSE, totp_backup_codes = NULL WHERE id = ?',
-    [userId],
-  );
+  await execute('UPDATE users SET totp_secret = NULL, totp_enabled = FALSE, totp_backup_codes = NULL WHERE id = ?', [
+    userId,
+  ]);
 }
 
 export async function verifyCode(userId: number, code: string): Promise<boolean> {
   const key = getEncryptionKey();
 
-  const rows = await query<UserRow[]>(
-    'SELECT totp_secret, totp_backup_codes FROM users WHERE id = ?',
-    [userId],
-  );
+  const rows = await query<UserRow[]>('SELECT totp_secret, totp_backup_codes FROM users WHERE id = ?', [userId]);
   if (rows.length === 0 || !rows[0].totp_secret) {
     return false;
   }
@@ -231,10 +211,11 @@ async function verifyCodeInternal(
       // same code cannot both succeed — the slower one sees affectedRows=0 and is rejected.
       // (audit TOTP-2)
       hashedCodes.splice(i, 1);
-      const result = await execute(
-        'UPDATE users SET totp_backup_codes = ? WHERE id = ? AND totp_backup_codes = ?',
-        [JSON.stringify(hashedCodes), userId, backupCodesJson],
-      );
+      const result = await execute('UPDATE users SET totp_backup_codes = ? WHERE id = ? AND totp_backup_codes = ?', [
+        JSON.stringify(hashedCodes),
+        userId,
+        backupCodesJson,
+      ]);
       if (result.affectedRows === 0) {
         // Concurrent modification consumed a code first — treat this attempt as invalid.
         await recordFailure(userId);

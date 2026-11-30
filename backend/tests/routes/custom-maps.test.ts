@@ -35,9 +35,7 @@ vi.mock('../../../backend/src/middleware/emailVerified', () => ({
   emailVerifiedMiddleware: mockEmailVerifiedMiddleware,
 }));
 
-const mockValidate = vi.hoisted(() =>
-  vi.fn<AnyFn>(() => (_req: any, _res: any, next: any) => next()),
-);
+const mockValidate = vi.hoisted(() => vi.fn<AnyFn>(() => (_req: any, _res: any, next: any) => next()));
 vi.mock('../../../backend/src/middleware/validation', () => ({
   validate: mockValidate,
 }));
@@ -226,9 +224,7 @@ describe('Custom Maps Routes', () => {
       const next = vi.fn();
       await handler(req, res, next);
 
-      expect(next).toHaveBeenCalledWith(
-        expect.objectContaining({ message: 'Map not found', statusCode: 404 }),
-      );
+      expect(next).toHaveBeenCalledWith(expect.objectContaining({ message: 'Map not found', statusCode: 404 }));
     });
 
     it('throws 404 when map does not exist', async () => {
@@ -240,9 +236,7 @@ describe('Custom Maps Routes', () => {
       const next = vi.fn();
       await handler(req, res, next);
 
-      expect(next).toHaveBeenCalledWith(
-        expect.objectContaining({ message: 'Map not found', statusCode: 404 }),
-      );
+      expect(next).toHaveBeenCalledWith(expect.objectContaining({ message: 'Map not found', statusCode: 404 }));
     });
 
     it('throws 400 for invalid (non-numeric) map ID', async () => {
@@ -252,9 +246,7 @@ describe('Custom Maps Routes', () => {
       const next = vi.fn();
       await handler(req, res, next);
 
-      expect(next).toHaveBeenCalledWith(
-        expect.objectContaining({ message: 'Invalid map ID', statusCode: 400 }),
-      );
+      expect(next).toHaveBeenCalledWith(expect.objectContaining({ message: 'Invalid map ID', statusCode: 400 }));
       expect(mockGetMap).not.toHaveBeenCalled();
     });
   });
@@ -388,9 +380,7 @@ describe('Custom Maps Routes', () => {
       const next = vi.fn();
       await handler(req, res, next);
 
-      expect(next).toHaveBeenCalledWith(
-        expect.objectContaining({ message: 'Invalid map ID', statusCode: 400 }),
-      );
+      expect(next).toHaveBeenCalledWith(expect.objectContaining({ message: 'Invalid map ID', statusCode: 400 }));
     });
 
     it('throws 400 when validateCustomMap fails', async () => {
@@ -452,9 +442,7 @@ describe('Custom Maps Routes', () => {
       const next = vi.fn();
       await handler(req, res, next);
 
-      expect(next).toHaveBeenCalledWith(
-        expect.objectContaining({ message: 'Invalid map ID', statusCode: 400 }),
-      );
+      expect(next).toHaveBeenCalledWith(expect.objectContaining({ message: 'Invalid map ID', statusCode: 400 }));
       expect(mockDeleteMap).not.toHaveBeenCalled();
     });
   });

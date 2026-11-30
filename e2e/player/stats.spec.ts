@@ -1,15 +1,4 @@
-import {
-  test,
-  expect,
-  admin,
-  createUser,
-  ok,
-  openLobby,
-  openView,
-  sql,
-  uniq,
-  type User,
-} from './lib';
+import { test, expect, admin, createUser, ok, openLobby, openView, sql, uniq, type User } from './lib';
 
 /* Progress views: leaderboard (seasons, paging, profile links), another player's profile (add
  * friend, private profiles), own profile with achievements, match history paging. Stats and
@@ -63,26 +52,22 @@ test('leaderboard pages through the ranking', async ({ page }) => {
   await expect(info).toHaveText(/^Page 1 of \d+$/);
 });
 
-test(
-  'a season with no games yet shows an empty leaderboard',
-  { tag: '@global' },
-  async ({ page }) => {
-    const a = await admin();
-    const name = uniq('Season ');
-    await ok('POST', '/admin/seasons', a.token, {
-      name,
-      startDate: '2031-01-01',
-      endDate: '2031-03-31',
-    });
-    const u = await createUser('lbs');
-    await openLobby(page, u);
-    await openView(page, 'leaderboard');
-    const select = page.locator('#lb-season-select');
-    await expect(select.locator('option', { hasText: name })).toHaveCount(1);
-    await select.selectOption({ label: name });
-    await expect(page.getByText('No entries yet for this season.')).toBeVisible();
-  },
-);
+test('a season with no games yet shows an empty leaderboard', { tag: '@global' }, async ({ page }) => {
+  const a = await admin();
+  const name = uniq('Season ');
+  await ok('POST', '/admin/seasons', a.token, {
+    name,
+    startDate: '2031-01-01',
+    endDate: '2031-03-31',
+  });
+  const u = await createUser('lbs');
+  await openLobby(page, u);
+  await openView(page, 'leaderboard');
+  const select = page.locator('#lb-season-select');
+  await expect(select.locator('option', { hasText: name })).toHaveCount(1);
+  await select.selectOption({ label: name });
+  await expect(page.getByText('No entries yet for this season.')).toBeVisible();
+});
 
 test('a private profile hides from other players', async ({ page }) => {
   const [me, shy] = [await createUser('pv'), await createUser('shy')];

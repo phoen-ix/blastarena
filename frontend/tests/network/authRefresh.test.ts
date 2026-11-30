@@ -48,7 +48,9 @@ describe('AuthManager.refresh', () => {
 
     const a = auth.refresh();
     const b = auth.refresh();
-    await vi.waitFor(() => { expect(posts()).toHaveLength(1); });
+    await vi.waitFor(() => {
+      expect(posts()).toHaveLength(1);
+    });
 
     resolveFetch({ ok: true, json: async () => authResponse });
     expect(await a).toBe(true);

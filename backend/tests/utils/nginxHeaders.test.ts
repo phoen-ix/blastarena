@@ -98,12 +98,9 @@ for (const cfg of CONFIGS) {
       expect(blocks.length).toBeGreaterThanOrEqual(cfg.minLocations);
     });
 
-    it.each(blocks.map((b) => [b.name, b.body]))(
-      'location %s includes the security headers',
-      (_name, body) => {
-        expect(body).toContain(cfg.include);
-      },
-    );
+    it.each(blocks.map((b) => [b.name, b.body]))('location %s includes the security headers', (_name, body) => {
+      expect(body).toContain(cfg.include);
+    });
 
     it('never sets Content-Type via add_header next to a `return`, which duplicates it', () => {
       // `return` emits default_type BEFORE add_header appends, so the response carries two
@@ -128,14 +125,8 @@ for (const cfg of CONFIGS) {
 }
 
 describe('security-headers include files', () => {
-  const prodHeaders = fs.readFileSync(
-    path.join(__dirname, '../../../docker/nginx/security-headers.conf'),
-    'utf-8',
-  );
-  const devHeaders = fs.readFileSync(
-    path.join(__dirname, '../../../docker/nginx/security-headers-dev.conf'),
-    'utf-8',
-  );
+  const prodHeaders = fs.readFileSync(path.join(__dirname, '../../../docker/nginx/security-headers.conf'), 'utf-8');
+  const devHeaders = fs.readFileSync(path.join(__dirname, '../../../docker/nginx/security-headers-dev.conf'), 'utf-8');
   const directives = (text: string) =>
     text
       .split('\n')
@@ -155,12 +146,7 @@ describe('security-headers include files', () => {
   });
 
   it('both set the four headers Express stopped setting', () => {
-    for (const header of [
-      'X-Content-Type-Options',
-      'X-Frame-Options',
-      'Referrer-Policy',
-      'Permissions-Policy',
-    ]) {
+    for (const header of ['X-Content-Type-Options', 'X-Frame-Options', 'Referrer-Policy', 'Permissions-Policy']) {
       expect(prodHeaders).toContain(`add_header ${header}`);
       expect(devHeaders).toContain(`add_header ${header}`);
     }

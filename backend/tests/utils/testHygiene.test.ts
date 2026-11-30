@@ -93,8 +93,7 @@ function blocksWith(src: string, start: RegExp, inner: RegExp, after?: RegExp): 
   return n;
 }
 
-const stripComments = (src: string) =>
-  src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+const stripComments = (src: string) => src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
 
 function count(src: string, rules: Record<string, RegExp>): Record<string, number> {
   const found: Record<string, number> = {};
@@ -180,15 +179,10 @@ const UNIT_ALLOWED: Record<string, [number, string]> = {
   ],
 };
 
-function scan(
-  files: string[],
-  findings: (src: string) => Record<string, number>,
-): Record<string, number> {
+function scan(files: string[], findings: (src: string) => Record<string, number>): Record<string, number> {
   const out: Record<string, number> = {};
   for (const file of files) {
-    for (const [rule, n] of Object.entries(
-      findings(fs.readFileSync(path.join(ROOT, file), 'utf8')),
-    ))
+    for (const [rule, n] of Object.entries(findings(fs.readFileSync(path.join(ROOT, file), 'utf8'))))
       out[`${file} ${rule}`] = n;
   }
   return out;
@@ -250,9 +244,9 @@ describe('test hygiene: no step a person would not take', () => {
     });
     const press = `  await page.locator(selector).evaluate((el: HTMLElement) => el.click());\n`;
     expect(e2eFindings(press)).toEqual({ 'page-script-writes': 1 });
-    expect(
-      e2eFindings("  await page.evaluate(() => localStorage.setItem('blast-arena-theme', id));"),
-    ).toEqual({ 'page-script-writes': 1 });
+    expect(e2eFindings("  await page.evaluate(() => localStorage.setItem('blast-arena-theme', id));")).toEqual({
+      'page-script-writes': 1,
+    });
     expect(e2eFindings('  await page.waitForTimeout(2500);\n')).toEqual({ wait: 1 });
     expect(e2eFindings('await new Promise((r) => setTimeout(r, 1100));')).toEqual({ wait: 1 });
     expect(e2eFindings('await row.click({ force: true });')).toEqual({ force: 1 });
@@ -294,18 +288,14 @@ describe('test hygiene: no step a person would not take', () => {
     expect(usecaseFindings("  await lobby(page, await createUser('admin', 'a'));")).toEqual({
       'api-call': 2,
     });
+    expect(usecaseFindings("  expect((await api('GET', '/user/profile', before)).status).toBe(401);")).toEqual({
+      'api-call': 1,
+    });
     expect(
-      usecaseFindings("  expect((await api('GET', '/user/profile', before)).status).toBe(401);"),
+      usecaseFindings("      await ok('PUT', '/admin/settings/registration_enabled', t, { enabled: false });"),
     ).toEqual({ 'api-call': 1 });
     expect(
-      usecaseFindings(
-        "      await ok('PUT', '/admin/settings/registration_enabled', t, { enabled: false });",
-      ),
-    ).toEqual({ 'api-call': 1 });
-    expect(
-      usecaseFindings(
-        "  sql(`UPDATE users SET totp_enabled = TRUE, totp_secret = 'e2e' WHERE id = ${user.id}`);",
-      ),
+      usecaseFindings("  sql(`UPDATE users SET totp_enabled = TRUE, totp_secret = 'e2e' WHERE id = ${user.id}`);"),
     ).toEqual({ 'api-call': 1 });
     expect(usecaseFindings('    await signInContext(page.context(), u);')).toEqual({
       'api-call': 1,
@@ -315,19 +305,13 @@ describe('test hygiene: no step a person would not take', () => {
       'request-context': 1,
     });
     expect(
-      usecaseFindings(
-        '        const res = await fetch(`${MAILPIT}/api/v1/search?query=${encodeURIComponent(q)}`);',
-      ),
+      usecaseFindings('        const res = await fetch(`${MAILPIT}/api/v1/search?query=${encodeURIComponent(q)}`);'),
     ).toEqual({ fetch: 1 });
     expect(usecaseFindings('  await context.addCookies(cookies);')).toEqual({
       'cookies-or-state': 1,
     });
-    const imports =
-      "import { createUser, lobby } from '../b/support';\nimport { io } from 'socket.io-client';\n";
-    expect([...imports.matchAll(IMPORT_FROM)].map((m) => m[1])).toEqual([
-      '../b/support',
-      'socket.io-client',
-    ]);
+    const imports = "import { createUser, lobby } from '../b/support';\nimport { io } from 'socket.io-client';\n";
+    expect([...imports.matchAll(IMPORT_FROM)].map((m) => m[1])).toEqual(['../b/support', 'socket.io-client']);
 
     // What a use case is made of.
     const browserOnly = `

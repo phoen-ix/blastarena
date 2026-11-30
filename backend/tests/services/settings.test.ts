@@ -40,10 +40,9 @@ describe('Settings Service', () => {
       const result = await getSetting('test_key');
 
       expect(result).toBe('some-value');
-      expect(mockQuery).toHaveBeenCalledWith(
-        expect.stringContaining('SELECT setting_value FROM server_settings'),
-        ['test_key'],
-      );
+      expect(mockQuery).toHaveBeenCalledWith(expect.stringContaining('SELECT setting_value FROM server_settings'), [
+        'test_key',
+      ]);
     });
 
     it('should return null when setting does not exist', async () => {
@@ -204,9 +203,7 @@ describe('Settings Service', () => {
   });
 
   describe('getOpenWorldSettings', () => {
-    const afk = (value: string) => [
-      { setting_key: 'open_world_afk_timeout', setting_value: value },
-    ];
+    const afk = (value: string) => [{ setting_key: 'open_world_afk_timeout', setting_value: value }];
 
     it('clamps an AFK timeout saved under the old 3600 s limit', async () => {
       mockQuery.mockResolvedValue(afk('3600'));

@@ -2,12 +2,7 @@ import { type AuthManager } from '../network/AuthManager';
 import { ApiClient } from '../network/ApiClient';
 import { type NotificationUI } from './NotificationUI';
 import { UIGamepadNavigator } from '../game/UIGamepadNavigator';
-import {
-  getErrorMessage,
-  validateEmailI18n,
-  validatePasswordI18n,
-  validateUsernameI18n,
-} from '@blast-arena/shared';
+import { getErrorMessage, validateEmailI18n, validatePasswordI18n, validateUsernameI18n } from '@blast-arena/shared';
 import { i18n, t } from '../i18n';
 import { setHtml, escapeHtml } from '../utils/html';
 import { createModal } from '../utils/modal';
@@ -173,7 +168,9 @@ export class AuthUI {
     btn.className = 'auth-close';
     btn.setAttribute('aria-label', t('common:actions.close'));
     setHtml(btn, '&times;');
-    btn.addEventListener('click', () => { this.close(); });
+    btn.addEventListener('click', () => {
+      this.close();
+    });
     form.appendChild(btn);
   }
 
@@ -233,9 +230,7 @@ export class AuthUI {
   private async showImprint(): Promise<void> {
     let text = '';
     try {
-      const resp = await ApiClient.get<{ enabled: boolean; text: string }>(
-        '/admin/settings/imprint',
-      );
+      const resp = await ApiClient.get<{ enabled: boolean; text: string }>('/admin/settings/imprint');
       text = resp.text || t('auth:imprint.noInfo');
     } catch {
       text = t('auth:imprint.loadFailed');
@@ -319,9 +314,7 @@ export class AuthUI {
     `,
     );
 
-    this.overlay
-      .querySelector('#forgot-btn')!
-      .addEventListener('click', () => this.handleForgotPassword());
+    this.overlay.querySelector('#forgot-btn')!.addEventListener('click', () => this.handleForgotPassword());
     this.overlay.querySelector('#switch-login-back')!.addEventListener('click', () => {
       this.mode = 'login';
       this.render();
@@ -454,9 +447,7 @@ export class AuthUI {
     `,
     );
 
-    this.overlay
-      .querySelector('#totp-btn')!
-      .addEventListener('click', () => this.handleTotpVerify());
+    this.overlay.querySelector('#totp-btn')!.addEventListener('click', () => this.handleTotpVerify());
     this.overlay.querySelector('#totp-code')!.addEventListener('keydown', (e) => {
       if ((e as KeyboardEvent).key === 'Enter') void this.handleTotpVerify();
     });
@@ -512,8 +503,7 @@ export class AuthUI {
       return;
     }
     // Same rules the server enforces; its answer to a bad field is only a generic code.
-    const invalid =
-      validateUsernameI18n(username) ?? validateEmailI18n(email) ?? validatePasswordI18n(password);
+    const invalid = validateUsernameI18n(username) ?? validateEmailI18n(email) ?? validatePasswordI18n(password);
     if (invalid) {
       errorEl.textContent = t(invalid.key, invalid.params);
       return;
@@ -599,9 +589,7 @@ export class AuthUI {
     `,
     );
 
-    this.overlay
-      .querySelector('#reset-btn')!
-      .addEventListener('click', () => this.handleResetPassword());
+    this.overlay.querySelector('#reset-btn')!.addEventListener('click', () => this.handleResetPassword());
     this.overlay.querySelector('#reset-confirm')!.addEventListener('keydown', (e) => {
       if ((e as KeyboardEvent).key === 'Enter') void this.handleResetPassword();
     });

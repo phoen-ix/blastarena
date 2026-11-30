@@ -79,9 +79,6 @@ export function ySortDepth(footY: number, bias: number): number {
 }
 
 /** Phaser re-sorts the display list on every setDepth call, even an unchanged one. */
-export function setDepthIfChanged(
-  obj: { depth?: number; setDepth(d: number): unknown },
-  d: number,
-): void {
+export function setDepthIfChanged(obj: { depth?: number; setDepth(d: number): unknown }, d: number): void {
   if (obj.depth !== d) obj.setDepth(d);
 }

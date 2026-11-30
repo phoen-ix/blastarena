@@ -44,13 +44,7 @@ export function floor(g: CanvasRenderingContext2D, o: FloorOpts): void {
   g.restore();
 }
 
-function floorMotif(
-  g: CanvasRenderingContext2D,
-  P: NeonWorld,
-  v: number,
-  parity: number,
-  r: () => number,
-): void {
+function floorMotif(g: CanvasRenderingContext2D, P: NeonWorld, v: number, parity: number, r: () => number): void {
   switch (P.motif) {
     case 'panel':
       if (v === 2) {
@@ -255,13 +249,7 @@ export function wall(g: CanvasRenderingContext2D, o: WallOpts): void {
   g.restore();
 }
 
-function drawBlock(
-  g: CanvasRenderingContext2D,
-  P: NeonWorld,
-  sides: Sides,
-  border: boolean,
-  v: number,
-): void {
+function drawBlock(g: CanvasRenderingContext2D, P: NeonWorld, sides: Sides, border: boolean, v: number): void {
   const I = 2.5;
   const x0 = sides.w ? 0 : I;
   const y0 = sides.n ? 0 : I;
@@ -655,7 +643,9 @@ export function crate(g: CanvasRenderingContext2D, o: CrateOpts): void {
     }
   }
   // the strip's light on the crate face
-  additive(g, () => { glow(g, 24, 24, 15, P.circuit, cracked ? 0.2 : 0.1); });
+  additive(g, () => {
+    glow(g, 24, 24, 15, P.circuit, cracked ? 0.2 : 0.1);
+  });
   g.restore();
 }
 

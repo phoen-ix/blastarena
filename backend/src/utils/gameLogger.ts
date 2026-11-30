@@ -46,12 +46,7 @@ export class GameLogger {
   private static lastPruneAt = 0;
   public replayRecorder: ReplayRecorder | null = null;
 
-  constructor(
-    roomCode: string,
-    gameMode: string,
-    playerCount: number,
-    options?: GameLoggerOptions,
-  ) {
+  constructor(roomCode: string, gameMode: string, playerCount: number, options?: GameLoggerOptions) {
     this.verbosity = options?.verbosity ?? 'normal';
     this.peakPlayerCount = playerCount;
 
@@ -143,10 +138,7 @@ export class GameLogger {
       }
 
       if (removed > 0) {
-        logger.info(
-          { removed, freedMB: Math.round(freed / 1024 / 1024), logDir },
-          'Pruned old game logs',
-        );
+        logger.info({ removed, freedMB: Math.round(freed / 1024 / 1024), logDir }, 'Pruned old game logs');
       }
     } catch (err) {
       // Housekeeping must never take a game down.
@@ -222,12 +214,7 @@ export class GameLogger {
     this.writeLine(JSON.stringify(tickData) + '\n');
   }
 
-  logBotDecision(
-    botId: number,
-    botName: string,
-    decision: string,
-    details?: Record<string, unknown>,
-  ): void {
+  logBotDecision(botId: number, botName: string, decision: string, details?: Record<string, unknown>): void {
     this.writeLine(
       JSON.stringify({
         t: Date.now(),
@@ -246,13 +233,7 @@ export class GameLogger {
     });
   }
 
-  logKill(
-    killerId: number,
-    killerName: string,
-    victimId: number,
-    victimName: string,
-    selfKill: boolean,
-  ): void {
+  logKill(killerId: number, killerName: string, victimId: number, victimName: string, selfKill: boolean): void {
     this.writeLine(
       JSON.stringify({
         t: Date.now(),
@@ -273,13 +254,7 @@ export class GameLogger {
     });
   }
 
-  logBomb(
-    event: 'place' | 'detonate',
-    ownerId: number,
-    ownerName: string,
-    pos: Position,
-    fireRange?: number,
-  ): void {
+  logBomb(event: 'place' | 'detonate', ownerId: number, ownerName: string, pos: Position, fireRange?: number): void {
     this.writeLine(
       JSON.stringify({
         t: Date.now(),
@@ -327,12 +302,7 @@ export class GameLogger {
     );
   }
 
-  logPowerupPickup(
-    playerId: number,
-    playerName: string,
-    type: string,
-    position: { x: number; y: number },
-  ): void {
+  logPowerupPickup(playerId: number, playerName: string, type: string, position: { x: number; y: number }): void {
     this.replayRecorder?.addLogEntry('powerup_pickup', {
       playerId,
       playerName,

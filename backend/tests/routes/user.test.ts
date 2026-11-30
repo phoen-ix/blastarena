@@ -30,9 +30,7 @@ vi.mock('../../../backend/src/middleware/auth', () => ({
   authMiddleware: vi.fn((_req: any, _res: any, next: any) => next()),
 }));
 
-const mockRateLimiterMiddleware = vi.hoisted(() =>
-  vi.fn((_req: any, _res: any, next: any) => next()),
-);
+const mockRateLimiterMiddleware = vi.hoisted(() => vi.fn((_req: any, _res: any, next: any) => next()));
 vi.mock('../../../backend/src/middleware/rateLimiter', () => ({
   rateLimiter: vi.fn(() => mockRateLimiterMiddleware),
 }));
@@ -446,9 +444,7 @@ describe('User routes', () => {
 
     it('is rate limited (audit B15)', () => {
       const stack = (userRouter as any).stack as RouteLayer[];
-      const layer = stack.find(
-        (l) => l.route?.path === '/user/confirm-email/:token' && l.route.methods.get,
-      );
+      const layer = stack.find((l) => l.route?.path === '/user/confirm-email/:token' && l.route.methods.get);
       const handlers = layer!.route.stack.map((s) => s.handle);
       expect(handlers).toContain(mockRateLimiterMiddleware);
     });
@@ -498,9 +494,7 @@ describe('User routes', () => {
 
     it('confirm-email route does not include authMiddleware', () => {
       const stack = (userRouter as any).stack as RouteLayer[];
-      const layer = stack.find(
-        (l) => l.route?.path === '/user/confirm-email/:token' && l.route.methods.get,
-      );
+      const layer = stack.find((l) => l.route?.path === '/user/confirm-email/:token' && l.route.methods.get);
       expect(layer).toBeDefined();
 
       const handlers = layer!.route.stack.map((s) => s.handle);

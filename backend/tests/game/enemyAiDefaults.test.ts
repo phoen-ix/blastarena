@@ -72,13 +72,9 @@ describe('built-in enemy AIs', () => {
       { x: 3, y: 1 },
     ];
     // Standing on waypoint 0: it must head for waypoint 1, not stay put.
-    expect(ai.decide(ctx(tiles, { position: { x: 1, y: 1 }, patrolPath: path })).direction).toBe(
-      'right',
-    );
+    expect(ai.decide(ctx(tiles, { position: { x: 1, y: 1 }, patrolPath: path })).direction).toBe('right');
     // At waypoint 1 it turns back toward waypoint 0.
-    expect(ai.decide(ctx(tiles, { position: { x: 3, y: 1 }, patrolPath: path })).direction).toBe(
-      'left',
-    );
+    expect(ai.decide(ctx(tiles, { position: { x: 3, y: 1 }, patrolPath: path })).direction).toBe('left');
   });
 
   it('paths across tiles the engine lets enemies walk on (switches, open gates)', () => {

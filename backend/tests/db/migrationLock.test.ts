@@ -96,18 +96,15 @@ describeDb('migration runner lock (MariaDB)', () => {
       'fulfilled',
     ]);
 
-    const bodies = await query<RowDataPacket[]>(
-      `SELECT file, COUNT(*) AS n FROM ${TABLE} GROUP BY file ORDER BY file`,
-    );
+    const bodies = await query<RowDataPacket[]>(`SELECT file, COUNT(*) AS n FROM ${TABLE} GROUP BY file ORDER BY file`);
     expect(bodies.map((r) => [r.file, Number(r.n)])).toEqual([
       ['a', 1],
       ['b', 1],
       ['c', 1],
     ]);
-    const recorded = await query<RowDataPacket[]>(
-      'SELECT name FROM _migrations WHERE name LIKE ? ORDER BY name',
-      [`%locktest_${TAG}%`],
-    );
+    const recorded = await query<RowDataPacket[]>('SELECT name FROM _migrations WHERE name LIKE ? ORDER BY name', [
+      `%locktest_${TAG}%`,
+    ]);
     expect(recorded.map((r) => r.name)).toEqual(Object.keys(FAKE));
   });
 
@@ -115,9 +112,7 @@ describeDb('migration runner lock (MariaDB)', () => {
     stubMigrationFiles(); // all applied by now: nothing runs, only the lock is contended
     const holder = await newConnection();
     try {
-      const [got] = await holder.query<RowDataPacket[]>('SELECT GET_LOCK(?, 10) AS acquired', [
-        lockName,
-      ]);
+      const [got] = await holder.query<RowDataPacket[]>('SELECT GET_LOCK(?, 10) AS acquired', [lockName]);
       expect(Number(got[0].acquired)).toBe(1);
 
       let settled = false;
@@ -141,9 +136,7 @@ describeDb('migration runner lock (MariaDB)', () => {
     await runMigrations();
     const probe = await newConnection();
     try {
-      const [rows] = await probe.query<RowDataPacket[]>('SELECT GET_LOCK(?, 10) AS acquired', [
-        lockName,
-      ]);
+      const [rows] = await probe.query<RowDataPacket[]>('SELECT GET_LOCK(?, 10) AS acquired', [lockName]);
       expect(Number(rows[0].acquired)).toBe(1);
     } finally {
       await probe.query('SELECT RELEASE_LOCK(?)', [lockName]).catch(() => {});

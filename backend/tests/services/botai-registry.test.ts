@@ -106,9 +106,7 @@ describe('BotAIRegistry', () => {
     it('should query only active non-builtin AIs', async () => {
       mockQuery.mockResolvedValue([]);
       await registry.initialize();
-      expect(mockQuery).toHaveBeenCalledWith(
-        expect.stringContaining('is_active = TRUE AND is_builtin = FALSE'),
-      );
+      expect(mockQuery).toHaveBeenCalledWith(expect.stringContaining('is_active = TRUE AND is_builtin = FALSE'));
     });
   });
 
@@ -120,16 +118,15 @@ describe('BotAIRegistry', () => {
       registry.loadAI('custom-1');
 
       expect(mockExistsSync).toHaveBeenCalledWith(expect.stringContaining('compiled.js'));
-      expect(mockReadFileSync).toHaveBeenCalledWith(
-        expect.stringContaining('compiled.js'),
-        'utf-8',
-      );
+      expect(mockReadFileSync).toHaveBeenCalledWith(expect.stringContaining('compiled.js'), 'utf-8');
       expect(registry.isLoaded('custom-1')).toBe(true);
     });
 
     it('should throw when compiled file does not exist', () => {
       mockExistsSync.mockReturnValue(false);
-      expect(() => { registry.loadAI('missing'); }).toThrow('Compiled AI file not found');
+      expect(() => {
+        registry.loadAI('missing');
+      }).toThrow('Compiled AI file not found');
     });
   });
 
@@ -146,13 +143,9 @@ describe('BotAIRegistry', () => {
       expect(instance).toBeDefined();
       // The registry passes the stored compiled code + ctor args to the isolated wrapper — and the
       // per-bot seed, which the isolated path used to drop, so uploaded bots ran unseeded.
-      expect(MockIsolatedBotAI).toHaveBeenCalledWith(
-        'CODE',
-        'hard',
-        { width: 15, height: 15 },
-        99,
-        { bootstrapTimeoutMs: 100 },
-      );
+      expect(MockIsolatedBotAI).toHaveBeenCalledWith('CODE', 'hard', { width: 15, height: 15 }, 99, {
+        bootstrapTimeoutMs: 100,
+      });
       // The built-in must NOT be used for a successfully-loaded custom AI.
       expect(MockBotAI).not.toHaveBeenCalled();
     });

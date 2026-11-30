@@ -10,8 +10,7 @@ import type { NotificationUI } from '../../src/ui/NotificationUI';
  */
 
 vi.mock('../../src/i18n', () => ({
-  t: (key: string, opts?: Record<string, unknown>) =>
-    opts && 'min' in opts ? `${key}:${opts.min}` : key,
+  t: (key: string, opts?: Record<string, unknown>) => (opts && 'min' in opts ? `${key}:${opts.min}` : key),
   i18n: { language: 'en', changeLanguage: vi.fn() },
 }));
 vi.mock('../../src/game/UIGamepadNavigator', () => ({
@@ -35,11 +34,7 @@ let AuthUI: typeof import('../../src/ui/AuthUI').AuthUI;
 let notifications: { success: ReturnType<typeof vi.fn>; error: ReturnType<typeof vi.fn> };
 
 function openReset(token?: string) {
-  const ui = new AuthUI(
-    {} as unknown as AuthManager,
-    notifications as unknown as NotificationUI,
-    () => {},
-  );
+  const ui = new AuthUI({} as unknown as AuthManager, notifications as unknown as NotificationUI, () => {});
   ui.show('reset', token);
   return ui;
 }

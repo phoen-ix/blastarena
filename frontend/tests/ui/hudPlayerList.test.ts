@@ -26,8 +26,7 @@ function player(over: Partial<PlayerState> & { id: number }): PlayerState {
 let list: HudPlayerList;
 let el: HTMLElement;
 
-const rows = () =>
-  Array.from(el.querySelectorAll('.hud-player-item')).map((r) => r.getAttribute('data-player-id'));
+const rows = () => Array.from(el.querySelectorAll('.hud-player-item')).map((r) => r.getAttribute('data-player-id'));
 const names = () => Array.from(el.children).map((c) => c.textContent);
 
 beforeEach(() => {
@@ -105,11 +104,9 @@ describe('HudPlayerList', () => {
   });
 
   it('emits a team header per team, as a sibling of the rows', () => {
-    list.render(
-      el,
-      [player({ id: 1, team: 0 }), player({ id: 2, team: 1 }), player({ id: 3, team: 0 })],
-      { localPlayerDead: false },
-    );
+    list.render(el, [player({ id: 1, team: 0 }), player({ id: 2, team: 1 }), player({ id: 3, team: 0 })], {
+      localPlayerDead: false,
+    });
     expect(names()).toEqual(['RED', 'P1', 'P3', 'BLUE', 'P2']);
     expect(el.querySelectorAll('.hud-team-header')).toHaveLength(2);
   });

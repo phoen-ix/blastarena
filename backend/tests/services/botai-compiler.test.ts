@@ -1,9 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import {
-  compileBotAI,
-  scanAndBuildAI,
-  loadBotAIInSandbox,
-} from '../../../backend/src/services/botai-compiler';
+import { compileBotAI, scanAndBuildAI, loadBotAIInSandbox } from '../../../backend/src/services/botai-compiler';
 
 vi.mock('../../../backend/src/utils/logger', () => ({
   logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() },

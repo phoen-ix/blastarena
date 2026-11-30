@@ -40,9 +40,7 @@ const ui = (lng: string) => locale('frontend', lng, 'ui');
 /** An i18next key that leaked into the page instead of its text. */
 const RAW_KEY = /\b(?:ui|auth|admin|common|game|campaign|errors):[a-zA-Z]/;
 
-test('the sign-in form switches through all 12 languages and remembers the choice', async ({
-  page,
-}) => {
+test('the sign-in form switches through all 12 languages and remembers the choice', async ({ page }) => {
   await landing(page);
   await page.getByRole('button', { name: 'Login' }).click();
   let current = 'en';
@@ -51,13 +49,9 @@ test('the sign-in form switches through all 12 languages and remembers the choic
     await form.getByRole('button', { name: key(auth(current), 'language'), exact: true }).click();
     await form.getByRole('button', { name: NAMES[lng] }).click();
     const t = auth(lng);
-    await expect(form.getByRole('heading')).toHaveText(
-      `${key(t, 'login.title')}${key(t, 'login.titleAccent')}`,
-    );
+    await expect(form.getByRole('heading')).toHaveText(`${key(t, 'login.title')}${key(t, 'login.titleAccent')}`);
     await expect(form.getByLabel(key(t, 'login.username'))).toBeVisible();
-    await expect(
-      form.getByRole('button', { name: key(t, 'login.submit'), exact: true }),
-    ).toBeVisible();
+    await expect(form.getByRole('button', { name: key(t, 'login.submit'), exact: true })).toBeVisible();
     await expect(page.locator('html')).toHaveAttribute('lang', lng);
     expect(await page.evaluate(() => localStorage.getItem('blast-arena-lang'))).toBe(lng);
     current = lng;
@@ -89,9 +83,7 @@ test('the language picked in the settings belongs to the account', async ({ page
   const de = ui('de');
   await expect(nav(page, key(de, 'sidebar.settings'))).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('lang', 'de');
-  await expect
-    .poll(() => sql(`SELECT language FROM users WHERE id = ${user.id}`).trim())
-    .toBe('de');
+  await expect.poll(() => sql(`SELECT language FROM users WHERE id = ${user.id}`).trim()).toBe('de');
 
   // Another browser (English) switches to German on sign-in.
   const ctx = await browser.newContext();
@@ -120,17 +112,13 @@ test('account messages come in the interface language', async ({ page }) => {
     .click();
   await page.getByLabel(key(de, 'settings.account.newEmailPlaceholder')).fill(`neu${user.email}`);
   await page.getByRole('button', { name: key(de, 'settings.account.sendConfirmation') }).click();
-  await expect(page.locator('#acct-email-status')).toHaveText(
-    key(de, 'settings.account.emailConfirmationSent'),
-  );
+  await expect(page.locator('#acct-email-status')).toHaveText(key(de, 'settings.account.emailConfirmationSent'));
   // Last: a password change ends the session, with a toast that says why.
   await page.getByLabel(key(de, 'settings.account.currentPassword')).fill(user.password);
   await page.getByLabel(key(de, 'settings.account.newPassword')).fill('Neues-Pass-2026');
   await page.getByLabel(key(de, 'settings.account.confirmPassword')).fill('Neues-Pass-2026');
   await page.getByRole('button', { name: key(de, 'settings.account.changePassword') }).click();
-  await expect(
-    page.locator('.toast', { hasText: key(de, 'settings.account.passwordChanged') }),
-  ).toBeVisible();
+  await expect(page.locator('.toast', { hasText: key(de, 'settings.account.passwordChanged') })).toBeVisible();
 });
 
 for (const lng of LANGUAGES) {

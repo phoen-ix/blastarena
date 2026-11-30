@@ -58,9 +58,7 @@ describe('refresh token reaping', () => {
   // OR revoked = TRUE` full scan. The chunk loop itself is covered in auth-refresh-reaper.test.ts.
   // (audit E8)
   it('deletes expired rows and stale revoked rows as two indexed deletes', async () => {
-    mockExecute
-      .mockResolvedValueOnce({ affectedRows: 12 })
-      .mockResolvedValueOnce({ affectedRows: 3 });
+    mockExecute.mockResolvedValueOnce({ affectedRows: 12 }).mockResolvedValueOnce({ affectedRows: 3 });
 
     const removed = await cleanupExpiredRefreshTokens();
 

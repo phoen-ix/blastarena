@@ -26,19 +26,13 @@ export function base(obj: HasTexture, logical = 1): number {
 }
 
 /** Set both axes to `base(obj, logical)`. Call after every `setTexture` on a scalable sprite. */
-export function fit<T extends HasTexture & { setScale(x: number, y?: number): unknown }>(
-  obj: T,
-  logical = 1,
-): T {
+export function fit<T extends HasTexture & { setScale(x: number, y?: number): unknown }>(obj: T, logical = 1): T {
   obj.setScale(base(obj, logical));
   return obj;
 }
 
 /** Record the bake scale on a texture created by an art style. */
-export function markTexScale(
-  texture: { customData?: object } | null | undefined,
-  scale: number,
-): void {
+export function markTexScale(texture: { customData?: object } | null | undefined, scale: number): void {
   if (!texture) return;
   if (!texture.customData) texture.customData = {};
   (texture.customData as { texScale?: number }).texScale = scale;

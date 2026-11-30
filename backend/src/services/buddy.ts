@@ -9,9 +9,7 @@ const DEFAULTS: BuddySettings = {
 };
 
 export async function getBuddySettings(userId: number): Promise<BuddySettings> {
-  const rows = await query<BuddySettingsRow[]>('SELECT * FROM buddy_settings WHERE user_id = ?', [
-    userId,
-  ]);
+  const rows = await query<BuddySettingsRow[]>('SELECT * FROM buddy_settings WHERE user_id = ?', [userId]);
   if (rows.length === 0) return { ...DEFAULTS };
   return {
     name: rows[0].buddy_name,
@@ -20,10 +18,7 @@ export async function getBuddySettings(userId: number): Promise<BuddySettings> {
   };
 }
 
-export async function saveBuddySettings(
-  userId: number,
-  settings: Partial<BuddySettings>,
-): Promise<void> {
+export async function saveBuddySettings(userId: number, settings: Partial<BuddySettings>): Promise<void> {
   const current = await getBuddySettings(userId);
   const merged = { ...current, ...settings };
   await execute(

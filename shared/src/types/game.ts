@@ -48,18 +48,9 @@ export type TileType =
 
 export type HazardTileType = 'vine' | 'quicksand' | 'ice' | 'lava' | 'mud' | 'spikes' | 'dark_rift';
 
-export const HAZARD_TILE_TYPES: HazardTileType[] = [
-  'vine',
-  'quicksand',
-  'ice',
-  'lava',
-  'mud',
-  'spikes',
-  'dark_rift',
-];
+export const HAZARD_TILE_TYPES: HazardTileType[] = ['vine', 'quicksand', 'ice', 'lava', 'mud', 'spikes', 'dark_rift'];
 
-export type MapEventType =
-  'meteor' | 'powerup_rain' | 'wall_collapse' | 'freeze_wave' | 'bomb_surge' | 'ufo_abduction';
+export type MapEventType = 'meteor' | 'powerup_rain' | 'wall_collapse' | 'freeze_wave' | 'bomb_surge' | 'ufo_abduction';
 
 export type PuzzleTileCategory = 'switches_and_gates' | 'crumbling';
 
@@ -83,23 +74,14 @@ export interface Tile {
 export type Direction = 'up' | 'down' | 'left' | 'right';
 
 export type PowerUpType =
-  | 'bomb_up'
-  | 'fire_up'
-  | 'speed_up'
-  | 'shield'
-  | 'kick'
-  | 'pierce_bomb'
-  | 'remote_bomb'
-  | 'line_bomb'
-  | 'bomb_throw';
+  'bomb_up' | 'fire_up' | 'speed_up' | 'shield' | 'kick' | 'pierce_bomb' | 'remote_bomb' | 'line_bomb' | 'bomb_throw';
 
 export interface Position {
   x: number;
   y: number;
 }
 
-export type KillCause =
-  'bomb' | 'zone' | 'lava' | 'quicksand' | 'spikes' | 'dark_rift' | 'disconnect' | 'self';
+export type KillCause = 'bomb' | 'zone' | 'lava' | 'quicksand' | 'spikes' | 'dark_rift' | 'disconnect' | 'self';
 
 export interface PlayerState {
   id: number;

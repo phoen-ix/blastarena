@@ -155,8 +155,7 @@ export class GameScene extends Phaser.Scene {
 
   // Campaign and bomb-throw listeners, same reasoning. (audit SOCKET-OFF-REF-1)
   private bombThrownHandler: ServerToClientEvents['game:bombThrown'] | null = null;
-  private campaignLevelCompleteHandler: ServerToClientEvents['campaign:levelComplete'] | null =
-    null;
+  private campaignLevelCompleteHandler: ServerToClientEvents['campaign:levelComplete'] | null = null;
   private campaignGameOverHandler: ServerToClientEvents['campaign:gameOver'] | null = null;
   private campaignLockedInHandler: ServerToClientEvents['campaign:playerLockedIn'] | null = null;
   private campaignPartnerLeftHandler: ServerToClientEvents['campaign:partnerLeft'] | null = null;
@@ -234,14 +233,8 @@ export class GameScene extends Phaser.Scene {
     if (this.input.keyboard) this.input.keyboard.enabled = !blocked;
   }
   private openWorldRoundEndHandler:
-    | ((data: {
-        roundNumber: number;
-        leaderboard: OpenWorldScoreEntry[];
-        nextRoundIn: number;
-      }) => void)
-    | null = null;
-  private openWorldRoundStartHandler:
-    ((data: { roundNumber: number; state: GameState }) => void) | null = null;
+    ((data: { roundNumber: number; leaderboard: OpenWorldScoreEntry[]; nextRoundIn: number }) => void) | null = null;
+  private openWorldRoundStartHandler: ((data: { roundNumber: number; state: GameState }) => void) | null = null;
   private openWorldAfkKickHandler: (() => void) | null = null;
   private openWorldInfoHandler:
     | ((data: {
@@ -368,9 +361,7 @@ export class GameScene extends Phaser.Scene {
     this.localPlayerId = openWorldPlayerId ?? this.authManager.getUser()?.id ?? 0;
     const adminSpectate = this.registry.get('adminSpectate') as { roomCode: string } | undefined;
     this.spectatorOnly =
-      !!this.registry.get('replayMode') ||
-      !!this.registry.get('simulationSpectate') ||
-      !!adminSpectate;
+      !!this.registry.get('replayMode') || !!this.registry.get('simulationSpectate') || !!adminSpectate;
 
     // Reset state
     this.paused = false;
@@ -553,8 +544,7 @@ export class GameScene extends Phaser.Scene {
       // A campaign replay carries its world theme; set it before the tile map is built (it used
       // to be set afterwards, so campaign replays always showed the classic tiles).
       if (this.registry.get('replayMode')) {
-        const replayTheme = (this.registry.get('replayData') as ReplayData | undefined)?.campaign
-          ?.theme;
+        const replayTheme = (this.registry.get('replayData') as ReplayData | undefined)?.campaign?.theme;
         if (replayTheme) this.registry.set('campaignTheme', replayTheme);
       }
       const campaignTheme = this.registry.get('campaignTheme') as string | undefined;
@@ -577,13 +567,10 @@ export class GameScene extends Phaser.Scene {
       this.effectSystem.setStyledFx(fx, (campaignTheme as World) || 'classic');
       if (fx) {
         this.stylePost = new StylePost(this, artStyleManager.style(), [this.cameras.main]);
-        this.ambient = new AmbientParticles(
-          this,
-          fx.art,
-          (campaignTheme as World) || 'classic',
-          DEPTH.IMPACT - 1,
-        );
-        this.effectSystem.onKnockout = (victim, killer) => { this.hitPause(victim, killer); };
+        this.ambient = new AmbientParticles(this, fx.art, (campaignTheme as World) || 'classic', DEPTH.IMPACT - 1);
+        this.effectSystem.onKnockout = (victim, killer) => {
+          this.hitPause(victim, killer);
+        };
       }
       this.mapEventRenderer.setMapSize(initialState.map.width, initialState.map.height);
       this.updateState(initialState);
@@ -616,8 +603,12 @@ export class GameScene extends Phaser.Scene {
       }
 
       this.replayPlayer = new ReplayPlayer(replayData, {
-        onFrame: (state: GameState) => { this.updateState(state); },
-        onTickEvents: (events: ReplayTickEvents) => { this.handleReplayTickEvents(events); },
+        onFrame: (state: GameState) => {
+          this.updateState(state);
+        },
+        onTickEvents: (events: ReplayTickEvents) => {
+          this.handleReplayTickEvents(events);
+        },
         onLogUpdate: (tick: number) => this.replayLogPanel?.updateTick(tick),
         onComplete: () => {
           /* pause at last frame */
@@ -648,8 +639,9 @@ export class GameScene extends Phaser.Scene {
         playerCount: replayData.gameOver.placements.length,
       };
 
-      this.replayControls = new ReplayControls(this.replayPlayer, matchInfo, () => { this.exitReplay(); },
-      );
+      this.replayControls = new ReplayControls(this.replayPlayer, matchInfo, () => {
+        this.exitReplay();
+      });
       this.replayControls.mount();
 
       this.replayLogPanel = new ReplayLogPanel(replayData.log, (tick: number) => {
@@ -697,7 +689,9 @@ export class GameScene extends Phaser.Scene {
       this.socketClient.on('sim:gameTransition', this.simTransitionHandler);
 
       // When the batch completes, back to it in the admin panel
-      this.simCompletedHandler = () => { this.leaveSimulationSpectate(simSpectate.batchId); };
+      this.simCompletedHandler = () => {
+        this.leaveSimulationSpectate(simSpectate.batchId);
+      };
       this.socketClient.on('sim:completed', this.simCompletedHandler);
 
       // Escape stops watching. There was no way out before the batch finished — Escape and
@@ -720,8 +714,7 @@ export class GameScene extends Phaser.Scene {
       // Set up local co-op input handler
       if (this.localCoopMode) {
         const coopConfig =
-          (this.registry.get('localCoopConfig') as LocalCoopConfig | undefined) ||
-          DEFAULT_LOCAL_COOP_CONFIG;
+          (this.registry.get('localCoopConfig') as LocalCoopConfig | undefined) || DEFAULT_LOCAL_COOP_CONFIG;
         this.coopCameraMode = coopConfig.cameraMode;
         this.localCoopInput = new LocalCoopInput(this.gamepadManager, coopConfig);
         // Determine P2's ID from the initial state (second player in the player list)
@@ -736,9 +729,7 @@ export class GameScene extends Phaser.Scene {
           const buddyConfig = this.registry.get('buddyConfig') as
             { name: string; color: string; size: number } | undefined;
           const sizePercent = buddyConfig ? Math.round(buddyConfig.size * 100) : 60;
-          const glowColor = buddyConfig
-            ? parseInt(buddyConfig.color.replace('#', ''), 16)
-            : 0x44aaff;
+          const glowColor = buddyConfig ? parseInt(buddyConfig.color.replace('#', ''), 16) : 0x44aaff;
           this.playerRenderer.setBuddyPlayer(this.localP2Id, sizePercent, glowColor);
         }
       }
@@ -829,10 +820,7 @@ export class GameScene extends Phaser.Scene {
         this.campaignPartnerLeftHandler = (data) => {
           const notifications = this.registry.get('notifications');
           if (notifications) {
-            const reason =
-              data.reason === 'disconnected'
-                ? t('ui:coop.partnerDisconnected')
-                : t('ui:coop.partnerLeft');
+            const reason = data.reason === 'disconnected' ? t('ui:coop.partnerDisconnected') : t('ui:coop.partnerLeft');
             notifications.info(reason);
           }
         };
@@ -905,7 +893,9 @@ export class GameScene extends Phaser.Scene {
       };
       this.socketClient.on('openworld:scoreUpdate', this.openWorldScoreHandler);
 
-      this.openWorldAfkKickHandler = () => { this.leaveOpenWorld(); };
+      this.openWorldAfkKickHandler = () => {
+        this.leaveOpenWorld();
+      };
       this.socketClient.on('openworld:afkKick', this.openWorldAfkKickHandler);
 
       // Escape key to toggle leave menu
@@ -984,7 +974,9 @@ export class GameScene extends Phaser.Scene {
     }
 
     if (!replayMode) {
-      this.reconnectHandler = () => { this.onSocketReconnect(); };
+      this.reconnectHandler = () => {
+        this.onSocketReconnect();
+      };
       this.socketClient.onReconnect(this.reconnectHandler);
     }
 
@@ -1133,7 +1125,9 @@ export class GameScene extends Phaser.Scene {
       duration: 500,
       repeat: 2,
       ease: 'Quad.easeOut',
-      onComplete: () => { ring.destroy(); },
+      onComplete: () => {
+        ring.destroy();
+      },
     });
   }
 
@@ -1460,9 +1454,7 @@ export class GameScene extends Phaser.Scene {
       cam.removeBounds();
 
       if (this.spectateTargetId !== null) {
-        const targetPlayer = this.lastGameState?.players.find(
-          (p) => p.id === this.spectateTargetId && p.alive,
-        );
+        const targetPlayer = this.lastGameState?.players.find((p) => p.id === this.spectateTargetId && p.alive);
         if (targetPlayer) {
           const tx = targetPlayer.position.x * TILE_SIZE + TILE_SIZE / 2;
           const ty = targetPlayer.position.y * TILE_SIZE + TILE_SIZE / 2;
@@ -1514,10 +1506,7 @@ export class GameScene extends Phaser.Scene {
         const worldW = this.lastGameState.map.width * TILE_SIZE;
         const worldH = this.lastGameState.map.height * TILE_SIZE;
 
-        const followAxis = (
-          c: Phaser.Cameras.Scene2D.Camera,
-          sprite: Phaser.GameObjects.Sprite | undefined,
-        ) => {
+        const followAxis = (c: Phaser.Cameras.Scene2D.Camera, sprite: Phaser.GameObjects.Sprite | undefined) => {
           if (!sprite) return;
           // The camera zooms about its centre: scroll + size / 2 is the view's centre.
           const fitsX = worldW * c.zoom <= c.width;
@@ -1577,8 +1566,7 @@ export class GameScene extends Phaser.Scene {
 
     // Start button = pause toggle (campaign) or leave overlay (multiplayer); spectators leave
     if (menu.pause) {
-      const simSpectate = this.registry.get('simulationSpectate') as
-        { batchId: string } | undefined;
+      const simSpectate = this.registry.get('simulationSpectate') as { batchId: string } | undefined;
       // A replay has its own controls (ReplayControls); Start must not pause a campaign that
       // is only being watched.
       if (this.replayControls) {
@@ -1597,12 +1585,7 @@ export class GameScene extends Phaser.Scene {
     }
 
     // Y button = emote wheel toggle (only when alive and playing)
-    if (
-      menu.emoteWheel &&
-      this.emotesAllowed &&
-      !this.localPlayerDead &&
-      this.lastGameState?.status === 'playing'
-    ) {
+    if (menu.emoteWheel && this.emotesAllowed && !this.localPlayerDead && this.lastGameState?.status === 'playing') {
       if (this.emoteWheel!.isVisible()) {
         this.emoteWheel!.hide();
       } else {
@@ -1749,9 +1732,7 @@ export class GameScene extends Phaser.Scene {
 
   private cycleSpectateTarget(delta: number): void {
     if (!this.lastGameState) return;
-    const alivePlayers = this.lastGameState.players.filter(
-      (p) => p.alive && p.id !== this.localPlayerId,
-    );
+    const alivePlayers = this.lastGameState.players.filter((p) => p.alive && p.id !== this.localPlayerId);
     if (alivePlayers.length === 0) return;
 
     const currentIdx = alivePlayers.findIndex((p) => p.id === this.spectateTargetId);
@@ -1766,16 +1747,7 @@ export class GameScene extends Phaser.Scene {
 
   private installSpectatorListeners(): void {
     this.keysDown.clear();
-    const panKeys = [
-      'ArrowUp',
-      'ArrowDown',
-      'ArrowLeft',
-      'ArrowRight',
-      'KeyW',
-      'KeyA',
-      'KeyS',
-      'KeyD',
-    ];
+    const panKeys = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'KeyW', 'KeyA', 'KeyS', 'KeyD'];
     this.boundKeyDown = (e: KeyboardEvent) => {
       const isArrow = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code);
 
@@ -1792,9 +1764,7 @@ export class GameScene extends Phaser.Scene {
       if (this.localPlayerDead && e.code.startsWith('Digit')) {
         const num = parseInt(e.code.replace('Digit', ''));
         if (num >= 1 && num <= 9 && this.lastGameState) {
-          const alivePlayers = this.lastGameState.players.filter(
-            (p) => p.alive && p.id !== this.localPlayerId,
-          );
+          const alivePlayers = this.lastGameState.players.filter((p) => p.alive && p.id !== this.localPlayerId);
           if (num <= alivePlayers.length) {
             this.spectateTargetId = alivePlayers[num - 1].id;
           }
@@ -2009,7 +1979,9 @@ export class GameScene extends Phaser.Scene {
     gpNav.pushContext({
       id: 'leave-overlay',
       elements: () => [...overlay.querySelectorAll<HTMLElement>('.pause-btn')],
-      onBack: () => { this.hideLeaveOverlay(); },
+      onBack: () => {
+        this.hideLeaveOverlay();
+      },
     });
   }
 
@@ -2023,9 +1995,7 @@ export class GameScene extends Phaser.Scene {
     // Only the session owner (always the first player) can restart an online co-op level; the
     // server rejects anyone else after they have already quit the session.
     const onlineCoopPartner =
-      this.campaignCoopMode &&
-      !this.localCoopMode &&
-      this.lastGameState?.players[0]?.id !== this.localPlayerId;
+      this.campaignCoopMode && !this.localCoopMode && this.lastGameState?.players[0]?.id !== this.localPlayerId;
     const overlay = document.createElement('div');
     overlay.className = 'pause-overlay';
     setHtml(
@@ -2072,7 +2042,9 @@ export class GameScene extends Phaser.Scene {
     gpNav.pushContext({
       id: 'pause-overlay',
       elements: () => [...overlay.querySelectorAll<HTMLElement>('.pause-btn')],
-      onBack: () => { this.resumeCampaign(); },
+      onBack: () => {
+        this.resumeCampaign();
+      },
     });
   }
 
@@ -2273,9 +2245,7 @@ export class GameScene extends Phaser.Scene {
     if (this.explosionRenderer) this.explosionRenderer.wrappingWorldSize = wrapSize;
     if (this.powerUpRenderer) this.powerUpRenderer.wrappingWorldSize = wrapSize && { ...wrapSize };
     if (this.effectSystem) {
-      this.effectSystem.wrappingMapSize = map.wrapping
-        ? { width: map.width, height: map.height }
-        : null;
+      this.effectSystem.wrappingMapSize = map.wrapping ? { width: map.width, height: map.height } : null;
     }
   }
 
@@ -2286,10 +2256,7 @@ export class GameScene extends Phaser.Scene {
 
     ApiClient.get<{ enemyTypes: EnemyTypeEntry[] }>('/campaign/enemy-types')
       .then(async (enemyTypesResp) => {
-        const gameStartHandler = (data: {
-          state: CampaignGameState;
-          level: CampaignLevelSummary;
-        }) => {
+        const gameStartHandler = (data: { state: CampaignGameState; level: CampaignLevelSummary }) => {
           this.socketClient.off('campaign:gameStart', gameStartHandler);
 
           this.registry.set('campaignMode', true);
@@ -2334,7 +2301,9 @@ export class GameScene extends Phaser.Scene {
           }
         });
       })
-      .catch(() => { this.exitCampaign(); });
+      .catch(() => {
+        this.exitCampaign();
+      });
   }
 
   /**

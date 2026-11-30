@@ -93,10 +93,12 @@ describe('Buddy Service', () => {
 
       await saveBuddySettings(42, { name: 'Rex' });
 
-      expect(mockExecute).toHaveBeenCalledWith(
-        expect.stringContaining('INSERT INTO buddy_settings'),
-        [42, 'Rex', '#44aaff', 0.6],
-      );
+      expect(mockExecute).toHaveBeenCalledWith(expect.stringContaining('INSERT INTO buddy_settings'), [
+        42,
+        'Rex',
+        '#44aaff',
+        0.6,
+      ]);
     });
 
     it('should merge with existing stored settings', async () => {
@@ -113,10 +115,12 @@ describe('Buddy Service', () => {
       await saveBuddySettings(42, { color: '#00ff00' });
 
       // name and size from existing, color overridden
-      expect(mockExecute).toHaveBeenCalledWith(
-        expect.stringContaining('INSERT INTO buddy_settings'),
-        [42, 'Sparky', '#00ff00', 0.8],
-      );
+      expect(mockExecute).toHaveBeenCalledWith(expect.stringContaining('INSERT INTO buddy_settings'), [
+        42,
+        'Sparky',
+        '#00ff00',
+        0.8,
+      ]);
     });
 
     it('should use ON DUPLICATE KEY UPDATE for upsert behavior', async () => {
@@ -125,10 +129,7 @@ describe('Buddy Service', () => {
 
       await saveBuddySettings(42, { name: 'Test' });
 
-      expect(mockExecute).toHaveBeenCalledWith(
-        expect.stringContaining('ON DUPLICATE KEY UPDATE'),
-        expect.any(Array),
-      );
+      expect(mockExecute).toHaveBeenCalledWith(expect.stringContaining('ON DUPLICATE KEY UPDATE'), expect.any(Array));
     });
 
     it('should allow updating all settings at once', async () => {
@@ -141,10 +142,12 @@ describe('Buddy Service', () => {
         size: 0.4,
       });
 
-      expect(mockExecute).toHaveBeenCalledWith(
-        expect.stringContaining('INSERT INTO buddy_settings'),
-        [42, 'Max', '#123456', 0.4],
-      );
+      expect(mockExecute).toHaveBeenCalledWith(expect.stringContaining('INSERT INTO buddy_settings'), [
+        42,
+        'Max',
+        '#123456',
+        0.4,
+      ]);
     });
   });
 });

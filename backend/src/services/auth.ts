@@ -13,11 +13,7 @@ import {
   scrubEmailError,
 } from '../utils/crypto';
 import { dummyHash } from '../utils/passwords';
-import {
-  sendVerificationEmail,
-  sendPasswordResetEmail,
-  sendEmailTakenRegistrationWarning,
-} from './email';
+import { sendVerificationEmail, sendPasswordResetEmail, sendEmailTakenRegistrationWarning } from './email';
 import { AppError } from '../middleware/errorHandler';
 import { ACCESS_TOKEN_TYPE, REVOKED_ALL_KEY, revokedAtKey } from '../middleware/auth';
 import { getRedis } from '../db/redis';
@@ -51,16 +47,13 @@ function generateAccessToken(payload: AuthPayload): string {
   const config = getConfig();
   // `iat` to the millisecond, not jsonwebtoken's whole second: a token issued in the same second
   // as a revocation, but after it, must not be taken for one from before (issuedBeforeRevocation).
-  return jwt.sign(
-    { ...payload, typ: ACCESS_TOKEN_TYPE, iat: Date.now() / 1000 },
-    config.JWT_SECRET,
-    { expiresIn: config.JWT_EXPIRES_IN } as jwt.SignOptions,
-  );
+  return jwt.sign({ ...payload, typ: ACCESS_TOKEN_TYPE, iat: Date.now() / 1000 }, config.JWT_SECRET, {
+    expiresIn: config.JWT_EXPIRES_IN,
+  } as jwt.SignOptions);
 }
 
 /** How long a revocation mark lives: as long as an access token issued before it can. */
-const revocationTtlSeconds = (): number =>
-  Math.ceil(parseExpiresIn(getConfig().JWT_EXPIRES_IN) / 1000);
+const revocationTtlSeconds = (): number => Math.ceil(parseExpiresIn(getConfig().JWT_EXPIRES_IN) / 1000);
 
 /**
  * End the user's access at once: every access token issued before now is refused (authMiddleware
@@ -87,11 +80,7 @@ export async function revokeAllAccess(exceptUserId: number): Promise<void> {
   await getRedis().set(REVOKED_ALL_KEY, mark, 'EX', revocationTtlSeconds());
 }
 
-export function generateLocalCoopToken(
-  userId: number,
-  username: string,
-  durationHours: number,
-): string {
+export function generateLocalCoopToken(userId: number, username: string, durationHours: number): string {
   const config = getConfig();
   const expiresIn = durationHours > 0 ? `${durationHours}h` : '24h';
   return jwt.sign({ userId, username, purpose: 'local-coop-p2' }, config.JWT_SECRET, {
@@ -115,11 +104,7 @@ export function verifyLocalCoopToken(token: string): { userId: number; username:
 }
 
 /** Pending local co-op P2 sign-in that still needs P2's 2FA code (bound to the host account). */
-export function generateLocalCoopTotpToken(
-  userId: number,
-  hostUserId: number,
-  duration: number,
-): string {
+export function generateLocalCoopTotpToken(userId: number, hostUserId: number, duration: number): string {
   const config = getConfig();
   return jwt.sign({ userId, hostUserId, duration, purpose: 'local-coop-totp' }, config.JWT_SECRET, {
     expiresIn: '5m',
@@ -151,9 +136,7 @@ export function generateLocalCoopSocketToken(userId: number, username: string): 
   } as jwt.SignOptions);
 }
 
-export function verifyLocalCoopSocketToken(
-  token: string,
-): { userId: number; username: string } | null {
+export function verifyLocalCoopSocketToken(token: string): { userId: number; username: string } | null {
   try {
     const config = getConfig();
     const decoded = jwt.verify(token, config.JWT_SECRET, { algorithms: ['HS256'] }) as {
@@ -204,9 +187,7 @@ export async function register(
   const emailHint = generateEmailHint(normalizedEmail);
 
   // Check username (public info — safe to reveal)
-  const usernameExists = await query<IdRow[]>('SELECT id FROM users WHERE username = ?', [
-    username,
-  ]);
+  const usernameExists = await query<IdRow[]>('SELECT id FROM users WHERE username = ?', [username]);
   if (usernameExists.length > 0) {
     throw new AppError('Username already taken', 409, 'CONFLICT');
   }
@@ -215,20 +196,14 @@ export async function register(
   // owner and return the SAME response as a successful registration, so the response cannot be used
   // to tell whether an email is registered. The hashPassword call keeps the timing comparable to
   // the real-registration path below. (audit EMAIL-005)
-  const emailExists = await query<IdWithLanguageRow[]>(
-    'SELECT id, language FROM users WHERE email_hash = ?',
-    [emailHash],
-  );
+  const emailExists = await query<IdWithLanguageRow[]>('SELECT id, language FROM users WHERE email_hash = ?', [
+    emailHash,
+  ]);
   if (emailExists.length > 0) {
     await hashPassword(password);
-    sendEmailTakenRegistrationWarning(normalizedEmail, emailExists[0].language || 'en').catch(
-      (err) => {
-        logger.error(
-          { err: scrubEmailError(err) },
-          'Failed to send email-taken registration warning',
-        );
-      },
-    );
+    sendEmailTakenRegistrationWarning(normalizedEmail, emailExists[0].language || 'en').catch((err) => {
+      logger.error({ err: scrubEmailError(err) }, 'Failed to send email-taken registration warning');
+    });
     return { emailVerificationRequired: true };
   }
 
@@ -240,15 +215,7 @@ export async function register(
   try {
     result = await execute(
       `INSERT INTO users (username, email_hash, email_hint, password_hash, email_verify_token, email_verify_expires, language) VALUES (?, ?, ?, ?, ?, ?, ?)`,
-      [
-        username,
-        emailHash,
-        emailHint,
-        passwordHash,
-        hashToken(verifyToken),
-        verifyExpires,
-        language,
-      ],
+      [username, emailHash, emailHint, passwordHash, hashToken(verifyToken), verifyExpires, language],
     );
   } catch (err) {
     // A concurrent registration took the name (or the email) between the checks above and this
@@ -333,9 +300,7 @@ export async function login(
   return completeLogin(publicUser);
 }
 
-async function completeLogin(
-  publicUser: PublicUser,
-): Promise<{ auth: AuthResponse; refreshToken: string }> {
+async function completeLogin(publicUser: PublicUser): Promise<{ auth: AuthResponse; refreshToken: string }> {
   // Update last login
   await execute('UPDATE users SET last_login = NOW() WHERE id = ?', [publicUser.id]);
 
@@ -450,10 +415,11 @@ export async function refreshAccessToken(
       reuseDetected = true;
       return;
     }
-    await conn.execute(
-      'INSERT INTO refresh_tokens (user_id, token_hash, expires_at) VALUES (?, ?, ?)',
-      [row.user_id, newHash, expiresAt],
-    );
+    await conn.execute('INSERT INTO refresh_tokens (user_id, token_hash, expires_at) VALUES (?, ?, ?)', [
+      row.user_id,
+      newHash,
+      expiresAt,
+    ]);
   });
   if (reuseDetected) {
     // Another concurrent request already revoked this token — treat as reuse
@@ -495,10 +461,7 @@ const MAX_VERIFICATION_RESENDS = 3;
 /** Email-verification tokens expire after this window. (audit EMAIL-001) */
 const EMAIL_VERIFY_TTL_MS = 24 * 60 * 60 * 1000;
 
-export async function resendVerificationEmail(
-  userId: number,
-  email: string,
-): Promise<{ remainingResends: number }> {
+export async function resendVerificationEmail(userId: number, email: string): Promise<{ remainingResends: number }> {
   const config = getConfig();
   const normalizedEmail = email.toLowerCase().trim();
   const emailHash = hashEmail(normalizedEmail, config.EMAIL_PEPPER);
@@ -534,10 +497,7 @@ export async function resendVerificationEmail(
   // Counted only once the mail has actually gone out. The increment used to be folded into the
   // token UPDATE above, so an SMTP failure (which propagates as an error) still burned one of the
   // three attempts. (audit B14)
-  await execute(
-    'UPDATE users SET verification_resend_count = verification_resend_count + 1 WHERE id = ?',
-    [userId],
-  );
+  await execute('UPDATE users SET verification_resend_count = verification_resend_count + 1 WHERE id = ?', [userId]);
 
   return { remainingResends: MAX_VERIFICATION_RESENDS - resendCount - 1 };
 }
@@ -546,10 +506,7 @@ export async function forgotPassword(email: string): Promise<void> {
   const config = getConfig();
   const emailHash = hashEmail(email.toLowerCase().trim(), config.EMAIL_PEPPER);
 
-  const rows = await query<IdWithLanguageRow[]>(
-    'SELECT id, language FROM users WHERE email_hash = ?',
-    [emailHash],
-  );
+  const rows = await query<IdWithLanguageRow[]>('SELECT id, language FROM users WHERE email_hash = ?', [emailHash]);
   if (rows.length === 0) {
     // Don't reveal whether email exists
     return;
@@ -558,10 +515,11 @@ export async function forgotPassword(email: string): Promise<void> {
   const resetToken = generateToken();
   const expires = new Date(Date.now() + 60 * 60 * 1000); // 1 hour
 
-  await execute(
-    'UPDATE users SET password_reset_token = ?, password_reset_expires = ? WHERE email_hash = ?',
-    [hashToken(resetToken), expires, emailHash],
-  );
+  await execute('UPDATE users SET password_reset_token = ?, password_reset_expires = ? WHERE email_hash = ?', [
+    hashToken(resetToken),
+    expires,
+    emailHash,
+  ]);
 
   // Fire and forget. Awaiting the SMTP round-trip made the response measurably slower for a
   // registered address than for an unknown one — and an SMTP outage turned a known address into a

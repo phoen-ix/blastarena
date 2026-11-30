@@ -13,15 +13,7 @@ import { getConfig } from '../config';
 import { sendEmailChangeEmail, sendEmailTakenChangeWarning } from './email';
 import { logger } from '../utils/logger';
 import { revokeAccess } from './auth';
-import {
-  UserRow,
-  UserProfileRow,
-  UserEmailChangeRow,
-  IdRow,
-  IdWithLanguageRow,
-  MatchRow,
-  CountRow,
-} from '../db/types';
+import { UserRow, UserProfileRow, UserEmailChangeRow, IdRow, IdWithLanguageRow, MatchRow, CountRow } from '../db/types';
 
 export async function getUserProfile(userId: number) {
   const rows = await query<UserProfileRow[]>(
@@ -75,10 +67,7 @@ export async function getUserProfile(userId: number) {
 
 export async function updateUsername(userId: number, newUsername: string): Promise<void> {
   // Check if username is already taken by another user
-  const existing = await query<IdRow[]>('SELECT id FROM users WHERE username = ? AND id != ?', [
-    newUsername,
-    userId,
-  ]);
+  const existing = await query<IdRow[]>('SELECT id FROM users WHERE username = ? AND id != ?', [newUsername, userId]);
   if (existing.length > 0) {
     throw new AppError('Username is already taken', 409, 'CONFLICT');
   }
@@ -98,10 +87,7 @@ export async function updateEmailDirect(userId: number, newEmail: string): Promi
   const emailHash = hashEmail(normalizedEmail, config.EMAIL_PEPPER);
   const emailHint = generateEmailHint(normalizedEmail);
 
-  const existing = await query<IdRow[]>('SELECT id FROM users WHERE email_hash = ? AND id != ?', [
-    emailHash,
-    userId,
-  ]);
+  const existing = await query<IdRow[]>('SELECT id FROM users WHERE email_hash = ? AND id != ?', [emailHash, userId]);
   if (existing.length > 0) {
     throw new AppError('Email is already in use', 409, 'CONFLICT');
   }
@@ -118,21 +104,17 @@ export async function updateEmailDirect(userId: number, newEmail: string): Promi
   }
 }
 
-export async function requestEmailChange(
-  userId: number,
-  newEmail: string,
-  language = 'en',
-): Promise<void> {
+export async function requestEmailChange(userId: number, newEmail: string, language = 'en'): Promise<void> {
   const config = getConfig();
   const normalizedEmail = newEmail.toLowerCase();
   const emailHash = hashEmail(normalizedEmail, config.EMAIL_PEPPER);
   const emailHint = generateEmailHint(normalizedEmail);
 
   // Check if the new email is already used by another user — never reveal existence
-  const existing = await query<IdWithLanguageRow[]>(
-    'SELECT id, language FROM users WHERE email_hash = ? AND id != ?',
-    [emailHash, userId],
-  );
+  const existing = await query<IdWithLanguageRow[]>('SELECT id, language FROM users WHERE email_hash = ? AND id != ?', [
+    emailHash,
+    userId,
+  ]);
   if (existing.length > 0) {
     sendEmailTakenChangeWarning(normalizedEmail, existing[0].language || 'en').catch((err) => {
       logger.error({ err: scrubEmailError(err) }, 'Failed to send email-taken change warning');
@@ -147,11 +129,9 @@ export async function requestEmailChange(
     [emailHash, userId],
   );
   if (pendingExisting.length > 0) {
-    sendEmailTakenChangeWarning(normalizedEmail, pendingExisting[0].language || 'en').catch(
-      (err) => {
-        logger.error({ err: scrubEmailError(err) }, 'Failed to send email-taken change warning');
-      },
-    );
+    sendEmailTakenChangeWarning(normalizedEmail, pendingExisting[0].language || 'en').catch((err) => {
+      logger.error({ err: scrubEmailError(err) }, 'Failed to send email-taken change warning');
+    });
     return; // Silently succeed
   }
 
@@ -194,10 +174,10 @@ export async function confirmEmailChange(token: string): Promise<void> {
     }
 
     // Uniqueness check within transaction — FOR UPDATE prevents concurrent claims
-    const [conflict] = await conn.execute(
-      'SELECT id FROM users WHERE email_hash = ? AND id != ? FOR UPDATE',
-      [row.pending_email_hash, row.id],
-    );
+    const [conflict] = await conn.execute('SELECT id FROM users WHERE email_hash = ? AND id != ? FOR UPDATE', [
+      row.pending_email_hash,
+      row.id,
+    ]);
     if ((conflict as IdRow[]).length > 0) {
       await conn.execute(
         'UPDATE users SET pending_email_hash = NULL, pending_email_hint = NULL, email_change_token = NULL, email_change_expires = NULL WHERE id = ?',
@@ -213,11 +193,7 @@ export async function confirmEmailChange(token: string): Promise<void> {
   });
 }
 
-export async function changePassword(
-  userId: number,
-  currentPassword: string,
-  newPassword: string,
-): Promise<void> {
+export async function changePassword(userId: number, currentPassword: string, newPassword: string): Promise<void> {
   const rows = await query<UserRow[]>('SELECT password_hash FROM users WHERE id = ?', [userId]);
 
   if (rows.length === 0) {
@@ -276,9 +252,7 @@ export async function updateLanguage(userId: number, language: string): Promise<
 }
 
 export async function deleteAccount(userId: number, password: string): Promise<void> {
-  const rows = await query<UserRow[]>('SELECT password_hash, role FROM users WHERE id = ?', [
-    userId,
-  ]);
+  const rows = await query<UserRow[]>('SELECT password_hash, role FROM users WHERE id = ?', [userId]);
   if (rows.length === 0) {
     throw new AppError('User not found', 404, 'NOT_FOUND');
   }

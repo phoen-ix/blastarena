@@ -12,8 +12,7 @@ import path from 'path';
 
 const ROOT = path.resolve(__dirname, '../../..');
 const read = (file: string) => fs.readFileSync(path.join(ROOT, file), 'utf8');
-const run = (args: string[]) =>
-  execFileSync('bash', args, { cwd: ROOT, encoding: 'utf8' }).trim().split('\n').sort();
+const run = (args: string[]) => execFileSync('bash', args, { cwd: ROOT, encoding: 'utf8' }).trim().split('\n').sort();
 
 describe('e2e coverage maps', () => {
   it('COVERAGE.b.md has a row for each item inventory.sh lists, and their count', () => {

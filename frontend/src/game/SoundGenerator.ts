@@ -42,10 +42,7 @@ export class SoundGenerator {
     osc.type = type;
     osc.frequency.setValueAtTime(frequency, now);
     if (pitchSlide) {
-      osc.frequency.exponentialRampToValueAtTime(
-        Math.max(20, frequency + pitchSlide),
-        now + duration,
-      );
+      osc.frequency.exponentialRampToValueAtTime(Math.max(20, frequency + pitchSlide), now + duration);
     }
 
     gain.gain.setValueAtTime(0, now);

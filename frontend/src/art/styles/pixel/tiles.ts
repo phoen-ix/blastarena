@@ -7,21 +7,7 @@ import type { TileType } from '@blast-arena/shared';
 import { shade } from '../../paint';
 import type { World } from '../../painters/types';
 import { MASK_S } from '../../painters/types';
-import {
-  WHITE,
-  R,
-  P,
-  grid,
-  gs,
-  gg,
-  outline,
-  paintGrid,
-  blobInto,
-  dith,
-  H,
-  spr,
-  put,
-} from './pixelKit';
+import { WHITE, R, P, grid, gs, gg, outline, paintGrid, blobInto, dith, H, spr, put } from './pixelKit';
 import type { Grid } from './pixelKit';
 
 /* ================= floors ================= */
@@ -45,8 +31,7 @@ function floorPaint(g: CanvasRenderingContext2D, world: World, v: number, parity
         const y = (h(i + 40) * 15) | 0;
         R(g, x, y, 1, 2, i % 3 ? '#3d6e2f' : '#22421c');
       }
-      if (v % 3 === 0)
-        P(g, (h(90) * 14 + 1) | 0, (h(91) * 14 + 1) | 0, v % 2 ? '#f2d64a' : '#f08ab0');
+      if (v % 3 === 0) P(g, (h(90) * 14 + 1) | 0, (h(91) * 14 + 1) | 0, v % 2 ? '#f2d64a' : '#f08ab0');
       if (v === 4) R(g, 10, 11, 2, 1, '#6a6a5a');
       return;
     }
@@ -54,16 +39,14 @@ function floorPaint(g: CanvasRenderingContext2D, world: World, v: number, parity
       R(g, 0, 0, 16, 16, parity ? '#8fa9c8' : '#94aecd');
       R(g, 0, 0, 16, 1, '#a6bfdb');
       R(g, 0, 15, 16, 1, '#7d97b8');
-      for (let i = 0; i < 8; i++)
-        P(g, (h(i) * 16) | 0, (h(i + 30) * 16) | 0, i % 2 ? '#b2c8e2' : '#7f99ba');
+      for (let i = 0; i < 8; i++) P(g, (h(i) * 16) | 0, (h(i + 30) * 16) | 0, i % 2 ? '#b2c8e2' : '#7f99ba');
       R(g, (h(60) * 10) | 0, 2 + ((h(61) * 12) | 0), 4, 1, '#a9c1dc');
       if (v % 2) P(g, (h(70) * 16) | 0, (h(71) * 16) | 0, '#e6f0fa');
       return;
     }
     case 'volcano': {
       R(g, 0, 0, 16, 16, parity ? '#1d1415' : '#201617');
-      for (let i = 0; i < 7; i++)
-        P(g, (h(i) * 16) | 0, (h(i + 30) * 16) | 0, i % 2 ? '#2e2020' : '#140d0e');
+      for (let i = 0; i < 7; i++) P(g, (h(i) * 16) | 0, (h(i + 30) * 16) | 0, i % 2 ? '#2e2020' : '#140d0e');
       if (v % 3 === 1) {
         const x = 3 + ((h(80) * 8) | 0);
         const y = 3 + ((h(81) * 8) | 0);
@@ -104,8 +87,7 @@ function floorPaint(g: CanvasRenderingContext2D, world: World, v: number, parity
           if (x % 2 === 0) P(g, x, y + 1, '#bf964f');
         }
       }
-      for (let i = 0; i < 3; i++)
-        P(g, (h(i) * 16) | 0, (h(i + 20) * 16) | 0, i % 2 ? '#f2dcaa' : '#a8804a');
+      for (let i = 0; i < 3; i++) P(g, (h(i) * 16) | 0, (h(i + 20) * 16) | 0, i % 2 ? '#f2dcaa' : '#a8804a');
       if (v === 3) R(g, (h(40) * 12 + 2) | 0, (h(41) * 12 + 2) | 0, 2, 1, '#8a6a3e');
       return;
     }
@@ -113,8 +95,7 @@ function floorPaint(g: CanvasRenderingContext2D, world: World, v: number, parity
       R(g, 0, 0, 16, 16, parity ? '#130c24' : '#110a20');
       R(g, 0, 0, 16, 1, '#1d1434');
       R(g, 0, 0, 1, 16, '#1d1434');
-      for (let i = 0; i < 4; i++)
-        P(g, 1 + ((h(i) * 14) | 0), 1 + ((h(i + 10) * 14) | 0), '#4a3a7a');
+      for (let i = 0; i < 4; i++) P(g, 1 + ((h(i) * 14) | 0), 1 + ((h(i + 10) * 14) | 0), '#4a3a7a');
       if (v % 2) P(g, 2 + ((h(30) * 12) | 0), 2 + ((h(31) * 12) | 0), '#e8dcff');
       if (v % 4 === 0) {
         const x = 3 + ((h(50) * 10) | 0);
@@ -127,16 +108,14 @@ function floorPaint(g: CanvasRenderingContext2D, world: World, v: number, parity
       }
       if (v === 5) {
         for (let y = 5; y < 11; y++) {
-          for (let x = 4; x < 12; x++)
-            if (dith(x, y) > 0.1 && H(x, y, 9) > 0.4) P(g, x, y, '#24183e');
+          for (let x = 4; x < 12; x++) if (dith(x, y) > 0.1 && H(x, y, 9) > 0.4) P(g, x, y, '#24183e');
         }
       }
       return;
     }
     case 'swamp': {
       R(g, 0, 0, 16, 16, parity ? '#2b3a25' : '#2d3d27');
-      for (let i = 0; i < 10; i++)
-        P(g, (h(i) * 16) | 0, (h(i + 30) * 16) | 0, i % 2 ? '#3d5a2e' : '#22301d');
+      for (let i = 0; i < 10; i++) P(g, (h(i) * 16) | 0, (h(i + 30) * 16) | 0, i % 2 ? '#3d5a2e' : '#22301d');
       if (v % 3 === 0) {
         const x = 2 + ((h(60) * 8) | 0);
         const y = 3 + ((h(61) * 9) | 0);
@@ -185,15 +164,12 @@ function floorPaint(g: CanvasRenderingContext2D, world: World, v: number, parity
   }
 }
 
-export function floorTile(
-  g: CanvasRenderingContext2D,
-  world: World,
-  variant: number,
-  parity: number,
-): void {
+export function floorTile(g: CanvasRenderingContext2D, world: World, variant: number, parity: number): void {
   put(
     g,
-    spr(`fl:${world}:${variant}:${parity}`, 16, 16, (c) => { floorPaint(c, world, variant, parity); }),
+    spr(`fl:${world}:${variant}:${parity}`, 16, 16, (c) => {
+      floorPaint(c, world, variant, parity);
+    }),
     0,
     0,
   );
@@ -232,8 +208,7 @@ function wallPaint(g: CanvasRenderingContext2D, world: World, front: boolean, v:
         R(g, 0, 12, 16, 4, '#454b42');
         R(g, 0, 15, 16, 1, '#2a2f28');
         R(g, 7, 13, 1, 2, '#30352e');
-        for (let i = 0; i < 5; i++)
-          R(g, (h(i + 150) * 16) | 0, 12, 1, 1 + ((h(i + 170) * 3) | 0), '#4f8a3a');
+        for (let i = 0; i < 5; i++) R(g, (h(i + 150) * 16) | 0, 12, 1, 1 + ((h(i + 170) * 3) | 0), '#4f8a3a');
       }
       return;
     }
@@ -242,8 +217,7 @@ function wallPaint(g: CanvasRenderingContext2D, world: World, front: boolean, v:
       R(g, 0, 0, 16, 1, WHITE);
       R(g, 15, 0, 1, th, '#bcd2ea');
       if (front) R(g, 0, 10, 16, 2, '#c9dcf0');
-      for (let i = 0; i < 5; i++)
-        P(g, 1 + ((h(i) * 14) | 0), 1 + ((h(i + 9) * 8) | 0), i % 2 ? '#d2e3f4' : WHITE);
+      for (let i = 0; i < 5; i++) P(g, 1 + ((h(i) * 14) | 0), 1 + ((h(i + 9) * 8) | 0), i % 2 ? '#d2e3f4' : WHITE);
       if (front) {
         R(g, 0, 12, 16, 4, '#7cb4dc');
         R(g, 0, 13, 16, 1, '#5b90bc');
@@ -461,7 +435,9 @@ export function wallTile(
   const v = variant & 3;
   put(
     g,
-    spr(`wl:${world}:${v}:${front ? 1 : 0}`, 16, 16, (c) => { wallPaint(c, world, front, v); }),
+    spr(`wl:${world}:${v}:${front ? 1 : 0}`, 16, 16, (c) => {
+      wallPaint(c, world, front, v);
+    }),
     0,
     0,
   );
@@ -497,13 +473,7 @@ interface WoodPal {
 }
 
 /** A plank crate with a front face (classic, swamp and sky use it with their own wood). */
-function plankCrate(
-  g: CanvasRenderingContext2D,
-  w: WoodPal,
-  cracked: boolean,
-  v: number,
-  crackInk: string,
-): void {
+function plankCrate(g: CanvasRenderingContext2D, w: WoodPal, cracked: boolean, v: number, crackInk: string): void {
   const th = 12;
   R(g, 0, 0, 16, th, w.md);
   R(g, 0, 0, 16, 1, w.dk);
@@ -775,9 +745,7 @@ function runeCrate(g: CanvasRenderingContext2D, cracked: boolean, v: number): vo
   R(g, 0, 11, 16, 1, '#1a1030');
   R(g, 3, 2, 10, 8, '#3a2660');
   R(g, 3, 2, 10, 1, '#4c3478');
-  const glyph = v
-    ? ['.#.#.', '#####', '.#.#.', '..#..', '.###.']
-    : ['..#..', '.###.', '#.#.#', '..#..', '.#.#.'];
+  const glyph = v ? ['.#.#.', '#####', '.#.#.', '..#..', '.###.'] : ['..#..', '.###.', '#.#.#', '..#..', '.#.#.'];
   glyph.forEach((row, y) => {
     for (let x = 0; x < 5; x++) {
       if (row[x] === '#') P(g, 5 + x + 1, 3 + y + 1, '#7a52d8');
@@ -863,35 +831,48 @@ function skyCrate(g: CanvasRenderingContext2D, cracked: boolean, v: number): voi
   R(g, 6, 15, 4, 1, '#4a6aa0');
 }
 
-export function crateTile(
-  g: CanvasRenderingContext2D,
-  world: World,
-  cracked: boolean,
-  variant: number,
-): void {
+export function crateTile(g: CanvasRenderingContext2D, world: World, cracked: boolean, variant: number): void {
   const v = variant & 1;
   put(
     g,
     spr(`cr:${world}:${cracked ? 1 : 0}:${v}`, 16, 16, (c) => {
       switch (world) {
-        case 'forest':
-          { logCrate(c, cracked, v); return; }
-        case 'ice':
-          { iceCrate(c, cracked, v); return; }
-        case 'volcano':
-          { charredCrate(c, cracked, v); return; }
-        case 'castle':
-          { paintGrid(c, barrelGrid(cracked, v)); return; }
-        case 'desert':
-          { paintGrid(c, potGrid(cracked, v)); return; }
-        case 'void':
-          { runeCrate(c, cracked, v); return; }
-        case 'swamp':
-          { swampCrate(c, cracked, v); return; }
-        case 'sky':
-          { skyCrate(c, cracked, v); return; }
-        default:
-          { plankCrate(c, WOOD, cracked, v, '#2a1608'); return; }
+        case 'forest': {
+          logCrate(c, cracked, v);
+          return;
+        }
+        case 'ice': {
+          iceCrate(c, cracked, v);
+          return;
+        }
+        case 'volcano': {
+          charredCrate(c, cracked, v);
+          return;
+        }
+        case 'castle': {
+          paintGrid(c, barrelGrid(cracked, v));
+          return;
+        }
+        case 'desert': {
+          paintGrid(c, potGrid(cracked, v));
+          return;
+        }
+        case 'void': {
+          runeCrate(c, cracked, v);
+          return;
+        }
+        case 'swamp': {
+          swampCrate(c, cracked, v);
+          return;
+        }
+        case 'sky': {
+          skyCrate(c, cracked, v);
+          return;
+        }
+        default: {
+          plankCrate(c, WOOD, cracked, v, '#2a1608');
+          return;
+        }
       }
     }),
     0,
@@ -930,12 +911,7 @@ function colorOfTile(tile: string): string {
   return PUZZLE[name] ?? '#cccccc';
 }
 
-function teleporterPaint(
-  g: CanvasRenderingContext2D,
-  world: World,
-  pair: 'a' | 'b',
-  f: number,
-): void {
+function teleporterPaint(g: CanvasRenderingContext2D, world: World, pair: 'a' | 'b', f: number): void {
   floorTile(g, world, 0, 0);
   const col = pair === 'b' ? '#ff9a4a' : '#4ab8ff';
   const dk = shade(col, -0.55);
@@ -987,12 +963,7 @@ function conveyorPaint(g: CanvasRenderingContext2D, dir: string, f: number): voi
   }
 }
 
-function switchPaint(
-  g: CanvasRenderingContext2D,
-  world: World,
-  col: string,
-  active: boolean,
-): void {
+function switchPaint(g: CanvasRenderingContext2D, world: World, col: string, active: boolean): void {
   floorTile(g, world, 1, 0);
   const plate = grid(16, 16);
   for (let y = 0; y < 16; y++) {
@@ -1068,8 +1039,7 @@ function exitPaint(g: CanvasRenderingContext2D, world: World): void {
   // green arrow pointing down
   const arrow = ['.###.', '.###.', '#####', '.###.', '..#..'];
   arrow.forEach((row, y) => {
-    for (let x = 0; x < 5; x++)
-      if (row[x] === '#') P(g, 5 + x, 5 + y, y < 2 ? '#8aff8a' : '#3ed65a');
+    for (let x = 0; x < 5; x++) if (row[x] === '#') P(g, 5 + x, 5 + y, y < 2 ? '#8aff8a' : '#3ed65a');
   });
 }
 
@@ -1175,20 +1145,7 @@ function lavaPaint(g: CanvasRenderingContext2D, phase: number): void {
         Math.sin((y / 16) * tau * 2 - p) +
         Math.sin(((x + y) / 16) * tau + p) +
         dith(x, y) * 0.6;
-      P(
-        g,
-        x,
-        y,
-        v > 1.7
-          ? '#ffe08a'
-          : v > 0.9
-            ? '#ffa53a'
-            : v > -0.3
-              ? '#f0601f'
-              : v > -1.3
-                ? '#c2361f'
-                : '#6e1a12',
-      );
+      P(g, x, y, v > 1.7 ? '#ffe08a' : v > 0.9 ? '#ffa53a' : v > -0.3 ? '#f0601f' : v > -1.3 ? '#c2361f' : '#6e1a12');
     }
   }
 }
@@ -1417,12 +1374,7 @@ export function specialLoopLength(tile: TileType): number {
   }
 }
 
-export function specialTile(
-  g: CanvasRenderingContext2D,
-  world: World,
-  tile: TileType,
-  phase: number,
-): void {
+export function specialTile(g: CanvasRenderingContext2D, world: World, tile: TileType, phase: number): void {
   const frames = specialFrameCount(tile);
   const f = ((Math.floor(phase * frames) % frames) + frames) % frames;
   const key = `sp:${world}:${tile}:${f}`;
@@ -1430,43 +1382,74 @@ export function specialTile(
     g,
     spr(key, 16, 16, (c) => {
       if (tile === 'teleporter_a' || tile === 'teleporter_b') {
-        teleporterPaint(c, world, tile === 'teleporter_b' ? 'b' : 'a', f); return;
+        teleporterPaint(c, world, tile === 'teleporter_b' ? 'b' : 'a', f);
+        return;
       }
-      if (tile.startsWith('conveyor_')) { conveyorPaint(c, tile.slice(9), f); return; }
-      if (tile.startsWith('switch_'))
-        { switchPaint(c, world, colorOfTile(tile), tile.endsWith('_active')); return; }
+      if (tile.startsWith('conveyor_')) {
+        conveyorPaint(c, tile.slice(9), f);
+        return;
+      }
+      if (tile.startsWith('switch_')) {
+        switchPaint(c, world, colorOfTile(tile), tile.endsWith('_active'));
+        return;
+      }
       if (tile.startsWith('gate_')) {
-        tile.endsWith('_open')
-          ? gateOpenPaint(c, world, colorOfTile(tile))
-          : gateClosedPaint(c, colorOfTile(tile)); return;
+        tile.endsWith('_open') ? gateOpenPaint(c, world, colorOfTile(tile)) : gateClosedPaint(c, colorOfTile(tile));
+        return;
       }
       switch (tile) {
-        case 'exit':
-          { exitPaint(c, world); return; }
-        case 'goal':
-          { goalPaint(c, world, f); return; }
-        case 'crumbling':
-          { crumblingPaint(c, world); return; }
-        case 'pit':
-          { pitPaint(c); return; }
-        case 'lava':
-          { lavaPaint(c, f / frames); return; }
-        case 'ice':
-          { icePaint(c, f / frames); return; }
-        case 'dark_rift':
-          { riftPaint(c, f, frames); return; }
-        case 'quicksand':
-          { quicksandPaint(c, f / frames); return; }
-        case 'mud':
-          { mudPaint(c, f); return; }
-        case 'vine':
-          { vinePaint(c, f); return; }
-        case 'spikes':
-          { spikesPaint(c, false); return; }
-        case 'spikes_active':
-          { spikesPaint(c, true); return; }
-        default:
-          { floorPaint(c, world, 0, 0); return; }
+        case 'exit': {
+          exitPaint(c, world);
+          return;
+        }
+        case 'goal': {
+          goalPaint(c, world, f);
+          return;
+        }
+        case 'crumbling': {
+          crumblingPaint(c, world);
+          return;
+        }
+        case 'pit': {
+          pitPaint(c);
+          return;
+        }
+        case 'lava': {
+          lavaPaint(c, f / frames);
+          return;
+        }
+        case 'ice': {
+          icePaint(c, f / frames);
+          return;
+        }
+        case 'dark_rift': {
+          riftPaint(c, f, frames);
+          return;
+        }
+        case 'quicksand': {
+          quicksandPaint(c, f / frames);
+          return;
+        }
+        case 'mud': {
+          mudPaint(c, f);
+          return;
+        }
+        case 'vine': {
+          vinePaint(c, f);
+          return;
+        }
+        case 'spikes': {
+          spikesPaint(c, false);
+          return;
+        }
+        case 'spikes_active': {
+          spikesPaint(c, true);
+          return;
+        }
+        default: {
+          floorPaint(c, world, 0, 0);
+          return;
+        }
       }
     }),
     0,

@@ -11,8 +11,7 @@ import { ADMIN, CHALLENGE, HERO, MAPS, PASSWORD, resetRateLimits, seedDemo } fro
  * screen-specific before it shoots, and a page error fails the test. */
 
 const OUT = path.resolve(
-  process.env.DOCS_SCREENSHOT_DIR ??
-    fileURLToPath(new URL('../../docs/screenshots', import.meta.url)),
+  process.env.DOCS_SCREENSHOT_DIR ?? fileURLToPath(new URL('../../docs/screenshots', import.meta.url)),
 );
 mkdirSync(OUT, { recursive: true });
 const TALL_MAX = 1600;
@@ -75,7 +74,9 @@ async function shoot(
   await expect(page.locator('#toast-container .toast')).toHaveCount(0, { timeout: 15_000 });
   await page.mouse.move(0, 0);
   // A click scrolls its target into view; the document sometimes stayed a few px down after one.
-  await page.evaluate(() => { window.scrollTo(0, 0); });
+  await page.evaluate(() => {
+    window.scrollTo(0, 0);
+  });
   // Before the tall measurement: the strip kept free for the dock is part of the scroll height.
   const hideChat = opts.chat
     ? null
@@ -116,7 +117,9 @@ async function shoot(
     animations: 'disabled',
     caret: 'hide',
   });
-  await hideChat?.evaluate((el) => { (el as Element).remove(); });
+  await hideChat?.evaluate((el) => {
+    (el as Element).remove();
+  });
   if (opts.tall) await page.setViewportSize(vp);
   if (opts.canvas) await page.clock.resume();
 }
@@ -189,9 +192,7 @@ async function openView(page: Page, id: string): Promise<void> {
 
 /** The whole sidebar nav fits at 1280x800 (Help used to hide half behind the user footer). */
 async function expectNavFits(page: Page): Promise<void> {
-  const overflow = await page
-    .locator('.sidebar-nav')
-    .evaluate((el) => el.scrollHeight - el.clientHeight);
+  const overflow = await page.locator('.sidebar-nav').evaluate((el) => el.scrollHeight - el.clientHeight);
   expect(overflow).toBeLessThanOrEqual(0);
 }
 
@@ -343,9 +344,7 @@ test('admin tabs', async ({ page }) => {
     const box = (await tab.boundingBox())!;
     expect(box.x + box.width).toBeLessThanOrEqual(right);
   }
-  expect(
-    await page.locator('#admin-tab-bar').evaluate((el) => el.scrollWidth - el.clientWidth),
-  ).toBeLessThanOrEqual(0);
+  expect(await page.locator('#admin-tab-bar').evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
   for (const id of await tabs.evaluateAll((els) => els.map((e) => e.getAttribute('data-tab')!))) {
     await page.click(`#admin-tab-bar [data-tab="${id}"]`);
     await expect(page.locator(`#admin-tab-bar [data-tab="${id}"]`)).toHaveClass(/active/);
@@ -388,7 +387,9 @@ test('lobby on a phone', async ({ page }) => {
 });
 
 test('lobby in a light theme', async ({ page }) => {
-  await page.addInitScript(() => { localStorage.setItem('blast-arena-theme', 'daylight'); });
+  await page.addInitScript(() => {
+    localStorage.setItem('blast-arena-theme', 'daylight');
+  });
   await lobby(page, HERO.username);
   await openView(page, 'leaderboard');
   await expect(page.getByText('NoraPixel')).toBeVisible();
@@ -418,8 +419,9 @@ test('create room and play a match', async ({ page }) => {
   const match = await holdMatchAtTick(page, 220);
   // Particles off (a graphics setting): the fuse sparks are emitted on a schedule that starts
   // when the bomb's sprite does, which no clock control can pin.
-  await page.addInitScript(() => { localStorage.setItem('blast-arena-settings', JSON.stringify({ particles: false })); },
-  );
+  await page.addInitScript(() => {
+    localStorage.setItem('blast-arena-settings', JSON.stringify({ particles: false }));
+  });
   await lobby(page, HERO.username);
   await openView(page, 'rooms');
   await page.click('#create-room-btn');

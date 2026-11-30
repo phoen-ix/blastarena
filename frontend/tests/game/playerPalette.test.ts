@@ -32,9 +32,7 @@ describe('player palette', () => {
 
   it('switches every colour with the colour-blind setting', () => {
     setColorBlind(true);
-    expect(COLOR_BLIND_PLAYER_COLORS.map((_, i) => playerColor(i))).toEqual(
-      COLOR_BLIND_PLAYER_COLORS,
-    );
+    expect(COLOR_BLIND_PLAYER_COLORS.map((_, i) => playerColor(i))).toEqual(COLOR_BLIND_PLAYER_COLORS);
     expect(teamColor(0)).not.toBe('#ff4466');
     // The two teams never share a player colour
     const [a, b] = [teamColorIndices(0), teamColorIndices(1)];

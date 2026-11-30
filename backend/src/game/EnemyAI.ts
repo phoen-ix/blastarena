@@ -201,11 +201,7 @@ function chasePlayer(
   return randomWalk(enemy, collisionSystem, bombPositions, rng);
 }
 
-function patrolPath(
-  enemy: Enemy,
-  collisionSystem: CollisionSystem,
-  bombPositions: Position[],
-): Direction | null {
+function patrolPath(enemy: Enemy, collisionSystem: CollisionSystem, bombPositions: Position[]): Direction | null {
   if (enemy.patrolPath.length === 0) return null;
 
   const target = enemy.patrolPath[enemy.patrolIndex];
@@ -237,11 +233,7 @@ function patrolPath(
   );
 }
 
-function wallFollow(
-  enemy: Enemy,
-  collisionSystem: CollisionSystem,
-  bombPositions: Position[],
-): Direction | null {
+function wallFollow(enemy: Enemy, collisionSystem: CollisionSystem, bombPositions: Position[]): Direction | null {
   // Right-hand rule wall following
   const rightOf: Record<Direction, Direction> = {
     up: 'right',
@@ -258,8 +250,7 @@ function wallFollow(
     const nx = enemy.position.x + d.dx;
     const ny = enemy.position.y + d.dy;
     if (collisionSystem.isWalkable(nx, ny)) {
-      const bombBlocking =
-        !enemy.typeConfig.canPassBombs && bombPositions.some((b) => b.x === nx && b.y === ny);
+      const bombBlocking = !enemy.typeConfig.canPassBombs && bombPositions.some((b) => b.x === nx && b.y === ny);
       if (!bombBlocking) return tryDir;
     }
   }

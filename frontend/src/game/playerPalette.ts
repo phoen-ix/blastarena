@@ -9,9 +9,7 @@ import type { MarkerShape } from '../art/painters/types';
  */
 
 /** The original colours; Classic's player textures `player_{i}_{dir}` are drawn in these. */
-export const STANDARD_PLAYER_COLORS = [
-  0xe94560, 0x44aaff, 0x44ff44, 0xff8800, 0xcc44ff, 0xffff44, 0xff44ff, 0x44ffff,
-];
+export const STANDARD_PLAYER_COLORS = [0xe94560, 0x44aaff, 0x44ff44, 0xff8800, 0xcc44ff, 0xffff44, 0xff44ff, 0x44ffff];
 
 export const COLOR_BLIND_PLAYER_COLORS = [
   0xe69f00, 0x56b4e9, 0x009e73, 0xf0e442, 0xcc79a7, 0x0072b2, 0xd55e00, 0xe8e8e8,
@@ -101,12 +99,14 @@ export function traceMarker(
     pts.forEach(([x, y], i) => (i === 0 ? g.moveTo(x, y) : g.lineTo(x, y)));
     g.closePath();
   };
-  const ring = (n: number, radius: (i: number) => number, start = -Math.PI / 2) => { poly(
+  const ring = (n: number, radius: (i: number) => number, start = -Math.PI / 2) => {
+    poly(
       Array.from({ length: n }, (_, i) => {
         const a = start + (i * Math.PI * 2) / n;
         return [Math.cos(a) * radius(i), Math.sin(a) * radius(i)] as [number, number];
       }),
-    ); };
+    );
+  };
   switch (shape) {
     case 'circle':
       ring(20, () => r);

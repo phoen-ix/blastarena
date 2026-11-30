@@ -118,9 +118,7 @@ describe('GET /health', () => {
     await handler({} as Request, res as unknown as Response);
 
     expect(res.status).toHaveBeenCalledWith(503);
-    expect(res._json).toEqual(
-      expect.objectContaining({ status: 'error', message: 'Service unavailable' }),
-    );
+    expect(res._json).toEqual(expect.objectContaining({ status: 'error', message: 'Service unavailable' }));
   });
 
   it('returns 503 when Redis fails', async () => {
@@ -131,9 +129,7 @@ describe('GET /health', () => {
     await handler({} as Request, res as unknown as Response);
 
     expect(res.status).toHaveBeenCalledWith(503);
-    expect(res._json).toEqual(
-      expect.objectContaining({ status: 'error', message: 'Service unavailable' }),
-    );
+    expect(res._json).toEqual(expect.objectContaining({ status: 'error', message: 'Service unavailable' }));
   });
 
   it('does not leak error details in 503 response', async () => {
@@ -161,10 +157,7 @@ describe('GET /health', () => {
     await handler({} as Request, res as unknown as Response);
 
     expect(res.status).toHaveBeenCalledWith(503);
-    expect(mockLogger.error).toHaveBeenCalledWith(
-      { err: 'ECONNREFUSED 172.19.5.3:3306' },
-      'Health check failed',
-    );
+    expect(mockLogger.error).toHaveBeenCalledWith({ err: 'ECONNREFUSED 172.19.5.3:3306' }, 'Health check failed');
     // ...and the client still learns nothing.
     expect(JSON.stringify(res._json)).not.toContain('ECONNREFUSED');
   });

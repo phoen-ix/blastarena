@@ -50,12 +50,7 @@ describe('explosionPieces', () => {
       { x: 8, y: 5 },
       { x: 9, y: 5 },
     ];
-    expect(explosionPieces(cells).map(key)).toEqual([
-      '5,5:center',
-      '6,5:end:right',
-      '8,5:arm:right',
-      '9,5:end:right',
-    ]);
+    expect(explosionPieces(cells).map(key)).toEqual(['5,5:center', '6,5:end:right', '8,5:arm:right', '9,5:end:right']);
   });
 
   it('follows an arm across the edge of a wrapping map', () => {

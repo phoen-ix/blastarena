@@ -125,7 +125,9 @@ export class SpectatorActionBar {
         <span style="font-size:9px; color:var(--text-muted);">${action.hotkey} · ${action.cost}</span>
       `,
       );
-      btn.addEventListener('click', () => { this.selectAction(action.type); });
+      btn.addEventListener('click', () => {
+        this.selectAction(action.type);
+      });
       this.buttons.set(action.type, btn);
       this.container.appendChild(btn);
     }

@@ -76,7 +76,6 @@ export function validateCustomMap(
 
   for (const [y, row] of tiles.entries()) {
     for (const [x, tile] of row.entries()) {
-
       if (!ALLOWED_CUSTOM_MAP_TILES.has(tile)) {
         errors.push(`Invalid tile type '${tile}' at (${x}, ${y})`);
         continue;

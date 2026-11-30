@@ -118,10 +118,7 @@ function makeState(tiles: TileType[][], width: number, height: number, pos = { x
  * budget on a loaded machine, and the runner then disposes itself; only that error gets a fresh
  * isolate (up to 3 in all). Any other error, or a third timeout, fails the test.
  */
-function firstCall<A extends { dispose(): void }, R>(
-  make: () => A,
-  call: (ai: A) => R,
-): { ai: A; out: R } {
+function firstCall<A extends { dispose(): void }, R>(make: () => A, call: (ai: A) => R): { ai: A; out: R } {
   for (let attempt = 1; ; attempt++) {
     const ai = make();
     try {
@@ -168,19 +165,15 @@ describe('IsolatedAIRunner — security', () => {
   });
 
   it('terminates an infinite-loop enemy decide and throws', () => {
-    const ai = new IsolatedEnemyAI(
-      `module.exports = class { constructor(){} decide() { while(true){} } };`,
-      'normal',
-      {
-        speed: 1,
-        canPassWalls: false,
-        canPassBombs: false,
-        canBomb: true,
-        contactDamage: false,
-        isBoss: false,
-        sizeMultiplier: 1,
-      },
-    );
+    const ai = new IsolatedEnemyAI(`module.exports = class { constructor(){} decide() { while(true){} } };`, 'normal', {
+      speed: 1,
+      canPassWalls: false,
+      canPassBombs: false,
+      canBomb: true,
+      contactDamage: false,
+      isBoss: false,
+      sizeMultiplier: 1,
+    });
     const ctx: any = {
       self: {
         position: { x: 1, y: 1 },
@@ -323,8 +316,12 @@ describe('IsolatedAIRunner — lifecycle', () => {
     ai.dispose();
     expect(() => ai.generateInput(self, state)).toThrow(/disposed/i);
     // disposeAI tolerates built-ins (no dispose method) and undefined
-    expect(() => { disposeAI({ generateInput() {} }); }).not.toThrow();
-    expect(() => { disposeAI(undefined); }).not.toThrow();
+    expect(() => {
+      disposeAI({ generateInput() {} });
+    }).not.toThrow();
+    expect(() => {
+      disposeAI(undefined);
+    }).not.toThrow();
   });
 
   it('creates and disposes many runners without error (no-leak smoke)', () => {
@@ -379,9 +376,7 @@ describe('IsolatedAIRunner — incremental tile sync', () => {
       gs.setTileTracked(3, 3, 'ice');
       gs.tick++;
       expect(ai.generateInput(self, gs)!.direction).toBe('down');
-      expect((ai as unknown as { tileLogIndex: number }).tileLogIndex).toBe(
-        gs.tileChangeLog.length,
-      );
+      expect((ai as unknown as { tileLogIndex: number }).tileLogIndex).toBe(gs.tileChangeLog.length);
     } finally {
       ai.dispose();
     }

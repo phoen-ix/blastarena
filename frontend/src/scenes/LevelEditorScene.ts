@@ -216,9 +216,7 @@ export class LevelEditorScene extends Phaser.Scene {
     this.mapWidth = 15;
     this.mapHeight = 13;
     this.levelName =
-      this.editorMode === 'custom_map'
-        ? t('editor:defaults.untitledMap')
-        : t('editor:defaults.untitledLevel');
+      this.editorMode === 'custom_map' ? t('editor:defaults.untitledMap') : t('editor:defaults.untitledLevel');
     this.levelLives = 3;
     this.levelTimeLimit = 0;
     this.levelParTime = 0;
@@ -292,9 +290,7 @@ export class LevelEditorScene extends Phaser.Scene {
     // Load level if editing existing
     if (this.levelId) {
       try {
-        const resp = await apiClient.get<{ level: CampaignLevel }>(
-          `/admin/campaign/levels/${this.levelId}`,
-        );
+        const resp = await apiClient.get<{ level: CampaignLevel }>(`/admin/campaign/levels/${this.levelId}`);
         this.level = resp.level;
         if (this.level) {
           this.mapWidth = this.level.mapWidth;
@@ -392,11 +388,7 @@ export class LevelEditorScene extends Phaser.Scene {
       this.tileSprites[y] = [];
       for (let x = 0; x < this.mapWidth; x++) {
         const texture = getTileTexture(this.tiles[y][x], x, y, this.worldTheme);
-        const sprite = this.add.sprite(
-          x * TILE_SIZE + TILE_SIZE / 2,
-          y * TILE_SIZE + TILE_SIZE / 2,
-          texture,
-        );
+        const sprite = this.add.sprite(x * TILE_SIZE + TILE_SIZE / 2, y * TILE_SIZE + TILE_SIZE / 2, texture);
         fit(sprite);
         sprite.setDepth(0);
         if (isConveyorTile(this.tiles[y][x])) {
@@ -411,11 +403,7 @@ export class LevelEditorScene extends Phaser.Scene {
     for (const enemy of this.enemies) {
       const key = `enemy_${enemy.enemyTypeId}_down`;
       if (this.textures.exists(key)) {
-        enemy.sprite = this.add.sprite(
-          enemy.x * TILE_SIZE + TILE_SIZE / 2,
-          enemy.y * TILE_SIZE + TILE_SIZE / 2,
-          key,
-        );
+        enemy.sprite = this.add.sprite(enemy.x * TILE_SIZE + TILE_SIZE / 2, enemy.y * TILE_SIZE + TILE_SIZE / 2, key);
         fit(enemy.sprite);
         enemy.sprite.setDepth(5);
       }
@@ -424,11 +412,7 @@ export class LevelEditorScene extends Phaser.Scene {
     for (const pu of this.powerups) {
       const key = `powerup_${pu.type}`;
       if (this.textures.exists(key)) {
-        pu.sprite = this.add.sprite(
-          pu.x * TILE_SIZE + TILE_SIZE / 2,
-          pu.y * TILE_SIZE + TILE_SIZE / 2,
-          key,
-        );
+        pu.sprite = this.add.sprite(pu.x * TILE_SIZE + TILE_SIZE / 2, pu.y * TILE_SIZE + TILE_SIZE / 2, key);
         fit(pu.sprite);
         pu.sprite.setDepth(6);
       }
@@ -491,12 +475,7 @@ export class LevelEditorScene extends Phaser.Scene {
 
         // Bright border
         this.spawnOverlay.lineStyle(3, borderColor, 1);
-        this.spawnOverlay.strokeRect(
-          x * TILE_SIZE + 1,
-          y * TILE_SIZE + 1,
-          TILE_SIZE - 2,
-          TILE_SIZE - 2,
-        );
+        this.spawnOverlay.strokeRect(x * TILE_SIZE + 1, y * TILE_SIZE + 1, TILE_SIZE - 2, TILE_SIZE - 2);
 
         // Diamond outline
         this.spawnOverlay.lineStyle(2, borderColor, 1);
@@ -726,10 +705,7 @@ export class LevelEditorScene extends Phaser.Scene {
 
     // Don't pan while typing in input fields
     const active = document.activeElement;
-    if (
-      active &&
-      (active.tagName === 'INPUT' || active.tagName === 'SELECT' || active.tagName === 'TEXTAREA')
-    ) {
+    if (active && (active.tagName === 'INPUT' || active.tagName === 'SELECT' || active.tagName === 'TEXTAREA')) {
       return;
     }
 
@@ -902,11 +878,7 @@ export class LevelEditorScene extends Phaser.Scene {
           };
           const key = `enemy_${enemy.enemyTypeId}_down`;
           if (this.textures.exists(key)) {
-            enemy.sprite = this.add.sprite(
-              tx * TILE_SIZE + TILE_SIZE / 2,
-              ty * TILE_SIZE + TILE_SIZE / 2,
-              key,
-            );
+            enemy.sprite = this.add.sprite(tx * TILE_SIZE + TILE_SIZE / 2, ty * TILE_SIZE + TILE_SIZE / 2, key);
             fit(enemy.sprite);
             enemy.sprite.setDepth(5);
           }
@@ -926,11 +898,7 @@ export class LevelEditorScene extends Phaser.Scene {
         };
         const puKey = `powerup_${pu.type}`;
         if (this.textures.exists(puKey)) {
-          pu.sprite = this.add.sprite(
-            tx * TILE_SIZE + TILE_SIZE / 2,
-            ty * TILE_SIZE + TILE_SIZE / 2,
-            puKey,
-          );
+          pu.sprite = this.add.sprite(tx * TILE_SIZE + TILE_SIZE / 2, ty * TILE_SIZE + TILE_SIZE / 2, puKey);
           fit(pu.sprite);
           pu.sprite.setDepth(6);
         }
@@ -1003,11 +971,7 @@ export class LevelEditorScene extends Phaser.Scene {
     // Create overlay sprite showing the covered tile on top of the wall
     const texture = getTileTexture(type, x, y, this.worldTheme);
     if (this.textures.exists(texture)) {
-      const sprite = this.add.sprite(
-        x * TILE_SIZE + TILE_SIZE / 2,
-        y * TILE_SIZE + TILE_SIZE / 2,
-        texture,
-      );
+      const sprite = this.add.sprite(x * TILE_SIZE + TILE_SIZE / 2, y * TILE_SIZE + TILE_SIZE / 2, texture);
       fit(sprite);
       sprite.setDepth(4); // Above tile (3) but below entities (5+)
       sprite.setAlpha(0.7);
@@ -1158,8 +1122,7 @@ export class LevelEditorScene extends Phaser.Scene {
   }
 
   private restoreState(state: EditorUndoState): void {
-    const dimensionsChanged =
-      state.mapWidth !== this.mapWidth || state.mapHeight !== this.mapHeight;
+    const dimensionsChanged = state.mapWidth !== this.mapWidth || state.mapHeight !== this.mapHeight;
     this.mapWidth = state.mapWidth ?? this.mapWidth;
     this.mapHeight = state.mapHeight ?? this.mapHeight;
     this.tiles = state.tiles;
@@ -1189,11 +1152,7 @@ export class LevelEditorScene extends Phaser.Scene {
       const enemy: PlacedEnemy = { id: this.nextEntityId++, ...e };
       const key = `enemy_${enemy.enemyTypeId}_down`;
       if (this.textures.exists(key)) {
-        enemy.sprite = this.add.sprite(
-          enemy.x * TILE_SIZE + TILE_SIZE / 2,
-          enemy.y * TILE_SIZE + TILE_SIZE / 2,
-          key,
-        );
+        enemy.sprite = this.add.sprite(enemy.x * TILE_SIZE + TILE_SIZE / 2, enemy.y * TILE_SIZE + TILE_SIZE / 2, key);
         fit(enemy.sprite);
         enemy.sprite.setDepth(5);
       }
@@ -1203,11 +1162,7 @@ export class LevelEditorScene extends Phaser.Scene {
       const pu: PlacedPowerUp = { id: this.nextEntityId++, ...p };
       const puKey = `powerup_${pu.type}`;
       if (this.textures.exists(puKey)) {
-        pu.sprite = this.add.sprite(
-          pu.x * TILE_SIZE + TILE_SIZE / 2,
-          pu.y * TILE_SIZE + TILE_SIZE / 2,
-          puKey,
-        );
+        pu.sprite = this.add.sprite(pu.x * TILE_SIZE + TILE_SIZE / 2, pu.y * TILE_SIZE + TILE_SIZE / 2, puKey);
         fit(pu.sprite);
         pu.sprite.setDepth(6);
       }
@@ -1354,12 +1309,8 @@ export class LevelEditorScene extends Phaser.Scene {
       'position:fixed;top:0;left:0;width:200px;height:100%;background:var(--bg-base);border-right:1px solid var(--bg-hover);overflow-y:auto;z-index:200;font-family:"DM Sans",sans-serif;color:var(--text);padding:8px;box-sizing:border-box;';
 
     const title = document.createElement('h3');
-    title.textContent =
-      this.editorMode === 'custom_map'
-        ? t('editor:title.mapEditor')
-        : t('editor:title.levelEditor');
-    title.style.cssText =
-      'margin:0 0 8px 0;font-family:"Chakra Petch",sans-serif;color:var(--primary);font-size:16px;';
+    title.textContent = this.editorMode === 'custom_map' ? t('editor:title.mapEditor') : t('editor:title.levelEditor');
+    title.style.cssText = 'margin:0 0 8px 0;font-family:"Chakra Petch",sans-serif;color:var(--primary);font-size:16px;';
     this.editorContainer.appendChild(title);
 
     // Tool sections - filter tools based on editor mode
@@ -1391,8 +1342,7 @@ export class LevelEditorScene extends Phaser.Scene {
       puzzleSection.style.marginTop = '8px';
       const puzzleLabel = document.createElement('div');
       puzzleLabel.textContent = t('editor:tools.puzzle');
-      puzzleLabel.style.cssText =
-        'font-weight:bold;font-size:12px;color:var(--text-dim);margin-bottom:4px;';
+      puzzleLabel.style.cssText = 'font-weight:bold;font-size:12px;color:var(--text-dim);margin-bottom:4px;';
       puzzleSection.appendChild(puzzleLabel);
 
       // Color selector (4 color buttons in a row)
@@ -1433,10 +1383,8 @@ export class LevelEditorScene extends Phaser.Scene {
         btn.addEventListener('click', () => {
           this.switchVariant = v;
           variantRow.querySelectorAll('button').forEach((b, i) => {
-            (b as HTMLElement).style.background =
-              variants[i] === v ? 'var(--bg-elevated)' : 'var(--bg-surface)';
-            (b as HTMLElement).style.borderColor =
-              variants[i] === v ? 'var(--primary)' : 'var(--bg-hover)';
+            (b as HTMLElement).style.background = variants[i] === v ? 'var(--bg-elevated)' : 'var(--bg-surface)';
+            (b as HTMLElement).style.borderColor = variants[i] === v ? 'var(--primary)' : 'var(--bg-hover)';
           });
         });
         variantRow.appendChild(btn);
@@ -1486,8 +1434,7 @@ export class LevelEditorScene extends Phaser.Scene {
         hazardSection.style.marginTop = '8px';
         const hazardLabel = document.createElement('div');
         hazardLabel.textContent = t('editor:tools.themeHazards');
-        hazardLabel.style.cssText =
-          'font-weight:bold;font-size:12px;color:var(--text-dim);margin-bottom:4px;';
+        hazardLabel.style.cssText = 'font-weight:bold;font-size:12px;color:var(--text-dim);margin-bottom:4px;';
         hazardSection.appendChild(hazardLabel);
 
         let showAll = false;
@@ -1553,8 +1500,7 @@ export class LevelEditorScene extends Phaser.Scene {
       enemySection.style.marginTop = '8px';
       const enemyLabel = document.createElement('div');
       enemyLabel.textContent = t('editor:tools.enemies');
-      enemyLabel.style.cssText =
-        'font-weight:bold;font-size:12px;color:var(--text-dim);margin-bottom:4px;';
+      enemyLabel.style.cssText = 'font-weight:bold;font-size:12px;color:var(--text-dim);margin-bottom:4px;';
       enemySection.appendChild(enemyLabel);
 
       for (const et of this.enemyTypes) {
@@ -1589,8 +1535,7 @@ export class LevelEditorScene extends Phaser.Scene {
       puSection.style.marginTop = '8px';
       const puLabel = document.createElement('div');
       puLabel.textContent = t('editor:tools.powerUps');
-      puLabel.style.cssText =
-        'font-weight:bold;font-size:12px;color:var(--text-dim);margin-bottom:4px;';
+      puLabel.style.cssText = 'font-weight:bold;font-size:12px;color:var(--text-dim);margin-bottom:4px;';
       puSection.appendChild(puLabel);
       for (const type of puTypes) {
         const btn = document.createElement('button');
@@ -1626,7 +1571,9 @@ export class LevelEditorScene extends Phaser.Scene {
       exportBtn.textContent = t('editor:actions.export');
       exportBtn.className = 'btn btn-secondary';
       exportBtn.style.cssText = 'padding:6px 12px;font-size:13px;';
-      exportBtn.addEventListener('click', () => { this.exportLevel(); });
+      exportBtn.addEventListener('click', () => {
+        this.exportLevel();
+      });
       actionSection.appendChild(exportBtn);
     }
 
@@ -1634,7 +1581,9 @@ export class LevelEditorScene extends Phaser.Scene {
     backBtn.textContent = t('editor:actions.back');
     backBtn.className = 'btn btn-ghost';
     backBtn.style.cssText = 'padding:6px 12px;font-size:13px;';
-    backBtn.addEventListener('click', () => { this.navigateBack(); });
+    backBtn.addEventListener('click', () => {
+      this.navigateBack();
+    });
     actionSection.appendChild(backBtn);
 
     this.editorContainer.appendChild(actionSection);
@@ -1646,8 +1595,7 @@ export class LevelEditorScene extends Phaser.Scene {
     section.style.marginBottom = '4px';
     const sectionLabel = document.createElement('div');
     sectionLabel.textContent = label;
-    sectionLabel.style.cssText =
-      'font-weight:bold;font-size:12px;color:var(--text-dim);margin-bottom:4px;';
+    sectionLabel.style.cssText = 'font-weight:bold;font-size:12px;color:var(--text-dim);margin-bottom:4px;';
     section.appendChild(sectionLabel);
 
     for (const toolDef of tools) {
@@ -1670,11 +1618,8 @@ export class LevelEditorScene extends Phaser.Scene {
 
     const label = document.createElement('div');
     label.textContent =
-      this.editorMode === 'custom_map'
-        ? t('editor:settings.mapSettings')
-        : t('editor:settings.levelSettings');
-    label.style.cssText =
-      'font-weight:bold;font-size:12px;color:var(--text-dim);margin-bottom:6px;';
+      this.editorMode === 'custom_map' ? t('editor:settings.mapSettings') : t('editor:settings.levelSettings');
+    label.style.cssText = 'font-weight:bold;font-size:12px;color:var(--text-dim);margin-bottom:6px;';
     section.appendChild(label);
 
     const inputStyle =
@@ -1909,10 +1854,8 @@ export class LevelEditorScene extends Phaser.Scene {
     const variants: SwitchVariant[] = ['toggle', 'pressure', 'oneshot'];
     this.editorContainer?.querySelectorAll('.puzzle-variant-btn').forEach((btn, i) => {
       const v = variants[i];
-      (btn as HTMLElement).style.background =
-        v === this.switchVariant ? 'var(--bg-elevated)' : 'var(--bg-surface)';
-      (btn as HTMLElement).style.borderColor =
-        v === this.switchVariant ? 'var(--primary)' : 'var(--bg-hover)';
+      (btn as HTMLElement).style.background = v === this.switchVariant ? 'var(--bg-elevated)' : 'var(--bg-surface)';
+      (btn as HTMLElement).style.borderColor = v === this.switchVariant ? 'var(--primary)' : 'var(--bg-hover)';
     });
     activeBtn.style.background = 'var(--bg-elevated)';
     activeBtn.style.borderColor = 'var(--primary)';
@@ -1929,7 +1872,9 @@ export class LevelEditorScene extends Phaser.Scene {
     });
     setTimeout(() => {
       toast.style.opacity = '0';
-      setTimeout(() => { toast.remove(); }, 300);
+      setTimeout(() => {
+        toast.remove();
+      }, 300);
     }, 2000);
   }
 
@@ -2027,9 +1972,7 @@ export class LevelEditorScene extends Phaser.Scene {
       winCondition: this.levelWinCondition,
       isPublished: this.levelIsPublished,
       puzzleConfig:
-        this.puzzleSwitchVariants.size > 0
-          ? { switchVariants: Object.fromEntries(this.puzzleSwitchVariants) }
-          : null,
+        this.puzzleSwitchVariants.size > 0 ? { switchVariants: Object.fromEntries(this.puzzleSwitchVariants) } : null,
     };
 
     try {
@@ -2109,9 +2052,7 @@ export class LevelEditorScene extends Phaser.Scene {
         return { x, y, type };
       }),
       puzzleConfig:
-        this.puzzleSwitchVariants.size > 0
-          ? { switchVariants: Object.fromEntries(this.puzzleSwitchVariants) }
-          : null,
+        this.puzzleSwitchVariants.size > 0 ? { switchVariants: Object.fromEntries(this.puzzleSwitchVariants) } : null,
     };
 
     const json = JSON.stringify(data, null, 2);
@@ -2134,7 +2075,9 @@ export class LevelEditorScene extends Phaser.Scene {
         if (!this.editorContainer) return [];
         return [...this.editorContainer.querySelectorAll<HTMLElement>('button, input, select')];
       },
-      onBack: () => { this.navigateBack(); },
+      onBack: () => {
+        this.navigateBack();
+      },
     });
   }
 

@@ -46,10 +46,7 @@ function wrapCoord(v: number, size: number | undefined): number {
  *
  * `wrap` gives the map size on toroidal maps, where an arm can cross the edge.
  */
-export function explosionPieces(
-  cells: readonly Position[],
-  wrap?: { w: number; h: number },
-): FlamePiece[] {
+export function explosionPieces(cells: readonly Position[], wrap?: { w: number; h: number }): FlamePiece[] {
   if (cells.length === 0) return [];
   const center = cells[0];
   const pieces: FlamePiece[] = [{ x: center.x, y: center.y, role: 'center' }];

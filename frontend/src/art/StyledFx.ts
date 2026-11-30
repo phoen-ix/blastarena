@@ -38,14 +38,7 @@ export class StyledFx {
       c.width = c.height = GLOW_RADIUS * 2;
       const g = c.getContext('2d');
       if (g) {
-        const gr = g.createRadialGradient(
-          GLOW_RADIUS,
-          GLOW_RADIUS,
-          0,
-          GLOW_RADIUS,
-          GLOW_RADIUS,
-          GLOW_RADIUS,
-        );
+        const gr = g.createRadialGradient(GLOW_RADIUS, GLOW_RADIUS, 0, GLOW_RADIUS, GLOW_RADIUS, GLOW_RADIUS);
         gr.addColorStop(0, 'rgba(255,255,255,1)');
         gr.addColorStop(0.35, 'rgba(255,255,255,0.55)');
         gr.addColorStop(1, 'rgba(255,255,255,0)');
@@ -107,7 +100,9 @@ export class StyledFx {
       alpha: 0,
       duration: 380,
       ease: 'Cubic.Out',
-      onComplete: () => { img.destroy(); },
+      onComplete: () => {
+        img.destroy();
+      },
     });
   }
 
@@ -152,7 +147,9 @@ export class StyledFx {
     emitter.setDepth(DEPTH.IMPACT);
     emitter.explode(qualityAtLeast('medium') ? 9 : 5);
     this.dust(x, y + 10, 4);
-    this.scene.time.delayedCall(900, () => { emitter.destroy(); });
+    this.scene.time.delayedCall(900, () => {
+      emitter.destroy();
+    });
   }
 
   dust(x: number, y: number, n: number): void {
@@ -168,7 +165,9 @@ export class StyledFx {
     });
     emitter.setDepth(DEPTH.SHADOW);
     emitter.explode(n);
-    this.scene.time.delayedCall(500, () => { emitter.destroy(); });
+    this.scene.time.delayedCall(500, () => {
+      emitter.destroy();
+    });
   }
 
   /** Star burst in a colour (knockouts, pickups, shield breaks). */
@@ -186,7 +185,9 @@ export class StyledFx {
     });
     emitter.setDepth(DEPTH.IMPACT);
     emitter.explode(qualityAtLeast('medium') ? n : Math.ceil(n / 2));
-    this.scene.time.delayedCall(700, () => { emitter.destroy(); });
+    this.scene.time.delayedCall(700, () => {
+      emitter.destroy();
+    });
   }
 
   /** Smoke puff (knockout pop, burnt-out flames). */
@@ -202,7 +203,9 @@ export class StyledFx {
     });
     emitter.setDepth(DEPTH.IMPACT);
     emitter.explode(n);
-    this.scene.time.delayedCall(620, () => { emitter.destroy(); });
+    this.scene.time.delayedCall(620, () => {
+      emitter.destroy();
+    });
   }
 
   /** The power-up name rising from a pickup, in the style's label colours. */
@@ -229,7 +232,9 @@ export class StyledFx {
       delay: 300,
       duration: 650,
       ease: 'Quad.In',
-      onComplete: () => { t.destroy(); },
+      onComplete: () => {
+        t.destroy();
+      },
     });
   }
 

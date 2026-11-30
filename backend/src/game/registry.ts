@@ -1,24 +1,11 @@
 import { Server } from 'socket.io';
-import {
-  ClientToServerEvents,
-  ServerToClientEvents,
-  InterServerEvents,
-  SocketData,
-} from '@blast-arena/shared';
+import { ClientToServerEvents, ServerToClientEvents, InterServerEvents, SocketData } from '@blast-arena/shared';
 import { RoomManager } from './RoomManager';
 import { SimulationManager } from '../simulation/SimulationManager';
-import {
-  EnemyAIRegistry,
-  getEnemyAIRegistry as _getEnemyAIRegistry,
-} from '../services/enemyai-registry';
+import { EnemyAIRegistry, getEnemyAIRegistry as _getEnemyAIRegistry } from '../services/enemyai-registry';
 import { CampaignGameManager } from './CampaignGameManager';
 
-type TypedServer = Server<
-  ClientToServerEvents,
-  ServerToClientEvents,
-  InterServerEvents,
-  SocketData
->;
+type TypedServer = Server<ClientToServerEvents, ServerToClientEvents, InterServerEvents, SocketData>;
 
 let roomManager: RoomManager | null = null;
 let io: TypedServer | null = null;

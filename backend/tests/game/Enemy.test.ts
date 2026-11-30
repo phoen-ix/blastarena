@@ -264,11 +264,7 @@ describe('Enemy', () => {
     });
 
     it('should return false when bombConfig is null/undefined', () => {
-      const enemy = new Enemy(
-        1,
-        { x: 0, y: 0 },
-        makeConfig({ canBomb: true, bombConfig: undefined }),
-      );
+      const enemy = new Enemy(1, { x: 0, y: 0 }, makeConfig({ canBomb: true, bombConfig: undefined }));
       expect(enemy.canPlaceBomb()).toBe(false);
     });
 
@@ -408,11 +404,7 @@ describe('Enemy', () => {
     });
 
     it('should return null for boss with no phases defined', () => {
-      const enemy = new Enemy(
-        1,
-        { x: 0, y: 0 },
-        makeConfig({ isBoss: true, bossPhases: undefined }),
-      );
+      const enemy = new Enemy(1, { x: 0, y: 0 }, makeConfig({ isBoss: true, bossPhases: undefined }));
       expect(enemy.checkBossPhaseTransition()).toBeNull();
     });
 
@@ -421,11 +413,7 @@ describe('Enemy', () => {
         { hpThreshold: 0.5, speedMultiplier: 2 },
         { hpThreshold: 0.25, speedMultiplier: 3 },
       ];
-      const enemy = new Enemy(
-        1,
-        { x: 0, y: 0 },
-        makeConfig({ isBoss: true, hp: 100, bossPhases: phases }),
-      );
+      const enemy = new Enemy(1, { x: 0, y: 0 }, makeConfig({ isBoss: true, hp: 100, bossPhases: phases }));
       // At full HP (100/100 = 1.0), no phase triggers
       expect(enemy.checkBossPhaseTransition()).toBeNull();
     });

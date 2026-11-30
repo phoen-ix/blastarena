@@ -84,15 +84,9 @@ describe('party service — Lua error mapping (audit B4)', () => {
 
   describe('joinParty', () => {
     const cases: [string, { message: string; statusCode: number; code: string }][] = [
-      [
-        'ERR:PARTY_NOT_FOUND',
-        { message: 'Party not found', statusCode: 404, code: 'PARTY_NOT_FOUND' },
-      ],
+      ['ERR:PARTY_NOT_FOUND', { message: 'Party not found', statusCode: 404, code: 'PARTY_NOT_FOUND' }],
       ['ERR:PARTY_FULL', { message: 'Party is full', statusCode: 409, code: 'PARTY_FULL' }],
-      [
-        'ERR:ALREADY_IN_PARTY',
-        { message: 'Already in a party', statusCode: 409, code: 'ALREADY_IN_PARTY' },
-      ],
+      ['ERR:ALREADY_IN_PARTY', { message: 'Already in a party', statusCode: 409, code: 'ALREADY_IN_PARTY' }],
       [
         'ERR:ALREADY_IN_OTHER_PARTY',
         { message: 'Already in another party', statusCode: 409, code: 'ALREADY_IN_PARTY' },
@@ -146,22 +140,10 @@ describe('party service — Lua error mapping (audit B4)', () => {
 
   describe('kickFromParty', () => {
     const cases: [string, { message: string; statusCode: number; code: string }][] = [
-      [
-        'ERR:PARTY_NOT_FOUND',
-        { message: 'Party not found', statusCode: 404, code: 'PARTY_NOT_FOUND' },
-      ],
-      [
-        'ERR:NOT_LEADER',
-        { message: 'Only the party leader can kick members', statusCode: 403, code: 'NOT_LEADER' },
-      ],
-      [
-        'ERR:CANNOT_KICK_SELF',
-        { message: 'Cannot kick yourself', statusCode: 400, code: 'CANNOT_KICK_SELF' },
-      ],
-      [
-        'ERR:NOT_IN_PARTY',
-        { message: 'User is not in the party', statusCode: 404, code: 'NOT_IN_PARTY' },
-      ],
+      ['ERR:PARTY_NOT_FOUND', { message: 'Party not found', statusCode: 404, code: 'PARTY_NOT_FOUND' }],
+      ['ERR:NOT_LEADER', { message: 'Only the party leader can kick members', statusCode: 403, code: 'NOT_LEADER' }],
+      ['ERR:CANNOT_KICK_SELF', { message: 'Cannot kick yourself', statusCode: 400, code: 'CANNOT_KICK_SELF' }],
+      ['ERR:NOT_IN_PARTY', { message: 'User is not in the party', statusCode: 404, code: 'NOT_IN_PARTY' }],
     ];
 
     it.each(cases)('maps %s to an AppError', async (reply, expected) => {

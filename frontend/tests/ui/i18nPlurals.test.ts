@@ -14,8 +14,7 @@ import type { NotificationUI } from '../../src/ui/NotificationUI';
  */
 
 const LOCALES = join(__dirname, '../../src/i18n/locales');
-const load = (lng: string, ns: string) =>
-  JSON.parse(readFileSync(join(LOCALES, lng, `${ns}.json`), 'utf-8'));
+const load = (lng: string, ns: string) => JSON.parse(readFileSync(join(LOCALES, lng, `${ns}.json`), 'utf-8'));
 
 describe('plural keys resolve with the real i18next', () => {
   let i18n: I18n;
@@ -70,9 +69,7 @@ describe('plural keys resolve with the real i18next', () => {
 // even with an empty defaultValue.
 vi.mock('../../src/i18n', () => ({
   t: (key: string, opts?: { defaultValue?: string }) =>
-    key === 'errors:INVALID_CREDENTIALS'
-      ? 'Falscher Benutzername oder Passwort'
-      : opts?.defaultValue || key,
+    key === 'errors:INVALID_CREDENTIALS' ? 'Falscher Benutzername oder Passwort' : opts?.defaultValue || key,
   i18n: {
     language: 'en',
     changeLanguage: vi.fn(),
@@ -85,9 +82,7 @@ vi.mock('../../src/game/UIGamepadNavigator', () => ({
   },
 }));
 vi.mock('../../src/network/ApiClient', async () => {
-  const actual = await vi.importActual<typeof import('../../src/network/ApiClient')>(
-    '../../src/network/ApiClient',
-  );
+  const actual = await vi.importActual<typeof import('../../src/network/ApiClient')>('../../src/network/ApiClient');
   return {
     ApiError: actual.ApiError,
     ApiClient: {
@@ -126,25 +121,19 @@ describe('AuthUI translates the server error code', () => {
 
   it('shows the translation for an ApiError code', async () => {
     const { ApiError } = await import('../../src/network/ApiClient');
-    const text = await loginWith(
-      new ApiError('Invalid username or password', 401, 'INVALID_CREDENTIALS'),
-    );
+    const text = await loginWith(new ApiError('Invalid username or password', 401, 'INVALID_CREDENTIALS'));
     expect(text).toBe('Falscher Benutzername oder Passwort');
   });
 
   it('falls back to the message when the code has no translation', async () => {
     const { ApiError } = await import('../../src/network/ApiClient');
-    expect(await loginWith(new ApiError('Rate limited', 429, 'SOMETHING_NEW'))).toBe(
-      'Rate limited',
-    );
+    expect(await loginWith(new ApiError('Rate limited', 429, 'SOMETHING_NEW'))).toBe('Rate limited');
     expect(await loginWith(new Error('Network down'))).toBe('Network down');
   });
 
   it('keyboard-reachable form links are buttons, not <a> without href (item 12)', async () => {
     const { AuthUI } = await import('../../src/ui/AuthUI');
-    new AuthUI({} as unknown as AuthManager, {} as unknown as NotificationUI, () => {}).show(
-      'login',
-    );
+    new AuthUI({} as unknown as AuthManager, {} as unknown as NotificationUI, () => {}).show('login');
     for (const id of ['switch-register', 'switch-forgot']) {
       const el = document.getElementById(id)!;
       expect(el.tagName).toBe('BUTTON');

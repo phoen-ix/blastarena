@@ -68,10 +68,7 @@ function canonical(root: Element): string {
  * interpolation there yields cells, rows or nothing. So drop a placeholder that stands where only
  * table structure can.
  */
-const TABLE_GAP = new RegExp(
-  `(<(?:/t[dhr]|tr|tbody|thead|tfoot)\\b[^>]*>)(\\s*)${PLACEHOLDER}(?=\\s*<)`,
-  'g',
-);
+const TABLE_GAP = new RegExp(`(<(?:/t[dhr]|tr|tbody|thead|tfoot)\\b[^>]*>)(\\s*)${PLACEHOLDER}(?=\\s*<)`, 'g');
 
 function withoutTableGapPlaceholders(html: string): string {
   let prev: string;

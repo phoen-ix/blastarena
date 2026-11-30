@@ -94,12 +94,7 @@ describe('CollisionSystem', () => {
     });
 
     it('should treat all conveyor directions as walkable', () => {
-      for (const dir of [
-        'conveyor_up',
-        'conveyor_down',
-        'conveyor_left',
-        'conveyor_right',
-      ] as TileType[]) {
+      for (const dir of ['conveyor_up', 'conveyor_down', 'conveyor_left', 'conveyor_right'] as TileType[]) {
         const cs = new CollisionSystem(gridWithTile(dir), 3, 3);
         expect(cs.isWalkable(1, 1)).toBe(true);
       }
@@ -119,15 +114,7 @@ describe('CollisionSystem', () => {
     });
 
     it('should treat hazard tiles as walkable (vine, quicksand, mud, ice, spikes, spikes_active, dark_rift)', () => {
-      const walkableHazards: TileType[] = [
-        'vine',
-        'quicksand',
-        'mud',
-        'ice',
-        'spikes',
-        'spikes_active',
-        'dark_rift',
-      ];
+      const walkableHazards: TileType[] = ['vine', 'quicksand', 'mud', 'ice', 'spikes', 'spikes_active', 'dark_rift'];
       for (const tile of walkableHazards) {
         const cs = new CollisionSystem(gridWithTile(tile), 3, 3);
         expect(cs.isWalkable(1, 1)).toBe(true);
@@ -162,12 +149,7 @@ describe('CollisionSystem', () => {
     });
 
     it('should treat open gates as walkable and closed gates as NOT walkable', () => {
-      const openGates: TileType[] = [
-        'gate_red_open',
-        'gate_blue_open',
-        'gate_green_open',
-        'gate_yellow_open',
-      ];
+      const openGates: TileType[] = ['gate_red_open', 'gate_blue_open', 'gate_green_open', 'gate_yellow_open'];
       for (const tile of openGates) {
         const cs = new CollisionSystem(gridWithTile(tile), 3, 3);
         expect(cs.isWalkable(1, 1)).toBe(true);

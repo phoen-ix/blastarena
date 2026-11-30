@@ -15,8 +15,7 @@ const noopService = vi.hoisted(
     new Proxy(
       {},
       {
-        get: (_t, key) =>
-          key === 'then' ? undefined : vi.fn<AnyFn>().mockResolvedValue(undefined),
+        get: (_t, key) => (key === 'then' ? undefined : vi.fn<AnyFn>().mockResolvedValue(undefined)),
       },
     ),
 );
@@ -70,9 +69,7 @@ vi.mock('../../../backend/src/game/OpenWorldManager', () => ({
 const fakeConn = vi.hoisted(() => ({ fakeConnection: true }));
 const mockExecute = vi.hoisted(() => vi.fn<AnyFn>());
 const mockQuery = vi.hoisted(() => vi.fn<AnyFn>());
-const mockWithTransaction = vi.hoisted(() =>
-  vi.fn<AnyFn>(async (fn: (conn: unknown) => unknown) => fn(fakeConn)),
-);
+const mockWithTransaction = vi.hoisted(() => vi.fn<AnyFn>(async (fn: (conn: unknown) => unknown) => fn(fakeConn)));
 vi.mock('../../../backend/src/db/connection', () => ({
   execute: mockExecute,
   query: mockQuery,
@@ -103,8 +100,12 @@ vi.mock('multer', () => {
 import adminRouter from '../../../backend/src/routes/admin';
 import { adminOnlyMiddleware } from '../../../backend/src/middleware/admin';
 
-interface Layer { handle: Function }
-interface RouteLayer { route?: { path: string; methods: Record<string, boolean>; stack: Layer[] } }
+interface Layer {
+  handle: Function;
+}
+interface RouteLayer {
+  route?: { path: string; methods: Record<string, boolean>; stack: Layer[] };
+}
 
 function routeStack(method: string, path: string): Layer[] {
   const stack = (adminRouter as any).stack as RouteLayer[];
@@ -197,10 +198,7 @@ describe('POST /admin/achievements/import', () => {
       'a cosmetic of unknown type',
       { achievements: [], cosmetics: [{ originalId: 1, data: { ...cosmeticData, type: 'hat' } }] },
     ],
-    [
-      'a string originalId',
-      { achievements: [], cosmetics: [{ originalId: '1', data: cosmeticData }] },
-    ],
+    ['a string originalId', { achievements: [], cosmetics: [{ originalId: '1', data: cosmeticData }] }],
     ['no achievements array', {}],
   ])('rejects %s with 400, writing nothing', async (_what, body) => {
     const { res } = await run('post', PATH, { body });
@@ -253,10 +251,7 @@ describe('POST /admin/achievements/import', () => {
     expect(next).not.toHaveBeenCalled();
     expect(res.body).toEqual({ message: 'Imported 1 achievement(s)', created: 1 });
     expect(mockWithTransaction).toHaveBeenCalledTimes(1);
-    expect(cos.createCosmetic).toHaveBeenCalledWith(
-      expect.objectContaining({ name: 'Ruby' }),
-      fakeConn,
-    );
+    expect(cos.createCosmetic).toHaveBeenCalledWith(expect.objectContaining({ name: 'Ruby' }), fakeConn);
     const [achData, conn] = ach.createAchievement.mock.calls[0];
     expect(conn).toBe(fakeConn);
     expect(achData).toMatchObject({ name: 'Bomber', rewardType: 'cosmetic', rewardId: 70 });
@@ -427,10 +422,6 @@ describe('imprint', () => {
   });
 
   it('the admin GET is admin-only', () => {
-    expect(
-      routeStack('get', '/admin/settings/imprint/raw').some(
-        (l) => l.handle === adminOnlyMiddleware,
-      ),
-    ).toBe(true);
+    expect(routeStack('get', '/admin/settings/imprint/raw').some((l) => l.handle === adminOnlyMiddleware)).toBe(true);
   });
 });

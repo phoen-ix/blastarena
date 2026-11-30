@@ -43,7 +43,9 @@ export class PartyBar {
   private settingsChangedHandler!: ServerToClientEvents['admin:settingsChanged'];
   // A dropped connection can take the party with it (the server leaves it for a user's last
   // socket), so the bar asks again after every reconnect.
-  private reconnectHandler = () => { this.syncParty(); };
+  private reconnectHandler = () => {
+    this.syncParty();
+  };
 
   constructor(
     socketClient: SocketClient,
@@ -350,7 +352,9 @@ export class PartyBar {
       toast.style.opacity = '0';
       toast.style.transform = 'translateX(100%)';
       toast.style.transition = 'all 0.3s ease';
-      setTimeout(() => { toast.remove(); }, 300);
+      setTimeout(() => {
+        toast.remove();
+      }, 300);
     };
 
     // Auto-dismiss after 30s

@@ -52,8 +52,7 @@ describe('bot determinism', () => {
   it('gives each bot its own stream rather than identical decisions', () => {
     const a = new BotAI('normal', { width: 15, height: 13 }, 100);
     const b = new BotAI('normal', { width: 15, height: 13 }, 200);
-    const draw = (bot: BotAI) =>
-      Array.from({ length: 10 }, () => (bot as unknown as { rng: SeededRandom }).rng.next());
+    const draw = (bot: BotAI) => Array.from({ length: 10 }, () => (bot as unknown as { rng: SeededRandom }).rng.next());
     expect(draw(a)).not.toEqual(draw(b));
   });
 
@@ -90,8 +89,6 @@ describe('SeededRandom.shuffle', () => {
   });
 
   it('is reproducible from the same seed', () => {
-    expect(new SeededRandom(3).shuffle([1, 2, 3, 4, 5, 6])).toEqual(
-      new SeededRandom(3).shuffle([1, 2, 3, 4, 5, 6]),
-    );
+    expect(new SeededRandom(3).shuffle([1, 2, 3, 4, 5, 6])).toEqual(new SeededRandom(3).shuffle([1, 2, 3, 4, 5, 6]));
   });
 });

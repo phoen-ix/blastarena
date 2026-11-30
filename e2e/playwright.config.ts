@@ -15,10 +15,7 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   // The retry keeps a trace of the first failure; a test that passes only on it still fails the run.
   failOnFlakyTests: !!process.env.CI,
-  reporter: [
-    ['list'],
-    ['html', { open: 'never', outputFolder: process.env.PLAYWRIGHT_HTML_OUTPUT_DIR }],
-  ],
+  reporter: [['list'], ['html', { open: 'never', outputFolder: process.env.PLAYWRIGHT_HTML_OUTPUT_DIR }]],
   use: {
     ...devices['Desktop Chrome'],
     baseURL: process.env.E2E_BASE_URL ?? 'http://127.0.0.1:24200',

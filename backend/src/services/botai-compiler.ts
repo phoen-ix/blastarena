@@ -93,10 +93,7 @@ export interface CompileResult {
  * Runs compiled CommonJS in a fresh context and returns its `module.exports` — an object of
  * exports, or the class itself when the code assigns `module.exports = SomeClass`.
  */
-export function loadBotAIInSandbox(
-  code: string,
-  timeoutMs = VM_TIMEOUT_MS,
-): Record<string, unknown> {
+export function loadBotAIInSandbox(code: string, timeoutMs = VM_TIMEOUT_MS): Record<string, unknown> {
   const frozenConsole = Object.freeze({
     log: () => {},
     warn: () => {},
@@ -111,16 +108,12 @@ export function loadBotAIInSandbox(
   // code generation in *this* context, not in the host realm reached via the constructor chain.
   // Creating module/exports INSIDE the context makes their prototype chain resolve to the context
   // realm, where code generation is disabled, so the constructor-walk escape is blocked.
-  const context = vm.createContext(
-    { console: frozenConsole },
-    { codeGeneration: { strings: false, wasm: false } },
-  );
+  const context = vm.createContext({ console: frozenConsole }, { codeGeneration: { strings: false, wasm: false } });
 
   // esbuild emits CommonJS that assigns to `module.exports` / `exports`; provide those as
   // context-local bindings via an IIFE wrapper and return whatever the module exported.
   const wrapped = `(function () { 'use strict'; const module = { exports: {} }; const exports = module.exports;\n${code}\n;\nreturn module.exports; })()`;
-  const result = vm.runInContext(wrapped, context, { timeout: timeoutMs }) as
-    Record<string, unknown> | undefined;
+  const result = vm.runInContext(wrapped, context, { timeout: timeoutMs }) as Record<string, unknown> | undefined;
 
   return result ?? {};
 }

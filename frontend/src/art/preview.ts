@@ -17,10 +17,7 @@ export function drawStylePreview(P: StylePainters, canvas: HTMLCanvasElement): v
   g.fillStyle = P.bg;
   g.fillRect(0, 0, canvas.width, canvas.height);
   g.imageSmoothingEnabled = !P.pixel;
-  g.translate(
-    (canvas.width - cols * 48 * scale) / 2,
-    (canvas.height - (rows * 48 + top) * scale) / 2,
-  );
+  g.translate((canvas.width - cols * 48 * scale) / 2, (canvas.height - (rows * 48 + top) * scale) / 2);
   g.scale(scale, scale);
   g.translate(0, top);
   setPaintScale(scale);
@@ -56,26 +53,36 @@ export function drawStylePreview(P: StylePainters, canvas: HTMLCanvasElement): v
   for (let y = 0; y < rows; y++) {
     for (let x = 0; x < cols; x++) {
       if (blocks.has(`${x},${y}`)) {
-        at(x, y, () => { x === 3
+        at(x, y, () => {
+          x === 3
             ? P.crate(g, { world: 'classic', kind: 'crate', variant: 0 })
-            : P.wall(g, { world: 'classic', mask: 0, border: false, variant: (x + y) % 4 }); },
-        );
+            : P.wall(g, { world: 'classic', mask: 0, border: false, variant: (x + y) % 4 });
+        });
       }
       if (x === 1 && y === 1) {
         at(
           x,
           y,
-          () => { P.player(g, {
+          () => {
+            P.player(g, {
               color: '#e94560',
               eyes: 'default',
               dir: 'down',
               pose: { kind: 'idle', blink: false },
-            }); },
+            });
+          },
           true,
         );
       }
       if (x === 3 && y === 1) {
-        at(x, y, () => { P.bomb(g, { type: 'normal', fuse: 0.6, spark: 0, hot: false }); }, true);
+        at(
+          x,
+          y,
+          () => {
+            P.bomb(g, { type: 'normal', fuse: 0.6, spark: 0, hot: false });
+          },
+          true,
+        );
       }
       if (y === 2 && x >= 1 && x <= 3) {
         const piece = x === 2 ? 'center' : 'end';
@@ -83,13 +90,15 @@ export function drawStylePreview(P: StylePainters, canvas: HTMLCanvasElement): v
         at(
           x,
           y,
-          () => { P.flame(g, {
+          () => {
+            P.flame(g, {
               piece,
               dir,
               frame: Math.floor(P.flameFrames * 0.3),
               frames: P.flameFrames,
               pierce: false,
-            }); },
+            });
+          },
           true,
         );
       }

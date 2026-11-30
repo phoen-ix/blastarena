@@ -204,8 +204,7 @@ export class UsersTab {
 
     const username = target.dataset.username || '';
     if (action === 'deactivate') {
-      const isDeactivated =
-        target.dataset.deactivated === '1' || target.dataset.deactivated === 'true';
+      const isDeactivated = target.dataset.deactivated === '1' || target.dataset.deactivated === 'true';
       // Deactivating logs the user out and locks the account: confirm first. Reactivating
       // restores access and needs no confirmation.
       if (
@@ -418,9 +417,7 @@ export class UsersTab {
       try {
         await ApiClient.put(`/admin/users/${userId}/password`, { password });
         close();
-        this.notifications.success(
-          t('admin:users.resetPasswordModal.successMessage', { username }),
-        );
+        this.notifications.success(t('admin:users.resetPasswordModal.successMessage', { username }));
       } catch (err: unknown) {
         errorEl.textContent = getErrorMessage(err);
         errorEl.style.display = 'block';
@@ -538,10 +535,7 @@ export class UsersTab {
         try {
           const body: { type: typeof selectedType; days?: number } = { type: selectedType };
           if (needsDaysNow) body.days = days;
-          const result = await ApiClient.post<{ count: number }>(
-            '/admin/users/cleanup/preview',
-            body,
-          );
+          const result = await ApiClient.post<{ count: number }>('/admin/users/cleanup/preview', body);
           // The form changed while the preview was loading: that count is for other inputs.
           if (selectedType !== requestedType || daysValue !== requestedDays) return;
           previewCount = result.count;
@@ -554,9 +548,7 @@ export class UsersTab {
       });
 
       // Confirm input enables execute button
-      const confirmInput = overlay.querySelector(
-        '#cleanup-confirm-input',
-      ) as HTMLInputElement | null;
+      const confirmInput = overlay.querySelector('#cleanup-confirm-input') as HTMLInputElement | null;
       const executeBtn = overlay.querySelector('#cleanup-execute') as HTMLButtonElement | null;
       if (confirmInput && executeBtn) {
         confirmInput.addEventListener('input', () => {
@@ -572,14 +564,9 @@ export class UsersTab {
           try {
             const body: { type: typeof selectedType; days?: number } = { type: selectedType };
             if (selectedType !== 'deactivated') body.days = previewedDays;
-            const result = await ApiClient.post<{ deleted: number }>(
-              '/admin/users/cleanup/execute',
-              body,
-            );
+            const result = await ApiClient.post<{ deleted: number }>('/admin/users/cleanup/execute', body);
             close();
-            this.notifications.success(
-              t('admin:users.cleanup.success', { deleted: result.deleted }),
-            );
+            this.notifications.success(t('admin:users.cleanup.success', { deleted: result.deleted }));
             await this.loadUsers();
           } catch (err: unknown) {
             errorEl.textContent = getErrorMessage(err);
@@ -614,9 +601,7 @@ export class UsersTab {
   private async doDeactivate(userId: number, deactivated: boolean): Promise<void> {
     try {
       await ApiClient.put(`/admin/users/${userId}/deactivate`, { deactivated });
-      this.notifications.success(
-        deactivated ? t('admin:users.deactivateSuccess') : t('admin:users.reactivateSuccess'),
-      );
+      this.notifications.success(deactivated ? t('admin:users.deactivateSuccess') : t('admin:users.reactivateSuccess'));
       await this.loadUsers();
     } catch (err: unknown) {
       this.notifications.error(getErrorMessage(err));
@@ -678,8 +663,7 @@ export class UsersTab {
   }
 
   private statusBadge(u: AdminUserRow): string {
-    if (u.is_deactivated)
-      return `<span class="badge badge-deactivated">${t('admin:users.statusDeactivated')}</span>`;
+    if (u.is_deactivated) return `<span class="badge badge-deactivated">${t('admin:users.statusDeactivated')}</span>`;
     return `<span class="badge badge-active">${t('admin:users.statusActive')}</span>`;
   }
 }

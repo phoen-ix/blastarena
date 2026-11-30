@@ -188,17 +188,10 @@ export async function deleteMap(id: number, userId: number): Promise<boolean> {
     [id],
   );
   if (challengeRows.length > 0) {
-    throw new AppError(
-      'Cannot delete map: linked to an active or upcoming challenge',
-      409,
-      'MAP_IN_USE',
-    );
+    throw new AppError('Cannot delete map: linked to an active or upcoming challenge', 409, 'MAP_IN_USE');
   }
 
-  const result = await execute('DELETE FROM custom_maps WHERE id = ? AND created_by = ?', [
-    id,
-    userId,
-  ]);
+  const result = await execute('DELETE FROM custom_maps WHERE id = ? AND created_by = ?', [id, userId]);
   return result.affectedRows > 0;
 }
 
@@ -220,10 +213,7 @@ export async function getMapName(id: number): Promise<string | null> {
  * its play_count. (audit CUSTOMMAP-AUTHZ-1)
  */
 export async function canUserPlayMap(id: number, userId: number): Promise<boolean> {
-  const rows = await query<CustomMapRow[]>(
-    'SELECT created_by, is_published FROM custom_maps WHERE id = ?',
-    [id],
-  );
+  const rows = await query<CustomMapRow[]>('SELECT created_by, is_published FROM custom_maps WHERE id = ?', [id]);
   if (rows.length === 0) return false;
   return rows[0].created_by === userId || !!rows[0].is_published;
 }
@@ -251,9 +241,9 @@ export async function rateMap(
 }
 
 export async function getUserRating(mapId: number, userId: number): Promise<number | null> {
-  const rows = await query<RatingRow[]>(
-    'SELECT rating FROM map_ratings WHERE map_id = ? AND user_id = ?',
-    [mapId, userId],
-  );
+  const rows = await query<RatingRow[]>('SELECT rating FROM map_ratings WHERE map_id = ? AND user_id = ?', [
+    mapId,
+    userId,
+  ]);
   return rows.length > 0 ? rows[0].rating : null;
 }

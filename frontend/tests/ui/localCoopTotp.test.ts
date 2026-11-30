@@ -77,20 +77,15 @@ async function openAndLogIn() {
 }
 
 const codeInput = () =>
-  document.querySelector<HTMLInputElement>(
-    'input[aria-label="campaign:localCoopModal.totpCodeAriaLabel"]',
-  );
+  document.querySelector<HTMLInputElement>('input[aria-label="campaign:localCoopModal.totpCodeAriaLabel"]');
 const button = (label: string) =>
-  [...document.querySelectorAll<HTMLButtonElement>('.modal button')].find(
-    (b) => b.textContent === label,
-  );
+  [...document.querySelectorAll<HTMLButtonElement>('.modal button')].find((b) => b.textContent === label);
 
 describe('LocalCoopModal 2FA', () => {
   it('asks for the code after a 2FA challenge and completes the login with it', async () => {
     fetchMock.mockImplementation(async (url: string) => {
       if (url === '/api/local-coop/session') return json(401, { error: 'No session' });
-      if (url === '/api/local-coop/login')
-        return json(200, { totpRequired: true, totpToken: 'tt-1' });
+      if (url === '/api/local-coop/login') return json(200, { totpRequired: true, totpToken: 'tt-1' });
       if (url === '/api/local-coop/verify-totp') {
         return json(200, { user: { id: 9, username: 'player2' }, cosmetics: {} });
       }
@@ -107,17 +102,14 @@ describe('LocalCoopModal 2FA', () => {
     expect(JSON.parse(verify[1].body)).toEqual({ totpToken: 'tt-1', code: '123456', duration: 0 });
     expect(verify[1].headers.Authorization).toBe('Bearer p1-token');
     expect(codeInput()).toBeNull();
-    expect(document.querySelector('.modal')!.textContent).toContain(
-      'campaign:localCoopModal.loggedInAs',
-    );
+    expect(document.querySelector('.modal')!.textContent).toContain('campaign:localCoopModal.loggedInAs');
   });
 
   it('shows a wrong code, and returns to the password step when the challenge expired', async () => {
     let attempt = 0;
     fetchMock.mockImplementation(async (url: string) => {
       if (url === '/api/local-coop/session') return json(401, {});
-      if (url === '/api/local-coop/login')
-        return json(200, { totpRequired: true, totpToken: 'tt' });
+      if (url === '/api/local-coop/login') return json(200, { totpRequired: true, totpToken: 'tt' });
       attempt++;
       return attempt === 1
         ? json(401, { error: 'Invalid verification code', code: 'INVALID_TOTP_CODE' })
@@ -129,42 +121,32 @@ describe('LocalCoopModal 2FA', () => {
     button('campaign:localCoopModal.totpVerify')!.click();
     await flush();
     expect(codeInput()).not.toBeNull();
-    expect(document.querySelector('.modal')!.textContent).toContain(
-      'campaign:localCoopModal.totpInvalidCode',
-    );
+    expect(document.querySelector('.modal')!.textContent).toContain('campaign:localCoopModal.totpInvalidCode');
 
     codeInput()!.value = '111111';
     button('campaign:localCoopModal.totpVerify')!.click();
     await flush();
     expect(codeInput()).toBeNull();
     expect(button('campaign:localCoopModal.logInBtn')).toBeDefined();
-    expect(document.querySelector('.modal')!.textContent).toContain(
-      'campaign:localCoopModal.totpExpired',
-    );
+    expect(document.querySelector('.modal')!.textContent).toContain('campaign:localCoopModal.totpExpired');
   });
 
   it('rejects a code that is not 6 digits without a request', async () => {
     fetchMock.mockImplementation(async (url: string) =>
-      url === '/api/local-coop/login'
-        ? json(200, { totpRequired: true, totpToken: 'tt' })
-        : json(401, {}),
+      url === '/api/local-coop/login' ? json(200, { totpRequired: true, totpToken: 'tt' }) : json(401, {}),
     );
     await openAndLogIn();
     codeInput()!.value = '12ab';
     button('campaign:localCoopModal.totpVerify')!.click();
     await flush();
     expect(fetchMock.mock.calls.some((c) => c[0] === '/api/local-coop/verify-totp')).toBe(false);
-    expect(document.querySelector('.modal')!.textContent).toContain(
-      'campaign:localCoopModal.totpEnterCode',
-    );
+    expect(document.querySelector('.modal')!.textContent).toContain('campaign:localCoopModal.totpEnterCode');
   });
 
   it('pushes one gamepad context across re-renders and pops it once on close', async () => {
     fetchMock.mockImplementation(async () => json(401, {}));
     const { onCancel } = await openAndLogIn(); // several re-renders happened
-    expect(
-      gamepad.pushContext.mock.calls.filter((c) => c[0].id === 'local-coop-modal'),
-    ).toHaveLength(1);
+    expect(gamepad.pushContext.mock.calls.filter((c) => c[0].id === 'local-coop-modal')).toHaveLength(1);
 
     button('campaign:localCoopModal.cancel')!.click();
     expect(onCancel).toHaveBeenCalledTimes(1);

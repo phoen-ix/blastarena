@@ -126,10 +126,7 @@ const CLASSIC_PALETTE: CampaignThemePalette = {
  * Render a tile grid as a small minimap canvas.
  * Each tile is drawn as a single colored square.
  */
-export function renderMapPreview(
-  tiles: TileType[][],
-  options?: MapPreviewOptions,
-): HTMLCanvasElement {
+export function renderMapPreview(tiles: TileType[][], options?: MapPreviewOptions): HTMLCanvasElement {
   const palette = options?.palette ?? CLASSIC_PALETTE;
   const maxSize = options?.maxCanvasSize ?? 200;
   const mapHeight = tiles.length;

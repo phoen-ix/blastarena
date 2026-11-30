@@ -132,9 +132,7 @@ export class AdminUI {
     }
 
     this.activeTabId =
-      (initialTab && this.tabs.find((tab) => tab.id === initialTab) ? initialTab : null) ||
-      this.tabs[0]?.id ||
-      'users';
+      (initialTab && this.tabs.find((tab) => tab.id === initialTab) ? initialTab : null) || this.tabs[0]?.id || 'users';
     if (initialView && this.activeTabId === initialTab) {
       this.tabs.find((tab) => tab.id === initialTab)?.instance.restore?.(initialView);
     }

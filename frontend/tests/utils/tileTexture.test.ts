@@ -1,10 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import {
-  getTileTexture,
-  themePrefix,
-  isConveyorTile,
-  conveyorAnimKey,
-} from '../../src/utils/tileTextures';
+import { getTileTexture, themePrefix, isConveyorTile, conveyorAnimKey } from '../../src/utils/tileTextures';
 import type { TileType } from '@blast-arena/shared';
 
 /**

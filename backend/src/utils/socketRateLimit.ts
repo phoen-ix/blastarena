@@ -73,12 +73,7 @@ export function createRateLimiters() {
     lobbyActionLimiter,
     adminActionLimiter,
   ];
-  const allLimiters: SocketRateLimiter[] = [
-    ...perSocketLimiters,
-    ipInputLimiter,
-    ipCreateLimiter,
-    ipJoinLimiter,
-  ];
+  const allLimiters: SocketRateLimiter[] = [...perSocketLimiters, ipInputLimiter, ipCreateLimiter, ipJoinLimiter];
 
   /** Remove a disconnected socket from per-socket limiters (IP entries expire naturally) */
   function removeSocket(socketId: string): void {

@@ -10,6 +10,8 @@ export const classicStyle: ArtStyle = {
   features: CLASSIC_FEATURES,
   // Loaded on demand: its Canvas2D helpers import BootScene (and so Phaser).
   drawPreview: (canvas) => {
-    void import('../classicPreview').then((m) => { m.drawClassicPreview(canvas); });
+    void import('../classicPreview').then((m) => {
+      m.drawClassicPreview(canvas);
+    });
   },
 };

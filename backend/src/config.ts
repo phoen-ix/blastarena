@@ -104,9 +104,7 @@ export function loadConfig(): Config {
   const hasAny = smtpFields.some((f) => f.length > 0);
   const hasAll = smtpFields.every((f) => f.length > 0);
   if (hasAny && !hasAll) {
-    console.error(
-      'Invalid configuration: SMTP_HOST, SMTP_USER, and SMTP_PASSWORD must all be set together',
-    );
+    console.error('Invalid configuration: SMTP_HOST, SMTP_USER, and SMTP_PASSWORD must all be set together');
     process.exit(1);
   }
 

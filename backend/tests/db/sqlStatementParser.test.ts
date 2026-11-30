@@ -109,19 +109,13 @@ ALTER TABLE matches ADD INDEX idx_matches_finished_at (finished_at);
 
     it('keeps a comment marker that appears inside a string', () => {
       const sql = "INSERT INTO t (v) VALUES ('-- not a comment; really');";
-      expect(parseSqlStatements(sql)).toEqual([
-        "INSERT INTO t (v) VALUES ('-- not a comment; really')",
-      ]);
+      expect(parseSqlStatements(sql)).toEqual(["INSERT INTO t (v) VALUES ('-- not a comment; really')"]);
     });
   });
 
   describe('general shape', () => {
     it('splits multiple statements', () => {
-      expect(parseSqlStatements('SELECT 1; SELECT 2; SELECT 3;')).toEqual([
-        'SELECT 1',
-        'SELECT 2',
-        'SELECT 3',
-      ]);
+      expect(parseSqlStatements('SELECT 1; SELECT 2; SELECT 3;')).toEqual(['SELECT 1', 'SELECT 2', 'SELECT 3']);
     });
 
     it('accepts a final statement with no trailing semicolon', () => {

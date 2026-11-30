@@ -148,9 +148,7 @@ export class AITab {
         const isActive = (btn as HTMLElement).dataset.active === 'true';
         try {
           await ApiClient.put(`/admin/ai/${id}`, { isActive: !isActive });
-          this.notifications.success(
-            isActive ? t('admin:ai.aiDeactivated') : t('admin:ai.aiActivated'),
-          );
+          this.notifications.success(isActive ? t('admin:ai.aiDeactivated') : t('admin:ai.aiActivated'));
           await this.loadList();
         } catch (err: unknown) {
           this.notifications.error(getErrorMessage(err));
@@ -244,9 +242,7 @@ export class AITab {
         const isActive = (btn as HTMLElement).dataset.active === 'true';
         try {
           await ApiClient.put(`/admin/enemy-ai/${id}`, { isActive: !isActive });
-          this.notifications.success(
-            isActive ? t('admin:ai.enemyAiDeactivated') : t('admin:ai.enemyAiActivated'),
-          );
+          this.notifications.success(isActive ? t('admin:ai.enemyAiDeactivated') : t('admin:ai.enemyAiActivated'));
           await this.loadList();
         } catch (err: unknown) {
           this.notifications.error(getErrorMessage(err));
@@ -372,9 +368,7 @@ export class AITab {
 
       try {
         await ApiClient.postForm(endpoint, formData);
-        this.notifications.success(
-          isEnemy ? t('admin:ai.uploadEnemySuccess') : t('admin:ai.uploadSuccess'),
-        );
+        this.notifications.success(isEnemy ? t('admin:ai.uploadEnemySuccess') : t('admin:ai.uploadSuccess'));
         close();
         await this.loadList();
       } catch (err: unknown) {
@@ -444,9 +438,7 @@ export class AITab {
 
       try {
         await ApiClient.putForm(endpoint, formData);
-        this.notifications.success(
-          isEnemy ? t('admin:ai.reuploadEnemySuccess') : t('admin:ai.reuploadSuccess'),
-        );
+        this.notifications.success(isEnemy ? t('admin:ai.reuploadEnemySuccess') : t('admin:ai.reuploadSuccess'));
         close();
         await this.loadList();
       } catch (err: unknown) {
@@ -513,9 +505,7 @@ export class AITab {
           name,
           description: descInput.value.trim(),
         });
-        this.notifications.success(
-          isEnemy ? t('admin:ai.enemyAiUpdated') : t('admin:ai.aiUpdated'),
-        );
+        this.notifications.success(isEnemy ? t('admin:ai.enemyAiUpdated') : t('admin:ai.aiUpdated'));
         close();
         await this.loadList();
       } catch (err: unknown) {
@@ -528,9 +518,7 @@ export class AITab {
     const isEnemy = type === 'enemy';
     const endpoint = isEnemy ? `/admin/enemy-ai/${id}` : `/admin/ai/${id}`;
     const title = isEnemy ? t('admin:ai.deleteEnemyTitle') : t('admin:ai.deleteTitle');
-    const fallbackMsg = isEnemy
-      ? t('admin:ai.deleteFallbackEnemy')
-      : t('admin:ai.deleteFallbackBot');
+    const fallbackMsg = isEnemy ? t('admin:ai.deleteFallbackEnemy') : t('admin:ai.deleteFallbackBot');
 
     const { overlay, content, close } = createModal({
       ariaLabel: title,
@@ -565,9 +553,7 @@ export class AITab {
     deleteBtn.addEventListener('click', async () => {
       try {
         await ApiClient.delete(endpoint);
-        this.notifications.success(
-          isEnemy ? t('admin:ai.enemyAiDeleted') : t('admin:ai.aiDeleted'),
-        );
+        this.notifications.success(isEnemy ? t('admin:ai.enemyAiDeleted') : t('admin:ai.aiDeleted'));
         close();
         await this.loadList();
       } catch (err: unknown) {

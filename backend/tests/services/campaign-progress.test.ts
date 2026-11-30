@@ -130,9 +130,7 @@ describe('Campaign Progress Service', () => {
 
       expect(result).toBeNull();
       expect(mockQuery).toHaveBeenCalledWith(
-        expect.stringContaining(
-          'SELECT * FROM campaign_progress WHERE user_id = ? AND level_id = ?',
-        ),
+        expect.stringContaining('SELECT * FROM campaign_progress WHERE user_id = ? AND level_id = ?'),
         [1, 10],
       );
     });
@@ -212,10 +210,7 @@ describe('Campaign Progress Service', () => {
 
       await recordAttempt(5, 12);
 
-      expect(mockExecute).toHaveBeenCalledWith(
-        expect.stringContaining('INSERT INTO campaign_progress'),
-        [5, 12],
-      );
+      expect(mockExecute).toHaveBeenCalledWith(expect.stringContaining('INSERT INTO campaign_progress'), [5, 12]);
       expect(mockExecute).toHaveBeenCalledWith(
         expect.stringContaining('ON DUPLICATE KEY UPDATE attempts = attempts + 1'),
         [5, 12],
@@ -346,14 +341,14 @@ describe('Campaign Progress Service', () => {
 
       await updateCarriedPowerups(7, powerups);
 
-      expect(mockExecute).toHaveBeenCalledWith(
-        expect.stringContaining('INSERT INTO campaign_user_state'),
-        [7, JSON.stringify(powerups)],
-      );
-      expect(mockExecute).toHaveBeenCalledWith(
-        expect.stringContaining('ON DUPLICATE KEY UPDATE carried_powerups'),
-        [7, JSON.stringify(powerups)],
-      );
+      expect(mockExecute).toHaveBeenCalledWith(expect.stringContaining('INSERT INTO campaign_user_state'), [
+        7,
+        JSON.stringify(powerups),
+      ]);
+      expect(mockExecute).toHaveBeenCalledWith(expect.stringContaining('ON DUPLICATE KEY UPDATE carried_powerups'), [
+        7,
+        JSON.stringify(powerups),
+      ]);
     });
 
     it('should store null when powerups is null', async () => {
@@ -361,10 +356,7 @@ describe('Campaign Progress Service', () => {
 
       await updateCarriedPowerups(7, null);
 
-      expect(mockExecute).toHaveBeenCalledWith(
-        expect.stringContaining('INSERT INTO campaign_user_state'),
-        [7, null],
-      );
+      expect(mockExecute).toHaveBeenCalledWith(expect.stringContaining('INSERT INTO campaign_user_state'), [7, null]);
     });
 
     it('should handle powerups with all fields populated', async () => {
@@ -405,18 +397,12 @@ describe('Campaign Progress Service', () => {
 
       await updateCurrentLevel(5, 2, 10);
 
-      expect(mockExecute).toHaveBeenCalledWith(
-        expect.stringContaining('INSERT INTO campaign_user_state'),
-        [5, 2, 10],
-      );
+      expect(mockExecute).toHaveBeenCalledWith(expect.stringContaining('INSERT INTO campaign_user_state'), [5, 2, 10]);
       expect(mockExecute).toHaveBeenCalledWith(
         expect.stringContaining('ON DUPLICATE KEY UPDATE current_world_id'),
         [5, 2, 10],
       );
-      expect(mockExecute).toHaveBeenCalledWith(
-        expect.stringContaining('current_level_id'),
-        [5, 2, 10],
-      );
+      expect(mockExecute).toHaveBeenCalledWith(expect.stringContaining('current_level_id'), [5, 2, 10]);
     });
 
     it('should handle null worldId and levelId', async () => {

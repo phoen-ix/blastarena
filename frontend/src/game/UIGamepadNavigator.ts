@@ -226,11 +226,7 @@ export class UIGamepadNavigator {
    * direction) combined with heavy cross-axis penalty so same-row/column
    * neighbors always beat diagonally-offset ones.
    */
-  private findSpatialNeighbor(
-    els: HTMLElement[],
-    currentIndex: number,
-    dir: Direction,
-  ): number | null {
+  private findSpatialNeighbor(els: HTMLElement[], currentIndex: number, dir: Direction): number | null {
     const current = els[currentIndex];
     if (!current) return null;
 
@@ -300,11 +296,7 @@ export class UIGamepadNavigator {
     el.classList.add('gp-focus');
     el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 
-    if (
-      el instanceof HTMLInputElement ||
-      el instanceof HTMLSelectElement ||
-      el instanceof HTMLTextAreaElement
-    ) {
+    if (el instanceof HTMLInputElement || el instanceof HTMLSelectElement || el instanceof HTMLTextAreaElement) {
       el.focus();
     }
   }
@@ -458,7 +450,9 @@ export class UIGamepadNavigator {
   }
 
   private clearAllFocusRings(): void {
-    document.querySelectorAll('.gp-focus').forEach((el) => { el.classList.remove('gp-focus'); });
+    document.querySelectorAll('.gp-focus').forEach((el) => {
+      el.classList.remove('gp-focus');
+    });
   }
 
   private onMouseMove = (): void => {

@@ -85,12 +85,7 @@ export function paintPortrait(
 const cache = new Map<string, string>();
 
 /** Data URL of a portrait `size` CSS pixels square; '' where there is no 2D canvas (tests). */
-function portraitUrl(
-  color: number,
-  eyes: EyeStyle,
-  size: number,
-  crop: PortraitCrop = 'bust',
-): string {
+function portraitUrl(color: number, eyes: EyeStyle, size: number, crop: PortraitCrop = 'bust'): string {
   const px = Math.round(size * pixelRatio());
   const key = `${artStyleManager.get()}:${color}:${eyes}:${px}:${crop}`;
   const hit = cache.get(key);

@@ -185,10 +185,7 @@ describe('Replay Service', () => {
       expect(result.replays[0].fileSizeKB).toBe(2);
       expect(result.replays[1].matchId).toBe(2);
       expect(result.replays[1].roomCode).toBe('EFGH');
-      expect(mockQuery).toHaveBeenCalledWith(
-        expect.stringContaining('WHERE m.id IN'),
-        expect.arrayContaining([1, 2]),
-      );
+      expect(mockQuery).toHaveBeenCalledWith(expect.stringContaining('WHERE m.id IN'), expect.arrayContaining([1, 2]));
     });
 
     it('should compute file size in KB correctly', async () => {
@@ -209,11 +206,7 @@ describe('Replay Service', () => {
     // return one page. (audit REPLAY-LIST-1)
     it('should paginate before querying, asking the DB only for the page', async () => {
       mockAccess.mockResolvedValue(undefined);
-      mockReaddir.mockResolvedValue([
-        '1_a.replay.json.gz',
-        '2_b.replay.json.gz',
-        '3_c.replay.json.gz',
-      ]);
+      mockReaddir.mockResolvedValue(['1_a.replay.json.gz', '2_b.replay.json.gz', '3_c.replay.json.gz']);
       mockStat.mockResolvedValue({ size: 1024 });
       mockQuery.mockResolvedValue([makeMatchRow({ id: 2 })]);
 
@@ -228,9 +221,7 @@ describe('Replay Service', () => {
 
     it('should stat only the files on the requested page', async () => {
       mockAccess.mockResolvedValue(undefined);
-      mockReaddir.mockResolvedValue(
-        Array.from({ length: 50 }, (_, i) => `${i + 1}_g.replay.json.gz`),
-      );
+      mockReaddir.mockResolvedValue(Array.from({ length: 50 }, (_, i) => `${i + 1}_g.replay.json.gz`));
       mockStat.mockResolvedValue({ size: 1024 });
       mockQuery.mockResolvedValue([makeMatchRow({ id: 50 })]);
 
@@ -291,9 +282,7 @@ describe('Replay Service', () => {
 
     it('should use default page=1 and limit=20', async () => {
       mockAccess.mockResolvedValue(undefined);
-      mockReaddir.mockResolvedValue(
-        Array.from({ length: 25 }, (_, i) => `${i + 1}_g.replay.json.gz`),
-      );
+      mockReaddir.mockResolvedValue(Array.from({ length: 25 }, (_, i) => `${i + 1}_g.replay.json.gz`));
       mockStat.mockResolvedValue({ size: 512 });
 
       // Newest 20 of 25, i.e. ids 25 down to 6.
@@ -351,10 +340,7 @@ describe('Replay Service', () => {
       const result = await getReplay(1);
 
       expect(result).toBeNull();
-      expect(logger.error).toHaveBeenCalledWith(
-        expect.objectContaining({ matchId: 1 }),
-        'Failed to read replay file',
-      );
+      expect(logger.error).toHaveBeenCalledWith(expect.objectContaining({ matchId: 1 }), 'Failed to read replay file');
     });
 
     it('should return null and log error on invalid JSON', async () => {
@@ -365,10 +351,7 @@ describe('Replay Service', () => {
       const result = await getReplay(1);
 
       expect(result).toBeNull();
-      expect(logger.error).toHaveBeenCalledWith(
-        expect.objectContaining({ matchId: 1 }),
-        'Failed to read replay file',
-      );
+      expect(logger.error).toHaveBeenCalledWith(expect.objectContaining({ matchId: 1 }), 'Failed to read replay file');
     });
   });
 
@@ -517,11 +500,7 @@ describe('Replay Service', () => {
 
   describe('findReplayFile (via public functions)', () => {
     it('should match file by matchId prefix', async () => {
-      mockReaddir.mockResolvedValue([
-        '10_first.replay.json.gz',
-        '100_second.replay.json.gz',
-        '1_third.replay.json.gz',
-      ]);
+      mockReaddir.mockResolvedValue(['10_first.replay.json.gz', '100_second.replay.json.gz', '1_third.replay.json.gz']);
 
       // matchId 10 should match "10_" prefix, not "100_" or "1_"
       expect(await hasReplay(10)).toBe(true);
@@ -592,10 +571,7 @@ describe('Replay Service', () => {
 
       expect(await deleteCampaignReplay('sess-1')).toBe(true);
       expect(mockUnlink).toHaveBeenCalledWith(expect.stringContaining('campaign_sess-1'));
-      expect(mockExecute).toHaveBeenCalledWith(
-        expect.stringContaining('DELETE FROM campaign_replays'),
-        ['sess-1'],
-      );
+      expect(mockExecute).toHaveBeenCalledWith(expect.stringContaining('DELETE FROM campaign_replays'), ['sess-1']);
 
       // A second delete within the TTL finds nothing to unlink — and does not rescan.
       mockUnlink.mockClear();
@@ -610,10 +586,7 @@ describe('Replay Service', () => {
 
       expect(await deleteCampaignReplay('ghost')).toBe(false);
       expect(mockUnlink).not.toHaveBeenCalled();
-      expect(mockExecute).toHaveBeenCalledWith(
-        expect.stringContaining('DELETE FROM campaign_replays'),
-        ['ghost'],
-      );
+      expect(mockExecute).toHaveBeenCalledWith(expect.stringContaining('DELETE FROM campaign_replays'), ['ghost']);
     });
 
     it('returns false, logs, and evicts when the unlink fails', async () => {

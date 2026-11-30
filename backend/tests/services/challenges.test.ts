@@ -55,23 +55,16 @@ describe('challenge admin service', () => {
   it('applies a new map on update, once the map is published', async () => {
     // The map id was validated by the route and then dropped by the service.
     mockQuery
-      .mockResolvedValueOnce([
-        { start_date: new Date('2026-10-01'), end_date: new Date('2026-10-08') },
-      ])
+      .mockResolvedValueOnce([{ start_date: new Date('2026-10-01'), end_date: new Date('2026-10-08') }])
       .mockResolvedValueOnce([{ is_published: 1 }]);
     mockExecute.mockResolvedValue({ affectedRows: 1 });
 
     await updateChallenge(4, { customMapId: 12 });
-    expect(mockExecute).toHaveBeenCalledWith(
-      'UPDATE map_challenges SET custom_map_id = ? WHERE id = ?',
-      [12, 4],
-    );
+    expect(mockExecute).toHaveBeenCalledWith('UPDATE map_challenges SET custom_map_id = ? WHERE id = ?', [12, 4]);
   });
 
   it('checks a partial date change against the stored other end', async () => {
-    mockQuery.mockResolvedValueOnce([
-      { start_date: new Date('2026-10-01'), end_date: new Date('2026-10-08') },
-    ]);
+    mockQuery.mockResolvedValueOnce([{ start_date: new Date('2026-10-01'), end_date: new Date('2026-10-08') }]);
     await expect(updateChallenge(4, { startDate: '2026-10-10' })).rejects.toMatchObject({
       code: 'INVALID_DATE_RANGE',
     });
@@ -85,14 +78,16 @@ describe('challenge admin service', () => {
 
   it('refuses a map that does not exist or is not published (it used to be a 500)', async () => {
     mockQuery.mockResolvedValueOnce([]);
-    await expect(
-      createChallenge('t', '', 7, 'ffa', '2026-10-01', '2026-10-08', 1),
-    ).rejects.toMatchObject({ statusCode: 400, code: 'MAP_NOT_FOUND' });
+    await expect(createChallenge('t', '', 7, 'ffa', '2026-10-01', '2026-10-08', 1)).rejects.toMatchObject({
+      statusCode: 400,
+      code: 'MAP_NOT_FOUND',
+    });
 
     mockQuery.mockResolvedValueOnce([{ is_published: 0 }]);
-    await expect(
-      createChallenge('t', '', 7, 'ffa', '2026-10-01', '2026-10-08', 1),
-    ).rejects.toMatchObject({ statusCode: 400, code: 'MAP_NOT_PUBLISHED' });
+    await expect(createChallenge('t', '', 7, 'ffa', '2026-10-01', '2026-10-08', 1)).rejects.toMatchObject({
+      statusCode: 400,
+      code: 'MAP_NOT_PUBLISHED',
+    });
     expect(mockExecute).not.toHaveBeenCalled();
   });
 

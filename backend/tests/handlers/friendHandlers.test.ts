@@ -185,9 +185,7 @@ describe('friendHandlers', () => {
     it('forwards a validation message the service wrote for the user', async () => {
       // The other half of the allow-list: friends.ts throws AppError for every message meant to be
       // read, so those still reach the client unchanged. (audit CLIENT-ERROR-ALLOWLIST-1)
-      mockSendFriendRequest.mockRejectedValue(
-        new AppError('User not found', 404, 'USER_NOT_FOUND'),
-      );
+      mockSendFriendRequest.mockRejectedValue(new AppError('User not found', 404, 'USER_NOT_FOUND'));
       const callback = vi.fn();
 
       const handler = socket._handlers['friend:request'];
@@ -385,7 +383,9 @@ describe('friendHandlers', () => {
 
   describe('cleanupFriendLimiters', () => {
     it('does not throw', () => {
-      expect(() => { cleanupFriendLimiters('socket-1'); }).not.toThrow();
+      expect(() => {
+        cleanupFriendLimiters('socket-1');
+      }).not.toThrow();
     });
   });
 });

@@ -169,8 +169,7 @@ router.post('/auth/refresh', parseCookies, verifyCsrfToken, async (req, res, nex
       return res.status(401).json({ error: 'No refresh token', code: 'NO_REFRESH_TOKEN' });
     }
 
-    const { auth, refreshToken: newRefreshToken } =
-      await authService.refreshAccessToken(refreshToken);
+    const { auth, refreshToken: newRefreshToken } = await authService.refreshAccessToken(refreshToken);
 
     setRefreshCookie(res, newRefreshToken);
     res.json(auth);
@@ -191,7 +190,10 @@ router.get(
       await authService.verifyEmail(param(req.params.token));
       res.redirect(`${appUrl}?emailVerified=true`);
     } catch (err) {
-      if (err instanceof AppError) { res.redirect(`${appUrl}?emailVerified=false`); return; }
+      if (err instanceof AppError) {
+        res.redirect(`${appUrl}?emailVerified=false`);
+        return;
+      }
       next(err);
     }
   },
@@ -205,10 +207,7 @@ router.post(
   async (req, res, next) => {
     try {
       const { email } = req.body;
-      const { remainingResends } = await authService.resendVerificationEmail(
-        req.user!.userId,
-        email,
-      );
+      const { remainingResends } = await authService.resendVerificationEmail(req.user!.userId, email);
       res.json({
         message: 'If the email matches, a new verification link has been sent',
         remainingResends,
@@ -311,14 +310,10 @@ router.post(
     try {
       const pending = authService.verifyLocalCoopTotpToken(req.body.totpToken, req.user!.userId);
       if (!pending) {
-        return res
-          .status(401)
-          .json({ error: 'Invalid or expired 2FA token', code: 'INVALID_TOKEN' });
+        return res.status(401).json({ error: 'Invalid or expired 2FA token', code: 'INVALID_TOKEN' });
       }
       if (!(await totpService.verifyCode(pending.userId, req.body.code))) {
-        return res
-          .status(401)
-          .json({ error: 'Invalid verification code', code: 'INVALID_TOTP_CODE' });
+        return res.status(401).json({ error: 'Invalid verification code', code: 'INVALID_TOTP_CODE' });
       }
       const rows = await query<UserRow[]>(
         'SELECT id, username, is_deactivated, email_verified FROM users WHERE id = ?',
@@ -335,12 +330,7 @@ router.post(
 );
 
 /** Set the P2 cookie and answer with P2's identity and cosmetics. */
-async function startLocalCoopSession(
-  res: Response,
-  userId: number,
-  username: string,
-  duration: number,
-): Promise<void> {
+async function startLocalCoopSession(res: Response, userId: number, username: string, duration: number): Promise<void> {
   const token = authService.generateLocalCoopToken(userId, username, duration);
   const config = getConfig();
 
@@ -381,10 +371,9 @@ router.get('/local-coop/session', parseCookies, async (req, res, next) => {
       return res.status(401).json({ error: 'Invalid or expired session' });
     }
 
-    const rows = await query<UserRow[]>(
-      'SELECT id, username, is_deactivated FROM users WHERE id = ?',
-      [decoded.userId],
-    );
+    const rows = await query<UserRow[]>('SELECT id, username, is_deactivated FROM users WHERE id = ?', [
+      decoded.userId,
+    ]);
 
     if (rows.length === 0 || rows[0].is_deactivated) {
       res.clearCookie(LOCAL_COOP_COOKIE, { path: LOCAL_COOP_COOKIE_PATH });

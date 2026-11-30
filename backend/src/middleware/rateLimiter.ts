@@ -69,10 +69,7 @@ return c`,
       next();
     } catch {
       // Redis unavailable — fall back to in-memory rate limiting
-      logger.warn(
-        { ip, path: req.path },
-        'Redis unavailable for rate limiting, using in-memory fallback',
-      );
+      logger.warn({ ip, path: req.path }, 'Redis unavailable for rate limiting, using in-memory fallback');
       if (fallbackCheck(key, config)) {
         next();
       } else {

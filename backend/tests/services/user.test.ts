@@ -12,8 +12,7 @@ vi.mock('../../../backend/src/db/connection', () => ({
   withTransaction: mockWithTransaction,
   // Real predicate: the tests below hand it the driver's ER_DUP_ENTRY shape. (audit B13)
   isDuplicateKeyError: (err: unknown) =>
-    (err as { code?: unknown } | null)?.code === 'ER_DUP_ENTRY' ||
-    (err as { errno?: unknown } | null)?.errno === 1062,
+    (err as { code?: unknown } | null)?.code === 'ER_DUP_ENTRY' || (err as { errno?: unknown } | null)?.errno === 1062,
 }));
 
 const mockComparePassword = vi.hoisted(() => vi.fn<AnyFn>());
@@ -32,9 +31,7 @@ vi.mock('../../../backend/src/utils/crypto', async () => ({
   // Real implementation on purpose: these tests assert that error logs do NOT contain
   // an address, and a stub returning undefined would pass while leaking. (audit EMAIL-LOG-1)
   scrubEmailError: (
-    await vi.importActual<typeof import('../../../backend/src/utils/crypto')>(
-      '../../../backend/src/utils/crypto',
-    )
+    await vi.importActual<typeof import('../../../backend/src/utils/crypto')>('../../../backend/src/utils/crypto')
   ).scrubEmailError,
 }));
 
@@ -232,14 +229,8 @@ describe('user service', () => {
 
       await updateUsername(1, 'newname');
 
-      expect(mockQuery).toHaveBeenCalledWith(
-        'SELECT id FROM users WHERE username = ? AND id != ?',
-        ['newname', 1],
-      );
-      expect(mockExecute).toHaveBeenCalledWith('UPDATE users SET username = ? WHERE id = ?', [
-        'newname',
-        1,
-      ]);
+      expect(mockQuery).toHaveBeenCalledWith('SELECT id FROM users WHERE username = ? AND id != ?', ['newname', 1]);
+      expect(mockExecute).toHaveBeenCalledWith('UPDATE users SET username = ? WHERE id = ?', ['newname', 1]);
     });
 
     it('throws 409 on duplicate username', async () => {
@@ -310,11 +301,7 @@ describe('user service', () => {
         'UPDATE users SET pending_email_hash = ?, pending_email_hint = ?, email_change_token = ?, email_change_expires = ? WHERE id = ?',
         ['hashed-email', 'n***@e***.com', 'hashed-token-abc', expect.any(Date), 1],
       );
-      expect(mockSendEmailChangeEmail).toHaveBeenCalledWith(
-        'newemail@example.com',
-        'raw-token-123',
-        'fr',
-      );
+      expect(mockSendEmailChangeEmail).toHaveBeenCalledWith('newemail@example.com', 'raw-token-123', 'fr');
     });
 
     it('silently succeeds and sends warning when email is already used', async () => {
@@ -486,10 +473,7 @@ describe('user service', () => {
 
       expect(mockComparePassword).toHaveBeenCalledWith('currentPass', 'old-hash');
       expect(mockHashPassword).toHaveBeenCalledWith('newPass');
-      expect(mockExecute).toHaveBeenCalledWith('UPDATE users SET password_hash = ? WHERE id = ?', [
-        'new-hash',
-        1,
-      ]);
+      expect(mockExecute).toHaveBeenCalledWith('UPDATE users SET password_hash = ? WHERE id = ?', ['new-hash', 1]);
     });
 
     it('throws 401 when current password is wrong', async () => {
@@ -542,9 +526,7 @@ describe('user service', () => {
 
       expect(mockRevokeAccess).toHaveBeenCalledWith(7);
       expect(mockExecute).toHaveBeenCalledWith('DELETE FROM users WHERE id = ?', [7]);
-      expect(mockRevokeAccess.mock.invocationCallOrder[0]).toBeLessThan(
-        mockExecute.mock.invocationCallOrder[0],
-      );
+      expect(mockRevokeAccess.mock.invocationCallOrder[0]).toBeLessThan(mockExecute.mock.invocationCallOrder[0]);
     });
 
     it('keeps the access and sockets when the password is wrong', async () => {

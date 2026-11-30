@@ -87,9 +87,7 @@ describe('cleanupExpiredRefreshTokens (audit E8)', () => {
   });
 
   it('stops immediately when a chunk is exactly one row short of full', async () => {
-    mockExecute
-      .mockResolvedValueOnce({ affectedRows: CHUNK - 1 })
-      .mockResolvedValueOnce({ affectedRows: 0 });
+    mockExecute.mockResolvedValueOnce({ affectedRows: CHUNK - 1 }).mockResolvedValueOnce({ affectedRows: 0 });
 
     expect(await cleanupExpiredRefreshTokens()).toBe(CHUNK - 1);
     expect(mockExecute).toHaveBeenCalledTimes(2);

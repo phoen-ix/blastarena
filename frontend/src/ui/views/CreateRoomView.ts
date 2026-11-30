@@ -227,14 +227,7 @@ export class CreateRoomView implements ILobbyView {
               </label>
             </div>
             <div id="cr-event-types" class="create-room-options" style="display:none; margin-left:1rem; margin-top:0.25rem; padding-left:0.5rem; border-left:2px solid var(--warning);">
-              ${[
-                'meteor',
-                'powerup_rain',
-                'wall_collapse',
-                'freeze_wave',
-                'bomb_surge',
-                'ufo_abduction',
-              ]
+              ${['meteor', 'powerup_rain', 'wall_collapse', 'freeze_wave', 'bomb_surge', 'ufo_abduction']
                 .map(
                   (evt) => `
               <label class="option-chip">
@@ -351,9 +344,7 @@ export class CreateRoomView implements ILobbyView {
     if (d.enabledPowerUps) {
       const enabled = new Set(d.enabledPowerUps);
       this.container.querySelectorAll('.powerup-check').forEach((cb) => {
-        (cb as HTMLInputElement).checked = enabled.has(
-          (cb as HTMLInputElement).value as PowerUpType,
-        );
+        (cb as HTMLInputElement).checked = enabled.has((cb as HTMLInputElement).value as PowerUpType);
       });
     }
   }
@@ -513,31 +504,17 @@ export class CreateRoomView implements ILobbyView {
     if (!this.container || this.submitting) return;
 
     const name = (this.container.querySelector('#cr-name') as HTMLInputElement).value.trim();
-    const gameMode = (this.container.querySelector('#cr-mode') as HTMLSelectElement)
-      .value as GameMode;
-    const maxPlayers = parseInt(
-      (this.container.querySelector('#cr-max-players') as HTMLSelectElement).value,
-    );
-    const roundTime = parseInt(
-      (this.container.querySelector('#cr-round-time') as HTMLSelectElement).value,
-    );
-    const wallDensity = parseFloat(
-      (this.container.querySelector('#cr-wall-density') as HTMLSelectElement).value,
-    );
-    const powerUpDropRate = parseFloat(
-      (this.container.querySelector('#cr-powerup-rate') as HTMLSelectElement).value,
-    );
-    const botCount = parseInt(
-      (this.container.querySelector('#cr-bots') as HTMLSelectElement).value,
-    );
-    const botDifficulty = (this.container.querySelector('#cr-bot-difficulty') as HTMLSelectElement)
-      .value as 'easy' | 'normal' | 'hard';
+    const gameMode = (this.container.querySelector('#cr-mode') as HTMLSelectElement).value as GameMode;
+    const maxPlayers = parseInt((this.container.querySelector('#cr-max-players') as HTMLSelectElement).value);
+    const roundTime = parseInt((this.container.querySelector('#cr-round-time') as HTMLSelectElement).value);
+    const wallDensity = parseFloat((this.container.querySelector('#cr-wall-density') as HTMLSelectElement).value);
+    const powerUpDropRate = parseFloat((this.container.querySelector('#cr-powerup-rate') as HTMLSelectElement).value);
+    const botCount = parseInt((this.container.querySelector('#cr-bots') as HTMLSelectElement).value);
+    const botDifficulty = (this.container.querySelector('#cr-bot-difficulty') as HTMLSelectElement).value as
+      'easy' | 'normal' | 'hard';
     const botAiSelect = this.container.querySelector('#cr-bot-ai') as HTMLSelectElement | null;
-    const mapSize = parseInt(
-      (this.container.querySelector('#cr-map-size') as HTMLSelectElement).value,
-    );
-    const customMapValue = (this.container.querySelector('#cr-custom-map') as HTMLSelectElement)
-      .value;
+    const mapSize = parseInt((this.container.querySelector('#cr-map-size') as HTMLSelectElement).value);
+    const customMapValue = (this.container.querySelector('#cr-custom-map') as HTMLSelectElement).value;
     const customMapId = customMapValue ? parseInt(customMapValue, 10) : undefined;
 
     const enabledPowerUps: PowerUpType[] = [];
@@ -548,40 +525,27 @@ export class CreateRoomView implements ILobbyView {
     const roomName = name || this.generateRoomName();
     const effectiveBots = Math.min(botCount, maxPlayers - 1);
     if (effectiveBots < botCount) {
-      this.deps.notifications.info(
-        t('ui:createRoom.botsCapped', { count: effectiveBots, max: maxPlayers }),
-      );
+      this.deps.notifications.info(t('ui:createRoom.botsCapped', { count: effectiveBots, max: maxPlayers }));
     }
 
     const friendlyFire =
-      gameMode === 'teams'
-        ? (this.container.querySelector('#cr-friendly-fire') as HTMLInputElement).checked
-        : true;
-    const reinforcedWalls = (
-      this.container.querySelector('#cr-reinforced-walls') as HTMLInputElement
-    ).checked;
+      gameMode === 'teams' ? (this.container.querySelector('#cr-friendly-fire') as HTMLInputElement).checked : true;
+    const reinforcedWalls = (this.container.querySelector('#cr-reinforced-walls') as HTMLInputElement).checked;
     // A feature switched on with every sub-type unticked is off: an empty list reached the server,
     // which reads an empty selection as "all types", so the match got every event. (audit P19)
     const root = this.container;
     const checked = (selector: string): string[] =>
-      Array.from(root.querySelectorAll<HTMLInputElement>(`${selector}:checked`)).map(
-        (cb) => cb.value,
-      );
-    const mapEventsOn = (this.container.querySelector('#cr-map-events') as HTMLInputElement)
-      .checked;
+      Array.from(root.querySelectorAll<HTMLInputElement>(`${selector}:checked`)).map((cb) => cb.value);
+    const mapEventsOn = (this.container.querySelector('#cr-map-events') as HTMLInputElement).checked;
     const selectedMapEvents = mapEventsOn ? checked('.cr-event-type') : undefined;
     const enableMapEvents = (selectedMapEvents?.length ?? 0) > 0;
-    const hazardTilesOn = (this.container.querySelector('#cr-hazard-tiles') as HTMLInputElement)
-      .checked;
+    const hazardTilesOn = (this.container.querySelector('#cr-hazard-tiles') as HTMLInputElement).checked;
     const selectedHazardTiles = hazardTilesOn ? checked('.cr-hazard-type') : undefined;
     const hazardTiles = (selectedHazardTiles?.length ?? 0) > 0;
-    const puzzleTilesOn = (this.container.querySelector('#cr-puzzle-tiles') as HTMLInputElement)
-      .checked;
+    const puzzleTilesOn = (this.container.querySelector('#cr-puzzle-tiles') as HTMLInputElement).checked;
     const selectedPuzzleTiles = puzzleTilesOn ? checked('.cr-puzzle-type') : undefined;
     const puzzleTiles = (selectedPuzzleTiles?.length ?? 0) > 0;
-    const enableSpectatorActions = (
-      this.container.querySelector('#cr-spectator-actions') as HTMLInputElement
-    ).checked;
+    const enableSpectatorActions = (this.container.querySelector('#cr-spectator-actions') as HTMLInputElement).checked;
     const recordGame = this.recordingsEnabled
       ? ((this.container.querySelector('#cr-record-game') as HTMLInputElement)?.checked ?? true)
       : false;
@@ -651,9 +615,7 @@ export class CreateRoomView implements ILobbyView {
     if (communityMaps.length > 0) {
       html += `<optgroup label="${t('ui:createRoom.communityMaps')}">`;
       for (const m of communityMaps) {
-        const by = m.creatorUsername
-          ? ` ${t('ui:createRoom.mapBy', { username: escapeHtml(m.creatorUsername) })}`
-          : '';
+        const by = m.creatorUsername ? ` ${t('ui:createRoom.mapBy', { username: escapeHtml(m.creatorUsername) })}` : '';
         const rating = m.avgRating
           ? ` ${'★'.repeat(Math.round(m.avgRating))}${'☆'.repeat(5 - Math.round(m.avgRating))}`
           : '';
@@ -682,18 +644,7 @@ export class CreateRoomView implements ILobbyView {
       'Infernal',
       'Savage',
     ];
-    const nouns = [
-      'Arena',
-      'Warzone',
-      'Blitz',
-      'Showdown',
-      'Brawl',
-      'Mayhem',
-      'Rumble',
-      'Frenzy',
-      'Clash',
-      'Carnage',
-    ];
+    const nouns = ['Arena', 'Warzone', 'Blitz', 'Showdown', 'Brawl', 'Mayhem', 'Rumble', 'Frenzy', 'Clash', 'Carnage'];
     const adj = adjectives[Math.floor(Math.random() * adjectives.length)];
     const noun = nouns[Math.floor(Math.random() * nouns.length)];
     return `${adj} ${noun}`;

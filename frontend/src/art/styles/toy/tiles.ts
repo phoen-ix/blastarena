@@ -1,13 +1,6 @@
 import type { TileType } from '@blast-arena/shared';
 import { circle, ease, hash2, poly, rgba, rr, shade, star } from '../../paint';
-import type {
-  BlockShadowOpts,
-  CrateOpts,
-  FloorOpts,
-  SpecialOpts,
-  WallOpts,
-  World,
-} from '../../painters/types';
+import type { BlockShadowOpts, CrateOpts, FloorOpts, SpecialOpts, WallOpts, World } from '../../painters/types';
 import { INK, RAISE, ell, fl, pal, seg, st } from './common';
 import type { G, Pal } from './common';
 
@@ -26,15 +19,7 @@ function paver(g: G, c: string, grout: string, bevel = 0.12): void {
   fl(g, c);
 }
 
-function speckles(
-  g: G,
-  a: number,
-  b: number,
-  color: string,
-  n: number,
-  seed: number,
-  size = 1,
-): void {
+function speckles(g: G, a: number, b: number, color: string, n: number, seed: number, size = 1): void {
   g.fillStyle = color;
   for (let i = 0; i < n; i++) {
     const px = 5 + hash2(a * 7 + i, b, seed) * 38;
@@ -948,15 +933,7 @@ export function specialLoopSeconds(tile: TileType): number {
 }
 
 /** A bubble that grows over the first 75 % of its cycle and pops in the rest (k in [0, 1)). */
-function bubble(
-  g: G,
-  cx: number,
-  cy: number,
-  k: number,
-  col: string,
-  hi: string,
-  maxR: number,
-): void {
+function bubble(g: G, cx: number, cy: number, k: number, col: string, hi: string, maxR: number): void {
   if (k < 0.75) {
     const r = 1 + (maxR - 1) * ease.outQuad(k / 0.75);
     circle(g, cx, cy, r);
@@ -1240,22 +1217,7 @@ function exitTile(g: G, phase: number): void {
   g.fill();
   st(g, INK, 1);
   const bob = Math.sin(phase * TAU) * 2.5;
-  poly(g, [
-    24,
-    32 + bob,
-    16,
-    22 + bob,
-    21,
-    22 + bob,
-    21,
-    14 + bob,
-    27,
-    14 + bob,
-    27,
-    22 + bob,
-    32,
-    22 + bob,
-  ]);
+  poly(g, [24, 32 + bob, 16, 22 + bob, 21, 22 + bob, 21, 14 + bob, 27, 14 + bob, 27, 22 + bob, 32, 22 + bob]);
   fl(g, '#6ae06a');
   st(g, INK, 1.3);
 }

@@ -1,12 +1,7 @@
 import { RowDataPacket } from 'mysql2';
 import { query, execute, withTransaction } from '../db/connection';
 import { CountRow } from '../db/types';
-import {
-  MapChallenge,
-  MapChallengeSummary,
-  ChallengeScore,
-  ActiveChallengeInfo,
-} from '@blast-arena/shared';
+import { MapChallenge, MapChallengeSummary, ChallengeScore, ActiveChallengeInfo } from '@blast-arena/shared';
 import { AppError } from '../middleware/errorHandler';
 import * as settingsService from './settings';
 
@@ -179,10 +174,7 @@ export async function updateChallenge(
     endDate?: string;
   },
 ): Promise<void> {
-  const existing = await query<ChallengeRow[]>(
-    'SELECT start_date, end_date FROM map_challenges WHERE id = ?',
-    [id],
-  );
+  const existing = await query<ChallengeRow[]>('SELECT start_date, end_date FROM map_challenges WHERE id = ?', [id]);
   if (existing.length === 0) throw notFound();
   // A partial update can move either end of the range, so check it against the stored other end
   if (updates.startDate !== undefined || updates.endDate !== undefined) {
@@ -236,10 +228,7 @@ export async function activateChallenge(id: number): Promise<void> {
   await withTransaction(async (conn) => {
     // Checked before anything changes: an unknown id used to switch off the active challenge and
     // switch on nothing, still answering 200.
-    const [rows] = await conn.execute<RowDataPacket[]>(
-      'SELECT id FROM map_challenges WHERE id = ? FOR UPDATE',
-      [id],
-    );
+    const [rows] = await conn.execute<RowDataPacket[]>('SELECT id FROM map_challenges WHERE id = ? FOR UPDATE', [id]);
     if (rows.length === 0) throw notFound();
     await conn.execute('UPDATE map_challenges SET is_active = FALSE');
     await conn.execute('UPDATE map_challenges SET is_active = TRUE WHERE id = ?', [id]);
@@ -298,17 +287,7 @@ export async function recordChallengeResult(
          WHEN VALUES(best_placement) < best_placement THEN VALUES(best_placement)
          ELSE best_placement
        END`,
-    [
-      userId,
-      isWinner ? 1 : 0,
-      kills,
-      deaths,
-      bestPlacement,
-      challengeId,
-      todayUtc,
-      gameMode,
-      gameMode,
-    ],
+    [userId, isWinner ? 1 : 0, kills, deaths, bestPlacement, challengeId, todayUtc, gameMode, gameMode],
   );
 }
 
@@ -317,14 +296,11 @@ export async function getActiveChallengeInfo(): Promise<ActiveChallengeInfo | nu
   if (!challenge) return null;
 
   // Get map tiles
-  const mapRows = await query<TilesRow[]>('SELECT tiles FROM custom_maps WHERE id = ?', [
-    challenge.customMapId,
-  ]);
+  const mapRows = await query<TilesRow[]>('SELECT tiles FROM custom_maps WHERE id = ?', [challenge.customMapId]);
   // mysql2 may hand a JSON column back already parsed (an object), in which case JSON.parse
   // throws — every other service goes through safeJsonParse for this reason. This one sat behind
   // the unauthenticated GET /challenges/active. (audit B7)
-  const mapTiles =
-    mapRows.length > 0 ? safeJsonParse<string[][] | null>(mapRows[0].tiles, null) : null;
+  const mapTiles = mapRows.length > 0 ? safeJsonParse<string[][] | null>(mapRows[0].tiles, null) : null;
 
   // Get top 5 scores
   const topRows = await query<ScoreRow[]>(

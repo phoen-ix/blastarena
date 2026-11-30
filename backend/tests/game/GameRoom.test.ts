@@ -8,9 +8,7 @@ type AnyFn = (...args: any[]) => any;
 const mockExecute = vi.hoisted(() => vi.fn<AnyFn>());
 /** Statements issued on the transaction connection, in order. */
 const mockConnExecute = vi.fn<AnyFn>();
-const mockWithTransaction = vi.hoisted(() =>
-  vi.fn<AnyFn>(async (fn: AnyFn) => fn({ execute: mockConnExecute })),
-);
+const mockWithTransaction = vi.hoisted(() => vi.fn<AnyFn>(async (fn: AnyFn) => fn({ execute: mockConnExecute })));
 vi.mock('../../../backend/src/db/connection', () => ({
   query: vi.fn(),
   execute: mockExecute,
@@ -354,9 +352,7 @@ describe('GameRoom', () => {
       // One statement with 2 value tuples (humans only), not 4 (2 humans + 2 bots)
       expect(matchPlayerCalls.length).toBe(1);
       expect((matchPlayerCalls[0][0] as string).match(/\(\?, \?, \?\)/g)).toHaveLength(2);
-      const botIds = (matchPlayerCalls[0][1] as unknown[]).filter(
-        (v) => typeof v === 'number' && v < 0,
-      );
+      const botIds = (matchPlayerCalls[0][1] as unknown[]).filter((v) => typeof v === 'number' && v < 0);
       expect(botIds).toHaveLength(0);
     });
   });
@@ -498,9 +494,7 @@ describe('GameRoom', () => {
         // MariaDB evaluates SET left to right: best_win_streak must read the pre-increment streak.
         expect(q.indexOf('best_win_streak =')).toBeLessThan(q.indexOf(' win_streak = IF'));
       }
-      expect(mockExecute.mock.calls.some((c) => (c[0] as string).includes('user_stats'))).toBe(
-        false,
-      );
+      expect(mockExecute.mock.calls.some((c) => (c[0] as string).includes('user_stats'))).toBe(false);
     });
 
     it('runs Elo before the stats increment and evaluates achievements for every human', async () => {
@@ -572,10 +566,7 @@ describe('GameRoom', () => {
   describe('bots-only speed-up in respawn modes', () => {
     it('does not speed up while a human is only waiting to respawn', async () => {
       mockGameLoopIsRunning.mockReturnValue(true);
-      const gr = new GameRoom(
-        mockIo,
-        createMockRoom({ gameMode: 'deathmatch', botCount: 1 }) as any,
-      );
+      const gr = new GameRoom(mockIo, createMockRoom({ gameMode: 'deathmatch', botCount: 1 }) as any);
       await gr.start();
       const internals = gr as unknown as { gameState: GameStateManager };
       internals.gameState.players.get(2)!.alive = false; // respawning, not gone
@@ -585,10 +576,7 @@ describe('GameRoom', () => {
 
     it('still speeds up once every human has left', async () => {
       mockGameLoopIsRunning.mockReturnValue(true);
-      const gr = new GameRoom(
-        mockIo,
-        createMockRoom({ gameMode: 'deathmatch', botCount: 1 }) as any,
-      );
+      const gr = new GameRoom(mockIo, createMockRoom({ gameMode: 'deathmatch', botCount: 1 }) as any);
       await gr.start();
       gr.handlePlayerLeave(1);
       gr.handlePlayerLeave(2);

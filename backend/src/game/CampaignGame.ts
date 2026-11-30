@@ -20,12 +20,7 @@ import {
   CAMPAIGN_RESPAWN_INVULNERABILITY,
   MOVE_COOLDOWN_BASE,
 } from '@blast-arena/shared';
-import {
-  CampaignWorldTheme,
-  QUICKSAND_KILL_TICKS,
-  SPIKE_SAFE_TICKS,
-  SPIKE_CYCLE_TICKS,
-} from '@blast-arena/shared';
+import { CampaignWorldTheme, QUICKSAND_KILL_TICKS, SPIKE_SAFE_TICKS, SPIKE_CYCLE_TICKS } from '@blast-arena/shared';
 import { GameStateManager, GameConfig } from './GameState';
 import { GameLoop } from './GameLoop';
 import { Enemy } from './Enemy';
@@ -33,11 +28,7 @@ import { Player } from './Player';
 import { Bomb } from './Bomb';
 import { processEnemyAI, IEnemyAI, EnemyAIContext, EnemyAIResult } from './EnemyAI';
 import { getEnemyAIRegistry } from './registry';
-import {
-  disposeAI,
-  toEnemyAIResult,
-  AI_IN_TICK_BOOTSTRAP_TIMEOUT_MS,
-} from '../services/IsolatedAIRunner';
+import { disposeAI, toEnemyAIResult, AI_IN_TICK_BOOTSTRAP_TIMEOUT_MS } from '../services/IsolatedAIRunner';
 import { PuzzleTileProcessor } from './PuzzleTileProcessor';
 import { ReplayRecorder } from '../utils/replayRecorder';
 import { GameLogger } from '../utils/gameLogger';
@@ -114,9 +105,7 @@ export class CampaignGame {
     this.gameState.gameLogger = gameLogger;
   }
 
-  public finalizeReplay(
-    result: 'completed' | 'failed',
-  ): { filename: string; sessionId: string } | null {
+  public finalizeReplay(result: 'completed' | 'failed'): { filename: string; sessionId: string } | null {
     if (!this.replayRecorder) return null;
 
     const placements = Array.from(this.gameState.players.values()).map((p) => ({
@@ -245,10 +234,7 @@ export class CampaignGame {
 
     // Store per-player respawn positions from spawn points
     for (let i = 0; i < userIds.length; i++) {
-      this.respawnPositions.set(
-        userIds[i],
-        gameMap.spawnPoints[i % gameMap.spawnPoints.length] ?? { x: 1, y: 1 },
-      );
+      this.respawnPositions.set(userIds[i], gameMap.spawnPoints[i % gameMap.spawnPoints.length] ?? { x: 1, y: 1 });
     }
 
     // Derive winConditionConfig from tile data if not explicitly set
@@ -300,12 +286,7 @@ export class CampaignGame {
       if (!typeConfig) continue;
       // Deep copy config so boss phase mutations don't affect template
       const configCopy = JSON.parse(JSON.stringify(typeConfig)) as EnemyTypeConfig;
-      const enemy = new Enemy(
-        typeId,
-        { x: placement.x, y: placement.y },
-        configCopy,
-        placement.patrolPath,
-      );
+      const enemy = new Enemy(typeId, { x: placement.x, y: placement.y }, configCopy, placement.patrolPath);
       this.enemies.set(enemy.id, enemy);
     }
 
@@ -343,8 +324,12 @@ export class CampaignGame {
     // Create game loop with countdown
     this.gameLoop = new GameLoop(
       this.gameState,
-      (serialize) => { this.onTick(serialize); },
-      () => { this.onTimeUp(); },
+      (serialize) => {
+        this.onTick(serialize);
+      },
+      () => {
+        this.onTimeUp();
+      },
       TICK_RATE,
     );
   }
@@ -510,11 +495,7 @@ export class CampaignGame {
     }
 
     // Derive surviveTimeTicks from timeLimit if not set
-    if (
-      this.level.winCondition === 'survive_time' &&
-      config.surviveTimeTicks == null &&
-      this.level.timeLimit > 0
-    ) {
+    if (this.level.winCondition === 'survive_time' && config.surviveTimeTicks == null && this.level.timeLimit > 0) {
       config.surviveTimeTicks = this.level.timeLimit * TICK_RATE;
     }
   }
@@ -556,11 +537,7 @@ export class CampaignGame {
 
     // Emit tick events BEFORE state so client can prepare animations and play sounds
     const events = this.gameState.tickEvents;
-    if (
-      events.explosions.length > 0 ||
-      events.bombThrown.length > 0 ||
-      events.powerupCollected.length > 0
-    ) {
+    if (events.explosions.length > 0 || events.bombThrown.length > 0 || events.powerupCollected.length > 0) {
       this.callbacks.onTickEvents?.({
         explosions: events.explosions,
         bombThrown: events.bombThrown,
@@ -667,10 +644,7 @@ export class CampaignGame {
     for (const explosion of this.gameState.explosions.values()) {
       for (const enemy of this.enemies.values()) {
         if (!enemy.alive) continue;
-        if (
-          explosion.containsCell(enemy.position.x, enemy.position.y) &&
-          this.firstHit(enemy, explosion.id)
-        ) {
+        if (explosion.containsCell(enemy.position.x, enemy.position.y) && this.firstHit(enemy, explosion.id)) {
           const died = enemy.takeDamage(1);
           if (died) {
             this.onEnemyDied(enemy);
@@ -688,10 +662,7 @@ export class CampaignGame {
 
       // Conveyor belts push enemies before AI (skip wall-passers — they float above)
       if (enemy.canMove() && !enemy.typeConfig.canPassWalls) {
-        const convTile = this.gameState.collisionSystem.getTileAt(
-          enemy.position.x,
-          enemy.position.y,
-        );
+        const convTile = this.gameState.collisionSystem.getTileAt(enemy.position.x, enemy.position.y);
         let convDir: Direction | null = null;
         switch (convTile) {
           case 'conveyor_up':
@@ -772,10 +743,7 @@ export class CampaignGame {
       if (!enemy.alive || !enemy.movedThisTick || enemy.typeConfig.canPassWalls) continue;
       const tile = this.gameState.collisionSystem.getTileAt(enemy.position.x, enemy.position.y);
       if (tile === 'vine' || tile === 'quicksand' || tile === 'mud') {
-        const baseCooldown = Math.max(
-          1,
-          Math.round(MOVE_COOLDOWN_BASE / Math.max(0.01, enemy.typeConfig.speed)),
-        );
+        const baseCooldown = Math.max(1, Math.round(MOVE_COOLDOWN_BASE / Math.max(0.01, enemy.typeConfig.speed)));
         enemy.moveCooldown += baseCooldown;
       }
     }
@@ -784,10 +752,7 @@ export class CampaignGame {
     for (const explosion of this.gameState.explosions.values()) {
       for (const enemy of this.enemies.values()) {
         if (!enemy.alive) continue;
-        if (
-          explosion.containsCell(enemy.position.x, enemy.position.y) &&
-          this.firstHit(enemy, explosion.id)
-        ) {
+        if (explosion.containsCell(enemy.position.x, enemy.position.y) && this.firstHit(enemy, explosion.id)) {
           const died = enemy.takeDamage(1);
           if (died) {
             this.onEnemyDied(enemy);
@@ -1064,12 +1029,7 @@ export class CampaignGame {
   private placeEnemyBomb(enemy: Enemy): void {
     if (!enemy.typeConfig.bombConfig) return;
 
-    const bomb = new Bomb(
-      { ...enemy.position },
-      enemy.id,
-      enemy.typeConfig.bombConfig.fireRange,
-      'normal',
-    );
+    const bomb = new Bomb({ ...enemy.position }, enemy.id, enemy.typeConfig.bombConfig.fireRange, 'normal');
     this.gameState.bombs.set(bomb.id, bomb);
     enemy.applyBombCooldown();
   }
@@ -1084,8 +1044,7 @@ export class CampaignGame {
 
     // Drop power-up
     if (this.rng.next() < enemy.typeConfig.dropChance && enemy.typeConfig.dropTable.length > 0) {
-      const dropType =
-        enemy.typeConfig.dropTable[Math.floor(this.rng.next() * enemy.typeConfig.dropTable.length)];
+      const dropType = enemy.typeConfig.dropTable[Math.floor(this.rng.next() * enemy.typeConfig.dropTable.length)];
       this.gameState.spawnPowerUpAt(enemy.position.x, enemy.position.y, dropType);
     }
 
@@ -1206,9 +1165,7 @@ export class CampaignGame {
     }
 
     // Check if all alive non-buddy players are locked in
-    const alivePlayers = Array.from(this.gameState.players.values()).filter(
-      (p) => p.alive && !p.isBuddy,
-    );
+    const alivePlayers = Array.from(this.gameState.players.values()).filter((p) => p.alive && !p.isBuddy);
     if (alivePlayers.length > 0 && alivePlayers.every((p) => this.lockedInPlayers.has(p.id))) {
       this.triggerCompletion();
     }
@@ -1237,14 +1194,11 @@ export class CampaignGame {
     const timeSeconds = Math.round(elapsedTicks / TICK_RATE);
 
     // The socket layer's handler is async (progress, achievements): never an unhandled rejection.
-    Promise.resolve(
-      this.callbacks.onLevelComplete(timeSeconds, this.playerDeaths, this.collectedPowerUps()),
-    ).catch((err: unknown) => {
-      logger.error(
-        { err: getErrorMessage(err), levelId: this.level.id },
-        'Level completion failed',
-      );
-    });
+    Promise.resolve(this.callbacks.onLevelComplete(timeSeconds, this.playerDeaths, this.collectedPowerUps())).catch(
+      (err: unknown) => {
+        logger.error({ err: getErrorMessage(err), levelId: this.level.id }, 'Level completion failed');
+      },
+    );
   }
 
   /**
@@ -1395,11 +1349,7 @@ export class CampaignGame {
         .map((p) => p.position);
 
       const newPos = player.isBuddy
-        ? this.gameState.collisionSystem.canBuddyMoveTo(
-            player.position.x,
-            player.position.y,
-            direction,
-          )
+        ? this.gameState.collisionSystem.canBuddyMoveTo(player.position.x, player.position.y, direction)
         : this.gameState.collisionSystem.canMoveTo(
             player.position.x,
             player.position.y,
@@ -1534,8 +1484,7 @@ export class CampaignGame {
     // zero reaction frames. (audit CAMPAIGN-SPIKE-1)
     if (this.spikePhase >= SPIKE_SAFE_TICKS && !justActivated) {
       for (const player of this.gameState.players.values()) {
-        if (!player.alive || player.isBuddy || player.invulnerableTicks > 0 || player.frozen)
-          continue;
+        if (!player.alive || player.isBuddy || player.invulnerableTicks > 0 || player.frozen) continue;
         const tile = this.gameState.collisionSystem.getTileAt(player.position.x, player.position.y);
         if (tile === 'spikes_active') {
           if (player.hasShield) {
@@ -1550,10 +1499,7 @@ export class CampaignGame {
       for (const enemy of this.enemies.values()) {
         if (!enemy.alive || enemy.typeConfig.canPassWalls) continue;
         const tile = this.gameState.collisionSystem.getTileAt(enemy.position.x, enemy.position.y);
-        if (
-          tile === 'spikes_active' &&
-          this.enemySpikeActivation.get(enemy.id) !== this.spikeActivation
-        ) {
+        if (tile === 'spikes_active' && this.enemySpikeActivation.get(enemy.id) !== this.spikeActivation) {
           this.enemySpikeActivation.set(enemy.id, this.spikeActivation);
           const died = enemy.takeDamage(1);
           if (died) this.onEnemyDied(enemy);
@@ -1579,10 +1525,7 @@ export class CampaignGame {
       for (let y = 0; y < this.gameState.map.height; y++) {
         for (let x = 0; x < this.gameState.map.width; x++) {
           const t = this.gameState.collisionSystem.getTileAt(x, y);
-          if (
-            (t === 'empty' || t === 'spawn') &&
-            !(x === player.position.x && y === player.position.y)
-          ) {
+          if ((t === 'empty' || t === 'spawn') && !(x === player.position.x && y === player.position.y)) {
             emptyTiles.push({ x, y });
           }
         }
@@ -1608,10 +1551,7 @@ export class CampaignGame {
       for (let y = 0; y < this.gameState.map.height; y++) {
         for (let x = 0; x < this.gameState.map.width; x++) {
           const t = this.gameState.collisionSystem.getTileAt(x, y);
-          if (
-            (t === 'empty' || t === 'spawn') &&
-            !(x === enemy.position.x && y === enemy.position.y)
-          ) {
+          if ((t === 'empty' || t === 'spawn') && !(x === enemy.position.x && y === enemy.position.y)) {
             emptyTiles.push({ x, y });
           }
         }

@@ -34,8 +34,7 @@ function makeDmRow(
     sender_id: overrides.sender_id ?? 10,
     recipient_id: overrides.recipient_id ?? 20,
     message: overrides.message ?? 'Hello there',
-    read_at:
-      overrides.read_at !== undefined ? overrides.read_at : new Date('2026-03-15T12:00:00.000Z'),
+    read_at: overrides.read_at !== undefined ? overrides.read_at : new Date('2026-03-15T12:00:00.000Z'),
     created_at: overrides.created_at ?? new Date('2026-03-15T10:00:00.000Z'),
     sender_username: overrides.sender_username ?? 'alice',
   };
@@ -48,18 +47,14 @@ describe('Messages Service', () => {
 
   describe('sendMessage', () => {
     it('should throw when senderId equals recipientId', async () => {
-      await expect(messageService.sendMessage(5, 5, 'hi')).rejects.toThrow(
-        'Cannot message yourself',
-      );
+      await expect(messageService.sendMessage(5, 5, 'hi')).rejects.toThrow('Cannot message yourself');
       expect(mockAreFriends).not.toHaveBeenCalled();
     });
 
     it('should throw when users are not friends', async () => {
       mockAreFriends.mockResolvedValue(false);
 
-      await expect(messageService.sendMessage(1, 2, 'hi')).rejects.toThrow(
-        'Can only message friends',
-      );
+      await expect(messageService.sendMessage(1, 2, 'hi')).rejects.toThrow('Can only message friends');
       expect(mockAreFriends).toHaveBeenCalledWith(1, 2);
       expect(mockIsBlocked).not.toHaveBeenCalled();
     });
@@ -68,9 +63,7 @@ describe('Messages Service', () => {
       mockAreFriends.mockResolvedValue(true);
       mockIsBlocked.mockResolvedValue(true);
 
-      await expect(messageService.sendMessage(1, 2, 'hi')).rejects.toThrow(
-        'Cannot message this user',
-      );
+      await expect(messageService.sendMessage(1, 2, 'hi')).rejects.toThrow('Cannot message this user');
       expect(mockIsBlocked).toHaveBeenCalledWith(1, 2);
     });
 
@@ -78,9 +71,7 @@ describe('Messages Service', () => {
       mockAreFriends.mockResolvedValue(true);
       mockIsBlocked.mockResolvedValue(false);
 
-      await expect(messageService.sendMessage(1, 2, '   ')).rejects.toThrow(
-        'Message cannot be empty',
-      );
+      await expect(messageService.sendMessage(1, 2, '   ')).rejects.toThrow('Message cannot be empty');
       expect(mockExecute).not.toHaveBeenCalled();
     });
 
@@ -88,9 +79,7 @@ describe('Messages Service', () => {
       mockAreFriends.mockResolvedValue(true);
       mockIsBlocked.mockResolvedValue(false);
 
-      await expect(messageService.sendMessage(1, 2, ' \n\t ')).rejects.toThrow(
-        'Message cannot be empty',
-      );
+      await expect(messageService.sendMessage(1, 2, ' \n\t ')).rejects.toThrow('Message cannot be empty');
     });
 
     it('should truncate message to DM_MAX_LENGTH (500)', async () => {
@@ -105,10 +94,11 @@ describe('Messages Service', () => {
 
       await messageService.sendMessage(1, 2, longMessage);
 
-      expect(mockExecute).toHaveBeenCalledWith(
-        expect.stringContaining('INSERT INTO direct_messages'),
-        [1, 2, 'A'.repeat(500)],
-      );
+      expect(mockExecute).toHaveBeenCalledWith(expect.stringContaining('INSERT INTO direct_messages'), [
+        1,
+        2,
+        'A'.repeat(500),
+      ]);
     });
 
     it('should insert with correct parameters', async () => {
@@ -121,10 +111,7 @@ describe('Messages Service', () => {
 
       await messageService.sendMessage(1, 2, '  hello  ');
 
-      expect(mockExecute).toHaveBeenCalledWith(
-        expect.stringContaining('INSERT INTO direct_messages'),
-        [1, 2, 'hello'],
-      );
+      expect(mockExecute).toHaveBeenCalledWith(expect.stringContaining('INSERT INTO direct_messages'), [1, 2, 'hello']);
       // Should fetch the inserted row by insertId
       expect(mockQuery).toHaveBeenCalledWith(expect.stringContaining('WHERE dm.id = ?'), [42]);
     });
@@ -190,10 +177,7 @@ describe('Messages Service', () => {
       expect(result.limit).toBe(10);
       expect(result.messages).toHaveLength(2);
       // offset should be (3-1)*10 = 20
-      expect(mockQuery).toHaveBeenCalledWith(
-        expect.stringContaining('LIMIT ? OFFSET ?'),
-        [10, 20, 20, 10, 10, 20],
-      );
+      expect(mockQuery).toHaveBeenCalledWith(expect.stringContaining('LIMIT ? OFFSET ?'), [10, 20, 20, 10, 10, 20]);
     });
 
     it('should return total count from COUNT query', async () => {
@@ -227,10 +211,7 @@ describe('Messages Service', () => {
       expect(result.page).toBe(1);
       expect(result.limit).toBe(20);
       // offset should be (1-1)*20 = 0
-      expect(mockQuery).toHaveBeenCalledWith(
-        expect.stringContaining('LIMIT ? OFFSET ?'),
-        [10, 20, 20, 10, 20, 0],
-      );
+      expect(mockQuery).toHaveBeenCalledWith(expect.stringContaining('LIMIT ? OFFSET ?'), [10, 20, 20, 10, 20, 0]);
     });
 
     it('should map all rows to DirectMessage format', async () => {
@@ -346,10 +327,7 @@ describe('Messages Service', () => {
 
       await messageService.markRead(20, 10);
 
-      expect(mockExecute).toHaveBeenCalledWith(
-        expect.stringContaining('UPDATE direct_messages SET read_at'),
-        [20, 10],
-      );
+      expect(mockExecute).toHaveBeenCalledWith(expect.stringContaining('UPDATE direct_messages SET read_at'), [20, 10]);
     });
 
     it('should only update messages where read_at IS NULL', async () => {
@@ -357,10 +335,7 @@ describe('Messages Service', () => {
 
       await messageService.markRead(20, 10);
 
-      expect(mockExecute).toHaveBeenCalledWith(
-        expect.stringContaining('read_at IS NULL'),
-        [20, 10],
-      );
+      expect(mockExecute).toHaveBeenCalledWith(expect.stringContaining('read_at IS NULL'), [20, 10]);
     });
   });
 });

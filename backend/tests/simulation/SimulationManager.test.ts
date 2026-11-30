@@ -40,8 +40,7 @@ const mockReaddir = vi.fn<AnyFn>();
 const mockReadFile = vi.fn<AnyFn>();
 const mockRm = vi.fn<AnyFn>();
 
-const enoent = () =>
-  Object.assign(new Error('ENOENT: no such file or directory'), { code: 'ENOENT' });
+const enoent = () => Object.assign(new Error('ENOENT: no such file or directory'), { code: 'ENOENT' });
 
 vi.mock('fs', () => ({
   existsSync: (...args: unknown[]) => mockExistsSync(...args),
@@ -68,9 +67,7 @@ function mockDisk(tree: FakeTree): void {
     if (tree === null) throw enoent();
     const segments = dir.split('/');
     const asDirents = (names: string[], dirs: Set<string>) =>
-      opts?.withFileTypes
-        ? names.map((name) => ({ name, isDirectory: () => dirs.has(name) }))
-        : names;
+      opts?.withFileTypes ? names.map((name) => ({ name, isDirectory: () => dirs.has(name) })) : names;
     if (dir.endsWith('simulations')) {
       return asDirents(Object.keys(tree), new Set(Object.keys(tree)));
     }
@@ -103,10 +100,7 @@ const mockRunnerGetResults = vi.fn<AnyFn>().mockReturnValue([]);
 const mockRunnerOn = vi.fn<AnyFn>();
 
 vi.mock('../../../backend/src/simulation/SimulationRunner', () => ({
-  SimulationRunner: vi.fn<AnyFn>().mockImplementation(function (
-    config: SimulationConfig,
-    batchId: string,
-  ) {
+  SimulationRunner: vi.fn<AnyFn>().mockImplementation(function (config: SimulationConfig, batchId: string) {
     const status: SimulationBatchStatus = {
       batchId,
       config,
@@ -125,7 +119,9 @@ vi.mock('../../../backend/src/simulation/SimulationRunner', () => ({
       cancel: mockRunnerCancel,
       isActive: mockRunnerIsActive,
       getLogDir: () => `/sims/ffa/batch_dir`,
-      once: (_event: string, cb: () => void) => { cb(); },
+      once: (_event: string, cb: () => void) => {
+        cb();
+      },
       getStatus: mockRunnerGetStatus,
       getResults: mockRunnerGetResults,
       on: mockRunnerOn,
@@ -638,9 +634,7 @@ describe('SimulationManager', () => {
 
       // One walk: root readdir + one mode readdir; two config reads.
       expect(mockReaddir).toHaveBeenCalledTimes(2);
-      expect(
-        mockReadFile.mock.calls.filter(([f]) => String(f).endsWith('batch_config.json')),
-      ).toHaveLength(2);
+      expect(mockReadFile.mock.calls.filter(([f]) => String(f).endsWith('batch_config.json'))).toHaveLength(2);
     });
 
     it('coalesces concurrent callers into a single scan', async () => {
@@ -651,14 +645,8 @@ describe('SimulationManager', () => {
           },
         },
       });
-      await Promise.all([
-        manager.getHistory(),
-        manager.getHistory(),
-        manager.getBatchResults('zzz'),
-      ]);
-      expect(
-        mockReaddir.mock.calls.filter(([d]) => String(d).endsWith('simulations')),
-      ).toHaveLength(1);
+      await Promise.all([manager.getHistory(), manager.getHistory(), manager.getBatchResults('zzz')]);
+      expect(mockReaddir.mock.calls.filter(([d]) => String(d).endsWith('simulations'))).toHaveLength(1);
     });
 
     it('rescans after a batch completes, so the fresh summary is picked up', async () => {
@@ -670,9 +658,7 @@ describe('SimulationManager', () => {
 
       mockDisk({ ffa: {} });
       await manager.getHistory();
-      expect(
-        mockReaddir.mock.calls.filter(([d]) => String(d).endsWith('simulations')),
-      ).toHaveLength(1);
+      expect(mockReaddir.mock.calls.filter(([d]) => String(d).endsWith('simulations'))).toHaveLength(1);
 
       // Batch finishes: summary written, runner reports itself inactive, cleanup evicts it.
       mockDisk({
@@ -691,9 +677,7 @@ describe('SimulationManager', () => {
       (manager as unknown as { runners: Map<string, unknown> }).runners.clear();
 
       const result = await manager.getHistory();
-      expect(
-        mockReaddir.mock.calls.filter(([d]) => String(d).endsWith('simulations')),
-      ).toHaveLength(2);
+      expect(mockReaddir.mock.calls.filter(([d]) => String(d).endsWith('simulations'))).toHaveLength(2);
       expect(result.batches[0]).toMatchObject({ batchId: started.batchId, status: 'completed' });
     });
 
@@ -1027,9 +1011,7 @@ describe('SimulationManager', () => {
       const result = await manager.getSimulationReplay('target_batch', 1);
 
       expect(result).toEqual({ matchId: 1, frames: [] });
-      expect(mockReadFile).toHaveBeenCalledWith(
-        expect.stringContaining('1_ABCDEF_ffa.replay.json.gz'),
-      );
+      expect(mockReadFile).toHaveBeenCalledWith(expect.stringContaining('1_ABCDEF_ffa.replay.json.gz'));
       expect(mockGunzip).toHaveBeenCalledWith('gz1');
     });
 
@@ -1122,14 +1104,10 @@ describe('SimulationManager', () => {
       expect(await manager.deleteBatch('a')).toBe(true);
       const after = await manager.getHistory();
       expect(after.batches.map((b) => b.batchId)).toEqual(['b']);
-      expect(
-        mockReaddir.mock.calls.filter(([d]) => String(d).endsWith('simulations')),
-      ).toHaveLength(1);
+      expect(mockReaddir.mock.calls.filter(([d]) => String(d).endsWith('simulations'))).toHaveLength(1);
       // A second delete of the same id is a miss, still without a rescan.
       expect(await manager.deleteBatch('a')).toBe(false);
-      expect(
-        mockReaddir.mock.calls.filter(([d]) => String(d).endsWith('simulations')),
-      ).toHaveLength(1);
+      expect(mockReaddir.mock.calls.filter(([d]) => String(d).endsWith('simulations'))).toHaveLength(1);
     });
 
     it('should return false when batch not found anywhere', async () => {
@@ -1181,7 +1159,9 @@ describe('SimulationManager', () => {
   // ─────────────────────────────────────────────────
   describe('cleanup', () => {
     it('should not throw when no runners exist', () => {
-      expect(() => { manager.cleanup(); }).not.toThrow();
+      expect(() => {
+        manager.cleanup();
+      }).not.toThrow();
     });
 
     it('should keep active runners', () => {

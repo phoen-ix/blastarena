@@ -2,19 +2,7 @@
 import type { Direction, EnemySpriteConfig } from '@blast-arena/shared';
 import { shade } from '../../paint';
 import type { EyeStyle, MarkerShape, PlayerPose } from '../../painters/types';
-import {
-  OUT,
-  WHITE,
-  grid,
-  gs,
-  gg,
-  outline,
-  fromMap,
-  flipX,
-  gridSprite,
-  blobInto,
-  put,
-} from './pixelKit';
+import { OUT, WHITE, grid, gs, gg, outline, fromMap, flipX, gridSprite, blobInto, put } from './pixelKit';
 import type { Grid } from './pixelKit';
 
 /* ================= bombers ================= */
@@ -151,13 +139,7 @@ function eyesOn(g: Grid, side: boolean, style: EyeStyle, closed: boolean): void 
 
 type Frame = 'idle' | 'A' | 'B';
 
-function playerGrid(
-  color: string,
-  dir: Direction,
-  eyes: EyeStyle,
-  frame: Frame,
-  closed: boolean,
-): Grid {
+function playerGrid(color: string, dir: Direction, eyes: EyeStyle, frame: Frame, closed: boolean): Grid {
   const side = dir === 'left' || dir === 'right';
   const rows = (dir === 'up' ? P_UP : dir === 'down' ? P_DOWN : P_RIGHT).slice();
   if (frame !== 'idle') {
@@ -230,8 +212,7 @@ export function markerSprite(g: CanvasRenderingContext2D, shape: MarkerShape, co
   const spr = gridSprite(`mark:${shape}:${color}`, () => {
     const gr = grid(5, 5);
     const m = MARKS[shape] ?? MARKS.circle;
-    for (let y = 0; y < 3; y++)
-      for (let x = 0; x < 3; x++) if (m[y][x] === '#') gs(gr, x + 1, y + 1, color);
+    for (let y = 0; y < 3; y++) for (let x = 0; x < 3; x++) if (m[y][x] === '#') gs(gr, x + 1, y + 1, color);
     outline(gr);
     return gr;
   });
@@ -265,11 +246,7 @@ function shadeShape(
       const nx = (x + 0.5 - cx) / rx;
       const ny = (y + 0.5 - cy) / ry;
       const d = Math.min(1, nx * nx + ny * ny);
-      const l =
-        -(nx * 0.6 + ny * 0.8) * 0.7 +
-        (1 - d) * 0.4 -
-        0.12 +
-        (((x * 3 + y * 5) % 4) / 4 - 0.4) * 0.3;
+      const l = -(nx * 0.6 + ny * 0.8) * 0.7 + (1 - d) * 0.4 - 0.12 + (((x * 3 + y * 5) % 4) / 4 - 0.4) * 0.3;
       const i = l > 0.6 ? 0 : l > 0.28 ? 1 : l > -0.06 ? 2 : l > -0.4 ? 3 : 4;
       gs(g, x, y, r[i]);
     }
@@ -336,8 +313,7 @@ function body(g: Grid, sp: EnemySpriteConfig, frame: number): void {
           gs(g, x, y, c);
         }
       }
-      for (let y = y0 + 6; y < y0 + 9; y++)
-        for (let x = CX - 3; x < CX + 3; x++) gs(g, x, y, sr[2]);
+      for (let y = y0 + 6; y < y0 + 9; y++) for (let x = CX - 3; x < CX + 3; x++) gs(g, x, y, sr[2]);
       for (let x = CX - 3; x < CX + 3; x++) gs(g, x, y0 + 6, sr[1]);
       gs(g, CX - 2, y0 + 7, frame ? '#7aff8a' : sr[4]);
       gs(g, CX + 1, y0 + 7, frame ? sr[4] : '#ff6a5a');
@@ -355,8 +331,7 @@ function body(g: Grid, sp: EnemySpriteConfig, frame: number): void {
       }
       blobInto(g, CX, CY + 0.5, 5.6, 6.6, pr);
       for (const ry of [CY - 1, CY + 3]) {
-        for (let x = 0; x < EW; x++)
-          if (gg(g, x, ry) && Math.abs(x + 0.5 - CX) < 5) gs(g, x, ry, pr[3]);
+        for (let x = 0; x < EW; x++) if (gg(g, x, ry) && Math.abs(x + 0.5 - CX) < 5) gs(g, x, ry, pr[3]);
       }
       gs(g, CX - 2, CY - 7, sr[3]);
       gs(g, CX - 3, CY - 8, sr[3]);
@@ -524,7 +499,9 @@ function extras(g: Grid, sp: EnemySpriteConfig, dir: Direction): void {
               [CX - 8, CY + 2],
               [CX - 9, CY + 1],
             ];
-    pts.forEach(([x, y], i) => { gs(g, x, y, i === 2 ? sr[0] : sr[2]); });
+    pts.forEach(([x, y], i) => {
+      gs(g, x, y, i === 2 ? sr[0] : sr[2]);
+    });
   }
   const acc = sp.accessory ?? 'none';
   if (acc === 'bow_tie' && faceDown) {
@@ -555,8 +532,7 @@ function extras(g: Grid, sp: EnemySpriteConfig, dir: Direction): void {
     gs(g, ex + 3, ey + 3, '#ffd23f');
   } else if (acc === 'bandana') {
     for (let x = 0; x < EW; x++) {
-      for (const y of [top + 1, top + 2])
-        if (gg(g, x, y)) gs(g, x, y, y === top + 1 ? sr[1] : sr[2]);
+      for (const y of [top + 1, top + 2]) if (gg(g, x, y)) gs(g, x, y, y === top + 1 ? sr[1] : sr[2]);
     }
     gs(g, CX + 6, top + 1, sr[2]);
     gs(g, CX + 7, top, sr[1]);
@@ -584,12 +560,7 @@ function enemyGrid(sp: EnemySpriteConfig, dir: Direction, frame: number): Grid {
   return dir === 'left' ? flipX(g) : g;
 }
 
-export function enemySprite(
-  g: CanvasRenderingContext2D,
-  sp: EnemySpriteConfig,
-  dir: Direction,
-  frame: number,
-): void {
+export function enemySprite(g: CanvasRenderingContext2D, sp: EnemySpriteConfig, dir: Direction, frame: number): void {
   const key = `en:${JSON.stringify(sp)}:${dir}:${frame & 1}`;
   put(
     g,

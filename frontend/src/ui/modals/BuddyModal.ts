@@ -1,8 +1,4 @@
-import {
-  type LocalCoopConfig,
-  loadLocalCoopConfig,
-  saveLocalCoopConfig,
-} from '../../game/LocalCoopInput';
+import { type LocalCoopConfig, loadLocalCoopConfig, saveLocalCoopConfig } from '../../game/LocalCoopInput';
 import { createControlsSection, createCameraModeSection } from './LocalCoopModal';
 import { UIGamepadNavigator } from '../../game/UIGamepadNavigator';
 import { PLAYER_COLORS } from '../../scenes/BootScene';
@@ -31,10 +27,7 @@ const BUDDY_DEFAULTS: BuddySettings = {
   size: 0.6,
 };
 
-export function showBuddyModal(
-  onStart: (config: BuddyLaunchConfig) => void,
-  onCancel: () => void,
-): void {
+export function showBuddyModal(onStart: (config: BuddyLaunchConfig) => void, onCancel: () => void): void {
   const config = loadLocalCoopConfig();
   let buddySettings: BuddySettings = { ...BUDDY_DEFAULTS };
   let editingBuddy = false;
@@ -84,12 +77,10 @@ export function showBuddyModal(
 
   function createBuddySummary(): HTMLElement {
     const section = document.createElement('div');
-    section.style.cssText =
-      'border: 1px solid var(--border); border-radius: var(--radius); padding: 16px;';
+    section.style.cssText = 'border: 1px solid var(--border); border-radius: var(--radius); padding: 16px;';
 
     const headerRow = document.createElement('div');
-    headerRow.style.cssText =
-      'display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;';
+    headerRow.style.cssText = 'display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;';
 
     const sectionTitle = document.createElement('div');
     sectionTitle.style.cssText = SECTION_HEADING_STYLE + 'margin-bottom:0;font-size:16px;';
@@ -98,9 +89,7 @@ export function showBuddyModal(
 
     const editBtn = document.createElement('button');
     editBtn.className = 'btn btn-ghost btn-sm';
-    editBtn.textContent = editingBuddy
-      ? t('campaign:buddyModal.done')
-      : t('campaign:buddyModal.edit');
+    editBtn.textContent = editingBuddy ? t('campaign:buddyModal.done') : t('campaign:buddyModal.edit');
     editBtn.addEventListener('click', () => {
       editingBuddy = !editingBuddy;
       if (!editingBuddy) {
@@ -117,8 +106,7 @@ export function showBuddyModal(
     } else {
       // Summary with sprite preview
       const summary = document.createElement('div');
-      summary.style.cssText =
-        'display:flex;align-items:center;gap:14px;font-size:14px;color:var(--text-dim);';
+      summary.style.cssText = 'display:flex;align-items:center;gap:14px;font-size:14px;color:var(--text-dim);';
 
       // Canvas preview: regular player (P1) + buddy side by side
       const previewCanvas = document.createElement('canvas');
@@ -168,8 +156,7 @@ export function showBuddyModal(
     // Name input
     const nameGroup = document.createElement('div');
     const nameLabel = document.createElement('label');
-    nameLabel.style.cssText =
-      'font-size:13px;color:var(--text-dim);display:block;margin-bottom:4px;';
+    nameLabel.style.cssText = 'font-size:13px;color:var(--text-dim);display:block;margin-bottom:4px;';
     nameLabel.textContent = t('campaign:buddyModal.name');
     nameGroup.appendChild(nameLabel);
 
@@ -189,8 +176,7 @@ export function showBuddyModal(
     // Color swatches
     const colorGroup = document.createElement('div');
     const colorLabel = document.createElement('label');
-    colorLabel.style.cssText =
-      'font-size:13px;color:var(--text-dim);display:block;margin-bottom:4px;';
+    colorLabel.style.cssText = 'font-size:13px;color:var(--text-dim);display:block;margin-bottom:4px;';
     colorLabel.textContent = t('campaign:buddyModal.color');
     colorGroup.appendChild(colorLabel);
 
@@ -219,8 +205,7 @@ export function showBuddyModal(
     // Size slider
     const sizeGroup = document.createElement('div');
     const sizeLabel = document.createElement('label');
-    sizeLabel.style.cssText =
-      'font-size:13px;color:var(--text-dim);display:block;margin-bottom:4px;';
+    sizeLabel.style.cssText = 'font-size:13px;color:var(--text-dim);display:block;margin-bottom:4px;';
     sizeLabel.textContent = t('campaign:buddyModal.sizeLabel', {
       percent: Math.round(buddySettings.size * 100),
     });
@@ -235,8 +220,7 @@ export function showBuddyModal(
     slider.style.cssText = 'width:100%;accent-color:var(--primary);';
     // Live preview canvas
     const previewRow = document.createElement('div');
-    previewRow.style.cssText =
-      'display:flex;align-items:flex-end;gap:8px;justify-content:center;padding:8px 0;';
+    previewRow.style.cssText = 'display:flex;align-items:flex-end;gap:8px;justify-content:center;padding:8px 0;';
     const previewLabel = document.createElement('span');
     previewLabel.style.cssText = 'font-size:11px;color:var(--text-muted);margin-bottom:2px;';
     previewLabel.textContent = t('campaign:buddyModal.p1Label');
@@ -288,8 +272,7 @@ export function showBuddyModal(
     // Header
     const header = document.createElement('div');
     header.className = 'modal-header';
-    header.style.cssText =
-      'display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;';
+    header.style.cssText = 'display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;';
 
     const title = document.createElement('h2');
     title.style.cssText = 'margin:0;font-size:20px;';

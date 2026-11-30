@@ -1,10 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import { z } from 'zod';
-import {
-  ackOf,
-  validateSocket,
-  createRoomRequestSchema,
-} from '../../../backend/src/utils/socketValidation';
+import { ackOf, validateSocket, createRoomRequestSchema } from '../../../backend/src/utils/socketValidation';
 
 type Ack = (res: { success: boolean; error?: string }) => void;
 
@@ -22,7 +18,9 @@ describe('ackOf', () => {
 
   it.each([undefined, null, 'str', 42, {}])('turns %s into a callable no-op', (value) => {
     const ack = ackOf(value as unknown as Ack | undefined);
-    expect(() => { ack({ success: false }); }).not.toThrow();
+    expect(() => {
+      ack({ success: false });
+    }).not.toThrow();
   });
 });
 

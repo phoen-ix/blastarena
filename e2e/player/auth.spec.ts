@@ -1,21 +1,11 @@
-import {
-  test,
-  expect,
-  api,
-  createUser,
-  linkIn,
-  login,
-  mailTo,
-  newPage,
-  PASSWORD,
-  resetRateLimits,
-  uniq,
-} from './lib';
+import { test, expect, api, createUser, linkIn, login, mailTo, newPage, PASSWORD, resetRateLimits, uniq } from './lib';
 
 /* The landing page and every way in or out of an account: register, verify (link from Mailpit),
  * log in, wrong password, log out, forgot/reset password, the language picker. */
 
-test.beforeEach(() => { resetRateLimits(); });
+test.beforeEach(() => {
+  resetRateLimits();
+});
 
 test('landing offers guest play, login and register', async ({ page }) => {
   await page.goto('/');
@@ -132,15 +122,10 @@ test('forgot password: reset link from the mail sets a new password', async ({ p
   await expect(page.locator('#reset-error')).toHaveText('Passwords do not match');
   await page.getByLabel('Confirm Password').fill('NewPass-2026x');
   await page.locator('#reset-btn').click();
-  await expect(
-    page.getByText('Password updated! You can now log in with your new password.'),
-  ).toBeVisible();
+  await expect(page.getByText('Password updated! You can now log in with your new password.')).toBeVisible();
 
   // The old password stops working, the new one works; the link is single-use.
-  expect(
-    (await api('POST', '/auth/login', undefined, { username: u.username, password: PASSWORD }))
-      .status,
-  ).toBe(401);
+  expect((await api('POST', '/auth/login', undefined, { username: u.username, password: PASSWORD })).status).toBe(401);
   await login(u.username, 'NewPass-2026x');
   await page.goto(link);
   await page.getByLabel('New Password').fill('Another-2026x');
@@ -150,11 +135,7 @@ test('forgot password: reset link from the mail sets a new password', async ({ p
   await expect(page.locator('#reset-request-again')).toBeVisible();
 });
 
-test('the language picker switches the forms; a German browser starts in German', async ({
-  page,
-  browser,
-  guard,
-}) => {
+test('the language picker switches the forms; a German browser starts in German', async ({ page, browser, guard }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Login' }).click();
   await page.getByRole('button', { name: 'Language' }).click();

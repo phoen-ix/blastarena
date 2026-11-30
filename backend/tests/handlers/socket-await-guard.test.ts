@@ -117,9 +117,7 @@ describe('socket handler await guarding', () => {
 
   it('has no await outside a try block in any socket.on handler', () => {
     const offenders = SOURCES.flatMap(unguardedAwaitsIn);
-    expect(
-      offenders.map((o) => `${o.file}:${o.line} — '${o.event}' awaits before its try`).join('\n'),
-    ).toBe('');
+    expect(offenders.map((o) => `${o.file}:${o.line} — '${o.event}' awaits before its try`).join('\n')).toBe('');
   });
 
   it('registers connection listeners synchronously', () => {

@@ -46,7 +46,9 @@ export class SocketClient {
     this.socket = io(SOCKET_URL, {
       // Evaluated on every (re)connect: the current access token and language, not the ones from
       // login time (a reconnect after the 15-minute token lifetime was always refused).
-      auth: (cb) => { cb({ token: this.authManager.getAccessToken(), locale: i18n.language }); },
+      auth: (cb) => {
+        cb({ token: this.authManager.getAccessToken(), locale: i18n.language });
+      },
       reconnection: true,
       reconnectionAttempts: Infinity,
       reconnectionDelay: 1000,
@@ -113,7 +115,9 @@ export class SocketClient {
     this.discardStaleSocket();
     this.connectedOnce = false;
     this.socket = io(SOCKET_URL, {
-      auth: (cb) => { cb({ guest: true, locale: i18n.language }); },
+      auth: (cb) => {
+        cb({ guest: true, locale: i18n.language });
+      },
       reconnection: true,
       reconnectionAttempts: Infinity,
       reconnectionDelay: 1000,
@@ -174,18 +178,12 @@ export class SocketClient {
     (this.socket.emit as Function).call(this.socket, event, ...args);
   }
 
-  on<E extends ServerEventName>(
-    event: E,
-    handler: (...args: EventParams<ServerToClientEvents[E]>) => void,
-  ): void {
+  on<E extends ServerEventName>(event: E, handler: (...args: EventParams<ServerToClientEvents[E]>) => void): void {
     if (!this.socket) return;
     (this.socket.on as Function).call(this.socket, event, handler);
   }
 
-  off<E extends ServerEventName>(
-    event: E,
-    handler?: (...args: EventParams<ServerToClientEvents[E]>) => void,
-  ): void {
+  off<E extends ServerEventName>(event: E, handler?: (...args: EventParams<ServerToClientEvents[E]>) => void): void {
     if (!this.socket) return;
     if (handler) {
       (this.socket.off as Function).call(this.socket, event, handler);

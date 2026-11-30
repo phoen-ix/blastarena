@@ -79,9 +79,7 @@ describe('MinimapTerrain', () => {
       { x: 9, y: 9, type: 'wall' }, // out of range — ignored
     ]);
     expect(painted).toBe(1);
-    expect(ctx.fills).toEqual([
-      { x: 2 * TS, y: 1 * TS, w: TS, h: TS, color: MINIMAP_DEFAULT_COLOR },
-    ]);
+    expect(ctx.fills).toEqual([{ x: 2 * TS, y: 1 * TS, w: TS, h: TS, color: MINIMAP_DEFAULT_COLOR }]);
     expect(terrain.tileAt(2, 1)).toBe('empty');
     expect(terrain.tileAt(1, 1)).toBe('empty');
   });

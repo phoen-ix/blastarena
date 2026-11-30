@@ -54,7 +54,11 @@ describe('route mounting', () => {
   }, 30_000);
 
   afterAll(async () => {
-    await new Promise<void>((resolve) => server.close(() => { resolve(); }));
+    await new Promise<void>((resolve) =>
+      server.close(() => {
+        resolve();
+      }),
+    );
   });
 
   // Declared with no auth middleware in their own routers, so an anonymous caller must at least

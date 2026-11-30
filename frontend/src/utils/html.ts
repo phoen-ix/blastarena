@@ -13,14 +13,8 @@ const OWNS_ARROW_KEYS = 'input, textarea, select, [role="radio"], [contenteditab
  * back to `opener` — what had it when the modal opened, usually the button that opened it.
  * Keyboard and screen-reader users used to land on <body>, back at the top of the page.
  */
-export function trapFocus(
-  modal: HTMLElement,
-  opener: Element | null = document.activeElement,
-): () => void {
-  const returnTo =
-    opener instanceof HTMLElement && opener !== document.body && !modal.contains(opener)
-      ? opener
-      : null;
+export function trapFocus(modal: HTMLElement, opener: Element | null = document.activeElement): () => void {
+  const returnTo = opener instanceof HTMLElement && opener !== document.body && !modal.contains(opener) ? opener : null;
   const handler = (e: KeyboardEvent) => {
     if (e.key.startsWith('Arrow') && (e.target as Element | null)?.closest?.(OWNS_ARROW_KEYS)) {
       return;
@@ -40,12 +34,7 @@ export function trapFocus(
         e.preventDefault();
         first.focus();
       }
-    } else if (
-      e.key === 'ArrowUp' ||
-      e.key === 'ArrowDown' ||
-      e.key === 'ArrowLeft' ||
-      e.key === 'ArrowRight'
-    ) {
+    } else if (e.key === 'ArrowUp' || e.key === 'ArrowDown' || e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
       const idx = focusable.indexOf(document.activeElement as HTMLElement);
       if (idx < 0) return;
       e.preventDefault();
@@ -102,7 +91,9 @@ export function enableKeyboardActions(container: HTMLElement): () => void {
     actionEl.click();
   };
   container.addEventListener('keydown', handler);
-  return () => { container.removeEventListener('keydown', handler); };
+  return () => {
+    container.removeEventListener('keydown', handler);
+  };
 }
 
 export function escapeHtml(text: string): string {

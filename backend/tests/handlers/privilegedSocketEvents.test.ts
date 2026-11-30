@@ -145,11 +145,7 @@ const EVENTS: [event: string, payload: unknown, forWhom: 'staff' | 'admin'][] = 
   ['sim:cancel', { batchId: 'sim_1' }, 'admin'],
   ['sim:spectate', { batchId: 'sim_1' }, 'admin'],
 ];
-const REFUSALS = [
-  'Insufficient permissions',
-  'Admin access required',
-  'Sign in to use this feature',
-];
+const REFUSALS = ['Insufficient permissions', 'Admin access required', 'Sign in to use this feature'];
 
 const allowed = (person: Person, forWhom: 'staff' | 'admin') =>
   person === 'admin' || (forWhom === 'staff' && person === 'moderator');
@@ -159,10 +155,7 @@ describe('privileged socket events, as each person', () => {
   let io: ReturnType<typeof createSocketServer>;
   let base: string;
 
-  function socketOf(
-    person: Person,
-    early = person.startsWith('tokenBefore'),
-  ): Promise<Socket | string> {
+  function socketOf(person: Person, early = person.startsWith('tokenBefore')): Promise<Socket | string> {
     const auth =
       person === 'guest'
         ? { guest: true }
@@ -182,8 +175,12 @@ describe('privileged socket events, as each person', () => {
           };
     return new Promise((resolve) => {
       const s = connect(base, { auth, transports: ['websocket'], reconnection: false });
-      s.once('connect', () => { resolve(s); });
-      s.once('connect_error', (err) => { resolve(err.message); });
+      s.once('connect', () => {
+        resolve(s);
+      });
+      s.once('connect_error', (err) => {
+        resolve(err.message);
+      });
     });
   }
 

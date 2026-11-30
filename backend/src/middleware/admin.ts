@@ -21,11 +21,7 @@ interface RoleRow extends RowDataPacket {
  *
  * Returns the role, or null after having already sent the error response.
  */
-async function resolveRole(
-  req: Request,
-  res: Response,
-  forbiddenMessage: string,
-): Promise<UserRole | null> {
+async function resolveRole(req: Request, res: Response, forbiddenMessage: string): Promise<UserRole | null> {
   if (!req.user) {
     res.status(403).json({ error: forbiddenMessage, code: 'FORBIDDEN' });
     return null;
@@ -35,14 +31,9 @@ async function resolveRole(
 
   let rows: RoleRow[];
   try {
-    rows = await query<RoleRow[]>('SELECT role, is_deactivated FROM users WHERE id = ?', [
-      req.user.userId,
-    ]);
+    rows = await query<RoleRow[]>('SELECT role, is_deactivated FROM users WHERE id = ?', [req.user.userId]);
   } catch (err) {
-    logger.error(
-      { err: getErrorMessage(err), userId: req.user.userId },
-      'Role lookup failed for admin request',
-    );
+    logger.error({ err: getErrorMessage(err), userId: req.user.userId }, 'Role lookup failed for admin request');
     res.status(500).json({ error: 'Internal server error', code: 'INTERNAL_ERROR' });
     return null;
   }
@@ -63,11 +54,7 @@ async function resolveRole(
 }
 
 // Allows both admin and moderator roles
-export async function staffMiddleware(
-  req: Request,
-  res: Response,
-  next: NextFunction,
-): Promise<void> {
+export async function staffMiddleware(req: Request, res: Response, next: NextFunction): Promise<void> {
   const role = await resolveRole(req, res, 'Staff access required');
   if (role === null) return;
   if (role !== 'admin' && role !== 'moderator') {
@@ -78,11 +65,7 @@ export async function staffMiddleware(
 }
 
 // Only allows admin role
-export async function adminOnlyMiddleware(
-  req: Request,
-  res: Response,
-  next: NextFunction,
-): Promise<void> {
+export async function adminOnlyMiddleware(req: Request, res: Response, next: NextFunction): Promise<void> {
   const role = await resolveRole(req, res, 'Admin access required');
   if (role === null) return;
   if (role !== 'admin') {

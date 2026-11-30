@@ -251,8 +251,7 @@ export function showLocalCoopModal(
     // Header
     const header = document.createElement('div');
     header.className = 'modal-header';
-    header.style.cssText =
-      'display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;';
+    header.style.cssText = 'display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;';
 
     const title = document.createElement('h2');
     title.style.cssText = 'margin:0;font-size:20px;';
@@ -387,8 +386,7 @@ export function showLocalCoopModal(
         chip.style.background = CHIP_SELECTED_BG;
         chip.style.color = 'var(--primary)';
       }
-      chip.textContent =
-        mode === 'guest' ? t('campaign:localCoopModal.guest') : t('campaign:localCoopModal.logIn');
+      chip.textContent = mode === 'guest' ? t('campaign:localCoopModal.guest') : t('campaign:localCoopModal.logIn');
       chip.addEventListener('click', () => {
         if (p2.mode !== mode) {
           p2.mode = mode;
@@ -637,7 +635,10 @@ export function showLocalCoopModal(
       container.appendChild(error);
     }
 
-    if (!p2.loginLoading) requestAnimationFrame(() => { codeInput.focus(); });
+    if (!p2.loginLoading)
+      requestAnimationFrame(() => {
+        codeInput.focus();
+      });
     return container;
   }
 
@@ -754,7 +755,9 @@ export function createControlsSection(
     chipLabel.textContent = presetLabels[preset];
     chip.appendChild(chipLabel);
 
-    chip.addEventListener('click', () => { onSelect(preset); });
+    chip.addEventListener('click', () => {
+      onSelect(preset);
+    });
     chips.appendChild(chip);
   }
 
@@ -762,10 +765,7 @@ export function createControlsSection(
   return section;
 }
 
-export function createCameraModeSection(
-  selected: CameraMode,
-  onSelect: (mode: CameraMode) => void,
-): HTMLElement {
+export function createCameraModeSection(selected: CameraMode, onSelect: (mode: CameraMode) => void): HTMLElement {
   const section = document.createElement('div');
 
   const heading = document.createElement('div');
@@ -792,7 +792,9 @@ export function createCameraModeSection(
     chipLabel.textContent = cameraLabels[mode];
     chip.appendChild(chipLabel);
 
-    chip.addEventListener('click', () => { onSelect(mode); });
+    chip.addEventListener('click', () => {
+      onSelect(mode);
+    });
     chips.appendChild(chip);
   }
 

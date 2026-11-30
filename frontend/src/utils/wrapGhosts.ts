@@ -96,12 +96,7 @@ export interface GhostTileSpan {
  * The returned ranges are disjoint in screen space, so their total tile count is bounded by the
  * number of tiles on screen — not by the map size. (audit TILE-GHOST-1)
  */
-export function wrapGhostTileSpans(
-  view: ViewRect,
-  cols: number,
-  rows: number,
-  tileSize: number,
-): GhostTileSpan[] {
+export function wrapGhostTileSpans(view: ViewRect, cols: number, rows: number, tileSize: number): GhostTileSpan[] {
   const worldW = cols * tileSize;
   const worldH = rows * tileSize;
   if (worldW <= 0 || worldH <= 0 || view.width <= 0 || view.height <= 0) return [];

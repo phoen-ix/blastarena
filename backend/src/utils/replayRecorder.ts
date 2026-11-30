@@ -182,11 +182,7 @@ export class ReplayRecorder {
       : `${this.matchId}_${this.roomCode}_${this.gameMode}.replay.json.gz`;
   }
 
-  recordCampaignData(data: {
-    enemies?: CampaignEnemyState[];
-    lives?: number;
-    exitOpen?: boolean;
-  }): void {
+  recordCampaignData(data: { enemies?: CampaignEnemyState[]; lives?: number; exitOpen?: boolean }): void {
     if (this.frames.length === 0) return;
     const lastFrame = this.frames[this.frames.length - 1];
     if (data.enemies) lastFrame.enemies = data.enemies;
@@ -326,10 +322,7 @@ export class ReplayRecorder {
     const saveDir = options?.saveDir;
 
     if (!saveDir && this.matchId === 0 && !this.sessionId) {
-      logger.warn(
-        { roomCode: this.roomCode },
-        'ReplayRecorder: matchId/sessionId not set, skipping save',
-      );
+      logger.warn({ roomCode: this.roomCode }, 'ReplayRecorder: matchId/sessionId not set, skipping save');
       return;
     }
 
@@ -378,10 +371,7 @@ export class ReplayRecorder {
             logger.error({ err: writeErr, matchId: this.matchId }, 'Failed to write replay file');
           } else {
             const sizeKB = Math.round(compressed.length / 1024);
-            logger.info(
-              { matchId: this.matchId, filePath, sizeKB, frames: frameCount },
-              'Replay saved',
-            );
+            logger.info({ matchId: this.matchId, filePath, sizeKB, frames: frameCount }, 'Replay saved');
             // A just-finished match's replay is visible immediately, not after the index TTL.
             invalidateReplayIndex();
             // Bound the directory. Rate-limited internally, and never blocks the write.

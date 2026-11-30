@@ -40,9 +40,7 @@ export class SeasonsTab {
     try {
       // Paged: answers { seasons, total }. Treating it as the array left this.seasons an object,
       // and renderSeasonsTable threw on .length/.map — the tab never rendered.
-      const res = await ApiClient.get<{ seasons: Season[]; total: number }>(
-        '/admin/seasons?limit=50',
-      );
+      const res = await ApiClient.get<{ seasons: Season[]; total: number }>('/admin/seasons?limit=50');
       this.seasons = res.seasons ?? [];
     } catch (err: unknown) {
       this.notifications.error(getErrorMessage(err));
@@ -90,10 +88,7 @@ export class SeasonsTab {
     // --- Rank Tier Section ---
     const rankSection = document.createElement('div');
     rankSection.className = 'admin-section';
-    setHtml(
-      rankSection,
-      `<h3>${t('admin:seasons.rankTierTitle')}</h3><div id="rank-tiers-area"></div>`,
-    );
+    setHtml(rankSection, `<h3>${t('admin:seasons.rankTierTitle')}</h3><div id="rank-tiers-area"></div>`);
     this.container.appendChild(rankSection);
 
     this.renderRankTiers(rankSection.querySelector('#rank-tiers-area')!);
@@ -172,10 +167,7 @@ export class SeasonsTab {
 
   private renderSeasonsTable(el: HTMLElement): void {
     if (this.seasons.length === 0) {
-      setHtml(
-        el,
-        `<p style="color:var(--text-dim);font-size:13px;">${t('admin:seasons.table.empty')}</p>`,
-      );
+      setHtml(el, `<p style="color:var(--text-dim);font-size:13px;">${t('admin:seasons.table.empty')}</p>`);
       return;
     }
 
@@ -238,7 +230,9 @@ export class SeasonsTab {
 
     // End season handlers
     el.querySelectorAll<HTMLButtonElement>('[data-end]').forEach((btn) => {
-      btn.addEventListener('click', () => { this.showEndSeasonDialog(Number(btn.dataset.end), btn); });
+      btn.addEventListener('click', () => {
+        this.showEndSeasonDialog(Number(btn.dataset.end), btn);
+      });
     });
 
     // Delete handlers
@@ -395,22 +389,12 @@ export class SeasonsTab {
       const rows = el.querySelectorAll('.rank-tier-row');
       rows.forEach((row, i) => {
         if (!this.rankConfig.tiers[i]) return;
-        this.rankConfig.tiers[i].name = (
-          row.querySelector('.tier-name') as HTMLInputElement
-        ).value.trim();
-        this.rankConfig.tiers[i].minElo = Number(
-          (row.querySelector('.tier-min') as HTMLInputElement).value,
-        );
-        this.rankConfig.tiers[i].maxElo = Number(
-          (row.querySelector('.tier-max') as HTMLInputElement).value,
-        );
-        this.rankConfig.tiers[i].color = (
-          row.querySelector('.tier-color') as HTMLInputElement
-        ).value;
+        this.rankConfig.tiers[i].name = (row.querySelector('.tier-name') as HTMLInputElement).value.trim();
+        this.rankConfig.tiers[i].minElo = Number((row.querySelector('.tier-min') as HTMLInputElement).value);
+        this.rankConfig.tiers[i].maxElo = Number((row.querySelector('.tier-max') as HTMLInputElement).value);
+        this.rankConfig.tiers[i].color = (row.querySelector('.tier-color') as HTMLInputElement).value;
       });
-      this.rankConfig.subTiersEnabled = (
-        el.querySelector('#rank-subtiers') as HTMLInputElement
-      ).checked;
+      this.rankConfig.subTiersEnabled = (el.querySelector('#rank-subtiers') as HTMLInputElement).checked;
     };
 
     // Add tier
@@ -448,9 +432,7 @@ export class SeasonsTab {
           return;
         }
         if (tier.minElo > tier.maxElo) {
-          this.notifications.error(
-            t('admin:seasons.errors.tierMinMaxInvalid', { name: tier.name }),
-          );
+          this.notifications.error(t('admin:seasons.errors.tierMinMaxInvalid', { name: tier.name }));
           return;
         }
       }

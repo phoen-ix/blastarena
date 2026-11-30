@@ -38,10 +38,7 @@ export class ArtStyleManager {
 
   /** Resolves once the admin default is known, or after `timeoutMs`, whichever is first. */
   ready(timeoutMs = 1000): Promise<void> {
-    return Promise.race([
-      this.initialize(),
-      new Promise<void>((done) => setTimeout(done, timeoutMs)),
-    ]);
+    return Promise.race([this.initialize(), new Promise<void>((done) => setTimeout(done, timeoutMs))]);
   }
 
   get(): ArtStyleId {

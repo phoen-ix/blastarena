@@ -78,9 +78,7 @@ export class VerificationUI {
     );
 
     this.overlay.querySelector('#resend-btn')!.addEventListener('click', () => this.handleResend());
-    this.overlay
-      .querySelector('#check-verified-btn')!
-      .addEventListener('click', () => this.checkVerification());
+    this.overlay.querySelector('#check-verified-btn')!.addEventListener('click', () => this.checkVerification());
     this.overlay.querySelector('#logout-btn')!.addEventListener('click', () => this.handleLogout());
   }
 
@@ -99,11 +97,7 @@ export class VerificationUI {
 
     btn.disabled = true;
     try {
-      const resp = await ApiClient.post<{ remainingResends: number }>(
-        '/auth/resend-verification',
-        { email },
-        true,
-      );
+      const resp = await ApiClient.post<{ remainingResends: number }>('/auth/resend-verification', { email }, true);
       this.resendCount++;
       const remaining = resp.remainingResends ?? this.maxResends - this.resendCount;
       setHtml(statusEl, `<span class="text-success">${t('auth:verification.resent')}</span>`);
@@ -120,9 +114,7 @@ export class VerificationUI {
         btn.textContent = t('auth:verification.resendLimitReached');
       } else {
         const msg =
-          typeof code === 'string' && i18n.exists(`errors:${code}`)
-            ? t(`errors:${code}`)
-            : getErrorMessage(err);
+          typeof code === 'string' && i18n.exists(`errors:${code}`) ? t(`errors:${code}`) : getErrorMessage(err);
         setHtml(statusEl, `<span class="text-danger">${escapeHtml(msg)}</span>`);
         btn.disabled = false;
       }
@@ -161,10 +153,7 @@ export class VerificationUI {
     try {
       const refreshed = await this.authManager.refresh();
       if (!refreshed) {
-        setHtml(
-          statusEl,
-          `<span class="text-danger">${t('auth:verification.sessionExpired')}</span>`,
-        );
+        setHtml(statusEl, `<span class="text-danger">${t('auth:verification.sessionExpired')}</span>`);
         return;
       }
 

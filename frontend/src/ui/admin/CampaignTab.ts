@@ -61,8 +61,7 @@ interface EnemyAiImportConflict {
 }
 
 type EnemyImportResponse =
-  | { id: number; needsResolution?: undefined }
-  | { needsResolution: true; conflict: EnemyAiImportConflict };
+  { id: number; needsResolution?: undefined } | { needsResolution: true; conflict: EnemyAiImportConflict };
 
 function defaultEnemyConfig(): EnemyTypeConfig {
   return {
@@ -100,11 +99,7 @@ function defaultEnemyConfig(): EnemyTypeConfig {
  * number as its neighbour, so nothing moved, and the guard `sortOrder <= 1` kept the second item
  * from ever reaching the top (orders start at 0).
  */
-function swapWithNeighbour(
-  list: { id: number; sortOrder: number }[],
-  id: number,
-  dir: -1 | 1,
-): [number, number][] {
+function swapWithNeighbour(list: { id: number; sortOrder: number }[], id: number, dir: -1 | 1): [number, number][] {
   const i = list.findIndex((x) => x.id === id);
   const self = list[i];
   const other = list[i + dir];
@@ -423,9 +418,7 @@ export class CampaignTab {
         try {
           await ApiClient.put(`/admin/campaign/worlds/${id}`, { isPublished: !isPub });
           this.notifications.success(
-            isPub
-              ? t('admin:campaign.worlds.worldUnpublished')
-              : t('admin:campaign.worlds.worldPublished'),
+            isPub ? t('admin:campaign.worlds.worldUnpublished') : t('admin:campaign.worlds.worldPublished'),
           );
           await this.loadWorlds();
         } catch (err: unknown) {
@@ -503,10 +496,7 @@ export class CampaignTab {
       btn.addEventListener('click', async () => {
         const id = Number((btn as HTMLElement).dataset.id);
         const name = (btn as HTMLElement).dataset.name || 'level';
-        await this.downloadExport(
-          `/admin/campaign/levels/${id}/export-bundle`,
-          `level-bundle-${name}.json`,
-        );
+        await this.downloadExport(`/admin/campaign/levels/${id}/export-bundle`, `level-bundle-${name}.json`);
       });
     });
 
@@ -526,9 +516,7 @@ export class CampaignTab {
         try {
           await ApiClient.put(`/admin/campaign/levels/${id}`, { isPublished: !isPub });
           this.notifications.success(
-            isPub
-              ? t('admin:campaign.levels.levelUnpublished')
-              : t('admin:campaign.levels.levelPublished'),
+            isPub ? t('admin:campaign.levels.levelUnpublished') : t('admin:campaign.levels.levelPublished'),
           );
           await this.reloadExpandedLevels();
         } catch (err: unknown) {
@@ -570,9 +558,7 @@ export class CampaignTab {
 
   private async loadLevelsForWorld(world: WorldWithLevels): Promise<void> {
     try {
-      const res = await ApiClient.get<{ levels: CampaignLevelSummary[] }>(
-        `/admin/campaign/levels?worldId=${world.id}`,
-      );
+      const res = await ApiClient.get<{ levels: CampaignLevelSummary[] }>(`/admin/campaign/levels?worldId=${world.id}`);
       world.levels = res.levels;
     } catch (err: unknown) {
       this.notifications.error(getErrorMessage(err));
@@ -656,9 +642,7 @@ export class CampaignTab {
     ).join('');
 
     const { overlay, content, close } = createModal({
-      ariaLabel: isEdit
-        ? t('admin:campaign.worldModal.editAriaLabel')
-        : t('admin:campaign.worldModal.createAriaLabel'),
+      ariaLabel: isEdit ? t('admin:campaign.worldModal.editAriaLabel') : t('admin:campaign.worldModal.createAriaLabel'),
       className: 'camp-modal-body md',
     });
 
@@ -693,9 +677,7 @@ export class CampaignTab {
 
     overlay.querySelector('#world-modal-submit')!.addEventListener('click', async () => {
       const name = (overlay.querySelector('#world-name') as HTMLInputElement).value.trim();
-      const description = (
-        overlay.querySelector('#world-desc') as HTMLTextAreaElement
-      ).value.trim();
+      const description = (overlay.querySelector('#world-desc') as HTMLTextAreaElement).value.trim();
       const theme = (overlay.querySelector('#world-theme') as HTMLSelectElement).value;
 
       if (!name) {
@@ -733,9 +715,7 @@ export class CampaignTab {
     if (!content) return;
 
     try {
-      const res = await ApiClient.get<{ enemyTypes: EnemyTypeEntry[] }>(
-        '/admin/campaign/enemy-types',
-      );
+      const res = await ApiClient.get<{ enemyTypes: EnemyTypeEntry[] }>('/admin/campaign/enemy-types');
       this.enemyTypes = res.enemyTypes;
     } catch (err: unknown) {
       this.notifications.error(getErrorMessage(err));
@@ -871,14 +851,11 @@ export class CampaignTab {
         `<option value="${a}" ${(sprite.accessory ?? 'none') === a ? 'selected' : ''}>${a === 'none' ? t('admin:campaign.enemyModal.accessoryNone') : a.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())}</option>`,
     ).join('');
     const movementOptions = MOVEMENT_PATTERNS.map(
-      (p) =>
-        `<option value="${p}" ${config.movementPattern === p ? 'selected' : ''}>${p.replace(/_/g, ' ')}</option>`,
+      (p) => `<option value="${p}" ${config.movementPattern === p ? 'selected' : ''}>${p.replace(/_/g, ' ')}</option>`,
     ).join('');
 
     const { overlay, content, close } = createModal({
-      ariaLabel: isEdit
-        ? t('admin:campaign.enemyModal.editAriaLabel')
-        : t('admin:campaign.enemyModal.createAriaLabel'),
+      ariaLabel: isEdit ? t('admin:campaign.enemyModal.editAriaLabel') : t('admin:campaign.enemyModal.createAriaLabel'),
       className: 'camp-modal-body lg',
     });
 
@@ -1132,17 +1109,14 @@ export class CampaignTab {
       const newConfig: EnemyTypeConfig = {
         hp: Number((overlay.querySelector('#enemy-hp') as HTMLInputElement).value) || 1,
         speed: Number((overlay.querySelector('#enemy-speed') as HTMLInputElement).value) || 1,
-        sizeMultiplier:
-          Number((overlay.querySelector('#enemy-size') as HTMLInputElement).value) || 1,
-        movementPattern: (overlay.querySelector('#enemy-movement') as HTMLSelectElement)
-          .value as EnemyMovementPattern,
+        sizeMultiplier: Number((overlay.querySelector('#enemy-size') as HTMLInputElement).value) || 1,
+        movementPattern: (overlay.querySelector('#enemy-movement') as HTMLSelectElement).value as EnemyMovementPattern,
         isBoss,
         contactDamage: (overlay.querySelector('#enemy-contact-dmg') as HTMLInputElement).checked,
         canBomb,
         canPassWalls: (overlay.querySelector('#enemy-pass-walls') as HTMLInputElement).checked,
         canPassBombs: (overlay.querySelector('#enemy-pass-bombs') as HTMLInputElement).checked,
-        dropChance:
-          Number((overlay.querySelector('#enemy-drop-chance') as HTMLInputElement).value) || 0,
+        dropChance: Number((overlay.querySelector('#enemy-drop-chance') as HTMLInputElement).value) || 0,
         dropTable: config.dropTable,
         // Keyed off the ticked boxes, not the stored flags: ticking "Can bomb" on an enemy that
         // never bombed sent no bombConfig, and the backend never let it bomb. Stored settings are
@@ -1153,13 +1127,10 @@ export class CampaignTab {
         enemyAiId: aiSelect.value || undefined,
         difficulty: aiSelect.value ? (diffSelect.value as 'easy' | 'normal' | 'hard') : undefined,
         sprite: {
-          bodyShape: (overlay.querySelector('#enemy-body-shape') as HTMLSelectElement)
-            .value as EnemyBodyShape,
-          eyeStyle: (overlay.querySelector('#enemy-eye-style') as HTMLSelectElement)
-            .value as EnemyEyeStyle,
+          bodyShape: (overlay.querySelector('#enemy-body-shape') as HTMLSelectElement).value as EnemyBodyShape,
+          eyeStyle: (overlay.querySelector('#enemy-eye-style') as HTMLSelectElement).value as EnemyEyeStyle,
           primaryColor: (overlay.querySelector('#enemy-primary-color') as HTMLInputElement).value,
-          secondaryColor: (overlay.querySelector('#enemy-secondary-color') as HTMLInputElement)
-            .value,
+          secondaryColor: (overlay.querySelector('#enemy-secondary-color') as HTMLInputElement).value,
           hasTeeth: (overlay.querySelector('#enemy-has-teeth') as HTMLInputElement).checked,
           hasHorns: (overlay.querySelector('#enemy-has-horns') as HTMLInputElement).checked,
           hasTail: (overlay.querySelector('#enemy-has-tail') as HTMLInputElement).checked,
@@ -1167,8 +1138,7 @@ export class CampaignTab {
           hasCrown: (overlay.querySelector('#enemy-has-crown') as HTMLInputElement).checked,
           hasScar: (overlay.querySelector('#enemy-has-scar') as HTMLInputElement).checked,
           hasWings: (overlay.querySelector('#enemy-has-wings') as HTMLInputElement).checked,
-          accessory: (overlay.querySelector('#enemy-accessory') as HTMLSelectElement)
-            .value as EnemyAccessory,
+          accessory: (overlay.querySelector('#enemy-accessory') as HTMLSelectElement).value as EnemyAccessory,
         },
       };
 
@@ -1198,10 +1168,8 @@ export class CampaignTab {
 
   private updateEnemyPreview(overlay: HTMLElement, canvas: HTMLCanvasElement): void {
     const spriteConfig: EnemySpriteConfig = {
-      bodyShape: (overlay.querySelector('#enemy-body-shape') as HTMLSelectElement)
-        .value as EnemyBodyShape,
-      eyeStyle: (overlay.querySelector('#enemy-eye-style') as HTMLSelectElement)
-        .value as EnemyEyeStyle,
+      bodyShape: (overlay.querySelector('#enemy-body-shape') as HTMLSelectElement).value as EnemyBodyShape,
+      eyeStyle: (overlay.querySelector('#enemy-eye-style') as HTMLSelectElement).value as EnemyEyeStyle,
       primaryColor: (overlay.querySelector('#enemy-primary-color') as HTMLInputElement).value,
       secondaryColor: (overlay.querySelector('#enemy-secondary-color') as HTMLInputElement).value,
       hasTeeth: (overlay.querySelector('#enemy-has-teeth') as HTMLInputElement).checked,
@@ -1211,8 +1179,7 @@ export class CampaignTab {
       hasCrown: (overlay.querySelector('#enemy-has-crown') as HTMLInputElement).checked,
       hasScar: (overlay.querySelector('#enemy-has-scar') as HTMLInputElement).checked,
       hasWings: (overlay.querySelector('#enemy-has-wings') as HTMLInputElement).checked,
-      accessory: (overlay.querySelector('#enemy-accessory') as HTMLSelectElement)
-        .value as EnemyAccessory,
+      accessory: (overlay.querySelector('#enemy-accessory') as HTMLSelectElement).value as EnemyAccessory,
     };
     EnemyTextureGenerator.generatePreview(canvas, spriteConfig, 80);
   }
@@ -1251,10 +1218,7 @@ export class CampaignTab {
         const data = JSON.parse(text);
         // Strip format metadata if present
         const { _format, _version, ...rest } = data;
-        const res = await ApiClient.post<EnemyImportResponse>(
-          '/admin/campaign/enemy-types/import',
-          rest,
-        );
+        const res = await ApiClient.post<EnemyImportResponse>('/admin/campaign/enemy-types/import', rest);
         // A bundled AI makes the server stop before creating anything and ask what to do with it.
         if (res.needsResolution) {
           this.showEnemyAiConflictModal(rest, res.conflict);
@@ -1270,10 +1234,7 @@ export class CampaignTab {
   }
 
   /** Phase 2 of an enemy-type import with a bundled AI: create it, reuse one, or drop the AI. */
-  private showEnemyAiConflictModal(
-    payload: Record<string, unknown>,
-    conflict: EnemyAiImportConflict,
-  ): void {
+  private showEnemyAiConflictModal(payload: Record<string, unknown>, conflict: EnemyAiImportConflict): void {
     const option = (value: string, label: string, checked = false) =>
       `<label class="camp-conflict-option">
          <input type="radio" name="enemy-ai-action" value="${escapeAttr(value)}" ${checked ? 'checked' : ''}>
@@ -1319,16 +1280,14 @@ export class CampaignTab {
     overlay.querySelector('#enemy-ai-conflict-cancel')!.addEventListener('click', close);
     const submitBtn = overlay.querySelector('#enemy-ai-conflict-submit') as HTMLButtonElement;
     submitBtn.addEventListener('click', async () => {
-      const selected = overlay.querySelector<HTMLInputElement>(
-        'input[name="enemy-ai-action"]:checked',
-      );
+      const selected = overlay.querySelector<HTMLInputElement>('input[name="enemy-ai-action"]:checked');
       if (!selected) return;
       submitBtn.disabled = true;
       try {
-        const res = await ApiClient.post<EnemyImportResponse>(
-          '/admin/campaign/enemy-types/import',
-          { ...payload, enemyAiAction: selected.value },
-        );
+        const res = await ApiClient.post<EnemyImportResponse>('/admin/campaign/enemy-types/import', {
+          ...payload,
+          enemyAiAction: selected.value,
+        });
         // Only an id means the enemy type exists now.
         if (res.needsResolution) {
           this.notifications.error(t('admin:campaign.enemyAiConflict.unresolved'));
@@ -1434,10 +1393,7 @@ export class CampaignTab {
         }
 
         const body = { level: levelPayload, worldId, enemyTypes };
-        const res = await ApiClient.post<{ conflicts?: ImportConflict[] }>(
-          '/admin/campaign/levels/import',
-          body,
-        );
+        const res = await ApiClient.post<{ conflicts?: ImportConflict[] }>('/admin/campaign/levels/import', body);
 
         if (res.conflicts && res.conflicts.length > 0) {
           close();
@@ -1519,9 +1475,7 @@ export class CampaignTab {
       const enemyIdMap: Record<string, number | 'create' | 'skip'> = {};
 
       for (let i = 0; i < conflicts.length; i++) {
-        const selected = overlay.querySelector(
-          `input[name="conflict-${i}"]:checked`,
-        ) as HTMLInputElement;
+        const selected = overlay.querySelector(`input[name="conflict-${i}"]:checked`) as HTMLInputElement;
         if (!selected) continue;
         const origId = String(conflicts[i].originalId);
 
@@ -1554,11 +1508,7 @@ export class CampaignTab {
   // Shared: Delete Confirmation
   // ============================
 
-  private showDeleteConfirmation(
-    entityType: 'world' | 'level' | 'enemy',
-    id: number,
-    name: string,
-  ): void {
+  private showDeleteConfirmation(entityType: 'world' | 'level' | 'enemy', id: number, name: string): void {
     const entityLabel = t(`admin:campaign.deleteModal.entityLabels.${entityType}`);
     const warningText = t(`admin:campaign.deleteModal.warnings.${entityType}`);
 
@@ -1598,9 +1548,7 @@ export class CampaignTab {
           enemy: `/admin/campaign/enemy-types/${id}`,
         };
         await ApiClient.delete(endpoints[entityType]);
-        this.notifications.success(
-          t('admin:campaign.deleteModal.deleteSuccess', { entity: entityLabel }),
-        );
+        this.notifications.success(t('admin:campaign.deleteModal.deleteSuccess', { entity: entityLabel }));
         close();
 
         if (entityType === 'world' || entityType === 'level') {
@@ -1693,21 +1641,16 @@ export class CampaignTab {
   private renderCampaignReplayRow(r: CampaignReplayListItem): string {
     const resultClass = r.result === 'completed' ? 'text-success' : 'text-danger';
     const resultLabel =
-      r.result === 'completed'
-        ? t('admin:campaign.replays.resultCompleted')
-        : t('admin:campaign.replays.resultFailed');
+      r.result === 'completed' ? t('admin:campaign.replays.resultCompleted') : t('admin:campaign.replays.resultFailed');
     const mode = r.buddyMode
       ? t('admin:campaign.replays.modeBuddy')
       : r.coopMode
         ? t('admin:campaign.replays.modeCoop')
         : t('admin:campaign.replays.modeSolo');
     const duration =
-      r.duration > 0
-        ? `${Math.floor(r.duration / 60)}:${String(r.duration % 60).padStart(2, '0')}`
-        : '-';
+      r.duration > 0 ? `${Math.floor(r.duration / 60)}:${String(r.duration % 60).padStart(2, '0')}` : '-';
     const date = new Date(r.createdAt).toLocaleDateString();
-    const stars =
-      r.result === 'completed' ? '\u2605'.repeat(r.stars) + '\u2606'.repeat(3 - r.stars) : '-';
+    const stars = r.result === 'completed' ? '\u2605'.repeat(r.stars) + '\u2606'.repeat(3 - r.stars) : '-';
 
     return `
       <tr>

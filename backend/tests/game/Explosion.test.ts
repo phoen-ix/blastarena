@@ -27,9 +27,7 @@ describe('Explosion', () => {
       const e = new Explosion([{ x: 0, y: 0 }], 1);
       expect(typeof e.id).toBe('string');
       expect(e.id.length).toBeGreaterThan(0);
-      expect(e.id).toMatch(
-        /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i,
-      );
+      expect(e.id).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i);
     });
 
     it('should assign unique IDs to different explosions', () => {

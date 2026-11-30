@@ -14,8 +14,7 @@ const VIEWS: Record<string, (p: Page) => Locator> = {
   friends: (p) => p.getByRole('textbox', { name: /username/i }),
   messages: (p) => p.getByText('Conversations', { exact: true }),
   party: (p) => p.getByRole('heading', { name: 'No Active Party' }),
-  leaderboard: (p) =>
-    p.locator('#lb-table-container table, #lb-table-container :text("No entries")'),
+  leaderboard: (p) => p.locator('#lb-table-container table, #lb-table-container :text("No entries")'),
   matchHistory: (p) => p.getByText('No matches played yet. Get out there!'),
   settings: (p) => p.locator('#settings-tab-bar'),
   help: (p) => p.locator('#help-tab-bar'),
@@ -31,9 +30,7 @@ async function visitAll(page: Page, views: string[]): Promise<void> {
 }
 
 for (const role of ['user', 'moderator', 'admin'] as const) {
-  test(`every lobby view renders for ${role === 'admin' ? 'an' : 'a'} ${role}`, async ({
-    page,
-  }) => {
+  test(`every lobby view renders for ${role === 'admin' ? 'an' : 'a'} ${role}`, async ({ page }) => {
     const u = await createUser(role.slice(0, 3), role);
     await openLobby(page, u);
     // The sidebar offers exactly these views: a new one fails here until it is visited too.

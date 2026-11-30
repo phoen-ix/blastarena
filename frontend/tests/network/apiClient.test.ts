@@ -56,10 +56,7 @@ describe('ApiClient errors', () => {
       jsonResponse(400, { error: 'Invalid username or password', code: 'INVALID_CREDENTIALS' }),
     );
 
-    const err = await ApiClient.post('/auth/login', { username: 'a' }, true).then(
-      expectRejection,
-      (e: ApiErr) => e,
-    );
+    const err = await ApiClient.post('/auth/login', { username: 'a' }, true).then(expectRejection, (e: ApiErr) => e);
     expect(err).toBeInstanceOf(ApiError);
     expect(err.code).toBe('INVALID_CREDENTIALS');
     expect(err.status).toBe(400);
@@ -85,9 +82,7 @@ describe('ApiClient 401 handling', () => {
   it('does not log out when the failed request carried no token (guest)', async () => {
     const auth = fakeAuth(null, false);
     ApiClient.setAuthManager(auth as unknown as AuthManager);
-    fetchMock.mockResolvedValueOnce(
-      jsonResponse(401, { error: 'Authentication required', code: 'UNAUTHORIZED' }),
-    );
+    fetchMock.mockResolvedValueOnce(jsonResponse(401, { error: 'Authentication required', code: 'UNAUTHORIZED' }));
 
     const err = await ApiClient.get('/user/rank').then(expectRejection, (e: ApiErr) => e);
     expect(auth.refresh).toHaveBeenCalledTimes(1);
@@ -103,9 +98,7 @@ describe('ApiClient 401 handling', () => {
   it('logs out when a token-bearing request fails and the refresh fails', async () => {
     const auth = fakeAuth('expired', false);
     ApiClient.setAuthManager(auth as unknown as AuthManager);
-    fetchMock.mockResolvedValueOnce(
-      jsonResponse(401, { error: 'Invalid or expired token', code: 'INVALID_TOKEN' }),
-    );
+    fetchMock.mockResolvedValueOnce(jsonResponse(401, { error: 'Invalid or expired token', code: 'INVALID_TOKEN' }));
 
     const err = await ApiClient.get('/user/profile').then(expectRejection, (e: ApiErr) => e);
     expect(auth.logout).toHaveBeenCalledTimes(1);
@@ -125,9 +118,7 @@ describe('ApiClient 401 handling', () => {
     };
     ApiClient.setAuthManager(auth as unknown as AuthManager);
     fetchMock
-      .mockResolvedValueOnce(
-        jsonResponse(401, { error: 'Invalid or expired token', code: 'INVALID_TOKEN' }),
-      )
+      .mockResolvedValueOnce(jsonResponse(401, { error: 'Invalid or expired token', code: 'INVALID_TOKEN' }))
       .mockResolvedValueOnce(jsonResponse(200, { ok: true }));
 
     await expect(ApiClient.get('/user/profile')).resolves.toEqual({ ok: true });
@@ -142,9 +133,7 @@ describe('ApiClient non-token 401', () => {
     // It used to refresh and retry, so one wrong password cost two attempts against the limit.
     const auth = fakeAuth('tok', true);
     ApiClient.setAuthManager(auth as unknown as AuthManager);
-    fetchMock.mockResolvedValueOnce(
-      jsonResponse(401, { error: 'Password is incorrect', code: 'INVALID_PASSWORD' }),
-    );
+    fetchMock.mockResolvedValueOnce(jsonResponse(401, { error: 'Password is incorrect', code: 'INVALID_PASSWORD' }));
 
     const err = await ApiClient.post('/user/totp/disable', { password: 'x', code: '1' }).then(
       expectRejection,
@@ -179,10 +168,7 @@ describe('ApiClient.download', () => {
   it('throws an ApiError for a failed download', async () => {
     ApiClient.setAuthManager(fakeAuth('tok') as unknown as AuthManager);
     fetchMock.mockResolvedValueOnce(jsonResponse(404, { error: 'Not found', code: 'NOT_FOUND' }));
-    const err = await ApiClient.download('/admin/ai/x/download').then(
-      expectRejection,
-      (e: ApiErr) => e,
-    );
+    const err = await ApiClient.download('/admin/ai/x/download').then(expectRejection, (e: ApiErr) => e);
     expect(err).toBeInstanceOf(ApiError);
     expect(err.status).toBe(404);
   });

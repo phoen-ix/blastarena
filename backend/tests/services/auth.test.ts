@@ -7,9 +7,7 @@ const mockExecute = vi.hoisted(() => vi.fn<(...args: any[]) => Promise<any>>());
 // mysql2 promise shape, `[result, fields]`; the pool-level mockExecute above returns `result`.
 const mockConnExecute = vi.fn<(...args: any[]) => Promise<any>>();
 const mockWithTransaction = vi.hoisted(() =>
-  vi.fn<(...args: any[]) => Promise<any>>(async (fn) =>
-    fn({ execute: mockConnExecute, query: vi.fn() }),
-  ),
+  vi.fn<(...args: any[]) => Promise<any>>(async (fn) => fn({ execute: mockConnExecute, query: vi.fn() })),
 );
 vi.mock('../../../backend/src/db/connection', () => ({
   query: mockQuery,
@@ -18,9 +16,7 @@ vi.mock('../../../backend/src/db/connection', () => ({
 }));
 
 const mockHashPassword = vi.hoisted(() => vi.fn<(password: string) => Promise<string>>());
-const mockComparePassword = vi.hoisted(() =>
-  vi.fn<(password: string, hash: string) => Promise<boolean>>(),
-);
+const mockComparePassword = vi.hoisted(() => vi.fn<(password: string, hash: string) => Promise<boolean>>());
 const mockNeedsRehash = vi.hoisted(() => vi.fn<(hash: string) => boolean>());
 const mockGenerateToken = vi.hoisted(() => vi.fn<() => string>());
 const mockHashToken = vi.hoisted(() => vi.fn<(token: string) => string>());
@@ -37,17 +33,13 @@ vi.mock('../../../backend/src/utils/crypto', async () => ({
   // Real implementation on purpose: these tests assert that error logs do NOT contain
   // an address, and a stub returning undefined would pass while leaking. (audit EMAIL-LOG-1)
   scrubEmailError: (
-    await vi.importActual<typeof import('../../../backend/src/utils/crypto')>(
-      '../../../backend/src/utils/crypto',
-    )
+    await vi.importActual<typeof import('../../../backend/src/utils/crypto')>('../../../backend/src/utils/crypto')
   ).scrubEmailError,
 }));
 
 const mockSendVerificationEmail = vi.hoisted(() => vi.fn<(...args: any[]) => Promise<void>>());
 const mockSendPasswordResetEmail = vi.hoisted(() => vi.fn<(...args: any[]) => Promise<void>>());
-const mockSendEmailTakenRegistrationWarning = vi.hoisted(() =>
-  vi.fn<(...args: any[]) => Promise<void>>(),
-);
+const mockSendEmailTakenRegistrationWarning = vi.hoisted(() => vi.fn<(...args: any[]) => Promise<void>>());
 vi.mock('../../../backend/src/services/email', () => ({
   sendVerificationEmail: mockSendVerificationEmail,
   sendPasswordResetEmail: mockSendPasswordResetEmail,
@@ -266,9 +258,7 @@ describe('Auth Service', () => {
 
       await authService.login('testuser', 'correct horse battery staple');
 
-      const update = mockExecute.mock.calls.find(([sql]) =>
-        String(sql).startsWith('UPDATE users SET password_hash'),
-      );
+      const update = mockExecute.mock.calls.find(([sql]) => String(sql).startsWith('UPDATE users SET password_hash'));
       expect(update?.[1]).toEqual([expect.stringMatching(/^\$argon2id\$/), 10, bcryptHash]);
       expect(await real.comparePassword('correct horse battery staple', update?.[1][0])).toBe(true);
     });
@@ -312,8 +302,7 @@ describe('Auth Service', () => {
 
       // First execute: UPDATE last_login, second: INSERT refresh token
       const insertCall = mockExecute.mock.calls.find(
-        (call) =>
-          typeof call[0] === 'string' && (call[0] as string).includes('INSERT INTO refresh_tokens'),
+        (call) => typeof call[0] === 'string' && (call[0] as string).includes('INSERT INTO refresh_tokens'),
       );
       expect(insertCall).toBeDefined();
       expect(insertCall![1]).toEqual(expect.arrayContaining([10, 'hashed-token']));
@@ -365,11 +354,11 @@ describe('Auth Service', () => {
         expect.stringContaining('SET revoked = TRUE WHERE id = ? AND revoked = FALSE'),
         [5],
       );
-      expect(mockConnExecute).toHaveBeenNthCalledWith(
-        2,
-        expect.stringContaining('INSERT INTO refresh_tokens'),
-        [10, 'hashed-token', expect.any(Date)],
-      );
+      expect(mockConnExecute).toHaveBeenNthCalledWith(2, expect.stringContaining('INSERT INTO refresh_tokens'), [
+        10,
+        'hashed-token',
+        expect.any(Date),
+      ]);
       // Nothing written outside the transaction.
       expect(mockExecute).not.toHaveBeenCalled();
     });
@@ -381,9 +370,7 @@ describe('Auth Service', () => {
         .mockRejectedValueOnce(new Error('ER_LOCK_WAIT_TIMEOUT'));
       // A real withTransaction rolls back and rethrows; the mock simply propagates.
 
-      await expect(authService.refreshAccessToken('old-token')).rejects.toThrow(
-        'ER_LOCK_WAIT_TIMEOUT',
-      );
+      await expect(authService.refreshAccessToken('old-token')).rejects.toThrow('ER_LOCK_WAIT_TIMEOUT');
       expect(mockExecute).not.toHaveBeenCalled();
     });
 
@@ -397,10 +384,7 @@ describe('Auth Service', () => {
         code: 'TOKEN_REUSE',
       });
       expect(mockConnExecute).toHaveBeenCalledTimes(1); // no INSERT after a failed CAS
-      expect(mockExecute).toHaveBeenCalledWith(
-        expect.stringContaining('SET revoked = TRUE WHERE user_id = ?'),
-        [10],
-      );
+      expect(mockExecute).toHaveBeenCalledWith(expect.stringContaining('SET revoked = TRUE WHERE user_id = ?'), [10]);
     });
 
     it('should throw 401 on invalid token (not found in DB)', async () => {
@@ -427,9 +411,7 @@ describe('Auth Service', () => {
         expect((err as InstanceType<typeof AppError>).statusCode).toBe(401);
         // Should revoke all tokens for user
         const revokeCall = mockExecute.mock.calls.find(
-          (call) =>
-            typeof call[0] === 'string' &&
-            (call[0] as string).includes('SET revoked = TRUE WHERE user_id'),
+          (call) => typeof call[0] === 'string' && (call[0] as string).includes('SET revoked = TRUE WHERE user_id'),
         );
         expect(revokeCall).toBeDefined();
       }
@@ -467,10 +449,9 @@ describe('Auth Service', () => {
       await authService.logout('my-refresh-token');
 
       expect(mockHashToken).toHaveBeenCalledWith('my-refresh-token');
-      expect(mockExecute).toHaveBeenCalledWith(
-        expect.stringContaining('SET revoked = TRUE WHERE token_hash'),
-        ['hashed-token'],
-      );
+      expect(mockExecute).toHaveBeenCalledWith(expect.stringContaining('SET revoked = TRUE WHERE token_hash'), [
+        'hashed-token',
+      ]);
     });
   });
 
@@ -513,11 +494,7 @@ describe('Auth Service', () => {
       const result = await authService.resendVerificationEmail(10, 'Test@Example.com');
 
       expect(result).toEqual({ remainingResends: 1 });
-      expect(mockSendVerificationEmail).toHaveBeenCalledWith(
-        'test@example.com',
-        'a'.repeat(64),
-        'de',
-      );
+      expect(mockSendVerificationEmail).toHaveBeenCalledWith('test@example.com', 'a'.repeat(64), 'de');
 
       const sqls = mockExecute.mock.calls.map((c) => String(c[0]));
       expect(sqls[0]).toContain('email_verify_token = ?');
@@ -534,9 +511,7 @@ describe('Auth Service', () => {
       mockExecute.mockResolvedValue({ affectedRows: 1 });
       mockSendVerificationEmail.mockRejectedValue(new Error('SMTP down'));
 
-      await expect(authService.resendVerificationEmail(10, 'test@example.com')).rejects.toThrow(
-        'SMTP down',
-      );
+      await expect(authService.resendVerificationEmail(10, 'test@example.com')).rejects.toThrow('SMTP down');
 
       const sqls = mockExecute.mock.calls.map((c) => String(c[0]));
       expect(sqls.some((sql) => sql.includes('verification_resend_count + 1'))).toBe(false);
@@ -545,9 +520,10 @@ describe('Auth Service', () => {
     it('refuses once the limit is reached', async () => {
       mockQuery.mockResolvedValue([{ ...unverified, verification_resend_count: 3 }]);
 
-      await expect(
-        authService.resendVerificationEmail(10, 'test@example.com'),
-      ).rejects.toMatchObject({ statusCode: 429, code: 'RESEND_LIMIT_REACHED' });
+      await expect(authService.resendVerificationEmail(10, 'test@example.com')).rejects.toMatchObject({
+        statusCode: 429,
+        code: 'RESEND_LIMIT_REACHED',
+      });
       expect(mockSendVerificationEmail).not.toHaveBeenCalled();
       expect(mockExecute).not.toHaveBeenCalled();
     });
@@ -571,9 +547,7 @@ describe('Auth Service', () => {
       expect(mockHashPassword).toHaveBeenCalledWith('newpassword');
       // Should revoke all refresh tokens for the user (userId captured via LAST_INSERT_ID)
       const revokeCall = mockExecute.mock.calls.find(
-        (call) =>
-          typeof call[0] === 'string' &&
-          (call[0] as string).includes('SET revoked = TRUE WHERE user_id'),
+        (call) => typeof call[0] === 'string' && (call[0] as string).includes('SET revoked = TRUE WHERE user_id'),
       );
       expect(revokeCall).toBeDefined();
       expect(revokeCall![1]).toEqual([10]);
@@ -601,7 +575,9 @@ describe('Auth Service', () => {
       return result.auth.accessToken;
     }
 
-    beforeEach(() => { redisStore.clear(); });
+    beforeEach(() => {
+      redisStore.clear();
+    });
     afterEach(() => vi.useRealTimers());
 
     it('refuses the tokens issued before it and none issued after, within the same second', async () => {
@@ -706,14 +682,10 @@ describe('Auth Service', () => {
       const secret = 'test-secret-key-that-is-at-least-32-chars-long';
       const hs512 = (claims: object) => jwt.sign(claims, secret, { algorithm: 'HS512' });
       expect(
-        authService.verifyLocalCoopToken(
-          hs512({ userId: 10, username: 'p2', purpose: 'local-coop-p2' }),
-        ),
+        authService.verifyLocalCoopToken(hs512({ userId: 10, username: 'p2', purpose: 'local-coop-p2' })),
       ).toBeNull();
       expect(
-        authService.verifyLocalCoopSocketToken(
-          hs512({ userId: 10, username: 'p2', purpose: 'local-coop-socket' }),
-        ),
+        authService.verifyLocalCoopSocketToken(hs512({ userId: 10, username: 'p2', purpose: 'local-coop-socket' })),
       ).toBeNull();
       expect(
         authService.verifyLocalCoopTotpToken(

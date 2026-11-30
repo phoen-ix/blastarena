@@ -74,8 +74,7 @@ function bombGrid(type: BombType, hot: boolean, fuseN: number, led: boolean): Gr
   } else {
     gs(g, BCX - 1, BTOP, '#6a6a7a');
     gs(g, BCX, BTOP, '#a0a0b0');
-    for (let i = 0; i < fuseN; i++)
-      gs(g, FUSE[i][0], FUSE[i][1] + (BTOP - 4), i % 2 ? '#a88848' : '#e0c080');
+    for (let i = 0; i < fuseN; i++) gs(g, FUSE[i][0], FUSE[i][1] + (BTOP - 4), i % 2 ? '#a88848' : '#e0c080');
   }
   outline(g);
   if (type === 'remote' && led) {
@@ -123,9 +122,7 @@ export function bombSprite(
 ): void {
   const fuseN = type === 'remote' ? 0 : fuseLength(fuse);
   const led = type === 'remote' && spark === 1;
-  const c = gridSprite(`bm:${type}:${hot ? 1 : 0}:${fuseN}:${led ? 1 : 0}`, () =>
-    bombGrid(type, hot, fuseN, led),
-  );
+  const c = gridSprite(`bm:${type}:${hot ? 1 : 0}:${fuseN}:${led ? 1 : 0}`, () => bombGrid(type, hot, fuseN, led));
   put(g, c, -10, -10);
   if (type !== 'remote') {
     const tx = fuseN > 0 ? FUSE[fuseN - 1][0] : BCX;
@@ -248,8 +245,9 @@ export function flameSprite(
   const d = piece === 'center' ? 'c' : dir;
   put(
     g,
-    spr(`fl:${piece}:${d}:${h}:${f}:${pierce ? 1 : 0}:${shift}`, 16, 16, (c) => { flamePaint(c, piece, dir, h, f, pierce, shift); },
-    ),
+    spr(`fl:${piece}:${d}:${h}:${f}:${pierce ? 1 : 0}:${shift}`, 16, 16, (c) => {
+      flamePaint(c, piece, dir, h, f, pierce, shift);
+    }),
     -8,
     -8,
   );
@@ -258,96 +256,15 @@ export function flameSprite(
 /* ================= power-ups ================= */
 
 const GLYPHS: Record<PowerUpType, string[]> = {
-  bomb_up: [
-    '......#.',
-    '..#..###',
-    '.###..#.',
-    '#####...',
-    '#####...',
-    '#####...',
-    '.###....',
-    '........',
-  ],
-  fire_up: [
-    '....#...',
-    '...##...',
-    '...###..',
-    '..####.#',
-    '.###x##.',
-    '.##xx##.',
-    '.##xx##.',
-    '..####..',
-  ],
-  speed_up: [
-    '....###.',
-    '...###..',
-    '..###...',
-    '.######.',
-    '...###..',
-    '..###...',
-    '.##.....',
-    '#.......',
-  ],
-  shield: [
-    '........',
-    '...##...',
-    '...##...',
-    '.######.',
-    '.######.',
-    '...##...',
-    '...##...',
-    '........',
-  ],
-  kick: [
-    '...###..',
-    '...###..',
-    '...###..',
-    '##.####.',
-    '...#####',
-    '##.#####',
-    '...#####',
-    '........',
-  ],
-  pierce_bomb: [
-    '....#...',
-    '....##..',
-    '..#.###.',
-    '########',
-    '########',
-    '..#.###.',
-    '....##..',
-    '....#...',
-  ],
-  remote_bomb: [
-    '.#....#.',
-    '#..##..#',
-    '#.#..#.#',
-    '...##...',
-    '...##...',
-    '...##...',
-    '..####..',
-    '..####..',
-  ],
-  line_bomb: [
-    '........',
-    '.#..#...',
-    '......#.',
-    '##.##..#',
-    '##.##..#',
-    '......#.',
-    '........',
-    '........',
-  ],
-  bomb_throw: [
-    '..####..',
-    '.#....#.',
-    '#......#',
-    '.....###',
-    '##....#.',
-    '###.....',
-    '###.....',
-    '.#......',
-  ],
+  bomb_up: ['......#.', '..#..###', '.###..#.', '#####...', '#####...', '#####...', '.###....', '........'],
+  fire_up: ['....#...', '...##...', '...###..', '..####.#', '.###x##.', '.##xx##.', '.##xx##.', '..####..'],
+  speed_up: ['....###.', '...###..', '..###...', '.######.', '...###..', '..###...', '.##.....', '#.......'],
+  shield: ['........', '...##...', '...##...', '.######.', '.######.', '...##...', '...##...', '........'],
+  kick: ['...###..', '...###..', '...###..', '##.####.', '...#####', '##.#####', '...#####', '........'],
+  pierce_bomb: ['....#...', '....##..', '..#.###.', '########', '########', '..#.###.', '....##..', '....#...'],
+  remote_bomb: ['.#....#.', '#..##..#', '#.#..#.#', '...##...', '...##...', '...##...', '..####..', '..####..'],
+  line_bomb: ['........', '.#..#...', '......#.', '##.##..#', '##.##..#', '......#.', '........', '........'],
+  bomb_throw: ['..####..', '.#....#.', '#......#', '.....###', '##....#.', '###.....', '###.....', '.#......'],
 };
 
 function inShape(shape: string, x: number, y: number): boolean {
@@ -420,19 +337,13 @@ function puGrid(type: PowerUpType, shine: number): Grid {
         [2, 9],
       ],
     ];
-    for (const [x, y] of spots[shine] ?? [])
-      if (gg(g, x, y) && gg(g, x, y) !== WHITE) gs(g, x, y, WHITE);
+    for (const [x, y] of spots[shine] ?? []) if (gg(g, x, y) && gg(g, x, y) !== WHITE) gs(g, x, y, WHITE);
   }
   outline(g);
   return g;
 }
 
-export function powerUpSprite(
-  g: CanvasRenderingContext2D,
-  type: PowerUpType,
-  frame: number,
-  frames: number,
-): void {
+export function powerUpSprite(g: CanvasRenderingContext2D, type: PowerUpType, frame: number, frames: number): void {
   // the token rests for the first half of the loop, then a glint travels across the rim
   const step = frames > 1 ? Math.floor((frame / frames) * 6) : 0;
   const shine = step < 3 ? 0 : step - 2;
@@ -481,13 +392,7 @@ function plus(g: CanvasRenderingContext2D, center: string, arm: string): void {
   P(g, 0, 1, arm);
 }
 
-function ring(
-  g: CanvasRenderingContext2D,
-  r: number,
-  color: string,
-  dashed: boolean,
-  squash = 1,
-): void {
+function ring(g: CanvasRenderingContext2D, r: number, color: string, dashed: boolean, squash = 1): void {
   const n = Math.max(12, Math.round(Math.PI * 2 * r));
   const seen = new Set<string>();
   for (let i = 0; i < n; i++) {
@@ -546,8 +451,7 @@ export function fxSprite(g: CanvasRenderingContext2D, kind: FxKind): void {
         for (let x = -7; x <= 7; x++) {
           const d = Math.hypot(x, y) / 7.5;
           if (d > 1) continue;
-          if (1 - d > dith(x + 8, y + 8) + 0.5)
-            P(g, x, y, d < 0.45 ? WHITE : 'rgba(255,255,255,0.6)');
+          if (1 - d > dith(x + 8, y + 8) + 0.5) P(g, x, y, d < 0.45 ? WHITE : 'rgba(255,255,255,0.6)');
         }
       }
       return;
@@ -584,11 +488,7 @@ export function fxSprite(g: CanvasRenderingContext2D, kind: FxKind): void {
 }
 
 /** A debris chunk: 2x2, 2x1 or 1x2 art pixels with a darker edge. */
-export function chunkSprite(
-  g: CanvasRenderingContext2D,
-  cols: [string, string, string],
-  variant: number,
-): void {
+export function chunkSprite(g: CanvasRenderingContext2D, cols: [string, string, string], variant: number): void {
   const c = cols[variant % 3];
   if (variant === 0) {
     R(g, -1, -1, 2, 2, c);

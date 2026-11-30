@@ -31,12 +31,7 @@ interface AckHandler {
 }
 
 function ackHandlersIn(file: string): AckHandler[] {
-  const sf = ts.createSourceFile(
-    file,
-    fs.readFileSync(file, 'utf-8'),
-    ts.ScriptTarget.Latest,
-    true,
-  );
+  const sf = ts.createSourceFile(file, fs.readFileSync(file, 'utf-8'), ts.ScriptTarget.Latest, true);
   const found: AckHandler[] = [];
   const visit = (node: ts.Node) => {
     if (

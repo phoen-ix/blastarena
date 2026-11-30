@@ -16,8 +16,7 @@ import type { NotificationUI } from '../../src/ui/NotificationUI';
 
 // Interpolation options are kept in the output, so an unescaped value would become markup.
 vi.mock('../../src/i18n', () => ({
-  t: (key: string, opts?: Record<string, unknown>) =>
-    opts ? `${key} ${Object.values(opts).join(' ')}` : key,
+  t: (key: string, opts?: Record<string, unknown>) => (opts ? `${key} ${Object.values(opts).join(' ')}` : key),
   i18n: { language: 'en' },
 }));
 vi.mock('../../src/game/UIGamepadNavigator', () => ({
@@ -350,9 +349,7 @@ describe('CampaignTab enemy types', () => {
         }),
     };
     let picker: HTMLInputElement | null = null;
-    const click = vi.spyOn(HTMLInputElement.prototype, 'click').mockImplementation(function (
-      this: HTMLInputElement,
-    ) {
+    const click = vi.spyOn(HTMLInputElement.prototype, 'click').mockImplementation(function (this: HTMLInputElement) {
       if (this.type === 'file') picker = this;
     });
     const tab = new CampaignTab(notes()) as unknown as { importEnemyType(): void };
@@ -369,9 +366,9 @@ describe('CampaignTab enemy types', () => {
     await flush();
 
     expect(notifications.success).not.toHaveBeenCalled();
-    const options = [
-      ...document.querySelectorAll<HTMLInputElement>('input[name="enemy-ai-action"]'),
-    ].map((o) => o.value);
+    const options = [...document.querySelectorAll<HTMLInputElement>('input[name="enemy-ai-action"]')].map(
+      (o) => o.value,
+    );
     expect(options).toEqual(['create', 'use-existing:ai-7', 'skip']);
     expect($('[role="dialog"] b')).toBeNull();
 

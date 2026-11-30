@@ -364,9 +364,7 @@ export class CampaignUI {
             'span[style*="transform"]',
           ) as HTMLElement | null;
           if (prevChevron) prevChevron.style.transform = 'rotate(0deg)';
-          prevExpanded.parentElement
-            ?.querySelector('.campaign-world-header')
-            ?.setAttribute('aria-expanded', 'false');
+          prevExpanded.parentElement?.querySelector('.campaign-world-header')?.setAttribute('aria-expanded', 'false');
         }
         this.expandedWorldId = world.id;
         worldHeader.setAttribute('aria-expanded', 'true');
@@ -415,8 +413,7 @@ export class CampaignUI {
         }
       });
       card.addEventListener('mouseleave', () => {
-        card.style.background =
-          this.selectedLevelId === level.id ? 'var(--bg-elevated)' : 'transparent';
+        card.style.background = this.selectedLevelId === level.id ? 'var(--bg-elevated)' : 'transparent';
       });
     }
 
@@ -500,11 +497,7 @@ export class CampaignUI {
     const statsArea = document.createElement('div');
     statsArea.style.cssText = 'display:flex;gap:10px;align-items:center;';
 
-    const enemyBadge = this.createStatBadge(
-      `${level.enemyCount}`,
-      t('campaign:stats.enemies'),
-      'var(--danger)',
-    );
+    const enemyBadge = this.createStatBadge(`${level.enemyCount}`, t('campaign:stats.enemies'), 'var(--danger)');
     const livesBadge = this.createStatBadge(
       `${level.lives}`,
       level.lives === 1 ? t('campaign:stats.life') : t('campaign:stats.lives'),
@@ -513,8 +506,7 @@ export class CampaignUI {
 
     const timerMins = Math.floor(level.timeLimit / 60);
     const timerSecs = level.timeLimit % 60;
-    const timerStr =
-      timerSecs > 0 ? `${timerMins}:${timerSecs.toString().padStart(2, '0')}` : `${timerMins}m`;
+    const timerStr = timerSecs > 0 ? `${timerMins}:${timerSecs.toString().padStart(2, '0')}` : `${timerMins}m`;
     const timerBadge = this.createStatBadge(timerStr, t('campaign:stats.time'), 'var(--warning)');
 
     statsArea.appendChild(enemyBadge);
@@ -598,8 +590,7 @@ export class CampaignUI {
     }
 
     const infoRow = document.createElement('div');
-    infoRow.style.cssText =
-      'display:flex;justify-content:space-between;align-items:center;width:100%;';
+    infoRow.style.cssText = 'display:flex;justify-content:space-between;align-items:center;width:100%;';
     infoRow.appendChild(leftSide);
     infoRow.appendChild(rightSide);
     card.appendChild(infoRow);
@@ -607,8 +598,7 @@ export class CampaignUI {
     // Map preview (shown when selected and not locked)
     if (isSelected && !level.locked) {
       const previewRow = document.createElement('div');
-      previewRow.style.cssText =
-        'display:flex;justify-content:center;padding:12px 0 4px;width:100%;';
+      previewRow.style.cssText = 'display:flex;justify-content:center;padding:12px 0 4px;width:100%;';
       const loadingText = document.createElement('span');
       loadingText.style.cssText = 'font-size:11px;color:var(--text-muted);';
       loadingText.textContent = t('campaign:mapPreview.loading');
@@ -642,9 +632,7 @@ export class CampaignUI {
         this.renderContent();
         // The re-render replaced the card; keep keyboard focus on it.
         if (hadFocus) {
-          this.container
-            .querySelector<HTMLElement>(`.campaign-level-card[data-level-id="${level.id}"]`)
-            ?.focus();
+          this.container.querySelector<HTMLElement>(`.campaign-level-card[data-level-id="${level.id}"]`)?.focus();
         }
       });
     }
@@ -701,9 +689,7 @@ export class CampaignUI {
       elements: () => [
         ...this.container.querySelectorAll<HTMLElement>('.btn-secondary'),
         ...this.container.querySelectorAll<HTMLElement>('[data-world-id]'),
-        ...this.container.querySelectorAll<HTMLElement>(
-          '[data-level-id]:not([data-locked="true"])',
-        ),
+        ...this.container.querySelectorAll<HTMLElement>('[data-level-id]:not([data-locked="true"])'),
         ...this.container.querySelectorAll<HTMLElement>('.btn-primary'),
       ],
     });
@@ -739,12 +725,7 @@ export class CampaignUI {
     );
   }
 
-  private async startLevel(
-    levelId: number,
-    coopMode = false,
-    localCoopMode = false,
-    buddyMode = false,
-  ): Promise<void> {
+  private async startLevel(levelId: number, coopMode = false, localCoopMode = false, buddyMode = false): Promise<void> {
     // A double click sent campaign:start twice and left two gameStart handlers. (audit P8)
     if (this.startingLevel) return;
     this.startingLevel = true;
@@ -752,15 +733,10 @@ export class CampaignUI {
       this.notifications.info(t('campaign:loadingLevel'));
 
       // Fetch enemy types for texture generation
-      const enemyTypesResp = await ApiClient.get<{ enemyTypes: EnemyTypeEntry[] }>(
-        '/campaign/enemy-types',
-      );
+      const enemyTypesResp = await ApiClient.get<{ enemyTypes: EnemyTypeEntry[] }>('/campaign/enemy-types');
 
       // Listen for the server's initial state before transitioning
-      const gameStartHandler = (data: {
-        state: CampaignGameState;
-        level: CampaignLevelSummary;
-      }) => {
+      const gameStartHandler = (data: { state: CampaignGameState; level: CampaignLevelSummary }) => {
         this.socketClient.off('campaign:gameStart', gameStartHandler);
 
         // Clear all DOM overlays

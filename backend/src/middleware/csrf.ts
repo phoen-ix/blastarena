@@ -21,9 +21,7 @@ const TOKEN_RE = /^[0-9a-f]{64}$/;
 export function issueCsrfToken(req: Request, res: Response): void {
   const existing: unknown = req.cookies.csrfToken;
   const csrfToken =
-    typeof existing === 'string' && TOKEN_RE.test(existing)
-      ? existing
-      : randomBytes(32).toString('hex');
+    typeof existing === 'string' && TOKEN_RE.test(existing) ? existing : randomBytes(32).toString('hex');
   res.cookie('csrfToken', csrfToken, {
     httpOnly: true,
     secure: getConfig().APP_URL.startsWith('https'),

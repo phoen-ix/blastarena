@@ -13,17 +13,7 @@ import type { StylePainters, World, FxKind } from '../../src/art/painters/types'
  * typo'd tile branch) and painters that draw nothing; the look itself is checked by eye.
  */
 
-const WORLDS: World[] = [
-  'classic',
-  'forest',
-  'desert',
-  'ice',
-  'volcano',
-  'void',
-  'castle',
-  'swamp',
-  'sky',
-];
+const WORLDS: World[] = ['classic', 'forest', 'desert', 'ice', 'volcano', 'void', 'castle', 'swamp', 'sky'];
 const FX: FxKind[] = [
   'spark',
   'smoke',
@@ -125,24 +115,34 @@ describe.each(STYLES.map((p) => [p.id, p] as const))('%s painters', (_id, P) => 
     setPaintScale(P.pixel ? 1 / P.pixel : 1);
     for (const world of WORLDS) {
       for (let variant = 0; variant < 8; variant++) {
-        run(`floor ${world} ${variant}`, (g) => { P.floor(g, { world, variant, parity: (variant & 1) as 0 | 1 }); },
-        );
+        run(`floor ${world} ${variant}`, (g) => {
+          P.floor(g, { world, variant, parity: (variant & 1) as 0 | 1 });
+        });
       }
-      run(`shadow ${world}`, (g) => { P.blockShadow(g, { world }); });
+      run(`shadow ${world}`, (g) => {
+        P.blockShadow(g, { world });
+      });
       for (let mask = 0; mask < 16; mask++) {
-        run(`wall ${world} ${mask}`, (g) => { P.wall(g, { world, mask, border: mask === 6, variant: mask % 4 }); },
-        );
+        run(`wall ${world} ${mask}`, (g) => {
+          P.wall(g, { world, mask, border: mask === 6, variant: mask % 4 });
+        });
       }
       for (const kind of ['crate', 'cracked'] as const) {
-        run(`crate ${world} ${kind}`, (g) => { P.crate(g, { world, kind, variant: 1 }); });
+        run(`crate ${world} ${kind}`, (g) => {
+          P.crate(g, { world, kind, variant: 1 });
+        });
         for (const variant of [0, 1, 2] as const) {
-          run(`chunk ${world} ${kind}`, (g) => { P.chunk(g, { world, kind, variant }); });
+          run(`chunk ${world} ${kind}`, (g) => {
+            P.chunk(g, { world, kind, variant });
+          });
         }
       }
       for (const tile of SPECIAL_TILES as TileType[]) {
         const n = P.specialFrames(tile);
         for (let i = 0; i < n; i++) {
-          run(`special ${world} ${tile} ${i}`, (g) => { P.special(g, { world, tile, phase: i / n }); });
+          run(`special ${world} ${tile} ${i}`, (g) => {
+            P.special(g, { world, tile, phase: i / n });
+          });
         }
       }
     }
@@ -152,18 +152,22 @@ describe.each(STYLES.map((p) => [p.id, p] as const))('%s painters', (_id, P) => 
     setPaintScale(P.pixel ? 1 / P.pixel : 1);
     for (const dir of ['down', 'up', 'left', 'right'] as const) {
       for (const eyes of ['default', 'angry', 'cyclops', 'dot'] as const) {
-        run(`player ${dir} ${eyes}`, (g) => { P.player(g, { color: '#e94560', eyes, dir, pose: { kind: 'idle', blink: false } }); },
-        );
-        run(`player blink ${dir}`, (g) => { P.player(g, { color: '#44aaff', eyes, dir, pose: { kind: 'idle', blink: true } }); },
-        );
+        run(`player ${dir} ${eyes}`, (g) => {
+          P.player(g, { color: '#e94560', eyes, dir, pose: { kind: 'idle', blink: false } });
+        });
+        run(`player blink ${dir}`, (g) => {
+          P.player(g, { color: '#44aaff', eyes, dir, pose: { kind: 'idle', blink: true } });
+        });
       }
       for (const step of [0, 1, 2, 3] as const) {
-        run(`player walk ${dir} ${step}`, (g) => { P.player(g, { color: '#222233', eyes: 'default', dir, pose: { kind: 'walk', step } }); },
-        );
+        run(`player walk ${dir} ${step}`, (g) => {
+          P.player(g, { color: '#222233', eyes: 'default', dir, pose: { kind: 'walk', step } });
+        });
       }
       for (const bodyShape of ['blob', 'spiky', 'ghost', 'robot', 'bug', 'skull'] as const) {
         for (const eyeStyle of ['round', 'angry', 'sleepy', 'crazy'] as const) {
-          run(`enemy ${bodyShape} ${eyeStyle} ${dir}`, (g) => { P.enemy(g, {
+          run(`enemy ${bodyShape} ${eyeStyle} ${dir}`, (g) => {
+            P.enemy(g, {
               sprite: {
                 bodyShape,
                 primaryColor: '#44cc44',
@@ -180,46 +184,65 @@ describe.each(STYLES.map((p) => [p.id, p] as const))('%s painters', (_id, P) => 
               },
               dir,
               frame: 1,
-            }); },
-          );
+            });
+          });
         }
       }
     }
-    run('ghost', (g) => { P.ghost(g, { color: '#ffff44' }); });
+    run('ghost', (g) => {
+      P.ghost(g, { color: '#ffff44' });
+    });
     for (const type of ['normal', 'pierce', 'remote'] as const) {
       for (let i = 0; i < P.fuseFrames; i++) {
-        run(`bomb ${type} ${i}`, (g) => { P.bomb(g, {
+        run(`bomb ${type} ${i}`, (g) => {
+          P.bomb(g, {
             type,
             fuse: 1 - i / Math.max(1, P.fuseFrames - 1),
             spark: (i & 1) as 0 | 1,
             hot: false,
-          }); },
-        );
+          });
+        });
       }
-      run(`bomb ${type} hot`, (g) => { P.bomb(g, { type, fuse: 0.02, spark: 1, hot: true }); });
-      run(`band ${type}`, (g) => { P.bombBand(g, { type }); });
+      run(`bomb ${type} hot`, (g) => {
+        P.bomb(g, { type, fuse: 0.02, spark: 1, hot: true });
+      });
+      run(`band ${type}`, (g) => {
+        P.bombBand(g, { type });
+      });
     }
     for (const piece of ['center', 'arm', 'end'] as const) {
       for (const dir of ['down', 'up', 'left', 'right'] as const) {
         for (let frame = 0; frame < P.flameFrames; frame++) {
           for (const pierce of [false, true]) {
-            run(`flame ${piece} ${dir} ${frame}`, (g) => { P.flame(g, { piece, dir, frame, frames: P.flameFrames, pierce }); },
-            );
+            run(`flame ${piece} ${dir} ${frame}`, (g) => {
+              P.flame(g, { piece, dir, frame, frames: P.flameFrames, pierce });
+            });
           }
         }
       }
     }
     for (const type of PU_TYPES as PowerUpType[]) {
       for (let frame = 0; frame < P.powerUpFrames; frame++) {
-        run(`powerUp ${type} ${frame}`, (g) => { P.powerUp(g, { type, frame, frames: P.powerUpFrames }); },
-        );
+        run(`powerUp ${type} ${frame}`, (g) => {
+          P.powerUp(g, { type, frame, frames: P.powerUpFrames });
+        });
       }
     }
-    for (let frame = 0; frame < 4; frame++) run(`shield ${frame}`, (g) => { P.shield(g, { frame }); });
-    for (const kind of FX) run(`fx ${kind}`, (g) => { P.fx(g, { kind }); });
+    for (let frame = 0; frame < 4; frame++)
+      run(`shield ${frame}`, (g) => {
+        P.shield(g, { frame });
+      });
+    for (const kind of FX)
+      run(`fx ${kind}`, (g) => {
+        P.fx(g, { kind });
+      });
     for (const variant of [0, 1, 2, 3] as const)
-      run(`scorch ${variant}`, (g) => { P.scorch(g, { variant }); });
-    run('meteor', (g) => { P.meteor(g); });
+      run(`scorch ${variant}`, (g) => {
+        P.scorch(g, { variant });
+      });
+    run('meteor', (g) => {
+      P.meteor(g);
+    });
   });
 
   it('is deterministic (same options, same drawing calls)', () => {

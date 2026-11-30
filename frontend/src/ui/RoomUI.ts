@@ -121,7 +121,9 @@ export class RoomUI {
 
     // The server has rebroadcast the admin panel's "message room" to `room:{code}` all along, but
     // no client ever rendered it — the feature did nothing visible. (audit G7b)
-    this.onAdminRoomMessage = (data) => { this.showAdminBanner(data); };
+    this.onAdminRoomMessage = (data) => {
+      this.showAdminBanner(data);
+    };
     this.socketClient.on('admin:roomMessage', this.onAdminRoomMessage);
 
     // Delegated event handlers — set up once, survive innerHTML rebuilds
@@ -443,11 +445,7 @@ export class RoomUI {
     const playerTeam = player.team ?? index % 2;
     // The arena's player palette (colour-blind setting included), not a hard-coded list.
     const color = isTeamsMode ? teamColors[playerTeam] : playerColorToHex(playerColor(index));
-    const teamLabel = isTeamsMode
-      ? playerTeam === 0
-        ? t('game:teams.red')
-        : t('game:teams.blue')
-      : '';
+    const teamLabel = isTeamsMode ? (playerTeam === 0 ? t('game:teams.red') : t('game:teams.blue')) : '';
 
     return `
       <div style="display:flex;align-items:center;gap:12px;padding:12px 16px;
@@ -505,11 +503,7 @@ export class RoomUI {
       const botTeam = botTeams[i] ?? (humanCount + i) % 2;
       const teamColors = [teamColor(0), teamColor(1)];
       const color = isTeamsMode ? teamColors[botTeam] : 'var(--text-muted)';
-      const teamLabel = isTeamsMode
-        ? botTeam === 0
-          ? t('game:teams.red')
-          : t('game:teams.blue')
-        : '';
+      const teamLabel = isTeamsMode ? (botTeam === 0 ? t('game:teams.red') : t('game:teams.blue')) : '';
 
       html += `
         <div style="display:flex;align-items:center;gap:12px;padding:12px 16px;

@@ -34,14 +34,7 @@ export const CAMPAIGN_RESPAWN_INVULNERABILITY = 40; // 2 seconds after respawn
  */
 export const ENEMY_ID_OFFSET = -1000000;
 
-export const ENEMY_BODY_SHAPES: EnemyBodyShape[] = [
-  'blob',
-  'spiky',
-  'ghost',
-  'robot',
-  'bug',
-  'skull',
-];
+export const ENEMY_BODY_SHAPES: EnemyBodyShape[] = ['blob', 'spiky', 'ghost', 'robot', 'bug', 'skull'];
 
 export const ENEMY_EYE_STYLES: EnemyEyeStyle[] = ['round', 'angry', 'sleepy', 'crazy'];
 

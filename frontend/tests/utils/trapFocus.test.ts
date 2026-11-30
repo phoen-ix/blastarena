@@ -57,19 +57,16 @@ describe('trapFocus', () => {
     expect(document.activeElement?.id).toBe('name');
   });
 
-  it.each(['#name', '#pick', '#notes', '#r1'])(
-    'leaves arrow keys to %s (caret, value, radio choice)',
-    (selector) => {
-      trapFocus(modal);
-      const el = modal.querySelector<HTMLElement>(selector)!;
-      el.focus();
-      for (const key of ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown']) {
-        const e = press(el, key);
-        expect(e.defaultPrevented).toBe(false);
-        expect(document.activeElement).toBe(el);
-      }
-    },
-  );
+  it.each(['#name', '#pick', '#notes', '#r1'])('leaves arrow keys to %s (caret, value, radio choice)', (selector) => {
+    trapFocus(modal);
+    const el = modal.querySelector<HTMLElement>(selector)!;
+    el.focus();
+    for (const key of ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown']) {
+      const e = press(el, key);
+      expect(e.defaultPrevented).toBe(false);
+      expect(document.activeElement).toBe(el);
+    }
+  });
 
   it('still wraps Tab from the last element to the first, even from a text field', () => {
     trapFocus(modal);

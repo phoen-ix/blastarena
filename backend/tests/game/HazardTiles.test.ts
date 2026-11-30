@@ -29,11 +29,7 @@ const mockGameLoopStop = vi.fn<AnyFn>();
 let capturedOnTick: AnyFn | null = null;
 let capturedOnTimeUp: AnyFn | null = null;
 vi.mock('../../../backend/src/game/GameLoop', () => ({
-  GameLoop: vi.fn<AnyFn>().mockImplementation(function (
-    _gameState: unknown,
-    onTick: AnyFn,
-    onTimeUp: AnyFn,
-  ) {
+  GameLoop: vi.fn<AnyFn>().mockImplementation(function (_gameState: unknown, onTick: AnyFn, onTimeUp: AnyFn) {
     capturedOnTick = onTick;
     capturedOnTimeUp = onTimeUp;
     return {
@@ -174,16 +170,7 @@ describe('HazardTiles', () => {
     it('should slow player movement on vine tiles', () => {
       const level = createMinimalLevel();
       level.tiles[1][3] = 'vine' as TileType;
-      const game = new CampaignGame(
-        [1],
-        ['P1'],
-        level,
-        new Map(),
-        callbacks,
-        null,
-        false,
-        'forest',
-      );
+      const game = new CampaignGame([1], ['P1'], level, new Map(), callbacks, null, false, 'forest');
       game.start();
       skipCountdown(game);
 
@@ -207,16 +194,7 @@ describe('HazardTiles', () => {
     it('should be destroyed by explosions', () => {
       const level = createMinimalLevel();
       level.tiles[1][3] = 'vine' as TileType;
-      const game = new CampaignGame(
-        [1],
-        ['P1'],
-        level,
-        new Map(),
-        callbacks,
-        null,
-        false,
-        'forest',
-      );
+      const game = new CampaignGame([1], ['P1'], level, new Map(), callbacks, null, false, 'forest');
       game.start();
       skipCountdown(game);
 
@@ -239,16 +217,7 @@ describe('HazardTiles', () => {
     it('should slow player movement on quicksand', () => {
       const level = createMinimalLevel();
       level.tiles[1][3] = 'quicksand' as TileType;
-      const game = new CampaignGame(
-        [1],
-        ['P1'],
-        level,
-        new Map(),
-        callbacks,
-        null,
-        false,
-        'desert',
-      );
+      const game = new CampaignGame([1], ['P1'], level, new Map(), callbacks, null, false, 'desert');
       game.start();
       skipCountdown(game);
 
@@ -266,16 +235,7 @@ describe('HazardTiles', () => {
     it('should kill player after QUICKSAND_KILL_TICKS continuous standing', () => {
       const level = createMinimalLevel();
       level.tiles[1][3] = 'quicksand' as TileType;
-      const game = new CampaignGame(
-        [1],
-        ['P1'],
-        level,
-        new Map(),
-        callbacks,
-        null,
-        false,
-        'desert',
-      );
+      const game = new CampaignGame([1], ['P1'], level, new Map(), callbacks, null, false, 'desert');
       game.start();
       skipCountdown(game);
 
@@ -300,16 +260,7 @@ describe('HazardTiles', () => {
     it('should reset timer when player leaves quicksand', () => {
       const level = createMinimalLevel();
       level.tiles[1][3] = 'quicksand' as TileType;
-      const game = new CampaignGame(
-        [1],
-        ['P1'],
-        level,
-        new Map(),
-        callbacks,
-        null,
-        false,
-        'desert',
-      );
+      const game = new CampaignGame([1], ['P1'], level, new Map(), callbacks, null, false, 'desert');
       game.start();
       skipCountdown(game);
 
@@ -379,16 +330,7 @@ describe('HazardTiles', () => {
     it('should be impassable (CollisionSystem.isWalkable returns false)', () => {
       const level = createMinimalLevel();
       level.tiles[1][3] = 'lava' as TileType;
-      const game = new CampaignGame(
-        [1],
-        ['P1'],
-        level,
-        new Map(),
-        callbacks,
-        null,
-        false,
-        'volcano',
-      );
+      const game = new CampaignGame([1], ['P1'], level, new Map(), callbacks, null, false, 'volcano');
       game.start();
 
       const cs = getGameState(game).collisionSystem;
@@ -400,16 +342,7 @@ describe('HazardTiles', () => {
       // Place lava at (3,3), ensure (3,2) is empty
       level.tiles[3][3] = 'lava' as TileType;
       level.tiles[2][3] = 'empty';
-      const game = new CampaignGame(
-        [1],
-        ['P1'],
-        level,
-        new Map(),
-        callbacks,
-        null,
-        false,
-        'volcano',
-      );
+      const game = new CampaignGame([1], ['P1'], level, new Map(), callbacks, null, false, 'volcano');
       game.start();
       skipCountdown(game);
 
@@ -437,16 +370,7 @@ describe('HazardTiles', () => {
       level.tiles[3][1] = 'lava' as TileType;
       level.tiles[4][1] = 'empty';
       level.tiles[5][1] = 'empty';
-      const game = new CampaignGame(
-        [1],
-        ['P1'],
-        level,
-        new Map(),
-        callbacks,
-        null,
-        false,
-        'volcano',
-      );
+      const game = new CampaignGame([1], ['P1'], level, new Map(), callbacks, null, false, 'volcano');
       game.start();
 
       // Lava is not wall/destructible so getExplosionCells in grid.ts already passes through
@@ -504,16 +428,7 @@ describe('HazardTiles', () => {
     it('should cycle between safe and lethal phases', () => {
       const level = createMinimalLevel();
       level.tiles[1][3] = 'spikes' as TileType;
-      const game = new CampaignGame(
-        [1],
-        ['P1'],
-        level,
-        new Map(),
-        callbacks,
-        null,
-        false,
-        'castle',
-      );
+      const game = new CampaignGame([1], ['P1'], level, new Map(), callbacks, null, false, 'castle');
       game.start();
       skipCountdown(game);
 
@@ -542,16 +457,7 @@ describe('HazardTiles', () => {
     it('should kill player standing on active spikes', () => {
       const level = createMinimalLevel();
       level.tiles[1][3] = 'spikes' as TileType;
-      const game = new CampaignGame(
-        [1],
-        ['P1'],
-        level,
-        new Map(),
-        callbacks,
-        null,
-        false,
-        'castle',
-      );
+      const game = new CampaignGame([1], ['P1'], level, new Map(), callbacks, null, false, 'castle');
       game.start();
       skipCountdown(game);
 
@@ -575,16 +481,7 @@ describe('HazardTiles', () => {
     it('should NOT kill player during safe phase', () => {
       const level = createMinimalLevel();
       level.tiles[1][3] = 'spikes' as TileType;
-      const game = new CampaignGame(
-        [1],
-        ['P1'],
-        level,
-        new Map(),
-        callbacks,
-        null,
-        false,
-        'castle',
-      );
+      const game = new CampaignGame([1], ['P1'], level, new Map(), callbacks, null, false, 'castle');
       game.start();
       skipCountdown(game);
 
@@ -667,16 +564,7 @@ describe('HazardTiles', () => {
   describe('Theme propagation', () => {
     it('should include theme in campaign state for non-classic themes', () => {
       const level = createMinimalLevel();
-      const game = new CampaignGame(
-        [1],
-        ['P1'],
-        level,
-        new Map(),
-        callbacks,
-        null,
-        false,
-        'forest',
-      );
+      const game = new CampaignGame([1], ['P1'], level, new Map(), callbacks, null, false, 'forest');
       game.start();
 
       const state = (game as any).toCampaignState();
@@ -685,16 +573,7 @@ describe('HazardTiles', () => {
 
     it('should not include theme for classic', () => {
       const level = createMinimalLevel();
-      const game = new CampaignGame(
-        [1],
-        ['P1'],
-        level,
-        new Map(),
-        callbacks,
-        null,
-        false,
-        'classic',
-      );
+      const game = new CampaignGame([1], ['P1'], level, new Map(), callbacks, null, false, 'classic');
       game.start();
 
       const state = (game as any).toCampaignState();
@@ -718,16 +597,7 @@ describe('HazardTiles', () => {
     it('should block buddy on lava (canBuddyMoveTo)', () => {
       const level = createMinimalLevel();
       level.tiles[1][3] = 'lava' as TileType;
-      const game = new CampaignGame(
-        [1],
-        ['P1'],
-        level,
-        new Map(),
-        callbacks,
-        null,
-        true,
-        'volcano',
-      );
+      const game = new CampaignGame([1], ['P1'], level, new Map(), callbacks, null, true, 'volcano');
       game.start();
 
       const cs = getGameState(game).collisionSystem;
@@ -749,16 +619,7 @@ describe('HazardTiles', () => {
       enemyTypes.set(1, enemyConfig);
       level.enemyPlacements = [{ enemyTypeId: 1, x: 1, y: 3 }];
 
-      const game = new CampaignGame(
-        [1],
-        ['P1'],
-        level,
-        enemyTypes,
-        callbacks,
-        null,
-        false,
-        'desert',
-      );
+      const game = new CampaignGame([1], ['P1'], level, enemyTypes, callbacks, null, false, 'desert');
       game.start();
       skipCountdown(game);
 
@@ -786,16 +647,7 @@ describe('HazardTiles', () => {
       enemyTypes.set(1, enemyConfig);
       level.enemyPlacements = [{ enemyTypeId: 1, x: 1, y: 3 }];
 
-      const game = new CampaignGame(
-        [1],
-        ['P1'],
-        level,
-        enemyTypes,
-        callbacks,
-        null,
-        false,
-        'desert',
-      );
+      const game = new CampaignGame([1], ['P1'], level, enemyTypes, callbacks, null, false, 'desert');
       game.start();
       skipCountdown(game);
 
