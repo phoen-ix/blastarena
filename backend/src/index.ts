@@ -7,11 +7,13 @@ import { runMigrations } from './db/migrations/runner';
 import { createApp } from './app';
 import { createSocketServer } from './socket';
 import { getBotAIRegistry } from './services/botai-registry';
+import { argon2SelfTest } from './utils/passwords';
 
 async function main(): Promise<void> {
   // 1. Load and validate config
   const config = loadConfig();
   logger.info({ env: config.NODE_ENV }, 'Starting BlastArena server');
+  await argon2SelfTest();
 
   // 2. Connect to database
   await createPool();

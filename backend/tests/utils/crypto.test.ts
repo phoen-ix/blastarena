@@ -1,67 +1,49 @@
-import { describe, it, expect, vi, beforeEach, type MockedFunction } from 'vitest';
+import { describe, it, expect } from 'vitest';
 
-let callCount = 0;
-
-vi.mock('bcrypt', () => {
-  const bcrypt = {
-    hash: vi.fn(async () => {
-      callCount++;
-      return `$2b$12$mocksalt${callCount}hashvalue${callCount}`;
-    }),
-    compare: vi.fn(async () => true),
-  };
-  return { ...bcrypt, default: bcrypt };
-});
-
-import bcrypt from 'bcrypt';
 import {
   hashPassword,
   comparePassword,
+  needsRehash,
   generateToken,
   hashToken,
   scrubEmailError,
 } from '../../../backend/src/utils/crypto';
+import { argon2SelfTest } from '../../../backend/src/utils/passwords';
 
-const mockHash = bcrypt.hash as MockedFunction<typeof bcrypt.hash>;
-const mockCompare = bcrypt.compare as MockedFunction<typeof bcrypt.compare>;
+/** Made by the native bcrypt package the app used before argon2id (cost 4). */
+const BCRYPT_HASH = '$2b$04$/bquvre2OyJgtYvs8s6daOBN1VKZ7Pc/qa8hbCZSOlQXDqp97YNAO';
+const PASSWORD = 'correct horse battery staple';
 
 describe('Crypto Utils', () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-    callCount = 0;
-    mockHash.mockImplementation(async () => {
-      callCount++;
-      return `$2b$12$mocksalt${callCount}hashvalue${callCount}`;
-    });
-    mockCompare.mockImplementation(async () => true);
-  });
-
   describe('hashPassword', () => {
-    it('should return a bcrypt hash with $2b$ prefix', async () => {
-      const hash = await hashPassword('testpassword');
-      expect(hash).toMatch(/^\$2b\$/);
-      expect(mockHash).toHaveBeenCalledWith('testpassword', 12);
+    it('makes an argon2id hash that verifies', async () => {
+      const hash = await hashPassword(PASSWORD);
+      expect(hash).toMatch(/^\$argon2id\$v=19\$m=47104,t=1,p=1\$/);
+      expect(await comparePassword(PASSWORD, hash)).toBe(true);
+      expect(needsRehash(hash)).toBe(false);
     });
 
-    it('should return different hashes for the same input due to salt', async () => {
-      const hash1 = await hashPassword('samepassword');
-      const hash2 = await hashPassword('samepassword');
-      expect(hash1).not.toBe(hash2);
+    it('salts every hash', async () => {
+      expect(await hashPassword(PASSWORD)).not.toBe(await hashPassword(PASSWORD));
+    });
+
+    it("matches Node's argon2id against the RFC 9106 test vector", async () => {
+      await expect(argon2SelfTest()).resolves.toBeUndefined();
     });
   });
 
   describe('comparePassword', () => {
-    it('should return true for a correct password', async () => {
-      mockCompare.mockImplementation(async () => true);
-      const result = await comparePassword('correcthorse', '$2b$12$somehash');
-      expect(result).toBe(true);
-      expect(mockCompare).toHaveBeenCalledWith('correcthorse', '$2b$12$somehash');
+    it('rejects a wrong password against an argon2id hash', async () => {
+      expect(await comparePassword('wrong password', await hashPassword(PASSWORD))).toBe(false);
     });
 
-    it('should return false for a wrong password', async () => {
-      mockCompare.mockImplementation(async () => false);
-      const result = await comparePassword('wrongpassword', '$2b$12$somehash');
-      expect(result).toBe(false);
+    it('verifies a legacy bcrypt hash with bcryptjs, and marks it for rehashing', async () => {
+      expect(await comparePassword(PASSWORD, BCRYPT_HASH)).toBe(true);
+      expect(needsRehash(BCRYPT_HASH)).toBe(true);
+    });
+
+    it('rejects a wrong password against a bcrypt hash', async () => {
+      expect(await comparePassword('wrong password', BCRYPT_HASH)).toBe(false);
     });
   });
 

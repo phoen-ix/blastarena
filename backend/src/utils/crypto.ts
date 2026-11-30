@@ -1,15 +1,16 @@
-import bcrypt from 'bcrypt';
+import { compare } from 'bcryptjs';
 import crypto from 'crypto';
 import { AppError } from '../middleware/errorHandler';
+import { hashPassword, needsRehash, verifyPassword } from './passwords';
 
-const SALT_ROUNDS = 12;
+export { hashPassword, needsRehash };
 
-export async function hashPassword(password: string): Promise<string> {
-  return bcrypt.hash(password, SALT_ROUNDS);
-}
-
+/**
+ * New hashes are argon2id (utils/passwords.ts). A bcrypt one (`$2a$`, `$2b$`, `$2y$`) predates them:
+ * bcryptjs checks it, and the next sign-in replaces it (needsRehash).
+ */
 export async function comparePassword(password: string, hash: string): Promise<boolean> {
-  return bcrypt.compare(password, hash);
+  return /^\$2[aby]\$/.test(hash) ? compare(password, hash) : verifyPassword(hash, password);
 }
 
 export function generateToken(): string {

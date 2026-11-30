@@ -11,8 +11,8 @@ import path from 'path';
  * stayed that way. All five Node stages install from the same root `package-lock.json`, so a
  * split major means one half resolves native prebuilds for an ABI the other half never sees.
  *
- * The specific failure this protects against is quiet, not loud. Neither `isolated-vm` nor
- * `bcrypt` errors when the major moves: `isolated-vm`'s install script is
+ * The specific failure this protects against is quiet, not loud. `isolated-vm` does not error
+ * when the major moves: its install script is
  * `node-gyp-build || node-gyp rebuild`, so a missing prebuild for the new ABI falls through the
  * `||` to a source build — which cannot succeed, because the images carry no build toolchain
  * (the only `apk add` is wget). Pinning the majors together is what keeps the prebuild resolvable.

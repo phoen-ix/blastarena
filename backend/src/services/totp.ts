@@ -71,8 +71,8 @@ export async function beginSetup(userId: number, username: string): Promise<Totp
   const secret = totp.secret.base32;
   const encrypted = encryptTotpSecret(secret, key);
 
-  // Ten bcrypt hashes in parallel on the libuv pool rather than one after another — sequentially
-  // this was ~2.5–5 s of wall-clock per setup. (audit E5)
+  // Ten password hashes at once (four run on the libuv pool, the rest queue) rather than one after
+  // another — sequentially, with bcrypt, this was ~2.5–5 s of wall-clock per setup. (audit E5)
   const backupCodes = generateBackupCodes(10);
   const hashedCodes = await Promise.all(backupCodes.map((code) => hashPassword(code)));
 
@@ -215,9 +215,9 @@ async function verifyCodeInternal(
   const normalizedCode = code.toLowerCase().trim();
 
   // Backup codes are `xxxx-xxxx`. Anything else — notably the 6-digit TOTP code a user mistypes —
-  // cannot match, so there is no reason to bcrypt-compare it against all ten hashes. At cost 12
-  // that loop is ~2.5s of CPU on the libuv pool per failed attempt, which starves every other
-  // bcrypt and gzip operation in the process. (audit TOTP-BACKUP-CPU-1)
+  // cannot match, so there is no reason to compare it against all ten hashes. With bcrypt at cost 12
+  // that loop was ~2.5s of CPU on the libuv pool per failed attempt, which starved every other
+  // hash and gzip operation in the process. (audit TOTP-BACKUP-CPU-1)
   if (!/^[0-9a-z]{4}-[0-9a-z]{4}$/.test(normalizedCode)) {
     await recordFailure(userId);
     return false;

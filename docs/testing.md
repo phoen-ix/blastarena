@@ -147,7 +147,7 @@ Business logic layer — DB/Redis-backed services are tested with mocked databas
 | `services/ServiceAuditFixes.test.ts` | canUserPlayMap (owner, published, unpublished, missing), refresh-token reaping as two indexed deletes |
 | `services/auth-refresh-reaper.test.ts` | cleanupExpiredRefreshTokens: two indexed deletes (no OR), chunked loop until a short chunk, missing affectedRows → 0, driver errors propagate |
 | `services/aiGuideExamples.test.ts` | Every example class in `docs/bot-ai-guide.md` and `docs/enemy-ai-guide.md` compiles through the real upload compilers (compileBotAI/compileEnemyAI) |
-| `services/totpBackupCodes.test.ts` | Backup-code shape guard accepts every generated code, rejects 6-digit TOTP codes and junk before the bcrypt loop |
+| `services/totpBackupCodes.test.ts` | Backup-code shape guard accepts every generated code, rejects 6-digit TOTP codes and junk before the hash loop |
 | `services/ai-output.test.ts` | toPlayerInput/toEnemyAIResult: well-formed bot input kept + tick stamped, unknown directions/actions dropped, malformed enemy decision → no-op |
 | `services/totp-verify.test.ts` | verifyCode: a code is accepted once per time step, lockout (429) after repeated failures, success clears the failure count |
 

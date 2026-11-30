@@ -152,7 +152,7 @@ Users manage their account from the lobby Account modal:
 - Migration `003_user_profile.sql` adds `pending_email`, `email_change_token`, `email_change_expires` columns
 
 ### Password Change
-`POST /api/user/password` with `currentPassword` and `newPassword`; bcrypt compare before updating. Ends every session of the account at once (refresh tokens, access tokens, sockets), the one that changed it too: the client signs out with a toast.
+`POST /api/user/password` with `currentPassword` and `newPassword`; the current password is checked before updating. Ends every session of the account at once (refresh tokens, access tokens, sockets), the one that changed it too: the client signs out with a toast.
 
 ### Admin Password Reset
 `PUT /admin/users/:id/password` (admin-only) — sets new password, ends every refresh token, access token and socket of the account at once (forces re-login), audit-logged as `reset_password`. Frontend: "Reset PW" button with new password + confirm fields (min 8 chars).

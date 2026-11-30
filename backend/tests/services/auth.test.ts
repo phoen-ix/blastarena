@@ -21,6 +21,7 @@ const mockHashPassword = vi.hoisted(() => vi.fn<(password: string) => Promise<st
 const mockComparePassword = vi.hoisted(() =>
   vi.fn<(password: string, hash: string) => Promise<boolean>>(),
 );
+const mockNeedsRehash = vi.hoisted(() => vi.fn<(hash: string) => boolean>());
 const mockGenerateToken = vi.hoisted(() => vi.fn<() => string>());
 const mockHashToken = vi.hoisted(() => vi.fn<(token: string) => string>());
 const mockHashEmail = vi.hoisted(() => vi.fn<(email: string, pepper: string) => string>());
@@ -28,6 +29,7 @@ const mockGenerateEmailHint = vi.hoisted(() => vi.fn<(email: string) => string>(
 vi.mock('../../../backend/src/utils/crypto', async () => ({
   hashPassword: mockHashPassword,
   comparePassword: mockComparePassword,
+  needsRehash: mockNeedsRehash,
   generateToken: mockGenerateToken,
   hashToken: mockHashToken,
   hashEmail: mockHashEmail,
@@ -95,6 +97,7 @@ describe('Auth Service', () => {
     vi.clearAllMocks();
     mockHashPassword.mockResolvedValue('hashed-password');
     mockComparePassword.mockResolvedValue(true);
+    mockNeedsRehash.mockReturnValue(false);
     mockGenerateToken.mockReturnValue('a'.repeat(64));
     mockHashToken.mockReturnValue('hashed-token');
     mockHashEmail.mockReturnValue('hashed-email');
@@ -238,7 +241,7 @@ describe('Auth Service', () => {
 
     // The password used to be checked after deactivation, and not at all for an unknown name:
     // both answers and their timing told a caller which usernames exist. (audit S5)
-    it('compares the password against a dummy bcrypt hash for an unknown username', async () => {
+    it('compares the password against a dummy argon2id hash for an unknown username', async () => {
       mockQuery.mockResolvedValue([]);
 
       await expect(authService.login('nonexistent', 'pass')).rejects.toMatchObject({
@@ -246,7 +249,39 @@ describe('Auth Service', () => {
         code: 'INVALID_CREDENTIALS',
       });
       expect(mockComparePassword).toHaveBeenCalledTimes(1);
-      expect(mockComparePassword.mock.calls[0][1]).toMatch(/^\$2[aby]\$12\$.{53}$/);
+      expect(mockComparePassword.mock.calls[0][1]).toMatch(/^\$argon2id\$v=19\$m=47104,t=1,p=1\$/);
+    });
+
+    it('stores an argon2id hash in place of a bcrypt one at sign-in', async () => {
+      const real = await vi.importActual<typeof import('../../../backend/src/utils/crypto')>(
+        '../../../backend/src/utils/crypto',
+      );
+      mockComparePassword.mockImplementation(real.comparePassword);
+      mockNeedsRehash.mockImplementation(real.needsRehash);
+      mockHashPassword.mockImplementation(real.hashPassword);
+      // Made by the native bcrypt package the app used before (cost 4).
+      const bcryptHash = '$2b$04$/bquvre2OyJgtYvs8s6daOBN1VKZ7Pc/qa8hbCZSOlQXDqp97YNAO';
+      mockQuery.mockResolvedValue([{ ...mockUserRow, password_hash: bcryptHash }]);
+      mockExecute.mockResolvedValue({ affectedRows: 1 });
+
+      await authService.login('testuser', 'correct horse battery staple');
+
+      const update = mockExecute.mock.calls.find(([sql]) =>
+        String(sql).startsWith('UPDATE users SET password_hash'),
+      );
+      expect(update?.[1]).toEqual([expect.stringMatching(/^\$argon2id\$/), 10, bcryptHash]);
+      expect(await real.comparePassword('correct horse battery staple', update?.[1][0])).toBe(true);
+    });
+
+    it('leaves a current argon2id hash alone', async () => {
+      mockQuery.mockResolvedValue([mockUserRow]);
+      mockExecute.mockResolvedValue({ affectedRows: 1 });
+
+      await authService.login('testuser', 'password');
+
+      expect(mockExecute.mock.calls.map(([sql]) => String(sql))).not.toContainEqual(
+        expect.stringMatching(/^UPDATE users SET password_hash/),
+      );
     });
 
     it('answers a deactivated account with a wrong password as invalid credentials', async () => {

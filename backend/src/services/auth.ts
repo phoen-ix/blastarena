@@ -5,12 +5,14 @@ import { query, execute, withTransaction, isDuplicateKeyError } from '../db/conn
 import {
   hashPassword,
   comparePassword,
+  needsRehash,
   generateToken,
   hashToken,
   hashEmail,
   generateEmailHint,
   scrubEmailError,
 } from '../utils/crypto';
+import { dummyHash } from '../utils/passwords';
 import {
   sendVerificationEmail,
   sendPasswordResetEmail,
@@ -166,9 +168,6 @@ export function verifyLocalCoopSocketToken(
   }
 }
 
-/** bcrypt hash (cost 12, as hashPassword) of a random string nobody knows. */
-const DUMMY_PASSWORD_HASH = '$2b$12$YxNacjI3hGHrJoeUC1f24.EDOKZq6UdOnQ7SVT7Yv1H2jvPzh3p2G';
-
 /** Lifetime of a refresh token (DB `expires_at` and the refresh cookie), in ms. */
 export function refreshTokenLifetimeMs(): number {
   return parseExpiresIn(getConfig().JWT_REFRESH_EXPIRES_IN);
@@ -287,13 +286,23 @@ export async function verifyCredentials(username: string, password: string): Pro
   // so neither the answer nor its timing tells an unauthenticated caller whether a username
   // exists or is deactivated. Deactivation is revealed only to someone who knows the password.
   const user = rows[0];
-  const valid = await comparePassword(password, user?.password_hash ?? DUMMY_PASSWORD_HASH);
+  const valid = await comparePassword(password, user?.password_hash ?? (await dummyHash()));
   if (!user || !valid) {
     throw new AppError('Invalid username or password', 401, 'INVALID_CREDENTIALS');
   }
 
   if (user.is_deactivated) {
     throw new AppError('Account has been deactivated', 403, 'DEACTIVATED');
+  }
+
+  // A bcrypt hash (or argon2id with older parameters) becomes today's argon2id while the
+  // password is at hand.
+  if (needsRehash(user.password_hash)) {
+    await execute('UPDATE users SET password_hash = ? WHERE id = ? AND password_hash = ?', [
+      await hashPassword(password),
+      user.id,
+      user.password_hash,
+    ]);
   }
 
   return toPublicUser(user);

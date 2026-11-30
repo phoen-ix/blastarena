@@ -4,17 +4,13 @@
 # (isolated-vm 7 is the first release that ships it).
 # Moving to a major that isolated-vm ships no prebuild for does NOT fail loudly: its install script
 # is `node-gyp-build || node-gyp rebuild`, and the `||` falls through to a source build that cannot
-# succeed here. bcrypt is safe either way — it is N-API (napi-v3), keyed on the N-API version rather
-# than the ABI. Keep all five Node stages in lockstep (here, Dockerfile.dev, and the two in
+# succeed here. Keep all five Node stages in lockstep (here, Dockerfile.dev, and the two in
 # docker/nginx/Dockerfile); they install from one root package-lock.json and drifted apart once
 # already. Guarded by backend/tests/utils/nodeVersion.test.ts.
 #
 # The tag is pinned to an exact patch, not the floating `node:26-alpine`, because the tag also
-# decides the npm major. npm 11 already warns that bcrypt/esbuild/isolated-vm "have install scripts
-# not yet covered by allowScripts"; the scripts still run today, but bcrypt 5.1.1 is the one that
-# cannot survive them being gated — its .node binary is fetched from GitHub Releases by its install
-# script, and `--fallback-to-build` then hits node-gyp, which has no toolchain here. A floating tag
-# would import that change silently on a future rebuild. Bump this deliberately for Node patches.
+# decides the npm major: a floating tag would import an npm change silently on a future rebuild.
+# Bump this deliberately for Node patches.
 FROM node:26.13.1-alpine3.24 AS builder
 
 WORKDIR /app

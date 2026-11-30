@@ -2,9 +2,9 @@ import { describe, it, expect } from 'vitest';
 import { generateBackupCodes } from '../../../backend/src/utils/crypto';
 
 /**
- * verifyCode() falls through to a bcrypt comparison against all ten stored backup-code hashes
- * whenever the TOTP check fails. At cost 12 that is ~2.5s of CPU on the libuv thread pool per
- * failed attempt — enough to starve every other bcrypt and gzip operation in the process — and it
+ * verifyCode() falls through to a hash comparison against all ten stored backup-code hashes
+ * whenever the TOTP check fails. With bcrypt at cost 12 that was ~2.5s of CPU on the libuv thread
+ * pool per failed attempt — enough to starve every other hash and gzip operation in the process — and it
  * ran even for input that could not possibly be a backup code, such as a mistyped 6-digit TOTP
  * code. A shape check now guards the loop. (audit TOTP-BACKUP-CPU-1)
  *
@@ -28,7 +28,7 @@ describe('backup code shape guard', () => {
     expect('000000').not.toMatch(BACKUP_CODE_SHAPE);
   });
 
-  it('rejects other junk that would otherwise cost ten bcrypt comparisons', () => {
+  it('rejects other junk that would otherwise cost ten hash comparisons', () => {
     for (const junk of [
       '',
       'a',

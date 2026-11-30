@@ -419,7 +419,7 @@ All 12 are complete: English `en`, German `de`, French `fr`, Spanish `es`, Itali
 | Backend | Node.js 26 + Express 5 + TypeScript |
 | Real-time | Socket.io |
 | Database | MariaDB 12.3 + Valkey 9 |
-| Auth | JWT + bcrypt + httpOnly cookies, HMAC-SHA256 email hashing, email verification enforcement (max 3 resends), email enumeration prevention, optional TOTP 2FA |
+| Auth | JWT + argon2id password hashes + httpOnly cookies, HMAC-SHA256 email hashing, email verification enforcement (max 3 resends), email enumeration prevention, optional TOTP 2FA |
 | Security | CSP + HSTS + COOP + Trusted Types + upgrade-insecure-requests, parameterized queries, nginx + Express + socket rate limiting, Zod validation on REST + socket events, DOMPurify, email verification on REST + socket, atomic token operations, role-from-DB socket auth |
 | Validation | Zod |
 | Container | Docker Compose; every service without new privileges or Linux capabilities (the database and Valkey keep the few their entrypoints need), with memory and pid limits |
