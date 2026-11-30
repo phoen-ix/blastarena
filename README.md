@@ -17,9 +17,9 @@ A multiplayer bomb arena game for the browser, built with Phaser and Node.js. 2�
 
 Every screen, with a sentence each: [screenshot gallery](docs/screenshots/README.md). Step by step: [admin guide](docs/admin-guide.md). The landing page [in German](docs/screenshots/menu-landing.de.png); the lobby [on a phone](docs/screenshots/lobby-openworld.mobile.png).
 
-**Contents:** [Quick Start](#quick-start) · [Game Modes](#game-modes) · [Controls](#controls) · [Power-Ups](#power-ups) · [Map Features](#map-features) · [Open World](#open-world-mode-wip) · [Campaign](#campaign) · [Custom Maps](#custom-maps) · [Bot AI](#bot-ai) · [Progression](#progression) · [Social](#social-features) · [Look & Feel](#look--feel) · [Account & Security](#account--security) · [Admin Panel](#admin-panel) · [Replays](#game-replays) · [In-Game Help](#in-game-help--documentation) · [Languages](#internationalization) · [Architecture](#architecture) · [Tech Stack](#tech-stack) · [Testing](#testing--linting) · [Documentation](#documentation)
+**Contents:** [Quick start](#quick-start) · [Game Modes](#game-modes) · [Controls](#controls) · [Power-Ups](#power-ups) · [Map Features](#map-features) · [Open World](#open-world-mode-wip) · [Campaign](#campaign) · [Custom Maps](#custom-maps) · [Bot AI](#bot-ai) · [Progression](#progression) · [Social](#social-features) · [Look & Feel](#look--feel) · [Account & Security](#account--security) · [Admin Panel](#admin-panel) · [Replays](#game-replays) · [In-Game Help](#in-game-help--documentation) · [Languages](#internationalization) · [Architecture](#architecture) · [Tech Stack](#tech-stack) · [Testing](#testing--linting) · [Documentation](#documentation)
 
-## Quick Start
+## Quick start
 
 ```bash
 # Clone and configure (.env holds secrets: readable by you only)
@@ -514,4 +514,4 @@ bash scripts/docs-screenshots.sh /tmp/shots # or anywhere else
 
 ## License
 
-MIT License. See [LICENSE](LICENSE) for details.
+MIT - see [LICENSE](LICENSE).

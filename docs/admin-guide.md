@@ -6,7 +6,7 @@ Audience: accounts with the **moderator** or **admin** role. Players are covered
 [README](../README.md) and the in-game Help. Each admin screen is pictured in the
 [screenshot gallery](screenshots/README.md#admin) (this file has no images because the in-game Help renders it); how the systems work underneath (endpoints,
 settings keys, the simulation and AI pipelines) is in [Admin Panel & Systems](admin-and-systems.md).
-Installation and the first admin account: [README → Quick Start](../README.md#quick-start).
+Installation and the first admin account: [README → Quick start](../README.md#quick-start).
 
 **Contents:** [Roles and what they unlock](#roles-and-what-they-unlock) · [Giving someone a staff role](#giving-someone-a-staff-role) · [Managing accounts](#managing-accounts) · [Moderating live rooms](#moderating-live-rooms) · [Reviewing matches and replays](#reviewing-matches-and-replays) · [Sending announcements](#sending-announcements) · [Changing server settings](#changing-server-settings) · [Running seasons and rank tiers](#running-seasons-and-rank-tiers) · [Running map challenges](#running-map-challenges) · [Running bot simulations](#running-bot-simulations) · [Managing bot and enemy AIs](#managing-bot-and-enemy-ais) · [Editing the campaign](#editing-the-campaign) · [Editing achievements and cosmetics](#editing-achievements-and-cosmetics) · [Reading the audit log](#reading-the-audit-log) · [Backups and updates](#backups-and-updates)
 
