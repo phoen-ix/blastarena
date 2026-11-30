@@ -50,7 +50,7 @@ function achievementRow(
  * Route each SQL text to a canned result, in the order the service issues them, without caring
  * about call order — that is exactly what the refactor changed.
  */
-function routeQueries(routes: Array<[RegExp, unknown[]]>): void {
+function routeQueries(routes: [RegExp, unknown[]][]): void {
   mockQuery.mockImplementation(async (sql: string) => {
     for (const [pattern, rows] of routes) {
       if (pattern.test(sql)) return rows;
@@ -64,7 +64,7 @@ describe('getAchievementProgress (audit E2)', () => {
     vi.clearAllMocks();
   });
 
-  const baseRoutes: Array<[RegExp, unknown[]]> = [
+  const baseRoutes: [RegExp, unknown[]][] = [
     [/FROM user_achievements/, []],
     [/FROM user_stats/, [{ total_kills: 7 }]],
     [/MAX\(kills\)/, [{ best_kills: 3, best_placement: 2 }]],

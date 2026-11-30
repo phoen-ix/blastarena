@@ -26,10 +26,10 @@ export interface ReplayCallbacks {
 
 export class ReplayPlayer {
   private replayData: ReplayData;
-  private currentFrame: number = 0;
-  private _isPlaying: boolean = false;
-  private _speed: number = 1;
-  private timeAccumulator: number = 0;
+  private currentFrame = 0;
+  private _isPlaying = false;
+  private _speed = 1;
+  private timeAccumulator = 0;
   private callbacks: ReplayCallbacks;
 
   // Tile state for reconstruction

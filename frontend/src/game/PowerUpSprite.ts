@@ -10,15 +10,15 @@ import type { StyledFx } from '../art/StyledFx';
 
 export class PowerUpRenderer {
   private scene: Phaser.Scene;
-  private sprites: Map<string, Phaser.GameObjects.Sprite> = new Map();
+  private sprites = new Map<string, Phaser.GameObjects.Sprite>();
   private _activeIds = new Set<string>();
   public wrappingWorldSize: { w: number; h: number } | null = null;
-  private ghostSprites: Map<string, Phaser.GameObjects.Image[]> = new Map();
+  private ghostSprites = new Map<string, Phaser.GameObjects.Image[]>();
 
   /** Set for the drawn art styles; null keeps the classic power-up tiles. */
   private fx: StyledFx | null;
   /** Soft coloured light under each pickup (drawn styles). */
-  private glows: Map<string, Phaser.GameObjects.Image> = new Map();
+  private glows = new Map<string, Phaser.GameObjects.Image>();
   /** The first update builds what is already on the map; later ones pop new pickups out. */
   private seenFirstUpdate = false;
 
@@ -141,7 +141,7 @@ export class PowerUpRenderer {
         duration: 150,
         yoyo: true,
         ease: 'Quad.Out',
-        onComplete: () => this.bob(sprite, py),
+        onComplete: () => { this.bob(sprite, py); },
       });
     } else if (animations) {
       this.bob(sprite, py);

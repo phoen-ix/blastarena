@@ -101,13 +101,12 @@ export function traceMarker(
     pts.forEach(([x, y], i) => (i === 0 ? g.moveTo(x, y) : g.lineTo(x, y)));
     g.closePath();
   };
-  const ring = (n: number, radius: (i: number) => number, start = -Math.PI / 2) =>
-    poly(
+  const ring = (n: number, radius: (i: number) => number, start = -Math.PI / 2) => { poly(
       Array.from({ length: n }, (_, i) => {
         const a = start + (i * Math.PI * 2) / n;
         return [Math.cos(a) * radius(i), Math.sin(a) * radius(i)] as [number, number];
       }),
-    );
+    ); };
   switch (shape) {
     case 'circle':
       ring(20, () => r);

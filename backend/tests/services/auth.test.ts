@@ -601,7 +601,7 @@ describe('Auth Service', () => {
       return result.auth.accessToken;
     }
 
-    beforeEach(() => redisStore.clear());
+    beforeEach(() => { redisStore.clear(); });
     afterEach(() => vi.useRealTimers());
 
     it('refuses the tokens issued before it and none issued after, within the same second', async () => {

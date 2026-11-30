@@ -85,7 +85,7 @@ class ApiClientClass {
   ): Promise<Response> {
     const carriedToken = this.authManager?.getAccessToken() ?? null;
     if (carriedToken) {
-      headers['Authorization'] = `Bearer ${carriedToken}`;
+      headers.Authorization = `Bearer ${carriedToken}`;
     }
 
     const response = await fetch(`${API_URL}${path}`, {
@@ -102,7 +102,7 @@ class ApiClientClass {
     ) {
       const refreshed = await this.refreshToken();
       if (refreshed) {
-        headers['Authorization'] = `Bearer ${this.authManager.getAccessToken()}`;
+        headers.Authorization = `Bearer ${this.authManager.getAccessToken()}`;
         return fetch(`${API_URL}${path}`, {
           ...init,
           headers,

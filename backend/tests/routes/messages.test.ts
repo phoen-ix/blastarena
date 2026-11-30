@@ -26,13 +26,13 @@ vi.mock('../../../backend/src/middleware/emailVerified', () => ({
 
 import messagesRouter from '../../../backend/src/routes/messages';
 
-type RouteLayer = {
+interface RouteLayer {
   route: {
     path: string;
     methods: Record<string, boolean>;
-    stack: Array<{ handle: Function; name?: string }>;
+    stack: { handle: Function; name?: string }[];
   };
-};
+}
 
 function getHandler(method: string, path: string) {
   const stack = (messagesRouter as any).stack as RouteLayer[];

@@ -64,9 +64,9 @@ export class DashboardTab {
   private container: HTMLElement | null = null;
   private notifications: NotificationUI;
   private refreshInterval: ReturnType<typeof setInterval> | null = null;
-  private recordingsEnabled: boolean = true;
-  private registrationEnabled: boolean = true;
-  private spectatorActionsEnabled: boolean = true;
+  private recordingsEnabled = true;
+  private registrationEnabled = true;
+  private spectatorActionsEnabled = true;
   private gameDefaults: GameDefaults = {};
   private simulationDefaults: SimulationDefaults = {};
   private activeAIs: BotAIEntry[] = [];
@@ -76,12 +76,12 @@ export class DashboardTab {
   private dmMode: ChatMode = 'everyone';
   private emoteMode: ChatMode = 'everyone';
   private spectatorChatMode: ChatMode = 'everyone';
-  private xpMultiplier: number = 1;
+  private xpMultiplier = 1;
   private defaultTheme: ThemeId = 'inferno';
   private defaultArtStyle: ArtStyleId = DEFAULT_ART_STYLE;
-  private displayImprint: boolean = false;
-  private imprintText: string = '';
-  private displayGithub: boolean = false;
+  private displayImprint = false;
+  private imprintText = '';
+  private displayGithub = false;
   /** Settings whose GET failed on the last load: their controls render disabled. */
   private failedSettings = new Set<SettingKey>();
   private owSettings: {

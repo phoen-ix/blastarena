@@ -5,7 +5,7 @@ import type { StylePalette } from '../art/painters/types';
 
 export class HillZoneRenderer {
   private graphics: Phaser.GameObjects.Graphics;
-  private pulseTimer: number = 0;
+  private pulseTimer = 0;
   private scene: Phaser.Scene;
   /** Drawn art styles: owner-coloured hill with a ring and crown; null keeps the classic zone. */
   private palette: StylePalette | null;

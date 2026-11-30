@@ -26,13 +26,13 @@ vi.mock('../../../backend/src/utils/logger', () => ({ logger: mockLogger }));
 import healthRouter, { BUILD_ID } from '../../../backend/src/routes/health';
 import { Request, Response } from 'express';
 
-type RouteLayer = {
+interface RouteLayer {
   route: {
     path: string;
     methods: { get: boolean };
-    stack: Array<{ handle: (req: Request, res: Response) => Promise<void> }>;
+    stack: { handle: (req: Request, res: Response) => Promise<void> }[];
   };
-};
+}
 
 function getHealthHandler(): (req: Request, res: Response) => Promise<void> {
   const stack = (healthRouter as unknown as { stack: RouteLayer[] }).stack;

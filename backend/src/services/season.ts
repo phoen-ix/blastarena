@@ -30,8 +30,8 @@ export async function getActiveSeason(): Promise<Season | null> {
 }
 
 export async function getSeasons(
-  page: number = 1,
-  limit: number = 20,
+  page = 1,
+  limit = 20,
 ): Promise<{ seasons: Season[]; total: number }> {
   const offset = (page - 1) * limit;
   const [rows, countRows] = await Promise.all([

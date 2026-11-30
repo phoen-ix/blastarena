@@ -31,7 +31,7 @@ describe('e2e coverage maps', () => {
 
   it('COVERAGE.a.md has a row for each item its inventory command lists, and their count', () => {
     const md = read('e2e/COVERAGE.a.md');
-    const items = run(['-c', md.match(/```bash\n([\s\S]*?)```/)![1]]);
+    const items = run(['-c', /```bash\n([\s\S]*?)```/.exec(md)![1]]);
     const rows = [...md.matchAll(/^\| ((?:scene|view|tab|event) [^|]+?) \|/gm)].map((m) => m[1]);
     expect(items.length).toBeGreaterThan(70);
     expect(rows.sort()).toEqual(items);

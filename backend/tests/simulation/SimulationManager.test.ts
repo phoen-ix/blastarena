@@ -125,7 +125,7 @@ vi.mock('../../../backend/src/simulation/SimulationRunner', () => ({
       cancel: mockRunnerCancel,
       isActive: mockRunnerIsActive,
       getLogDir: () => `/sims/ffa/batch_dir`,
-      once: (_event: string, cb: () => void) => cb(),
+      once: (_event: string, cb: () => void) => { cb(); },
       getStatus: mockRunnerGetStatus,
       getResults: mockRunnerGetResults,
       on: mockRunnerOn,
@@ -1181,7 +1181,7 @@ describe('SimulationManager', () => {
   // ─────────────────────────────────────────────────
   describe('cleanup', () => {
     it('should not throw when no runners exist', () => {
-      expect(() => manager.cleanup()).not.toThrow();
+      expect(() => { manager.cleanup(); }).not.toThrow();
     });
 
     it('should keep active runners', () => {

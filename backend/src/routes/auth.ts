@@ -191,7 +191,7 @@ router.get(
       await authService.verifyEmail(param(req.params.token));
       res.redirect(`${appUrl}?emailVerified=true`);
     } catch (err) {
-      if (err instanceof AppError) return res.redirect(`${appUrl}?emailVerified=false`);
+      if (err instanceof AppError) { res.redirect(`${appUrl}?emailVerified=false`); return; }
       next(err);
     }
   },

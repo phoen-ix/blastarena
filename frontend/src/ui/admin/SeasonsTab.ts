@@ -238,7 +238,7 @@ export class SeasonsTab {
 
     // End season handlers
     el.querySelectorAll<HTMLButtonElement>('[data-end]').forEach((btn) => {
-      btn.addEventListener('click', () => this.showEndSeasonDialog(Number(btn.dataset.end), btn));
+      btn.addEventListener('click', () => { this.showEndSeasonDialog(Number(btn.dataset.end), btn); });
     });
 
     // Delete handlers

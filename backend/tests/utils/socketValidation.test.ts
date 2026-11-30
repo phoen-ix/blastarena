@@ -22,7 +22,7 @@ describe('ackOf', () => {
 
   it.each([undefined, null, 'str', 42, {}])('turns %s into a callable no-op', (value) => {
     const ack = ackOf(value as unknown as Ack | undefined);
-    expect(() => ack({ success: false })).not.toThrow();
+    expect(() => { ack({ success: false }); }).not.toThrow();
   });
 });
 

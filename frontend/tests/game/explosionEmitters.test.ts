@@ -12,7 +12,7 @@ const { ExplosionRenderer } = await import('../../src/game/ExplosionSprite');
  * teardown and once more by the timer, so the count drifted low and the caps stopped working.
  */
 describe('ExplosionRenderer emitter count', () => {
-  beforeEach(() => localStorage.clear());
+  beforeEach(() => { localStorage.clear(); });
 
   function blast(id: string): ExplosionState {
     return {

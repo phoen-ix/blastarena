@@ -20,7 +20,7 @@ export function generateMap(
   wallDensity: number = DEFAULT_WALL_DENSITY,
   hazardTiles: string[] = [],
   puzzleTiles: string[] = [],
-  wrapping: boolean = false,
+  wrapping = false,
 ): GameMap {
   const mapSeed = seed ?? Math.floor(Math.random() * 2147483647);
   const rng = new SeededRandom(mapSeed);

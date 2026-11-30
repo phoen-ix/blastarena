@@ -1,8 +1,8 @@
 import { PlayerInput } from '@blast-arena/shared';
 
 export class InputBuffer {
-  private buffers: Map<number, PlayerInput[]> = new Map();
-  private maxBufferSize: number = 60; // 3 seconds worth at 20 tps
+  private buffers = new Map<number, PlayerInput[]>();
+  private maxBufferSize = 60; // 3 seconds worth at 20 tps
 
   addInput(playerId: number, input: PlayerInput): void {
     if (!this.buffers.has(playerId)) {

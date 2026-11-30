@@ -98,7 +98,7 @@ export async function recordCompletion(
   levelId: number,
   timeSeconds: number,
   deaths: number,
-  parTime: number = 0,
+  parTime = 0,
 ): Promise<number> {
   // Stars: 1 = completed, 2 = under par time, 3 = zero deaths
   let stars = 1;

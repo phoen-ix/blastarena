@@ -185,7 +185,7 @@ export function createSocketServer(httpServer: HttpServer): TypedServer {
       try {
         const guestAllowed = await settingsService.isOpenWorldGuestAccessEnabled();
         if (!guestAllowed) {
-          return next(new Error('Guest access is disabled'));
+          next(new Error('Guest access is disabled')); return;
         }
         // Guest identity assigned later in openworld:join handler
         socket.data.userId = 0; // Placeholder, assigned on join
@@ -193,21 +193,21 @@ export function createSocketServer(httpServer: HttpServer): TypedServer {
         socket.data.role = 'user';
         socket.data.locale = handshakeLocale(socket.handshake.auth.locale);
         socket.data.isGuest = true;
-        return next();
+        next(); return;
       } catch {
-        return next(new Error('Guest access check failed'));
+        next(new Error('Guest access check failed')); return;
       }
     }
 
     if (!token) {
-      return next(new Error('Authentication required'));
+      next(new Error('Authentication required')); return;
     }
 
     try {
       const payload = verifyAccessToken(token);
       // Issued before an admin deactivated, deleted or demoted the account, or its password was
       // reset or changed: refused like an expired one, so the client refreshes or signs out.
-      if (await issuedBeforeRevocation(payload)) return next(new Error('Invalid token'));
+      if (await issuedBeforeRevocation(payload)) { next(new Error('Invalid token')); return; }
 
       // Check email verification status from database
       const rows = await query<UserRow[]>(
@@ -215,13 +215,13 @@ export function createSocketServer(httpServer: HttpServer): TypedServer {
         [payload.userId],
       );
       if (rows.length === 0) {
-        return next(new Error('User not found'));
+        next(new Error('User not found')); return;
       }
       if (rows[0].is_deactivated) {
-        return next(new Error('Account deactivated'));
+        next(new Error('Account deactivated')); return;
       }
       if (!rows[0].email_verified) {
-        return next(new Error('EMAIL_NOT_VERIFIED'));
+        next(new Error('EMAIL_NOT_VERIFIED')); return;
       }
 
       socket.data.userId = payload.userId;
@@ -234,13 +234,13 @@ export function createSocketServer(httpServer: HttpServer): TypedServer {
       next();
     } catch (err) {
       if (err instanceof Error && err.message === 'EMAIL_NOT_VERIFIED') {
-        return next(err);
+        next(err); return;
       }
       if (
         err instanceof Error &&
         (err.message === 'User not found' || err.message === 'Account deactivated')
       ) {
-        return next(err);
+        next(err); return;
       }
       next(new Error('Invalid token'));
     }
@@ -348,7 +348,7 @@ export function createSocketServer(httpServer: HttpServer): TypedServer {
    */
   function dropRematchVoter(roomCode: string, userId: number): void {
     const voteState = rematchVotes.get(roomCode);
-    if (!voteState || !voteState.humanPlayerIds.has(userId)) return;
+    if (!voteState?.humanPlayerIds.has(userId)) return;
     voteState.votes.delete(userId);
     voteState.humanPlayerIds.delete(userId);
     if (voteState.humanPlayerIds.size === 0) {
@@ -394,7 +394,7 @@ export function createSocketServer(httpServer: HttpServer): TypedServer {
     }
 
     const existingGameRoom = roomManager.getRoom(existingRoom);
-    if (existingGameRoom && existingGameRoom.isRunning()) {
+    if (existingGameRoom?.isRunning()) {
       existingGameRoom.handlePlayerDisconnect(socket.data.userId);
     }
     void socket.leave(`room:${existingRoom}`);
@@ -505,7 +505,7 @@ export function createSocketServer(httpServer: HttpServer): TypedServer {
       // file is registered on every socket. Gate at the packet level so a guest cannot reach the
       // account-only surface. (audit GUEST-SCOPE-1)
       socket.use((packet, next) => {
-        if (allowGuestPacket(packet as unknown[])) return next();
+        if (allowGuestPacket(packet as unknown[])) { next(); return; }
         // Bounded and rate limited. The packet is rejected here and never reaches a handler, so
         // none of the per-handler limiters run, and nginx's socket.io zone only counts the HTTP
         // upgrade — frames on an established WebSocket are invisible to it. That left this the one
@@ -552,11 +552,11 @@ export function createSocketServer(httpServer: HttpServer): TypedServer {
       // Ack even when rate limited — the frontend has no ack timeout, so a bare return leaves
       // the caller waiting forever. (audit SOCKET-TRYCATCH-2)
       if (!createLimiter(socket.id) || !ipCreateLimiter(clientIp))
-        return callback({ success: false, error: 'Rate limited' });
+        { callback({ success: false, error: 'Rate limited' }); return; }
       try {
         const parsed = createRoomRequestSchema.safeParse(data);
         if (!parsed.success) {
-          return callback({ success: false, error: 'Invalid room configuration' });
+          callback({ success: false, error: 'Invalid room configuration' }); return;
         }
 
         await cleanupStaleRoom(socket);
@@ -572,7 +572,7 @@ export function createSocketServer(httpServer: HttpServer): TypedServer {
           );
           const mapName = allowed ? await customMapsService.getMapName(config.customMapId) : null;
           if (!mapName) {
-            return callback({ success: false, error: 'Custom map not found' });
+            callback({ success: false, error: 'Custom map not found' }); return;
           }
           customMapName = mapName;
         }
@@ -607,11 +607,11 @@ export function createSocketServer(httpServer: HttpServer): TypedServer {
       // Ack even when rate limited — the frontend has no ack timeout, so a bare return leaves
       // the caller waiting forever. (audit SOCKET-TRYCATCH-2)
       if (!joinLimiter(socket.id) || !ipJoinLimiter(clientIp))
-        return callback({ success: false, error: 'Rate limited' });
+        { callback({ success: false, error: 'Rate limited' }); return; }
       // Room codes are six uppercase hex/alphanumeric characters; anything else cannot exist.
       const code = typeof data.code === 'string' ? data.code.trim().toUpperCase() : '';
       if (!ROOM_CODE_REGEX.test(code)) {
-        return callback({ success: false, error: 'Invalid room code' });
+        callback({ success: false, error: 'Invalid room code' }); return;
       }
       try {
         await cleanupStaleRoom(socket);
@@ -741,11 +741,10 @@ export function createSocketServer(httpServer: HttpServer): TypedServer {
         gameRoom.setFinishedCallback(() => {
           lobbyService
             .getRoom(roomCode)
-            .then((current) =>
-              publishPresence(
+            .then((current) => { publishPresence(
                 (current?.players ?? []).map((p) => p.user.id),
                 'in_lobby',
-              ),
+              ); },
             )
             .catch((err) => {
               logger.warn({ err: getErrorMessage(err), roomCode }, 'Post-match presence failed');
@@ -773,7 +772,7 @@ export function createSocketServer(httpServer: HttpServer): TypedServer {
     socket.on('room:restart', async (callback) => {
       callback = ackOf(callback);
       if (!lobbyActionLimiter(socket.id))
-        return callback({ success: false, error: 'Rate limited' });
+        { callback({ success: false, error: 'Rate limited' }); return; }
       try {
         const roomCode = socket.data.activeRoomCode;
         if (!roomCode) {
@@ -831,9 +830,9 @@ export function createSocketServer(httpServer: HttpServer): TypedServer {
         if (!roomCode) return;
 
         const room = await lobbyService.getRoom(roomCode);
-        if (!room) return callback({ success: false, error: 'Room not found' });
+        if (!room) { callback({ success: false, error: 'Room not found' }); return; }
         if (room.status !== 'finished')
-          return callback({ success: false, error: 'Game not finished' });
+          { callback({ success: false, error: 'Game not finished' }); return; }
 
         // Atomic get-or-create — no await between check and set prevents race
         let voteState = rematchVotes.get(roomCode);
@@ -854,7 +853,7 @@ export function createSocketServer(httpServer: HttpServer): TypedServer {
         }
 
         if (!voteState.humanPlayerIds.has(socket.data.userId)) {
-          return callback({ success: false, error: 'Not a player in this game' });
+          callback({ success: false, error: 'Not a player in this game' }); return;
         }
 
         voteState.votes.set(socket.data.userId, {
@@ -977,7 +976,7 @@ export function createSocketServer(httpServer: HttpServer): TypedServer {
 
         // Verify sender is dead or is admin spectator
         const gameRoom = roomManager.getRoom(roomCode);
-        if (gameRoom && gameRoom.isPlayerAlive(socket.data.userId)) return;
+        if (gameRoom?.isPlayerAlive(socket.data.userId)) return;
 
         io.to(`room:${roomCode}`).emit('game:spectatorChat', {
           fromUserId: socket.data.userId,
@@ -1000,13 +999,13 @@ export function createSocketServer(httpServer: HttpServer): TypedServer {
       try {
         const roomCode = requireRoom(socket, callback);
         if (!roomCode) return;
-        if (!data || !data.type || !data.position) {
-          return callback({ success: false, error: 'Invalid data' });
+        if (!data?.type || !data.position) {
+          callback({ success: false, error: 'Invalid data' }); return;
         }
 
         const validTypes = ['place_wall', 'trigger_meteor', 'drop_powerup', 'speed_zone'];
         if (!validTypes.includes(data.type)) {
-          return callback({ success: false, error: 'Invalid action type' });
+          callback({ success: false, error: 'Invalid action type' }); return;
         }
 
         if (
@@ -1015,32 +1014,32 @@ export function createSocketServer(httpServer: HttpServer): TypedServer {
           !Number.isInteger(data.position.x) ||
           !Number.isInteger(data.position.y)
         ) {
-          return callback({ success: false, error: 'Invalid position' });
+          callback({ success: false, error: 'Invalid position' }); return;
         }
 
         // Only eliminated players (spectators) may use spectator actions — check before consuming a
         // rate-limit slot, matching game:spectatorChat. (audit SOCKET-SPECTATOR-1)
         const gameRoom = roomManager.getRoom(roomCode);
-        if (gameRoom && gameRoom.isPlayerAlive(socket.data.userId)) {
-          return callback({
+        if (gameRoom?.isPlayerAlive(socket.data.userId)) {
+          callback({
             success: false,
             error: 'Only eliminated players can use spectator actions',
-          });
+          }); return;
         }
 
         // Rate limit
         if (!spectatorActionLimiter.isAllowed(socket.id)) {
-          return callback({ success: false, error: 'Too many actions' });
+          callback({ success: false, error: 'Too many actions' }); return;
         }
 
         // Global admin toggle
         const enabled = await settingsService.isSpectatorActionsEnabled();
         if (!enabled) {
-          return callback({ success: false, error: 'Spectator actions are globally disabled' });
+          callback({ success: false, error: 'Spectator actions are globally disabled' }); return;
         }
 
         if (!gameRoom) {
-          return callback({ success: false, error: 'Game not found' });
+          callback({ success: false, error: 'Game not found' }); return;
         }
 
         const result = gameRoom.handleSpectatorAction(
@@ -1062,9 +1061,9 @@ export function createSocketServer(httpServer: HttpServer): TypedServer {
       callback = ackOf(callback);
       try {
         if (!adminActionLimiter(socket.id))
-          return callback({ success: false, error: 'Rate limited' });
+          { callback({ success: false, error: 'Rate limited' }); return; }
         if (!isStaff(socket.data.role)) {
-          return callback({ success: false, error: 'Insufficient permissions' });
+          callback({ success: false, error: 'Insufficient permissions' }); return;
         }
 
         const parsed = validateSocket(adminKickSchema, data, callback);
@@ -1112,9 +1111,9 @@ export function createSocketServer(httpServer: HttpServer): TypedServer {
       callback = ackOf(callback);
       try {
         if (!adminActionLimiter(socket.id))
-          return callback({ success: false, error: 'Rate limited' });
+          { callback({ success: false, error: 'Rate limited' }); return; }
         if (socket.data.role !== 'admin') {
-          return callback({ success: false, error: 'Admin access required' });
+          callback({ success: false, error: 'Admin access required' }); return;
         }
 
         const parsed = validateSocket(adminCloseRoomSchema, data, callback);
@@ -1167,9 +1166,9 @@ export function createSocketServer(httpServer: HttpServer): TypedServer {
     socket.on('admin:spectate', async (data, callback) => {
       callback = ackOf(callback);
       if (!adminRoomLimiter.isAllowed(socket.id))
-        return callback({ success: false, error: 'Rate limited' }); // audit B16
+        { callback({ success: false, error: 'Rate limited' }); return; } // audit B16
       if (!isStaff(socket.data.role)) {
-        return callback({ success: false, error: 'Insufficient permissions' });
+        callback({ success: false, error: 'Insufficient permissions' }); return;
       }
 
       // The room code went straight into socket.join() with no type check. (audit B16)
@@ -1178,7 +1177,7 @@ export function createSocketServer(httpServer: HttpServer): TypedServer {
 
       const gameRoom = roomManager.getRoom(parsed.roomCode);
       if (!gameRoom) {
-        return callback({ success: false, error: 'Game not running in this room' });
+        callback({ success: false, error: 'Game not running in this room' }); return;
       }
 
       void socket.join(`room:${parsed.roomCode}`);
@@ -1207,21 +1206,21 @@ export function createSocketServer(httpServer: HttpServer): TypedServer {
     socket.on('admin:roomMessage', async (data, callback) => {
       const ack = ackOf(callback);
       if (!adminRoomLimiter.isAllowed(socket.id))
-        return ack({ success: false, error: 'Rate limited' }); // audit B16
+        { ack({ success: false, error: 'Rate limited' }); return; } // audit B16
       if (!isStaff(socket.data.role)) {
-        return ack({ success: false, error: 'Insufficient permissions' });
+        ack({ success: false, error: 'Insufficient permissions' }); return;
       }
       const parsed = validateSocket(adminSpectateSchema, { roomCode: data?.roomCode });
-      if (!parsed) return ack({ success: false, error: 'Invalid room code' });
+      if (!parsed) { ack({ success: false, error: 'Invalid room code' }); return; }
       if (typeof data.message !== 'string' || !data.message.trim()) {
-        return ack({ success: false, error: 'Message cannot be empty' });
+        ack({ success: false, error: 'Message cannot be empty' }); return;
       }
       const sanitizedMessage = data.message.trim().substring(0, 500);
 
       try {
         const exists =
           !!roomManager.getRoom(parsed.roomCode) || !!(await lobbyService.getRoom(parsed.roomCode));
-        if (!exists) return ack({ success: false, error: 'Room not found' });
+        if (!exists) { ack({ success: false, error: 'Room not found' }); return; }
 
         io.to(`room:${parsed.roomCode}`).emit('admin:roomMessage', {
           message: sanitizedMessage,
@@ -1248,7 +1247,7 @@ export function createSocketServer(httpServer: HttpServer): TypedServer {
     socket.on('sim:start', async (config, callback) => {
       callback = ackOf(callback);
       if (socket.data.role !== 'admin') {
-        return callback({ success: false, error: 'Admin access required' });
+        callback({ success: false, error: 'Admin access required' }); return;
       }
 
       // Same schema as POST /admin/simulations: the socket path used to hand the raw payload to
@@ -1261,7 +1260,7 @@ export function createSocketServer(httpServer: HttpServer): TypedServer {
         const mgr = getSimulationManager();
         const result = mgr.startBatch(config, socket.data.userId);
         if ('error' in result) {
-          return callback({ success: false, error: result.error });
+          callback({ success: false, error: result.error }); return;
         }
 
         await logAdminAction(
@@ -1313,7 +1312,7 @@ export function createSocketServer(httpServer: HttpServer): TypedServer {
     socket.on('sim:cancel', async (data, callback) => {
       callback = ackOf(callback);
       if (socket.data.role !== 'admin') {
-        return callback({ success: false, error: 'Admin access required' });
+        callback({ success: false, error: 'Admin access required' }); return;
       }
 
       try {
@@ -1337,12 +1336,12 @@ export function createSocketServer(httpServer: HttpServer): TypedServer {
     socket.on('sim:spectate', (data, callback) => {
       callback = ackOf(callback);
       if (socket.data.role !== 'admin') {
-        return callback({ success: false, error: 'Admin access required' });
+        callback({ success: false, error: 'Admin access required' }); return;
       }
 
       const runner = getSimulationManager().getBatch(data.batchId);
-      if (!runner || !runner.isActive()) {
-        return callback({ success: false, error: 'Batch not found or not running' });
+      if (!runner?.isActive()) {
+        callback({ success: false, error: 'Batch not found or not running' }); return;
       }
 
       void socket.join(`sim:${data.batchId}`);
@@ -1369,7 +1368,7 @@ export function createSocketServer(httpServer: HttpServer): TypedServer {
     socket.on('campaign:start', async (rawData, callback) => {
       callback = ackOf(callback);
       if (!campaignStartLimiter.isAllowed(socket.id)) {
-        return callback({ success: false, error: 'Too many requests, please wait' });
+        callback({ success: false, error: 'Too many requests, please wait' }); return;
       }
       // Bounded and typed: the local P2 name was unbounded and the guest colour any type.
       const data = validateSocket(campaignStartSchema, rawData, callback);
@@ -1406,13 +1405,13 @@ export function createSocketServer(httpServer: HttpServer): TypedServer {
         ]);
 
         const level = await campaignService.getLevel(data.levelId);
-        if (!level || !level.isPublished) {
-          return callback({ success: false, error: 'Level not found' });
+        if (!level?.isPublished) {
+          callback({ success: false, error: 'Level not found' }); return;
         }
         // The campaign view locks levels, but only client-side. The starting user's progress
         // decides, in co-op too. (audit V11)
         if (!(await progressService.isLevelUnlocked(socket.data.userId, level.id))) {
-          return callback({ success: false, error: 'Level is locked' });
+          callback({ success: false, error: 'Level is locked' }); return;
         }
 
         // Gather enemy type configs
@@ -1431,24 +1430,24 @@ export function createSocketServer(httpServer: HttpServer): TypedServer {
         if (data.coopMode) {
           // Online co-op: party-based
           if (!socket.data.activePartyId) {
-            return callback({ success: false, error: 'Must be in a party for online co-op' });
+            callback({ success: false, error: 'Must be in a party for online co-op' }); return;
           }
           const party = await partyService.getParty(socket.data.activePartyId);
           if (!party || party.members.length !== 2) {
-            return callback({ success: false, error: 'Party must have exactly 2 members' });
+            callback({ success: false, error: 'Party must have exactly 2 members' }); return;
           }
           if (party.leaderId !== socket.data.userId) {
-            return callback({ success: false, error: 'Only the party leader can start co-op' });
+            callback({ success: false, error: 'Only the party leader can start co-op' }); return;
           }
           const partner = party.members.find((m) => m.userId !== socket.data.userId);
           if (!partner) {
-            return callback({ success: false, error: 'Partner not found in party' });
+            callback({ success: false, error: 'Partner not found in party' }); return;
           }
 
           // Find partner's socket
           const partnerSockets = await io.in(`user:${partner.userId}`).fetchSockets();
           if (partnerSockets.length === 0) {
-            return callback({ success: false, error: 'Partner is not connected' });
+            callback({ success: false, error: 'Partner is not connected' }); return;
           }
           partnerSocket = partnerSockets[0] as unknown as typeof socket;
 
@@ -1638,7 +1637,7 @@ export function createSocketServer(httpServer: HttpServer): TypedServer {
                     buddyMode: !!data.buddyMode,
                     filename: replayResult.filename,
                   })
-                  .catch((err) => logger.error({ err }, 'Failed to save campaign replay record'));
+                  .catch((err) => { logger.error({ err }, 'Failed to save campaign replay record'); });
               }
 
               // Clean up sessions
@@ -1672,7 +1671,7 @@ export function createSocketServer(httpServer: HttpServer): TypedServer {
                     buddyMode: !!data.buddyMode,
                     filename: replayResult.filename,
                   })
-                  .catch((err) => logger.error({ err }, 'Failed to save campaign replay record'));
+                  .catch((err) => { logger.error({ err }, 'Failed to save campaign replay record'); });
               }
 
               if (partnerSocket) {
@@ -1864,9 +1863,9 @@ export function createSocketServer(httpServer: HttpServer): TypedServer {
     // partner gets the pause menu instead of a silently frozen level.
     socket.on('campaign:pause', (callback) => {
       callback = ackOf(callback);
-      if (!campaignPauseLimiter.isAllowed(socket.id)) return callback({ success: false });
+      if (!campaignPauseLimiter.isAllowed(socket.id)) { callback({ success: false }); return; }
       const sessionId = socket.data.activeCampaignSession;
-      if (!sessionId) return callback({ success: false });
+      if (!sessionId) { callback({ success: false }); return; }
       const manager = getCampaignGameManager();
       const ok = manager.pauseSession(sessionId);
       callback({ success: ok });
@@ -1878,9 +1877,9 @@ export function createSocketServer(httpServer: HttpServer): TypedServer {
     // Campaign: resume (either player can resume)
     socket.on('campaign:resume', (callback) => {
       callback = ackOf(callback);
-      if (!campaignPauseLimiter.isAllowed(socket.id)) return callback({ success: false });
+      if (!campaignPauseLimiter.isAllowed(socket.id)) { callback({ success: false }); return; }
       const sessionId = socket.data.activeCampaignSession;
-      if (!sessionId) return callback({ success: false });
+      if (!sessionId) { callback({ success: false }); return; }
       const manager = getCampaignGameManager();
       const ok = manager.resumeSession(sessionId);
       callback({ success: ok });
@@ -1897,7 +1896,7 @@ export function createSocketServer(httpServer: HttpServer): TypedServer {
       const campaignManager = getCampaignGameManager();
       const game = campaignManager.getSession(sessionId);
 
-      if (game && game.coopMode) {
+      if (game?.coopMode) {
         // Co-op: remove this player, notify partner (removal also resumes a paused level)
         campaignManager.removePlayer(sessionId, socket.data.userId);
         const campaignRoom = `campaign:${game.userIds[0]}`;
@@ -1921,10 +1920,10 @@ export function createSocketServer(httpServer: HttpServer): TypedServer {
         !openWorldJoinLimiter.isAllowed(socket.id) ||
         !openWorldJoinIpLimiter.isAllowed(clientIp)
       ) {
-        return callback({ success: false, error: 'Rate limited' });
+        callback({ success: false, error: 'Rate limited' }); return;
       }
       if (!openWorldManager.isEnabled()) {
-        return callback({ success: false, error: 'Open world is not available' });
+        callback({ success: false, error: 'Open world is not available' }); return;
       }
 
       const isGuest = socket.data.isGuest === true;
@@ -2064,7 +2063,7 @@ export function createSocketServer(httpServer: HttpServer): TypedServer {
           const campaignManager = getCampaignGameManager();
           const game = campaignManager.getSession(socket.data.activeCampaignSession);
 
-          if (game && game.coopMode) {
+          if (game?.coopMode) {
             // Co-op: remove this player, notify partner, keep game alive
             campaignManager.removePlayer(socket.data.activeCampaignSession, socket.data.userId);
             const campaignRoom = `campaign:${game.userIds[0]}`;
@@ -2078,7 +2077,7 @@ export function createSocketServer(httpServer: HttpServer): TypedServer {
 
         if (roomCode && !roomHeldElsewhere) {
           const gameRoom = roomManager.getRoom(roomCode);
-          if (gameRoom && gameRoom.isRunning()) {
+          if (gameRoom?.isRunning()) {
             // Game is running — start grace period, do NOT remove from room yet
             // Player stays in lobby room list so they can reconnect
             gameRoom.handlePlayerDisconnect(socket.data.userId);

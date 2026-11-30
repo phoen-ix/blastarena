@@ -49,7 +49,7 @@ export interface SimulationGameResult {
   durationSeconds: number;
   mapSeed: number;
   hasReplay?: boolean;
-  placements: Array<{
+  placements: {
     id: number;
     name: string;
     kills: number;
@@ -60,5 +60,5 @@ export interface SimulationGameResult {
     team: number | null;
     bombsPlaced: number;
     powerupsCollected: number;
-  }>;
+  }[];
 }

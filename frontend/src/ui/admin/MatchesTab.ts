@@ -319,7 +319,7 @@ export class MatchesTab {
       this.notifications.info(t('admin:matches.loadingReplay'));
       const replayData = await ApiClient.get<ReplayData>(`/admin/replays/${matchId}`);
 
-      if (!replayData || !replayData.frames || replayData.frames.length === 0) {
+      if (!replayData?.frames || replayData.frames.length === 0) {
         this.notifications.error(t('admin:matches.replayEmptyOrCorrupted'));
         return;
       }

@@ -75,7 +75,7 @@ async function shoot(
   await expect(page.locator('#toast-container .toast')).toHaveCount(0, { timeout: 15_000 });
   await page.mouse.move(0, 0);
   // A click scrolls its target into view; the document sometimes stayed a few px down after one.
-  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.evaluate(() => { window.scrollTo(0, 0); });
   // Before the tall measurement: the strip kept free for the dock is part of the scroll height.
   const hideChat = opts.chat
     ? null
@@ -116,7 +116,7 @@ async function shoot(
     animations: 'disabled',
     caret: 'hide',
   });
-  await hideChat?.evaluate((el) => (el as Element).remove());
+  await hideChat?.evaluate((el) => { (el as Element).remove(); });
   if (opts.tall) await page.setViewportSize(vp);
   if (opts.canvas) await page.clock.resume();
 }
@@ -388,7 +388,7 @@ test('lobby on a phone', async ({ page }) => {
 });
 
 test('lobby in a light theme', async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem('blast-arena-theme', 'daylight'));
+  await page.addInitScript(() => { localStorage.setItem('blast-arena-theme', 'daylight'); });
   await lobby(page, HERO.username);
   await openView(page, 'leaderboard');
   await expect(page.getByText('NoraPixel')).toBeVisible();
@@ -418,8 +418,7 @@ test('create room and play a match', async ({ page }) => {
   const match = await holdMatchAtTick(page, 220);
   // Particles off (a graphics setting): the fuse sparks are emitted on a schedule that starts
   // when the bomb's sprite does, which no clock control can pin.
-  await page.addInitScript(() =>
-    localStorage.setItem('blast-arena-settings', JSON.stringify({ particles: false })),
+  await page.addInitScript(() => { localStorage.setItem('blast-arena-settings', JSON.stringify({ particles: false })); },
   );
   await lobby(page, HERO.username);
   await openView(page, 'rooms');

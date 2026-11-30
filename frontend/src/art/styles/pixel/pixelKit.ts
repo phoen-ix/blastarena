@@ -179,7 +179,7 @@ export function gridSprite(key: string, make: () => Grid): Px {
   const cached = cache.get(key);
   if (cached) return cached;
   const g = make();
-  return spr(key, g.w, g.h, (ctx) => paintGrid(ctx, g));
+  return spr(key, g.w, g.h, (ctx) => { paintGrid(ctx, g); });
 }
 
 /* ---------------- dithering and shading ---------------- */

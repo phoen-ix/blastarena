@@ -46,8 +46,8 @@ export async function sendMessage(
 export async function getConversation(
   userId: number,
   otherUserId: number,
-  page: number = 1,
-  limit: number = 20,
+  page = 1,
+  limit = 20,
 ): Promise<{ messages: DirectMessage[]; total: number; page: number; limit: number }> {
   const offset = (page - 1) * limit;
 

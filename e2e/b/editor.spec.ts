@@ -43,7 +43,7 @@ async function shortcut(page: Page, key: 'z' | 'y'): Promise<void> {
     fire('keyup', 'Control', 17, false);
   }, key);
   await page.evaluate(
-    () => new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r()))),
+    () => new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => { r(); }))),
   );
 }
 

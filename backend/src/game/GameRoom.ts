@@ -61,7 +61,7 @@ export class GameRoom {
   private gameLoop: GameLoop;
   private matchId: number | null = null;
   private replayRecorder: ReplayRecorder | null = null;
-  private disconnectedPlayers: Map<number, number> = new Map(); // playerId -> tick when disconnected
+  private disconnectedPlayers = new Map<number, number>(); // playerId -> tick when disconnected
   /**
    * Humans who left for good — an explicit leave, or a disconnect whose grace period expired.
    *
@@ -69,7 +69,7 @@ export class GameRoom {
    * leaves them in `gameState.players`, exactly like a player killed in normal play. A match is
    * abandoned only if every human is in here. (audit MATCH-ABORTED-1)
    */
-  private departedHumans: Set<number> = new Set();
+  private departedHumans = new Set<number>();
   private onBotsOnly: (() => void) | null = null;
   private onFinished: (() => void) | null = null;
 
@@ -197,7 +197,7 @@ export class GameRoom {
 
     this.gameLoop = new GameLoop(
       this.gameState,
-      (serialize) => this.broadcastState(serialize()),
+      (serialize) => { this.broadcastState(serialize()); },
       () => this.onGameOver(),
     );
   }

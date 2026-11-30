@@ -102,27 +102,27 @@ export class LevelEditorScene extends Phaser.Scene {
 
   private enemies: PlacedEnemy[] = [];
   private powerups: PlacedPowerUp[] = [];
-  private coveredTiles: Map<string, TileType> = new Map();
-  private coveredTileSprites: Map<string, Phaser.GameObjects.Sprite> = new Map();
+  private coveredTiles = new Map<string, TileType>();
+  private coveredTileSprites = new Map<string, Phaser.GameObjects.Sprite>();
   private nextEntityId = 1;
 
   // Puzzle tools
   private puzzleColor: PuzzleColor = 'red';
   private switchVariant: SwitchVariant = 'toggle';
-  private puzzleSwitchVariants: Map<string, SwitchVariant> = new Map();
+  private puzzleSwitchVariants = new Map<string, SwitchVariant>();
   private puzzleLinkGraphics: Phaser.GameObjects.Graphics | null = null;
   private worldTheme: CampaignWorldTheme = 'classic';
 
   private currentTool: EditorTool = 'empty';
-  private selectedEnemyTypeId: number = 0;
-  private selectedPowerUpType: string = 'bomb_up';
+  private selectedEnemyTypeId = 0;
+  private selectedPowerUpType = 'bomb_up';
 
   // Level settings
   private levelName = t('editor:defaults.untitledLevel');
   private levelLives = 3;
   private levelTimeLimit = 0;
   private levelParTime = 0;
-  private levelWinCondition: string = 'kill_all';
+  private levelWinCondition = 'kill_all';
   private levelIsPublished = false;
 
   // Editor mode: 'campaign' for campaign levels, 'custom_map' for multiplayer maps
@@ -152,7 +152,7 @@ export class LevelEditorScene extends Phaser.Scene {
 
   // Dirty state tracking
   private isDirty = false;
-  private savedState: string = '';
+  private savedState = '';
   private beforeUnloadHandler: ((e: BeforeUnloadEvent) => void) | null = null;
   /**
    * Bumped on every create() and shutdown(). The async loadData() continuation compares it to
@@ -1626,7 +1626,7 @@ export class LevelEditorScene extends Phaser.Scene {
       exportBtn.textContent = t('editor:actions.export');
       exportBtn.className = 'btn btn-secondary';
       exportBtn.style.cssText = 'padding:6px 12px;font-size:13px;';
-      exportBtn.addEventListener('click', () => this.exportLevel());
+      exportBtn.addEventListener('click', () => { this.exportLevel(); });
       actionSection.appendChild(exportBtn);
     }
 
@@ -1634,7 +1634,7 @@ export class LevelEditorScene extends Phaser.Scene {
     backBtn.textContent = t('editor:actions.back');
     backBtn.className = 'btn btn-ghost';
     backBtn.style.cssText = 'padding:6px 12px;font-size:13px;';
-    backBtn.addEventListener('click', () => this.navigateBack());
+    backBtn.addEventListener('click', () => { this.navigateBack(); });
     actionSection.appendChild(backBtn);
 
     this.editorContainer.appendChild(actionSection);
@@ -1929,7 +1929,7 @@ export class LevelEditorScene extends Phaser.Scene {
     });
     setTimeout(() => {
       toast.style.opacity = '0';
-      setTimeout(() => toast.remove(), 300);
+      setTimeout(() => { toast.remove(); }, 300);
     }, 2000);
   }
 
@@ -2134,7 +2134,7 @@ export class LevelEditorScene extends Phaser.Scene {
         if (!this.editorContainer) return [];
         return [...this.editorContainer.querySelectorAll<HTMLElement>('button, input, select')];
       },
-      onBack: () => this.navigateBack(),
+      onBack: () => { this.navigateBack(); },
     });
   }
 

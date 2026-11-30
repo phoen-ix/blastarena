@@ -94,8 +94,8 @@ export async function getActiveChallenge(): Promise<MapChallengeSummary | null> 
 }
 
 export async function listChallenges(
-  page: number = 1,
-  limit: number = 20,
+  page = 1,
+  limit = 20,
 ): Promise<{ challenges: MapChallengeSummary[]; total: number }> {
   const offset = (page - 1) * limit;
   const [rows, countRows] = await Promise.all([

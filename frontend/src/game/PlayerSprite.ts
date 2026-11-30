@@ -56,82 +56,82 @@ interface StyledPlayer {
 export class PlayerSpriteRenderer {
   private scene: Phaser.Scene;
 
-  private sprites: Map<number, Phaser.GameObjects.Sprite> = new Map();
+  private sprites = new Map<number, Phaser.GameObjects.Sprite>();
   /**
    * Where each sprite is heading, from the last state update. The lerp itself runs in frame(),
    * once per rendered frame — it used to run in update(), i.e. only when a state arrived (20 Hz),
    * so at 60 fps two frames out of three drew the sprite exactly where the previous one had.
    * (audit F2)
    */
-  private targetPositions: Map<number, { x: number; y: number }> = new Map();
-  private labels: Map<number, Phaser.GameObjects.Text> = new Map();
-  private teamIndicators: Map<number, Phaser.GameObjects.Graphics> = new Map();
-  private shieldGraphics: Map<number, Phaser.GameObjects.Graphics> = new Map();
+  private targetPositions = new Map<number, { x: number; y: number }>();
+  private labels = new Map<number, Phaser.GameObjects.Text>();
+  private teamIndicators = new Map<number, Phaser.GameObjects.Graphics>();
+  private shieldGraphics = new Map<number, Phaser.GameObjects.Graphics>();
 
   /** Maps player ID -> color index for consistent color assignment */
-  private playerColorIndex: Map<number, number> = new Map();
+  private playerColorIndex = new Map<number, number>();
 
   /** Previous shield state per player for detecting shield breaks */
-  private prevShieldState: Map<number, boolean> = new Map();
+  private prevShieldState = new Map<number, boolean>();
 
   /** Previous positions per player for detecting movement */
-  private prevPositions: Map<number, { x: number; y: number }> = new Map();
+  private prevPositions = new Map<number, { x: number; y: number }>();
 
   /** Wrapping map dimensions (set for open world) */
   wrappingWorldSize: { w: number; h: number } | null = null;
 
   /** Players currently in a squash/stretch tween (prevents stacking) */
-  private activeMoveAnim: Set<number> = new Set();
+  private activeMoveAnim = new Set<number>();
 
   /** Reusable dust emitters per player (avoids create/destroy per movement) */
-  private dustEmitters: Map<number, Phaser.GameObjects.Particles.ParticleEmitter> = new Map();
+  private dustEmitters = new Map<number, Phaser.GameObjects.Particles.ParticleEmitter>();
 
   /** Track team assignments per player */
-  private playerTeams: Map<number, number | null> = new Map();
+  private playerTeams = new Map<number, number | null>();
 
   /** Counter per team for distributing colors within a team */
   private teamPlayerCount: Record<number, number> = {};
 
   /** Custom texture key overrides per player (from cosmetics) */
-  private customTexturePrefix: Map<number, string> = new Map();
+  private customTexturePrefix = new Map<number, string>();
 
   /** Cosmetic body colour per player, for colorOf(). */
-  private customColor: Map<number, number> = new Map();
+  private customColor = new Map<number, number>();
   /** Cosmetic eye style per player. */
-  private customEyes: Map<number, EyeStyle> = new Map();
+  private customEyes = new Map<number, EyeStyle>();
   /**
    * How each player was last drawn, for lookOf(). Kept through death (the colour index is
    * dropped then) so the kill feed can still show the victim.
    */
-  private looks: Map<number, { color: number; eyes: EyeStyle }> = new Map();
+  private looks = new Map<number, { color: number; eyes: EyeStyle }>();
   /** Colour-blind mode: colour index per player, for its shape marker. */
-  private markerIndex: Map<number, number> = new Map();
-  private markers: Map<number, Phaser.GameObjects.Graphics> = new Map();
+  private markerIndex = new Map<number, number>();
+  private markers = new Map<number, Phaser.GameObjects.Graphics>();
   /** Classic sprites currently flickering for spawn invulnerability. */
-  private flickering: Set<number> = new Set();
+  private flickering = new Set<number>();
   /** Spawn-invulnerability ticks left per classic player (drawn styles keep it in `styled`). */
-  private invulnerable: Map<number, number> = new Map();
+  private invulnerable = new Map<number, number>();
 
   /** Trail particle emitters per player */
-  private trailEmitters: Map<number, Phaser.GameObjects.Particles.ParticleEmitter> = new Map();
+  private trailEmitters = new Map<number, Phaser.GameObjects.Particles.ParticleEmitter>();
 
   /** Ghost sprites for wrapping maps (same pattern as BombSpriteRenderer) */
-  private ghostSprites: Map<number, Phaser.GameObjects.Image[]> = new Map();
+  private ghostSprites = new Map<number, Phaser.GameObjects.Image[]>();
 
   /** Ghost copies of player overlays for wrapping maps */
-  private ghostShieldGraphics: Map<number, Phaser.GameObjects.Graphics[]> = new Map();
-  private ghostLabels: Map<number, Phaser.GameObjects.Text[]> = new Map();
-  private ghostTeamIndicators: Map<number, Phaser.GameObjects.Graphics[]> = new Map();
+  private ghostShieldGraphics = new Map<number, Phaser.GameObjects.Graphics[]>();
+  private ghostLabels = new Map<number, Phaser.GameObjects.Text[]>();
+  private ghostTeamIndicators = new Map<number, Phaser.GameObjects.Graphics[]>();
 
   /** Buddy mode: player ID, size, and glow color */
   private buddyPlayerId: number | null = null;
-  private buddySizePercent: number = 60;
-  private buddyGlowColor: number = 0x44aaff;
-  private buddyGlowGraphics: Map<number, Phaser.GameObjects.Graphics> = new Map();
+  private buddySizePercent = 60;
+  private buddyGlowColor = 0x44aaff;
+  private buddyGlowGraphics = new Map<number, Phaser.GameObjects.Graphics>();
 
   /** Set for the drawn art styles; null keeps the classic sprites and effects. */
   private fx: StyledFx | null;
-  private styled: Map<number, StyledPlayer> = new Map();
+  private styled = new Map<number, StyledPlayer>();
   private localId: number | null = null;
 
   constructor(scene: Phaser.Scene, fx: StyledFx | null = null) {
@@ -196,7 +196,7 @@ export class PlayerSpriteRenderer {
               rotation: existing.rotation + Math.PI * 2,
               duration: 400,
               ease: 'Power2',
-              onComplete: () => existing.destroy(),
+              onComplete: () => { existing.destroy(); },
             });
 
             // Burst particles in player color
@@ -213,7 +213,7 @@ export class PlayerSpriteRenderer {
                 angle: { min: 0, max: 360 },
               });
               emitter.explode(15);
-              this.scene.time.delayedCall(600, () => emitter.destroy());
+              this.scene.time.delayedCall(600, () => { emitter.destroy(); });
             }
           } else {
             existing.destroy();
@@ -232,7 +232,7 @@ export class PlayerSpriteRenderer {
                 y: existingLabel.y - 20,
                 duration: 400,
                 ease: 'Power2',
-                onComplete: () => existingLabel.destroy(),
+                onComplete: () => { existingLabel.destroy(); },
               });
             } else {
               existingLabel.destroy();
@@ -560,7 +560,7 @@ export class PlayerSpriteRenderer {
             tint: 0x44ff44,
           });
           emitter.explode(12);
-          this.scene.time.delayedCall(500, () => emitter.destroy());
+          this.scene.time.delayedCall(500, () => { emitter.destroy(); });
         }
       }
 
@@ -861,7 +861,7 @@ export class PlayerSpriteRenderer {
         fx.light(sprite.x, sprite.y, TILE_SIZE * 1.4, '#9effc8', 0.7, 300);
       }
     }
-    void id;
+    id;
   }
 
   /** Knockout in a drawn style: flash, pop into a puff, a ghost floats up. */
@@ -890,7 +890,7 @@ export class PlayerSpriteRenderer {
       alpha: 0,
       duration: 200,
       ease: 'Quad.Out',
-      onComplete: () => sprite.destroy(),
+      onComplete: () => { sprite.destroy(); },
     });
     const ghost = this.scene.add.image(sprite.x, sprite.y, st.key, 'ghost');
     ghost.setScale(base(ghost));
@@ -903,7 +903,7 @@ export class PlayerSpriteRenderer {
       delay: 120,
       duration: 1000,
       ease: 'Sine.easeOut',
-      onComplete: () => ghost.destroy(),
+      onComplete: () => { ghost.destroy(); },
     });
     this.scene.tweens.add({
       targets: ghost,

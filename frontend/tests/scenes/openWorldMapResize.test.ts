@@ -84,7 +84,7 @@ describe('open world round with a different map size', () => {
 
     const smaller = state(31, 25);
     const apply = (scene as { applyOpenWorldState: (s: GameState) => void }).applyOpenWorldState;
-    expect(() => apply.call(scene, smaller)).not.toThrow();
+    expect(() => { apply.call(scene, smaller); }).not.toThrow();
 
     expect(scene.tileMap).not.toBe(oldRenderer);
     expect((scene.tileMap as { matches: (w: number, h: number) => boolean }).matches(31, 25)).toBe(

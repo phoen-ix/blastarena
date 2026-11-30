@@ -115,7 +115,7 @@ export function confirmModal(options: ConfirmOptions): Promise<boolean> {
       ariaLabel: options.title,
       style: 'max-width:420px;',
       parent: document.getElementById('ui-overlay') ?? document.body,
-      onClose: () => resolve(confirmed),
+      onClose: () => { resolve(confirmed); },
     });
     setHtml(
       content,

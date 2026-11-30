@@ -15,7 +15,7 @@ import {
 /* The landing page and every way in or out of an account: register, verify (link from Mailpit),
  * log in, wrong password, log out, forgot/reset password, the language picker. */
 
-test.beforeEach(() => resetRateLimits());
+test.beforeEach(() => { resetRateLimits(); });
 
 test('landing offers guest play, login and register', async ({ page }) => {
   await page.goto('/');

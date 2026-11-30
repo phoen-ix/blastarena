@@ -189,9 +189,9 @@ export class FriendsView implements ILobbyView {
             else this.deps.notifications.error(res.error || t('ui:friends.inviteFailed'));
           };
           sc.emit('party:invite', { userId: targetUserId }, (res) => {
-            if (res.success || res.error !== 'Not in a party') return report(res);
+            if (res.success || res.error !== 'Not in a party') { report(res); return; }
             sc.emit('party:create', (created) => {
-              if (!created.success) return report(created);
+              if (!created.success) { report(created); return; }
               sc.emit('party:invite', { userId: targetUserId }, report);
             });
           });

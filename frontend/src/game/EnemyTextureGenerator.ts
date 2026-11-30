@@ -11,7 +11,7 @@ import { bakeGraphics, hiResGraphics } from '../art/hidpi';
 const SIZE = 48;
 const DIRECTIONS = ['down', 'up', 'left', 'right'] as const;
 
-type EyeOffsets = { lx: number; ly: number; rx: number; ry: number; px: number; py: number };
+interface EyeOffsets { lx: number; ly: number; rx: number; ry: number; px: number; py: number }
 
 const EYE_OFFSETS: Record<string, EyeOffsets> = {
   down: { lx: -7, ly: 2, rx: 7, ry: 2, px: 0, py: 2 },

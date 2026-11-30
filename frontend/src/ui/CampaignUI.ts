@@ -831,7 +831,7 @@ export class CampaignUI {
       // Emit campaign:start socket event
       this.socketClient.emit('campaign:start', startData, (response) => {
         this.startingLevel = false;
-        if (response && response.error) {
+        if (response?.error) {
           this.socketClient.off('campaign:gameStart', gameStartHandler);
           this.notifications.error(response.error);
         }

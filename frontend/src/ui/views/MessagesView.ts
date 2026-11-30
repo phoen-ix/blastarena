@@ -47,8 +47,8 @@ export class MessagesView implements ILobbyView {
       this.initialTarget = { userId: options.userId, username: options.username };
     }
 
-    this.dmReceiveHandler = (message: DirectMessage) => this.handleDMReceive(message);
-    this.dmReadHandler = (data) => this.handleDMRead(data);
+    this.dmReceiveHandler = (message: DirectMessage) => { this.handleDMReceive(message); };
+    this.dmReadHandler = (data) => { this.handleDMRead(data); };
     this.settingsChangedHandler = (data) => {
       if (data.key === 'dm_mode') {
         this.dmMode = data.value as ChatMode;
@@ -409,7 +409,7 @@ export class MessagesView implements ILobbyView {
 
   private focusMessageInput(): void {
     const input = this.container?.querySelector('[data-msg-input]') as HTMLInputElement;
-    if (input) requestAnimationFrame(() => input.focus());
+    if (input) requestAnimationFrame(() => { input.focus(); });
   }
 
   private scrollToBottom(): void {

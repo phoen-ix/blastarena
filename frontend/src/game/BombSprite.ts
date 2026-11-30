@@ -21,19 +21,19 @@ interface PendingThrow {
 
 export class BombSpriteRenderer {
   private scene: Phaser.Scene;
-  private sprites: Map<string, Phaser.GameObjects.Sprite> = new Map();
-  private pulseTweens: Map<string, Phaser.Tweens.Tween> = new Map();
-  private sparkEmitters: Map<string, Phaser.GameObjects.Particles.ParticleEmitter> = new Map();
-  private playerCosmetics: Map<number, PlayerCosmeticData> = new Map();
+  private sprites = new Map<string, Phaser.GameObjects.Sprite>();
+  private pulseTweens = new Map<string, Phaser.Tweens.Tween>();
+  private sparkEmitters = new Map<string, Phaser.GameObjects.Particles.ParticleEmitter>();
+  private playerCosmetics = new Map<number, PlayerCosmeticData>();
   private _activeIds = new Set<string>();
-  private pendingThrows: Map<string, PendingThrow> = new Map();
+  private pendingThrows = new Map<string, PendingThrow>();
   public wrappingWorldSize: { w: number; h: number } | null = null;
-  private ghostSprites: Map<string, Phaser.GameObjects.Image[]> = new Map();
+  private ghostSprites = new Map<string, Phaser.GameObjects.Image[]>();
 
   /** Set for the drawn art styles; null keeps the classic bomb. */
   private fx: StyledFx | null;
   /** Owner-colour stripes (drawn styles), one per bomb. */
-  private bands: Map<string, Phaser.GameObjects.Image> = new Map();
+  private bands = new Map<string, Phaser.GameObjects.Image>();
   /** Body colour of a player, so a bomb's stripe matches its owner. */
   ownerColor: (playerId: number) => number | undefined = () => undefined;
 

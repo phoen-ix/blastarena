@@ -33,6 +33,6 @@ export function drawnStyle(painters: StylePainters, extra: Partial<StyleFeatures
     id: painters.id,
     painters,
     features: drawnFeatures(painters, extra),
-    drawPreview: (canvas) => drawStylePreview(painters, canvas),
+    drawPreview: (canvas) => { drawStylePreview(painters, canvas); },
   };
 }

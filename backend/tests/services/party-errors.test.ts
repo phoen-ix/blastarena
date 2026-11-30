@@ -83,7 +83,7 @@ describe('party service — Lua error mapping (audit B4)', () => {
   });
 
   describe('joinParty', () => {
-    const cases: Array<[string, { message: string; statusCode: number; code: string }]> = [
+    const cases: [string, { message: string; statusCode: number; code: string }][] = [
       [
         'ERR:PARTY_NOT_FOUND',
         { message: 'Party not found', statusCode: 404, code: 'PARTY_NOT_FOUND' },
@@ -145,7 +145,7 @@ describe('party service — Lua error mapping (audit B4)', () => {
   });
 
   describe('kickFromParty', () => {
-    const cases: Array<[string, { message: string; statusCode: number; code: string }]> = [
+    const cases: [string, { message: string; statusCode: number; code: string }][] = [
       [
         'ERR:PARTY_NOT_FOUND',
         { message: 'Party not found', statusCode: 404, code: 'PARTY_NOT_FOUND' },

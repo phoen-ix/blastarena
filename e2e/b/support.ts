@@ -178,7 +178,7 @@ export async function mailCount(to: string): Promise<number> {
 }
 
 export function firstLink(html: string): string {
-  const m = html.match(/href="([^"]+)"/);
+  const m = /href="([^"]+)"/.exec(html);
   if (!m) throw new Error('no link in mail');
   return m[1]!.replace(/&amp;/g, '&');
 }

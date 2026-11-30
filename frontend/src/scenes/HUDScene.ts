@@ -39,10 +39,10 @@ export class HUDScene extends Phaser.Scene {
   private lastTimerText = '';
   private lastTimerColor = '';
   private lastSpecBannerShown: boolean | null = null;
-  private localPlayerDead: boolean = false;
+  private localPlayerDead = false;
   private localPlayerId!: number;
   /** Replays and simulation spectating: the viewer never takes part, even in a match they played. */
-  private spectatorOnly: boolean = false;
+  private spectatorOnly = false;
   private localPlayerChangedHandler: ((id: number) => void) | null = null;
   private boundClickHandler: ((e: MouseEvent) => void) | null = null;
   private socketClient: SocketClient | null = null;
@@ -89,32 +89,32 @@ export class HUDScene extends Phaser.Scene {
   private playerList = new HudPlayerList();
 
   // Campaign HUD
-  private campaignMode: boolean = false;
+  private campaignMode = false;
   private campaignHudEl: HTMLElement | null = null;
   private campaignLivesEl: HTMLElement | null = null;
   private campaignEnemiesEl: HTMLElement | null = null;
   private campaignCoopStatusEl: HTMLElement | null = null;
-  private lastCampaignLives: number = -1;
-  private lastCampaignEnemyCount: number = -1;
+  private lastCampaignLives = -1;
+  private lastCampaignEnemyCount = -1;
   /** Rendered co-op status row, so the DOMPurify-backed setHtml only runs on change. (audit F4) */
   private lastCoopStatusSig = '';
   private bossFillEl: HTMLElement | null = null;
   private lastBossFillWidth = '';
   private spectatorChat: SpectatorChat | null = null;
-  private spectatorChatMounted: boolean = false;
+  private spectatorChatMounted = false;
   public spectatorActionBar: SpectatorActionBar | null = null;
-  private spectatorActionBarMounted: boolean = false;
+  private spectatorActionBarMounted = false;
   // Compact login/register bar for open-world guests (docked bottom-center)
   private authBarEl: HTMLElement | null = null;
   private authUI: AuthUI | null = null;
 
   // Open world: round counter + live leaderboard + end-of-round scoreboard
-  private openWorldMode: boolean = false;
+  private openWorldMode = false;
   private owBoardEl: HTMLElement | null = null;
   private owRowsEl: HTMLElement | null = null;
   private owRoundEl: HTMLElement | null = null;
-  private owRoundNumber: number = 0;
-  private owScores: Map<number, OpenWorldScoreEntry> = new Map();
+  private owRoundNumber = 0;
+  private owScores = new Map<number, OpenWorldScoreEntry>();
   private owRoundEndEl: HTMLElement | null = null;
   private owNextRoundTimer: ReturnType<typeof setInterval> | null = null;
   private owInfoHandler:
@@ -140,14 +140,14 @@ export class HUDScene extends Phaser.Scene {
   private minimapContainer: HTMLElement | null = null;
   private minimapCanvas: HTMLCanvasElement | null = null;
   private minimapCtx: CanvasRenderingContext2D | null = null;
-  private minimapEnabled: boolean = true;
-  private minimapTileSize: number = 0;
+  private minimapEnabled = true;
+  private minimapTileSize = 0;
   /** Offscreen terrain layer, drawn once and patched per tile diff. (audit F1) */
   private minimapTerrain: MinimapTerrain | null = null;
   private minimapTerrainCanvas: HTMLCanvasElement | null = null;
   /** Full grid from the initial state, held until the terrain layer is first built. */
   private minimapSeedTiles: TileType[][] | null = null;
-  private lastMinimapTick: number = -1;
+  private lastMinimapTick = -1;
 
   constructor() {
     super({ key: 'HUDScene' });
@@ -340,9 +340,9 @@ export class HUDScene extends Phaser.Scene {
     gameScene.events.on('localPlayerChanged', this.localPlayerChangedHandler);
 
     if (replayMode) {
-      this.replayPlayerDiedHandler = (data) => this.onPlayerDied(data);
+      this.replayPlayerDiedHandler = (data) => { this.onPlayerDied(data); };
       gameScene.events.on('replayPlayerDied', this.replayPlayerDiedHandler);
-      this.replaySeekHandler = () => this.clearKillFeed();
+      this.replaySeekHandler = () => { this.clearKillFeed(); };
       gameScene.events.on('replaySeek', this.replaySeekHandler);
     }
 
@@ -389,7 +389,7 @@ export class HUDScene extends Phaser.Scene {
       gameScene.events.on('campaignStateUpdate', this.campaignStateHandler);
 
       // A life lost: pulse the hearts so the change registers (audit G7)
-      this.campaignPlayerDiedHandler = () => this.flashCampaignLives();
+      this.campaignPlayerDiedHandler = () => { this.flashCampaignLives(); };
       gameScene.events.on('campaignPlayerDied', this.campaignPlayerDiedHandler);
     }
   }
@@ -431,12 +431,12 @@ export class HUDScene extends Phaser.Scene {
     );
     banner
       .querySelector('.hud-admin-banner-close')
-      ?.addEventListener('click', () => this.hideAdminBanner());
+      ?.addEventListener('click', () => { this.hideAdminBanner(); });
     // Keep Space/Enter on the focused close button out of the game input
-    banner.addEventListener('keydown', (e) => e.stopPropagation());
+    banner.addEventListener('keydown', (e) => { e.stopPropagation(); });
     document.getElementById('ui-overlay')?.appendChild(banner);
     this.adminBannerEl = banner;
-    this.adminBannerTimer = setTimeout(() => this.hideAdminBanner(), ADMIN_BANNER_MS);
+    this.adminBannerTimer = setTimeout(() => { this.hideAdminBanner(); }, ADMIN_BANNER_MS);
   }
 
   private hideAdminBanner(): void {
@@ -531,7 +531,7 @@ export class HUDScene extends Phaser.Scene {
     // Fade out and remove after 3 seconds
     setTimeout(() => {
       banner.style.opacity = '0';
-      setTimeout(() => banner.remove(), 500);
+      setTimeout(() => { banner.remove(); }, 500);
     }, 3000);
   }
 
@@ -660,7 +660,7 @@ export class HUDScene extends Phaser.Scene {
     }
 
     // Player stats bar (element reuse — only update text/class when values change)
-    if (me && me.alive) {
+    if (me?.alive) {
       const statsEl = this.statsEl;
       if (statsEl) {
         // Lazily create stat elements once
@@ -771,7 +771,7 @@ export class HUDScene extends Phaser.Scene {
     // server-side after each broadcast, so a diff skipped here is lost for good — with the
     // throttle in front, three out of every four ticks' diffs were dropped and destroyed walls
     // stayed drawn on the minimap for the rest of the match. (audit MINIMAP-DIFF-1)
-    if (!this.minimapTerrain || !this.minimapTerrain.matches(map.width, map.height)) {
+    if (!this.minimapTerrain?.matches(map.width, map.height)) {
       const tiles = fullTiles ?? this.minimapSeedTiles;
       if (!tiles || tiles.length < map.height) return;
       this.buildMinimapCanvases(map.width, map.height, tiles, maxSize);
@@ -948,7 +948,7 @@ export class HUDScene extends Phaser.Scene {
           statusIcon = ` ${t('ui:hud.coopDead')}`;
           statusColor = 'var(--danger)';
           // Check respawn timer
-          if (state.respawnTimers && state.respawnTimers[p.id] !== undefined) {
+          if (state.respawnTimers?.[p.id] !== undefined) {
             const ticksLeft = state.respawnTimers[p.id];
             const secsLeft = Math.ceil(ticksLeft / 20);
             statusIcon = ` ${t('ui:hud.coopRespawnIn', { seconds: secsLeft })}`;
@@ -971,7 +971,7 @@ export class HUDScene extends Phaser.Scene {
 
     // Boss HP bar — fill element cached, width written only when it changes (audit F4)
     if (boss) {
-      if (!this.bossFillEl || !this.bossFillEl.isConnected) {
+      if (!this.bossFillEl?.isConnected) {
         const bossBar = document.createElement('div');
         bossBar.id = 'campaign-boss-hp';
         bossBar.style.cssText =
@@ -1017,7 +1017,7 @@ export class HUDScene extends Phaser.Scene {
 
   /** All open-world socket listeners live on GameScene; the HUD only consumes its Phaser events. */
   private bindOpenWorldEvents(gameScene: GameScene | null): void {
-    this.owRoundEndHandler = (data) => this.showRoundEndOverlay(data);
+    this.owRoundEndHandler = (data) => { this.showRoundEndOverlay(data); };
     gameScene?.events.on('openWorldRoundEnd', this.owRoundEndHandler);
 
     this.owRoundStartHandler = (data) => {
@@ -1268,14 +1268,14 @@ export class HUDScene extends Phaser.Scene {
     }
     this.authBarEl
       .querySelector('#hud-login-btn')!
-      .addEventListener('click', () => this.openAuthOverlay('login'));
+      .addEventListener('click', () => { this.openAuthOverlay('login'); });
     this.authBarEl
       .querySelector('#hud-register-btn')
-      ?.addEventListener('click', () => this.openAuthOverlay('register'));
+      ?.addEventListener('click', () => { this.openAuthOverlay('register'); });
     // Keep keystrokes on the focused bar buttons (Tab + Space/Enter) out of the game input —
     // otherwise Space drops a bomb instead of activating the button (same pattern as
     // SpectatorChat's input handler).
-    this.authBarEl.addEventListener('keydown', (e) => e.stopPropagation());
+    this.authBarEl.addEventListener('keydown', (e) => { e.stopPropagation(); });
     document.getElementById('ui-overlay')?.appendChild(this.authBarEl);
   }
 
@@ -1293,8 +1293,8 @@ export class HUDScene extends Phaser.Scene {
     this.authUI = new AuthUI(
       authManager,
       notifications,
-      () => this.onAuthSuccess(),
-      () => this.onAuthClose(),
+      () => { this.onAuthSuccess(); },
+      () => { this.onAuthClose(); },
     );
     this.authUI.show(mode);
   }

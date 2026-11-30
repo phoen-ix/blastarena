@@ -15,16 +15,16 @@ export class Enemy {
   public direction: Direction = 'down';
   public hp: number;
   public readonly maxHp: number;
-  public alive: boolean = true;
-  public moveCooldown: number = 0;
-  public movedThisTick: boolean = false;
-  public bombCooldown: number = 0;
+  public alive = true;
+  public moveCooldown = 0;
+  public movedThisTick = false;
+  public bombCooldown = 0;
 
   public readonly typeConfig: EnemyTypeConfig;
   public readonly patrolPath: Position[];
-  public patrolIndex: number = 0;
-  public patrolForward: boolean = true;
-  public currentPhase: number = 0;
+  public patrolIndex = 0;
+  public patrolForward = true;
+  public currentPhase = 0;
 
   private static nextId = 0;
 

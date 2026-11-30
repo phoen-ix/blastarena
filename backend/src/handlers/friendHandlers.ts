@@ -38,7 +38,7 @@ export function setupFriendHandlers(socket: TypedSocket, io: TypedServer): void 
     // Ack even when rate limited — the frontend has no ack timeout, so a bare return leaves
     // the caller waiting forever. (audit SOCKET-TRYCATCH-2)
     if (!friendActionLimiter.isAllowed(socket.id))
-      return callback({ success: false, error: 'Rate limited' });
+      { callback({ success: false, error: 'Rate limited' }); return; }
     try {
       const [friends, pending] = await Promise.all([
         friendsService.getFriends(userId),
@@ -61,10 +61,10 @@ export function setupFriendHandlers(socket: TypedSocket, io: TypedServer): void 
     // Ack even when rate limited — the frontend has no ack timeout, so a bare return leaves
     // the caller waiting forever. (audit SOCKET-TRYCATCH-2)
     if (!friendRequestLimiter.isAllowed(socket.id))
-      return callback({ success: false, error: 'Rate limited' });
+      { callback({ success: false, error: 'Rate limited' }); return; }
     try {
       if (!data.username || typeof data.username !== 'string') {
-        return callback({ success: false, error: 'Username required' });
+        callback({ success: false, error: 'Username required' }); return;
       }
       const { targetUserId, accepted } = await friendsService.sendFriendRequest(
         userId,
@@ -98,7 +98,7 @@ export function setupFriendHandlers(socket: TypedSocket, io: TypedServer): void 
     // Ack even when rate limited — the frontend has no ack timeout, so a bare return leaves
     // the caller waiting forever. (audit SOCKET-TRYCATCH-2)
     if (!friendActionLimiter.isAllowed(socket.id))
-      return callback({ success: false, error: 'Rate limited' });
+      { callback({ success: false, error: 'Rate limited' }); return; }
     try {
       await friendsService.acceptFriendRequest(userId, data.fromUserId);
 
@@ -127,7 +127,7 @@ export function setupFriendHandlers(socket: TypedSocket, io: TypedServer): void 
     // Ack even when rate limited — the frontend has no ack timeout, so a bare return leaves
     // the caller waiting forever. (audit SOCKET-TRYCATCH-2)
     if (!friendActionLimiter.isAllowed(socket.id))
-      return callback({ success: false, error: 'Rate limited' });
+      { callback({ success: false, error: 'Rate limited' }); return; }
     try {
       await friendsService.declineFriendRequest(userId, data.fromUserId);
       callback({ success: true });
@@ -142,7 +142,7 @@ export function setupFriendHandlers(socket: TypedSocket, io: TypedServer): void 
     // Ack even when rate limited — the frontend has no ack timeout, so a bare return leaves
     // the caller waiting forever. (audit SOCKET-TRYCATCH-2)
     if (!friendActionLimiter.isAllowed(socket.id))
-      return callback({ success: false, error: 'Rate limited' });
+      { callback({ success: false, error: 'Rate limited' }); return; }
     try {
       await friendsService.cancelFriendRequest(userId, data.toUserId);
       callback({ success: true });
@@ -157,7 +157,7 @@ export function setupFriendHandlers(socket: TypedSocket, io: TypedServer): void 
     // Ack even when rate limited — the frontend has no ack timeout, so a bare return leaves
     // the caller waiting forever. (audit SOCKET-TRYCATCH-2)
     if (!friendActionLimiter.isAllowed(socket.id))
-      return callback({ success: false, error: 'Rate limited' });
+      { callback({ success: false, error: 'Rate limited' }); return; }
     try {
       // Notify the removed friend — only if they were one: this pushed an event to any user id.
       if (await friendsService.removeFriend(userId, data.friendId)) {
@@ -176,7 +176,7 @@ export function setupFriendHandlers(socket: TypedSocket, io: TypedServer): void 
     // Ack even when rate limited — the frontend has no ack timeout, so a bare return leaves
     // the caller waiting forever. (audit SOCKET-TRYCATCH-2)
     if (!friendActionLimiter.isAllowed(socket.id))
-      return callback({ success: false, error: 'Rate limited' });
+      { callback({ success: false, error: 'Rate limited' }); return; }
     try {
       // A blocked friend sees it as a removal; a stranger is told nothing.
       if (await friendsService.blockUser(userId, data.userId)) {
@@ -195,7 +195,7 @@ export function setupFriendHandlers(socket: TypedSocket, io: TypedServer): void 
     // Ack even when rate limited — the frontend has no ack timeout, so a bare return leaves
     // the caller waiting forever. (audit SOCKET-TRYCATCH-2)
     if (!friendActionLimiter.isAllowed(socket.id))
-      return callback({ success: false, error: 'Rate limited' });
+      { callback({ success: false, error: 'Rate limited' }); return; }
     try {
       await friendsService.unblockUser(userId, data.userId);
       callback({ success: true });

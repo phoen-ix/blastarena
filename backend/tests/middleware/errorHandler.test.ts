@@ -344,7 +344,7 @@ describe('errorHandler middleware', () => {
   it('does not throw when something non-Error is thrown', () => {
     const res = mockRes();
 
-    expect(() => errorHandler('boom', mockReq(), res, next)).not.toThrow();
+    expect(() => { errorHandler('boom', mockReq(), res, next); }).not.toThrow();
     expect(res.status).toHaveBeenCalledWith(500);
   });
 });

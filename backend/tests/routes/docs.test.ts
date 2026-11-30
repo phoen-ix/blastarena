@@ -20,13 +20,13 @@ vi.mock('fs', () => ({
 
 import docsRouter from '../../../backend/src/routes/docs';
 
-type RouteLayer = {
+interface RouteLayer {
   route: {
     path: string;
     methods: Record<string, boolean>;
-    stack: Array<{ handle: Function; name?: string }>;
+    stack: { handle: Function; name?: string }[];
   };
-};
+}
 
 function getHandler(method: string, path: string) {
   const stack = (docsRouter as any).stack as RouteLayer[];

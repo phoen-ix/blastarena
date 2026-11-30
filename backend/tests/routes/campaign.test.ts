@@ -121,13 +121,13 @@ import campaignRouter from '../../../backend/src/routes/campaign';
 // Helpers
 // ---------------------------------------------------------------------------
 
-type RouteLayer = {
+interface RouteLayer {
   route: {
     path: string;
     methods: Record<string, boolean>;
-    stack: Array<{ handle: Function; name?: string }>;
+    stack: { handle: Function; name?: string }[];
   };
-};
+}
 
 function getHandler(method: string, path: string) {
   const stack = (campaignRouter as any).stack as RouteLayer[];
@@ -2543,7 +2543,7 @@ describe('parseIntParam validation', () => {
 
 // Every admin mutation here writes an audit entry (CLAUDE.md: every admin action is audit-logged).
 describe('campaign admin routes write the audit log', () => {
-  const cases: Array<{
+  const cases: {
     method: string;
     path: string;
     req: Record<string, any>;
@@ -2551,7 +2551,7 @@ describe('campaign admin routes write the audit log', () => {
     log: [string, string, number, string | null];
     /** Update/delete routes: the service call that reports whether a row matched. */
     missing?: [ReturnType<typeof vi.fn<AnyFn>>, string];
-  }> = [
+  }[] = [
     {
       method: 'post',
       path: '/admin/campaign/worlds',

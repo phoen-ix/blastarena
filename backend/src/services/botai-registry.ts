@@ -23,7 +23,7 @@ type LoadedBot = { kind: 'class'; ctor: BotAIConstructor } | { kind: 'isolated';
 const AI_BASE_DIR = path.join(process.cwd(), 'ai');
 
 export class BotAIRegistry {
-  private loaded: Map<string, LoadedBot> = new Map();
+  private loaded = new Map<string, LoadedBot>();
 
   constructor() {
     // Always register built-in AI so it's available even without initialize()

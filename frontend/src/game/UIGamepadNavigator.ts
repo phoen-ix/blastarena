@@ -458,7 +458,7 @@ export class UIGamepadNavigator {
   }
 
   private clearAllFocusRings(): void {
-    document.querySelectorAll('.gp-focus').forEach((el) => el.classList.remove('gp-focus'));
+    document.querySelectorAll('.gp-focus').forEach((el) => { el.classList.remove('gp-focus'); });
   }
 
   private onMouseMove = (): void => {

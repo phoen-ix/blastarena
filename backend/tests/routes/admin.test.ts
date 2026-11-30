@@ -202,15 +202,15 @@ const validatedSchemas = mockValidate.mock.calls.map((c) => c[0]);
 // Helpers
 // ---------------------------------------------------------------------------
 
-type RouteLayer = {
+interface RouteLayer {
   route?: {
     path: string;
     methods: Record<string, boolean>;
-    stack: Array<{ handle: Function; name?: string }>;
+    stack: { handle: Function; name?: string }[];
   };
   name?: string;
   handle?: Function;
-};
+}
 
 /**
  * Extract the final handler (the actual route logic, after middleware) from

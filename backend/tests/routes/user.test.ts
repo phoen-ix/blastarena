@@ -53,13 +53,13 @@ import userRouter from '../../../backend/src/routes/user';
 import { authMiddleware } from '../../../backend/src/middleware/auth';
 import { Request, Response, NextFunction } from 'express';
 
-type RouteLayer = {
+interface RouteLayer {
   route: {
     path: string;
     methods: Record<string, boolean>;
-    stack: Array<{ handle: Function }>;
+    stack: { handle: Function }[];
   };
-};
+}
 
 function getHandler(method: string, path: string) {
   const stack = (userRouter as any).stack as RouteLayer[];

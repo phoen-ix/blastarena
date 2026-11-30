@@ -974,7 +974,7 @@ describe('CampaignGame', () => {
     });
 
     it('should handle level with all win condition types', () => {
-      const winConditions: Array<CampaignLevel['winCondition']> = [
+      const winConditions: CampaignLevel['winCondition'][] = [
         'kill_all',
         'find_exit',
         'reach_goal',

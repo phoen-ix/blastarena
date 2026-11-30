@@ -15,7 +15,7 @@ const PAGE_LIMIT = 25;
 export class LeaderboardUI {
   private container: HTMLElement;
   private notifications: NotificationUI;
-  private currentPage: number = 1;
+  private currentPage = 1;
   private currentSeasonId: number | null = null;
   private onViewProfile?: (userId: number) => void;
   private seasons: Season[] = [];

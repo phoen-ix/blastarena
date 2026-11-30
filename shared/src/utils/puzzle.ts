@@ -33,7 +33,7 @@ export function isSwitchActive(tile: TileType): boolean {
 }
 
 export function getSwitchColor(tile: TileType): PuzzleColor | null {
-  const match = tile.match(/^switch_(red|blue|green|yellow)(_active)?$/);
+  const match = /^switch_(red|blue|green|yellow)(_active)?$/.exec(tile);
   return match ? (match[1] as PuzzleColor) : null;
 }
 
@@ -65,7 +65,7 @@ export function isGateOpen(tile: TileType): boolean {
 }
 
 export function getGateColor(tile: TileType): PuzzleColor | null {
-  const match = tile.match(/^gate_(red|blue|green|yellow)(_open)?$/);
+  const match = /^gate_(red|blue|green|yellow)(_open)?$/.exec(tile);
   return match ? (match[1] as PuzzleColor) : null;
 }
 

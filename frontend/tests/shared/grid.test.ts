@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { getExplosionCells, manhattanDistance } from '@blast-arena/shared';
 
-function makeGrid(width: number, height: number, fill: string = 'empty'): string[][] {
+function makeGrid(width: number, height: number, fill = 'empty'): string[][] {
   return Array.from({ length: height }, () => Array(width).fill(fill));
 }
 

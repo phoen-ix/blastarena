@@ -47,7 +47,7 @@ export class ReplayControls {
     backBtn.className = 'btn btn-secondary';
     backBtn.style.cssText = 'padding:4px 10px; font-size:12px;';
     backBtn.textContent = t('ui:replay.back');
-    backBtn.addEventListener('click', () => this.onBack());
+    backBtn.addEventListener('click', () => { this.onBack(); });
     topRow.appendChild(backBtn);
 
     // Skip to start

@@ -13,7 +13,7 @@ export class Bomb {
   public readonly fireRange: number;
   public ticksRemaining: number;
   public sliding: Direction | null = null;
-  public conveyorCooldown: number = 0;
+  public conveyorCooldown = 0;
   public readonly bombType: BombType;
 
   constructor(

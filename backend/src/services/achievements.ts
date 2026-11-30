@@ -34,7 +34,7 @@ function toAchievement(row: AchievementRow): Achievement {
   };
 }
 
-export async function getAllAchievements(activeOnly: boolean = false): Promise<Achievement[]> {
+export async function getAllAchievements(activeOnly = false): Promise<Achievement[]> {
   const whereClause = activeOnly ? 'WHERE is_active = TRUE' : '';
   const rows = await query<AchievementRow[]>(
     `SELECT * FROM achievements ${whereClause} ORDER BY category, sort_order, id`,
@@ -595,7 +595,7 @@ export async function getAchievementProgress(userId: number): Promise<Achievemen
     wins: number | string;
     kills: number | string;
   }
-  type ModeTotals = { matches: number; wins: number; kills: number };
+  interface ModeTotals { matches: number; wins: number; kills: number }
   let modeTotals: Map<string, ModeTotals> | null = null;
   const getModeTotals = async (): Promise<Map<string, ModeTotals>> => {
     if (modeTotals) return modeTotals;

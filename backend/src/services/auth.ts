@@ -174,7 +174,7 @@ export function refreshTokenLifetimeMs(): number {
 }
 
 function parseExpiresIn(expiresIn: string): number {
-  const match = expiresIn.match(/^(\d+)(s|m|h|d)$/);
+  const match = /^(\d+)(s|m|h|d)$/.exec(expiresIn);
   if (!match) return 7 * 24 * 60 * 60 * 1000; // default 7 days
   const value = parseInt(match[1]);
   const unit = match[2];

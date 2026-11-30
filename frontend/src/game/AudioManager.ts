@@ -28,9 +28,9 @@ class AudioManagerImpl {
   private generator: SoundGenerator | null = null;
   private settings: AudioSettings;
   private initialized = false;
-  private explosionBatchCount: number = 0;
+  private explosionBatchCount = 0;
   private explosionBatchTimer: ReturnType<typeof setTimeout> | null = null;
-  private lastExplosionDistance: number = 0;
+  private lastExplosionDistance = 0;
 
   constructor() {
     this.settings = this.loadSettings();

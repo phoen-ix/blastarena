@@ -19,9 +19,9 @@ const EMITTER_HARD_CAP = 40;
 
 export class ExplosionRenderer {
   private scene: Phaser.Scene;
-  private tracked: Map<string, TrackedExplosion> = new Map();
+  private tracked = new Map<string, TrackedExplosion>();
   public wrappingWorldSize: { w: number; h: number } | null = null;
-  private activeEmitterCount: number = 0;
+  private activeEmitterCount = 0;
   /** Reused across ticks instead of a fresh Set per update, like BombSpriteRenderer. (audit F5) */
   private _activeIds = new Set<string>();
 

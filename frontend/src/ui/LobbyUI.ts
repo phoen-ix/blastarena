@@ -118,7 +118,7 @@ export class LobbyUI {
     }
 
     // Listen for lobby chat user-setting toggle
-    this.lobbyChatToggleHandler = () => this.lobbyChatPanel.refreshVisibility();
+    this.lobbyChatToggleHandler = () => { this.lobbyChatPanel.refreshVisibility(); };
     window.addEventListener('lobbychat-toggle', this.lobbyChatToggleHandler);
 
     // Re-render on language change — with the same view options: without them another player's
@@ -265,7 +265,7 @@ export class LobbyUI {
         return new OpenWorldView(deps);
       }
       case 'rooms': {
-        const view = new RoomsView(deps, (room) => this.enterRoom(room));
+        const view = new RoomsView(deps, (room) => { this.enterRoom(room); });
         this.roomsView = view;
         return view;
       }
@@ -300,7 +300,7 @@ export class LobbyUI {
           (userId: number, username: string) => {
             void this.navigateTo('messages', { userId, username });
           },
-          (room) => this.enterRoom(room),
+          (room) => { this.enterRoom(room); },
         );
       }
       case 'messages': {
@@ -317,13 +317,13 @@ export class LobbyUI {
       }
       case 'challenge': {
         const { ChallengeView } = await import('./views/ChallengeView');
-        return new ChallengeView(deps, (room) => this.enterRoom(room));
+        return new ChallengeView(deps, (room) => { this.enterRoom(room); });
       }
       case 'create-room': {
         const { CreateRoomView } = await import('./views/CreateRoomView');
         return new CreateRoomView(
           deps,
-          (room) => this.enterRoom(room),
+          (room) => { this.enterRoom(room); },
           () => this.navigateTo('rooms'),
         );
       }
@@ -336,7 +336,7 @@ export class LobbyUI {
         return new ProfileView(deps, options);
       }
       default:
-        return new RoomsView(deps, (room) => this.enterRoom(room));
+        return new RoomsView(deps, (room) => { this.enterRoom(room); });
     }
   }
 
@@ -539,7 +539,7 @@ export class LobbyUI {
           area,
           `<div class="admin-banner"><span>${escapeHtml(banner.message)}</span><button class="banner-close">&times;</button></div>`,
         );
-        area.querySelector('.banner-close')?.addEventListener('click', () => setHtml(area, ''));
+        area.querySelector('.banner-close')?.addEventListener('click', () => { setHtml(area, ''); });
       }
     } catch {
       // No banner

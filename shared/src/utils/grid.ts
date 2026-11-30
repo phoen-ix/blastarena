@@ -15,8 +15,8 @@ export function getExplosionCells(
   mapWidth: number,
   mapHeight: number,
   tiles: TileType[][],
-  pierce: boolean = false,
-  wrapping: boolean = false,
+  pierce = false,
+  wrapping = false,
 ): Position[] {
   const cells: Position[] = [{ x: originX, y: originY }];
 

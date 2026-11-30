@@ -13,9 +13,9 @@ export class SimulationRunner extends EventEmitter {
   readonly batchId: string;
   private config: SimulationConfig;
   private logDir: string;
-  private gamesCompleted: number = 0;
+  private gamesCompleted = 0;
   private currentGame: SimulationGame | null = null;
-  private cancelled: boolean = false;
+  private cancelled = false;
   private status: 'running' | 'completed' | 'cancelled' | 'error' = 'running';
   private results: SimulationGameResult[] = [];
   private startedAt: Date;

@@ -113,7 +113,7 @@ async function login(username: string): Promise<Session> {
 function connect(token: string): Promise<Socket> {
   return new Promise((resolve, reject) => {
     const s = io(BASE, { auth: { token }, transports: ['websocket'], reconnection: false });
-    s.once('connect', () => resolve(s));
+    s.once('connect', () => { resolve(s); });
     s.once('connect_error', reject);
   });
 }

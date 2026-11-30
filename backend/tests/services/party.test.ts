@@ -16,7 +16,7 @@ const mockRedis = {
   }),
   eval: vi.fn<AnyFn>(),
   pipeline: vi.fn<AnyFn>(() => {
-    const ops: Array<() => void> = [];
+    const ops: (() => void)[] = [];
     const p = {
       set: vi.fn<AnyFn>((...args: unknown[]) => {
         ops.push(() => store.set(args[0] as string, args[1] as string));
@@ -27,7 +27,7 @@ const mockRedis = {
         return p;
       }),
       exec: vi.fn<AnyFn>(() => {
-        ops.forEach((op) => op());
+        ops.forEach((op) => { op(); });
         return Promise.resolve(ops.map(() => [null, 'OK']));
       }),
     };

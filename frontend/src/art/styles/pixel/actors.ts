@@ -524,7 +524,7 @@ function extras(g: Grid, sp: EnemySpriteConfig, dir: Direction): void {
               [CX - 8, CY + 2],
               [CX - 9, CY + 1],
             ];
-    pts.forEach(([x, y], i) => gs(g, x, y, i === 2 ? sr[0] : sr[2]));
+    pts.forEach(([x, y], i) => { gs(g, x, y, i === 2 ? sr[0] : sr[2]); });
   }
   const acc = sp.accessory ?? 'none';
   if (acc === 'bow_tie' && faceDown) {

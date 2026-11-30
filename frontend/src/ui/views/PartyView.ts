@@ -224,10 +224,10 @@ export class PartyView implements ILobbyView {
     // Leave / disband (the leader leaving disbands) — through the bar, which notifies both
     this.container
       .querySelector('#party-page-leave')
-      ?.addEventListener('click', () => this.partyBar.leaveParty());
+      ?.addEventListener('click', () => { this.partyBar.leaveParty(); });
     this.container
       .querySelector('#party-page-disband')
-      ?.addEventListener('click', () => this.partyBar.leaveParty());
+      ?.addEventListener('click', () => { this.partyBar.leaveParty(); });
 
     // Kick buttons
     this.container.querySelectorAll('.party-kick-btn').forEach((btn) => {

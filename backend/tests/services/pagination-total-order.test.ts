@@ -78,7 +78,7 @@ const serviceFiles = fs
   .readdirSync(SERVICE_DIR)
   .filter((f) => f.endsWith('.ts'))
   .map((f) => path.join(SERVICE_DIR, f))
-  .filter((p) => /LIMIT \? OFFSET \?/.test(fs.readFileSync(p, 'utf-8').replace(/\s+/g, ' ')));
+  .filter((p) => fs.readFileSync(p, 'utf-8').replace(/\s+/g, ' ').includes('LIMIT ? OFFSET ?'));
 
 describe('paginated queries have a total order', () => {
   it('finds the paginated queries it is meant to be guarding', () => {

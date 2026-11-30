@@ -169,7 +169,7 @@ describe('lobbyHandlers', () => {
 
   describe('cleanupLobbyLimiters', () => {
     it('does not throw', () => {
-      expect(() => cleanupLobbyLimiters('socket-1')).not.toThrow();
+      expect(() => { cleanupLobbyLimiters('socket-1'); }).not.toThrow();
     });
   });
 });

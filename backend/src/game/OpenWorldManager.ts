@@ -104,20 +104,20 @@ class OpenWorldManager {
   private io: TypedServer | null = null;
   private gameState: GameStateManager | null = null;
   private gameLoop: GameLoop | null = null;
-  private players: Map<number, OpenWorldPlayer> = new Map();
-  private socketToPlayer: Map<string, number> = new Map();
-  private guestCounter: number = 0;
-  private roundNumber: number = 1;
+  private players = new Map<number, OpenWorldPlayer>();
+  private socketToPlayer = new Map<string, number>();
+  private guestCounter = 0;
+  private roundNumber = 1;
   private settings: OpenWorldSettings | null = null;
-  private enabled: boolean = false;
+  private enabled = false;
   private freezeTick: number | null = null;
   /** OPEN_WORLD_SEED (e2e/docs overlay only): every round's map and the guest names repeat. */
   private fixedSeed: number | undefined;
   private guestNameRng: SeededRandom | null = null;
 
   // Batched stat tracking
-  private pendingStats: Map<number, PendingStats> = new Map();
-  private lastStatsFlushTick: number = 0;
+  private pendingStats = new Map<number, PendingStats>();
+  private lastStatsFlushTick = 0;
 
   // Replay recording (only active ticks)
 
@@ -207,10 +207,10 @@ class OpenWorldManager {
 
     this.gameLoop = new GameLoop(
       this.gameState,
-      (serialize) => this.onTick(serialize),
+      (serialize) => { this.onTick(serialize); },
       // The world has no game over; this only fires when the loop's circuit breaker trips after
       // repeated tick errors. It used to be a no-op, which left the world dead until a restart.
-      () => this.recoverFromLoopFailure(),
+      () => { this.recoverFromLoopFailure(); },
       TICK_RATE,
       true, // skip countdown
     );
@@ -269,7 +269,7 @@ class OpenWorldManager {
 
     // Flush stats periodically (fire-and-forget from the tick, but never an unhandled rejection)
     if (tick - this.lastStatsFlushTick >= OPENWORLD_STATS_FLUSH_TICKS) {
-      void this.flushStats().catch((err) => logger.error({ err }, 'Open world stats flush failed'));
+      void this.flushStats().catch((err) => { logger.error({ err }, 'Open world stats flush failed'); });
       this.lastStatsFlushTick = tick;
     }
 
@@ -333,7 +333,7 @@ class OpenWorldManager {
 
     // Flush remaining stats. The batch is detached from pendingStats synchronously inside
     // flushStats, so the new round's kills cannot bleed into it. (audit OPENWORLD-FLUSH-1)
-    void this.flushStats().catch((err) => logger.error({ err }, 'Open world stats flush failed'));
+    void this.flushStats().catch((err) => { logger.error({ err }, 'Open world stats flush failed'); });
 
     this.closeRoundLog();
 
@@ -447,8 +447,7 @@ class OpenWorldManager {
 
     // Flush stats for this player
     if (!playerData.isGuest && userId > 0) {
-      void this.flushPlayerStats(userId).catch((err) =>
-        logger.error({ err, userId }, 'Open world player stats flush failed'),
+      void this.flushPlayerStats(userId).catch((err) => { logger.error({ err, userId }, 'Open world player stats flush failed'); },
       );
     }
 
@@ -507,7 +506,7 @@ class OpenWorldManager {
     if (timeoutSeconds <= 0) return; // 0 = disabled
 
     const timeoutTicks = timeoutSeconds * TICK_RATE;
-    const toKick: Array<{ socketId: string; userId: number }> = [];
+    const toKick: { socketId: string; userId: number }[] = [];
 
     for (const [userId, playerData] of this.players) {
       if (tick - playerData.lastInputTick >= timeoutTicks) {

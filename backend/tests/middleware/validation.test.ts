@@ -80,7 +80,7 @@ describe('validate middleware', () => {
     middleware(req, res, next);
 
     const jsonCall = (res.json as Mock).mock.calls[0][0] as {
-      details: Array<{ field: string; message: string }>;
+      details: { field: string; message: string }[];
     };
     expect(jsonCall.details).toEqual(
       expect.arrayContaining([expect.objectContaining({ field: 'username' })]),
@@ -96,7 +96,7 @@ describe('validate middleware', () => {
     middleware(req, res, next);
 
     const jsonCall = (res.json as Mock).mock.calls[0][0] as {
-      details: Array<{ field: string; message: string }>;
+      details: { field: string; message: string }[];
     };
     expect(jsonCall.details.length).toBeGreaterThanOrEqual(2);
 

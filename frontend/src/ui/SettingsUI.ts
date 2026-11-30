@@ -399,13 +399,13 @@ export class SettingsUI {
     // Disable 2FA
     const disable2faBtn = this.contentEl.querySelector('#acct-disable-2fa');
     if (disable2faBtn) {
-      disable2faBtn.addEventListener('click', () => this.showDisable2FAModal());
+      disable2faBtn.addEventListener('click', () => { this.showDisable2FAModal(); });
     }
 
     // Delete account
     const deleteBtn = this.contentEl.querySelector('#acct-delete-account');
     if (deleteBtn) {
-      deleteBtn.addEventListener('click', () => this.showDeleteAccountModal());
+      deleteBtn.addEventListener('click', () => { this.showDeleteAccountModal(); });
     }
   }
 
@@ -907,8 +907,7 @@ export class SettingsUI {
       if (!id) return;
       themeManager.setTheme(id);
       // Update active states
-      this.contentEl!.querySelectorAll('.theme-swatch').forEach((s) =>
-        s.classList.remove('active'),
+      this.contentEl!.querySelectorAll('.theme-swatch').forEach((s) => { s.classList.remove('active'); },
       );
       btn.classList.add('active');
     });
@@ -919,8 +918,7 @@ export class SettingsUI {
       const id = btn?.dataset.artStyle;
       if (!btn || !id || !availableStyles().includes(id as never)) return;
       artStyleManager.set(id as never);
-      this.contentEl!.querySelectorAll('.art-style-card').forEach((c) =>
-        c.setAttribute('aria-pressed', String(c === btn)),
+      this.contentEl!.querySelectorAll('.art-style-card').forEach((c) => { c.setAttribute('aria-pressed', String(c === btn)); },
       );
     });
     this.drawArtStylePreviews();
@@ -933,8 +931,7 @@ export class SettingsUI {
       const current = getSettings();
       current.quality = q;
       saveSettings(current);
-      this.contentEl!.querySelectorAll('#quality-picker [data-quality]').forEach((c) =>
-        c.setAttribute('aria-pressed', String(c === btn)),
+      this.contentEl!.querySelectorAll('#quality-picker [data-quality]').forEach((c) => { c.setAttribute('aria-pressed', String(c === btn)); },
       );
     });
 

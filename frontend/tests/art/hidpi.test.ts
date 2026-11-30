@@ -23,7 +23,7 @@ describe('render ratio', () => {
     saveSettings({ ...getSettings(), sharpRendering: true, quality: 'high' });
     window.history.replaceState({}, '', '/');
   });
-  afterEach(() => setDpr(1));
+  afterEach(() => { setDpr(1); });
 
   it('follows the screen density, capped at 2', () => {
     setDpr(1);

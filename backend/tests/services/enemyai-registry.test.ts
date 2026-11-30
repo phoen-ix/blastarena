@@ -136,13 +136,13 @@ describe('EnemyAIRegistry', () => {
 
     it('should throw when compiled file does not exist', () => {
       mockExistsSync.mockReturnValue(false);
-      expect(() => registry.loadAI('missing-ai')).toThrow('Compiled enemy AI file not found');
+      expect(() => { registry.loadAI('missing-ai'); }).toThrow('Compiled enemy AI file not found');
     });
 
     it('built-in: throws when no class with decide() is found', () => {
       mockLoadBotAIInSandbox.mockReturnValue({ default: 'not a class' });
 
-      expect(() => registry.loadBuiltin('bad-ai', 'code')).toThrow('No class with decide() found');
+      expect(() => { registry.loadBuiltin('bad-ai', 'code'); }).toThrow('No class with decide() found');
     });
   });
 

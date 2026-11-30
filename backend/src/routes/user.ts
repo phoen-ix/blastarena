@@ -254,7 +254,7 @@ router.get(
     } catch (err) {
       // An expired or already-used link (often opened by a mail scanner first) lands in the app
       // with a message instead of raw JSON, as /auth/verify-email does.
-      if (err instanceof AppError) return res.redirect(`${getConfig().APP_URL}?emailChanged=false`);
+      if (err instanceof AppError) { res.redirect(`${getConfig().APP_URL}?emailChanged=false`); return; }
       next(err);
     }
   },

@@ -289,7 +289,7 @@ export class StyledTileMap implements TileMapLike {
           y: old.y + (isDestructible(prev) ? 6 : 10),
           duration: isDestructible(prev) ? 140 : 220,
           ease: 'Quad.In',
-          onComplete: () => old.destroy(),
+          onComplete: () => { old.destroy(); },
         });
       } else {
         old.destroy();

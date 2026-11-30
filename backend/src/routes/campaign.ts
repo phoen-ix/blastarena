@@ -227,7 +227,7 @@ router.get(
     try {
       const levelId = parseIntParam(param(req.params.levelId), 'levelId');
       const level = await campaignService.getLevel(levelId);
-      if (!level || !level.isPublished) {
+      if (!level?.isPublished) {
         return res.status(404).json({ error: 'Level not found' });
       }
       res.json({ level });
@@ -767,7 +767,7 @@ router.post(
         rawEnemyTypes = req.body.enemyTypes;
       }
 
-      if (!levelData || !levelData.name || !levelData.tiles) {
+      if (!levelData?.name || !levelData.tiles) {
         return res.status(400).json({ error: 'Invalid level data' });
       }
       // Same bounds as creating a level (map size, lives, times, …); unknown export fields pass

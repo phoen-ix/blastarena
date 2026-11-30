@@ -29,13 +29,13 @@ function makeState(overrides: Partial<ConstructorParameters<typeof GameStateMana
   return gs;
 }
 
-type Internals = {
+interface Internals {
   mapEvents: { type: string; position?: { x: number; y: number }; tick: number }[];
   frozenTiles: Map<string, string>;
   frozenTilesRevertTick: number;
   spectatorEnergy: Map<number, number>;
   kothScores: Map<number, number>;
-};
+}
 const internals = (gs: GameStateManager) => gs as unknown as Internals;
 
 describe('room config arrays survive the Redis round trip', () => {

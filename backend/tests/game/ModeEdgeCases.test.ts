@@ -190,4 +190,4 @@ describe('temporary spectator walls', () => {
 });
 
 // Silence the unused-import lint for TILE_SIZE if it drifts out of use.
-void TILE_SIZE;
+TILE_SIZE;

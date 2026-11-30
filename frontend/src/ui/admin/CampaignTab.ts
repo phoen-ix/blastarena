@@ -1763,7 +1763,7 @@ export class CampaignTab {
       this.notifications.info(t('admin:campaign.replays.loadingReplay'));
       const replayData = await ApiClient.get<ReplayData>(`/admin/campaign-replays/${sessionId}`);
 
-      if (!replayData || !replayData.frames || replayData.frames.length === 0) {
+      if (!replayData?.frames || replayData.frames.length === 0) {
         this.notifications.error(t('admin:campaign.replays.replayEmptyOrCorrupted'));
         return;
       }

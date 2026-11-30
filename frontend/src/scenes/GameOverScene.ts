@@ -30,7 +30,7 @@ const DEADZONE = 0.3;
 type GameOverPlacement = Parameters<ServerToClientEvents['game:over']>[0]['placements'][number];
 
 /** How a player was drawn in the match (added to the results by GameScene). */
-type PlayerLook = { color: number; eyes: EyeStyle };
+interface PlayerLook { color: number; eyes: EyeStyle }
 
 const MEDAL_COLORS = [0xffd700, 0xc0c0c0, 0xcd7f32];
 /** Vertical room the podium takes above the results table. */
@@ -59,7 +59,7 @@ export class GameOverScene extends Phaser.Scene {
   private prevLeft = false;
   private prevRight = false;
   private underline: Phaser.GameObjects.Graphics | null = null;
-  private eloPlacementData: Map<number, number> = new Map(); // userId -> y position
+  private eloPlacementData = new Map<number, number>(); // userId -> y position
   private eloColX = 0;
   private xpColX = 0;
   private achievementToasts: Phaser.GameObjects.Text[] = [];
@@ -371,7 +371,7 @@ export class GameOverScene extends Phaser.Scene {
         const y = startY + i * spacing;
         const medalColor =
           i === 0 ? '#FFD700' : i === 1 ? '#C0C0C0' : i === 2 ? '#CD7F32' : '#707080';
-        const dead = p.alive === false;
+        const dead = !p.alive;
         const botTag = p.isBot ? ' [BOT]' : '';
         const name = (p.username || `Player ${p.userId}`) + botTag;
         const kills = p.kills ?? 0;
@@ -470,7 +470,7 @@ export class GameOverScene extends Phaser.Scene {
       const faceY = base - slot.h - PORTRAIT / 2 + 4;
       if (this.textures.addCanvas(key, canvas)) {
         const face = this.add.image(cx, faceY, key).setScale(PORTRAIT / px);
-        if (p.alive === false && slot.rank > 0) face.setAlpha(0.75);
+        if (!p.alive && slot.rank > 0) face.setAlpha(0.75);
         column.add(face);
       }
       if (slot.rank === 0) column.add(this.drawCrown(cx, faceY - PORTRAIT / 2 - 2));
@@ -552,7 +552,7 @@ export class GameOverScene extends Phaser.Scene {
       quantity: 2,
       stopAfter: 140,
     });
-    this.time.delayedCall(7000, () => emitter.destroy());
+    this.time.delayedCall(7000, () => { emitter.destroy(); });
   }
 
   private createCampaignGameOver(
@@ -805,7 +805,7 @@ export class GameOverScene extends Phaser.Scene {
         }
 
         socketClient.emit('campaign:start', startData, (response) => {
-          if (response && response.error) {
+          if (response?.error) {
             this.startingLevel = false;
             socketClient.off('campaign:gameStart', gameStartHandler);
             clearCampaignRun(this.registry);

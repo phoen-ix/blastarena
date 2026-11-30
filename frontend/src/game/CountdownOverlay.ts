@@ -14,7 +14,7 @@ const RING_LENGTH = 2 * Math.PI * RING_R;
  */
 export class CountdownOverlay {
   private scene: Phaser.Scene;
-  private active: boolean = false;
+  private active = false;
   private root: HTMLElement | null = null;
   private timers: Phaser.Time.TimerEvent[] = [];
 

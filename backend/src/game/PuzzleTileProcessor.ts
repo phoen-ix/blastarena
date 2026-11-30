@@ -33,12 +33,12 @@ export interface CrumblingEntity {
  * Extracted from CampaignGame to be reusable in both campaign and multiplayer modes.
  */
 export class PuzzleTileProcessor {
-  private switchStates: Map<string, boolean> = new Map();
-  private switchVariants: Map<string, SwitchVariant> = new Map();
-  private crumblingVisited: Map<string, number> = new Map();
-  private crumblingOccupied: Set<string> = new Set();
-  private prevSwitchOccupied: Set<string> = new Set();
-  private prevSwitchBlasted: Set<string> = new Set();
+  private switchStates = new Map<string, boolean>();
+  private switchVariants = new Map<string, SwitchVariant>();
+  private crumblingVisited = new Map<string, number>();
+  private crumblingOccupied = new Set<string>();
+  private prevSwitchOccupied = new Set<string>();
+  private prevSwitchBlasted = new Set<string>();
   private hasSwitches = false;
   private hasCrumbling = false;
 

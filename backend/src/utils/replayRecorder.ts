@@ -128,14 +128,14 @@ interface TickEvents {
 export class ReplayRecorder {
   private roomCode: string;
   private gameMode: string;
-  private matchId: number = 0;
+  private matchId = 0;
   private sessionId?: string;
   private campaignMeta?: CampaignReplayMeta;
   private initialState: GameState;
   private previousTiles: TileType[][];
   private frames: ReplayFrame[] = [];
   private logEntries: ReplayLogEntry[] = [];
-  private currentTick: number = 0;
+  private currentTick = 0;
   /**
    * Static per-entity data that tick states carry only once (a player's cosmetics on their first
    * tick, an explosion's cells on its first tick — see GameStateManager.toTickState). Frames must

@@ -332,7 +332,7 @@ describe('RoomManager', () => {
 
     it('should do nothing when removing a non-existent room', () => {
       // Should not throw
-      expect(() => roomManager.removeRoom('NOPE')).not.toThrow();
+      expect(() => { roomManager.removeRoom('NOPE'); }).not.toThrow();
       expect(roomManager.getActiveRoomCount()).toBe(0);
     });
 
@@ -361,7 +361,7 @@ describe('RoomManager', () => {
       expect(roomManager.getActiveRoomCount()).toBe(0);
 
       // Second removal should be a no-op
-      expect(() => roomManager.removeRoom('TWICE')).not.toThrow();
+      expect(() => { roomManager.removeRoom('TWICE'); }).not.toThrow();
       expect(roomManager.getActiveRoomCount()).toBe(0);
     });
   });
@@ -494,7 +494,7 @@ describe('RoomManager', () => {
     });
 
     it('should not throw when no rooms exist', () => {
-      expect(() => roomManager.cleanup()).not.toThrow();
+      expect(() => { roomManager.cleanup(); }).not.toThrow();
     });
 
     it('should be callable multiple times safely', async () => {

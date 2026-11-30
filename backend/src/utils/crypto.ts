@@ -52,7 +52,7 @@ export function decryptTotpSecret(encrypted: string, keyHex: string): string {
   }
 }
 
-export function generateBackupCodes(count: number = 10): string[] {
+export function generateBackupCodes(count = 10): string[] {
   const codes: string[] = [];
   for (let i = 0; i < count; i++) {
     const hex = crypto.randomBytes(4).toString('hex');

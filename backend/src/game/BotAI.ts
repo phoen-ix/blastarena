@@ -197,49 +197,49 @@ const DIFFICULTY_PRESETS: Record<'easy' | 'normal' | 'hard', BotDifficultyConfig
 };
 
 export class BotAI implements IBotAI {
-  private seq: number = 0;
+  private seq = 0;
   private lastDirection: Direction = 'down';
-  private bombCooldown: number = 0;
-  private kickCooldown: number = 0;
+  private bombCooldown = 0;
+  private kickCooldown = 0;
   private config: BotDifficultyConfig;
-  private reactionDelayRemaining: number = 0;
-  private ticksSinceEnemyContact: number = 0;
+  private reactionDelayRemaining = 0;
+  private ticksSinceEnemyContact = 0;
 
   // Anti-oscillation: flee stuck detection
   private lastFleePos: string | null = null;
-  private fleeStuckTicks: number = 0;
+  private fleeStuckTicks = 0;
 
   // Anti-oscillation: position history (last 4 positions)
   private posHistory: string[] = [];
 
   // Hunt persistence: once hunting, stay in hunt mode for several ticks
-  private huntLockTicks: number = 0;
-  private wasHunting: boolean = false;
+  private huntLockTicks = 0;
+  private wasHunting = false;
 
   // Track max fire range seen on map for dynamic escape depth
-  private maxFireRangeOnMap: number = 0;
+  private maxFireRangeOnMap = 0;
 
   // Hunt oscillation detection (Fix C)
   private huntPosHistory: string[] = [];
-  private huntWithoutProgressTicks: number = 0;
-  private huntStuck: boolean = false;
-  private lastHuntKills: number = 0;
-  private huntStuckCooldown: number = 0;
+  private huntWithoutProgressTicks = 0;
+  private huntStuck = false;
+  private lastHuntKills = 0;
+  private huntStuckCooldown = 0;
 
   // Shield stalemate breaker (Fix A)
-  private stalemateTicks: number = 0;
-  private lastStalemateKills: number = 0;
-  private stalemateActive: boolean = false;
+  private stalemateTicks = 0;
+  private lastStalemateKills = 0;
+  private stalemateActive = false;
 
   // Strategic remote bomb detonation (Fix B)
-  private remoteBombHoldTicks: number = 0;
+  private remoteBombHoldTicks = 0;
 
   // Delayed remote self-unblock (Change 5B)
-  private remoteBlockedTicks: number = 0;
+  private remoteBlockedTicks = 0;
 
   // Duel stalemate breaker (Change 3)
-  private duelStalemateTicks: number = 0;
-  private lastDuelKills: number = 0;
+  private duelStalemateTicks = 0;
+  private lastDuelKills = 0;
 
   /**
    * Seeded so bot behaviour is reproducible.
@@ -255,7 +255,7 @@ export class BotAI implements IBotAI {
   constructor(
     difficulty: 'easy' | 'normal' | 'hard' = 'normal',
     mapSize?: { width: number; height: number },
-    seed: number = 1,
+    seed = 1,
   ) {
     this.rng = new SeededRandom(seed);
     this.config = { ...DIFFICULTY_PRESETS[difficulty] };
@@ -1205,7 +1205,7 @@ export class BotAI implements IBotAI {
     state: GameStateManager,
     awarenessRange: number,
     botPos: Position,
-    ignoreDangerThreshold: boolean = false,
+    ignoreDangerThreshold = false,
   ): Set<string> {
     const danger = new Set<string>();
 
@@ -1728,7 +1728,7 @@ export class BotAI implements IBotAI {
     danger: Set<string>,
     bombPositions: Position[],
     otherPlayers: Position[],
-    aggressive: boolean = false,
+    aggressive = false,
   ): Direction | null {
     const enemyPositions = new Set<string>();
     for (const other of state.players.values()) {

@@ -33,13 +33,13 @@ export class SpectatorActionBar {
   private container: HTMLElement | null = null;
   private energyBar: HTMLElement | null = null;
   private energyText: HTMLElement | null = null;
-  private buttons: Map<ActionType, HTMLElement> = new Map();
+  private buttons = new Map<ActionType, HTMLElement>();
   private selectedAction: ActionType | null = null;
-  private energy: number = 0;
-  private cooldownRemaining: number = 0;
+  private energy = 0;
+  private cooldownRemaining = 0;
   /** What the DOM currently shows; updateFromState is a no-op while these match. (audit F4) */
-  private renderedEnergy: number = -1;
-  private renderedCooldown: number = -1;
+  private renderedEnergy = -1;
+  private renderedCooldown = -1;
   private renderedSelection: ActionType | null = null;
   private keyHandler: ((e: KeyboardEvent) => void) | null = null;
   private onTargetSelect: ((type: ActionType) => void) | null = null;
@@ -125,7 +125,7 @@ export class SpectatorActionBar {
         <span style="font-size:9px; color:var(--text-muted);">${action.hotkey} · ${action.cost}</span>
       `,
       );
-      btn.addEventListener('click', () => this.selectAction(action.type));
+      btn.addEventListener('click', () => { this.selectAction(action.type); });
       this.buttons.set(action.type, btn);
       this.container.appendChild(btn);
     }

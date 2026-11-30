@@ -25,13 +25,13 @@ import { Request, Response, NextFunction } from 'express';
 
 type HandlerFn = (req: Request, res: Response, next: NextFunction) => Promise<void>;
 
-type RouteLayer = {
+interface RouteLayer {
   route: {
     path: string;
     methods: Record<string, boolean>;
-    stack: Array<{ handle: HandlerFn }>;
+    stack: { handle: HandlerFn }[];
   };
-};
+}
 
 function getHandler(method: string, path: string): HandlerFn {
   const stack = (lobbyRouter as any).stack as RouteLayer[];

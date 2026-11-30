@@ -193,7 +193,7 @@ export function floorTile(
 ): void {
   put(
     g,
-    spr(`fl:${world}:${variant}:${parity}`, 16, 16, (c) => floorPaint(c, world, variant, parity)),
+    spr(`fl:${world}:${variant}:${parity}`, 16, 16, (c) => { floorPaint(c, world, variant, parity); }),
     0,
     0,
   );
@@ -461,7 +461,7 @@ export function wallTile(
   const v = variant & 3;
   put(
     g,
-    spr(`wl:${world}:${v}:${front ? 1 : 0}`, 16, 16, (c) => wallPaint(c, world, front, v)),
+    spr(`wl:${world}:${v}:${front ? 1 : 0}`, 16, 16, (c) => { wallPaint(c, world, front, v); }),
     0,
     0,
   );
@@ -875,23 +875,23 @@ export function crateTile(
     spr(`cr:${world}:${cracked ? 1 : 0}:${v}`, 16, 16, (c) => {
       switch (world) {
         case 'forest':
-          return logCrate(c, cracked, v);
+          { logCrate(c, cracked, v); return; }
         case 'ice':
-          return iceCrate(c, cracked, v);
+          { iceCrate(c, cracked, v); return; }
         case 'volcano':
-          return charredCrate(c, cracked, v);
+          { charredCrate(c, cracked, v); return; }
         case 'castle':
-          return paintGrid(c, barrelGrid(cracked, v));
+          { paintGrid(c, barrelGrid(cracked, v)); return; }
         case 'desert':
-          return paintGrid(c, potGrid(cracked, v));
+          { paintGrid(c, potGrid(cracked, v)); return; }
         case 'void':
-          return runeCrate(c, cracked, v);
+          { runeCrate(c, cracked, v); return; }
         case 'swamp':
-          return swampCrate(c, cracked, v);
+          { swampCrate(c, cracked, v); return; }
         case 'sky':
-          return skyCrate(c, cracked, v);
+          { skyCrate(c, cracked, v); return; }
         default:
-          return plankCrate(c, WOOD, cracked, v, '#2a1608');
+          { plankCrate(c, WOOD, cracked, v, '#2a1608'); return; }
       }
     }),
     0,
@@ -1430,43 +1430,43 @@ export function specialTile(
     g,
     spr(key, 16, 16, (c) => {
       if (tile === 'teleporter_a' || tile === 'teleporter_b') {
-        return teleporterPaint(c, world, tile === 'teleporter_b' ? 'b' : 'a', f);
+        teleporterPaint(c, world, tile === 'teleporter_b' ? 'b' : 'a', f); return;
       }
-      if (tile.startsWith('conveyor_')) return conveyorPaint(c, tile.slice(9), f);
+      if (tile.startsWith('conveyor_')) { conveyorPaint(c, tile.slice(9), f); return; }
       if (tile.startsWith('switch_'))
-        return switchPaint(c, world, colorOfTile(tile), tile.endsWith('_active'));
+        { switchPaint(c, world, colorOfTile(tile), tile.endsWith('_active')); return; }
       if (tile.startsWith('gate_')) {
-        return tile.endsWith('_open')
+        tile.endsWith('_open')
           ? gateOpenPaint(c, world, colorOfTile(tile))
-          : gateClosedPaint(c, colorOfTile(tile));
+          : gateClosedPaint(c, colorOfTile(tile)); return;
       }
       switch (tile) {
         case 'exit':
-          return exitPaint(c, world);
+          { exitPaint(c, world); return; }
         case 'goal':
-          return goalPaint(c, world, f);
+          { goalPaint(c, world, f); return; }
         case 'crumbling':
-          return crumblingPaint(c, world);
+          { crumblingPaint(c, world); return; }
         case 'pit':
-          return pitPaint(c);
+          { pitPaint(c); return; }
         case 'lava':
-          return lavaPaint(c, f / frames);
+          { lavaPaint(c, f / frames); return; }
         case 'ice':
-          return icePaint(c, f / frames);
+          { icePaint(c, f / frames); return; }
         case 'dark_rift':
-          return riftPaint(c, f, frames);
+          { riftPaint(c, f, frames); return; }
         case 'quicksand':
-          return quicksandPaint(c, f / frames);
+          { quicksandPaint(c, f / frames); return; }
         case 'mud':
-          return mudPaint(c, f);
+          { mudPaint(c, f); return; }
         case 'vine':
-          return vinePaint(c, f);
+          { vinePaint(c, f); return; }
         case 'spikes':
-          return spikesPaint(c, false);
+          { spikesPaint(c, false); return; }
         case 'spikes_active':
-          return spikesPaint(c, true);
+          { spikesPaint(c, true); return; }
         default:
-          return floorPaint(c, world, 0, 0);
+          { floorPaint(c, world, 0, 0); return; }
       }
     }),
     0,

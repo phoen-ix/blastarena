@@ -140,7 +140,7 @@ export class LobbyScene extends Phaser.Scene {
           const closeBtn = document.createElement('button');
           closeBtn.className = 'banner-close';
           closeBtn.textContent = '\u00d7';
-          closeBtn.addEventListener('click', () => banner.remove());
+          closeBtn.addEventListener('click', () => { banner.remove(); });
           banner.appendChild(span);
           banner.appendChild(closeBtn);
           area.appendChild(banner);
@@ -251,7 +251,7 @@ export class LobbyScene extends Phaser.Scene {
       this.socketClient,
       this.authManager,
       this.notifications,
-      (room: Room) => this.onJoinRoom(room),
+      (room: Room) => { this.onJoinRoom(room); },
     );
     this.lobbyUI.show(initialView, viewOptions);
   }

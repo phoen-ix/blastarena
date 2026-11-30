@@ -147,61 +147,61 @@ export class CampaignGame {
 
   private gameState: GameStateManager;
   private gameLoop: GameLoop;
-  private enemies: Map<number, Enemy> = new Map();
+  private enemies = new Map<number, Enemy>();
   private enemyTypes: Map<number, EnemyTypeConfig>;
   private lives: number;
   private maxLives: number;
-  private exitOpen: boolean = false;
+  private exitOpen = false;
   private rng: SeededRandom;
   /** Session seed — see the constructor. Recorded as the map seed. */
   private readonly seed: number;
   private static nextSessionOrdinal = 0;
   private callbacks: CampaignSessionCallbacks;
-  private playerDeaths: number = 0;
-  private finished: boolean = false;
-  private startTick: number = 0;
+  private playerDeaths = 0;
+  private finished = false;
+  private startTick = 0;
 
   // Per-player respawn tracking (co-op: each player has independent respawn)
-  private respawnTicks: Map<number, number> = new Map();
-  private respawnPositions: Map<number, Position> = new Map();
+  private respawnTicks = new Map<number, number>();
+  private respawnPositions = new Map<number, Position>();
 
   // Sequential lock-in: players frozen on exit/goal tile
-  private lockedInPlayers: Set<number> = new Set();
+  private lockedInPlayers = new Set<number>();
 
   /** Co-op players who left mid-level (removed from the game state). */
-  private departedPlayers: Set<number> = new Set();
+  private departedPlayers = new Set<number>();
 
   /** Explosion ids that already damaged each enemy — see firstHit(). */
-  private enemyExplosionHits: Map<number, Set<string>> = new Map();
+  private enemyExplosionHits = new Map<number, Set<string>>();
 
   /** Spike activations so far; an enemy takes spike damage once per activation. */
   private spikeActivation = 0;
-  private enemySpikeActivation: Map<number, number> = new Map();
+  private enemySpikeActivation = new Map<number, number>();
 
   // Hidden power-ups: revealed when the wall at that position is destroyed
-  private hiddenPowerups: Map<string, PowerUpType> = new Map();
+  private hiddenPowerups = new Map<string, PowerUpType>();
 
   // Covered tiles: special tiles hidden under destructible walls, revealed on destruction
-  private coveredTiles: Map<string, TileType> = new Map();
+  private coveredTiles = new Map<string, TileType>();
 
   // Puzzle tile processing (switches, gates, crumbling floors)
   private puzzleProcessor: PuzzleTileProcessor;
 
   // Hazard tile state
   private worldTheme: CampaignWorldTheme = 'classic';
-  private quicksandTimers: Map<number, number> = new Map(); // playerId -> ticks on quicksand
-  private enemyQuicksandTimers: Map<number, number> = new Map(); // enemyId -> ticks
-  private iceSliding: Map<number, Direction> = new Map(); // playerId -> slide direction
-  private enemyIceSliding: Map<number, Direction> = new Map(); // enemyId -> slide direction
-  private spikePhase: number = 0; // global cycle counter
-  private spikePositions: Array<{ x: number; y: number }> = []; // cached on init
-  private prevPlayerPositions: Map<number, string> = new Map(); // "x,y" for movement detection
-  private prevEnemyPositions: Map<number, string> = new Map();
+  private quicksandTimers = new Map<number, number>(); // playerId -> ticks on quicksand
+  private enemyQuicksandTimers = new Map<number, number>(); // enemyId -> ticks
+  private iceSliding = new Map<number, Direction>(); // playerId -> slide direction
+  private enemyIceSliding = new Map<number, Direction>(); // enemyId -> slide direction
+  private spikePhase = 0; // global cycle counter
+  private spikePositions: { x: number; y: number }[] = []; // cached on init
+  private prevPlayerPositions = new Map<number, string>(); // "x,y" for movement detection
+  private prevEnemyPositions = new Map<number, string>();
 
   // Enemy bombs tracked separately (they participate in standard bomb mechanics)
 
   // Custom AI instances per enemy
-  private enemyAIs: Map<number, IEnemyAI> = new Map();
+  private enemyAIs = new Map<number, IEnemyAI>();
 
   // Replay recording (optional, enabled via enableReplayRecording())
   private replayRecorder: ReplayRecorder | null = null;
@@ -343,8 +343,8 @@ export class CampaignGame {
     // Create game loop with countdown
     this.gameLoop = new GameLoop(
       this.gameState,
-      (serialize) => this.onTick(serialize),
-      () => this.onTimeUp(),
+      (serialize) => { this.onTick(serialize); },
+      () => { this.onTimeUp(); },
       TICK_RATE,
     );
   }
@@ -1384,7 +1384,7 @@ export class CampaignGame {
     // Process player ice sliding
     for (const [playerId, direction] of this.iceSliding) {
       const player = this.gameState.players.get(playerId);
-      if (!player || !player.alive) {
+      if (!player?.alive) {
         this.iceSliding.delete(playerId);
         continue;
       }
@@ -1438,7 +1438,7 @@ export class CampaignGame {
     // Process enemy ice sliding
     for (const [enemyId, direction] of this.enemyIceSliding) {
       const enemy = this.enemies.get(enemyId);
-      if (!enemy || !enemy.alive) {
+      if (!enemy?.alive) {
         this.enemyIceSliding.delete(enemyId);
         continue;
       }

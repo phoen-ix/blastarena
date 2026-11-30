@@ -23,7 +23,7 @@ function toCosmetic(row: CosmeticRow): Cosmetic {
   };
 }
 
-export async function getAllCosmetics(activeOnly: boolean = false): Promise<Cosmetic[]> {
+export async function getAllCosmetics(activeOnly = false): Promise<Cosmetic[]> {
   const whereClause = activeOnly ? 'WHERE is_active = TRUE' : '';
   const rows = await query<CosmeticRow[]>(
     `SELECT * FROM cosmetics ${whereClause} ORDER BY type, sort_order, id`,

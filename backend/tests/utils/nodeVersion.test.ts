@@ -69,7 +69,7 @@ describe('Node version consistency', () => {
     const engines = JSON.parse(read('package.json')).engines;
     expect(engines?.node).toBeDefined();
     // Accepts ">=26", "^26", "26.x" — only the major has to line up.
-    expect(Number(String(engines.node).match(/(\d+)/)?.[1])).toBe(EXPECTED_MAJOR);
+    expect(Number((/(\d+)/.exec(String(engines.node)))?.[1])).toBe(EXPECTED_MAJOR);
   });
 
   it('declares the same major in .nvmrc', () => {
@@ -82,7 +82,7 @@ describe('Node version consistency', () => {
     // verbatim with no recompilation — so a target above the runtime major would produce bundles
     // the runtime cannot parse.
     const compiler = read('backend/src/services/botai-compiler.ts');
-    const target = compiler.match(/target:\s*'node(\d+)'/);
+    const target = /target:\s*'node(\d+)'/.exec(compiler);
     expect(target).not.toBeNull();
     expect(Number(target![1])).toBe(EXPECTED_MAJOR);
   });

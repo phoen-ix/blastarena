@@ -46,7 +46,7 @@ export class SocketClient {
     this.socket = io(SOCKET_URL, {
       // Evaluated on every (re)connect: the current access token and language, not the ones from
       // login time (a reconnect after the 15-minute token lifetime was always refused).
-      auth: (cb) => cb({ token: this.authManager.getAccessToken(), locale: i18n.language }),
+      auth: (cb) => { cb({ token: this.authManager.getAccessToken(), locale: i18n.language }); },
       reconnection: true,
       reconnectionAttempts: Infinity,
       reconnectionDelay: 1000,
@@ -113,7 +113,7 @@ export class SocketClient {
     this.discardStaleSocket();
     this.connectedOnce = false;
     this.socket = io(SOCKET_URL, {
-      auth: (cb) => cb({ guest: true, locale: i18n.language }),
+      auth: (cb) => { cb({ guest: true, locale: i18n.language }); },
       reconnection: true,
       reconnectionAttempts: Infinity,
       reconnectionDelay: 1000,

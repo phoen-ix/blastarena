@@ -154,7 +154,7 @@ router.post(
       if (isNaN(id)) throw new AppError('Invalid map ID', 400);
 
       const map = await customMapsService.getMap(id);
-      if (!map || !map.isPublished) throw new AppError('Map not found', 404);
+      if (!map?.isPublished) throw new AppError('Map not found', 404);
       if (map.createdBy === req.user!.userId) {
         throw new AppError('Cannot rate your own map', 400);
       }

@@ -323,8 +323,8 @@ describe('IsolatedAIRunner — lifecycle', () => {
     ai.dispose();
     expect(() => ai.generateInput(self, state)).toThrow(/disposed/i);
     // disposeAI tolerates built-ins (no dispose method) and undefined
-    expect(() => disposeAI({ generateInput() {} })).not.toThrow();
-    expect(() => disposeAI(undefined)).not.toThrow();
+    expect(() => { disposeAI({ generateInput() {} }); }).not.toThrow();
+    expect(() => { disposeAI(undefined); }).not.toThrow();
   });
 
   it('creates and disposes many runners without error (no-leak smoke)', () => {

@@ -40,7 +40,7 @@ export function setupDMHandlers(socket: TypedSocket, io: TypedServer): void {
     // calling back loses the message silently, with the connection still showing as healthy.
     // (audit SOCKET-TRYCATCH-2)
     if (!dmChatLimiter.isAllowed(socket.id)) {
-      return callback({ success: false, error: 'Rate limited' });
+      callback({ success: false, error: 'Rate limited' }); return;
     }
 
     // The try opens here, not below: `getDMMode` reads `server_settings` through a 5s cache, so
@@ -49,16 +49,16 @@ export function setupDMHandlers(socket: TypedSocket, io: TypedServer): void {
     try {
       const dmMode = await settingsService.getDMMode();
       if (dmMode === 'disabled')
-        return callback({ success: false, error: 'Direct messages are disabled' });
+        { callback({ success: false, error: 'Direct messages are disabled' }); return; }
       if (!chatModeAllows(dmMode, socket.data.role))
-        return callback({ success: false, error: 'Direct messages are restricted' });
+        { callback({ success: false, error: 'Direct messages are restricted' }); return; }
 
       const message =
         typeof data.message === 'string' ? data.message.trim().substring(0, DM_MAX_LENGTH) : '';
-      if (!message) return callback({ success: false, error: 'Message cannot be empty' });
+      if (!message) { callback({ success: false, error: 'Message cannot be empty' }); return; }
 
       if (typeof data.toUserId !== 'number' || data.toUserId <= 0) {
-        return callback({ success: false, error: 'Invalid input' });
+        callback({ success: false, error: 'Invalid input' }); return;
       }
 
       const msg = await messageService.sendMessage(userId, data.toUserId, message);

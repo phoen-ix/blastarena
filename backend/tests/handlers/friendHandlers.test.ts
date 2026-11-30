@@ -385,7 +385,7 @@ describe('friendHandlers', () => {
 
   describe('cleanupFriendLimiters', () => {
     it('does not throw', () => {
-      expect(() => cleanupFriendLimiters('socket-1')).not.toThrow();
+      expect(() => { cleanupFriendLimiters('socket-1'); }).not.toThrow();
     });
   });
 });

@@ -102,7 +102,7 @@ export function enableKeyboardActions(container: HTMLElement): () => void {
     actionEl.click();
   };
   container.addEventListener('keydown', handler);
-  return () => container.removeEventListener('keydown', handler);
+  return () => { container.removeEventListener('keydown', handler); };
 }
 
 export function escapeHtml(text: string): string {

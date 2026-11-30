@@ -216,7 +216,7 @@ export const test = base.extend<{ guard: string[] }>({
     async ({ context }, use) => {
       const problems: string[] = [];
       for (const p of context.pages()) watch(p, problems);
-      context.on('page', (p) => watch(p, problems));
+      context.on('page', (p) => { watch(p, problems); });
       await use(problems);
       expect(problems).toEqual([]);
     },
@@ -395,7 +395,7 @@ export async function seedWorld(): Promise<{ world: string; first: string; secon
 function connect(token: string): Promise<Socket> {
   return new Promise((resolve, reject) => {
     const s = io(BASE, { auth: { token }, transports: ['websocket'], reconnection: false });
-    s.once('connect', () => resolve(s));
+    s.once('connect', () => { resolve(s); });
     s.once('connect_error', reject);
   });
 }

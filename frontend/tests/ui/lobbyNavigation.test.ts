@@ -45,11 +45,11 @@ function deferred<T>() {
 // Fake lazily-imported views whose render() is held open by the test.
 const slowRender = { gate: deferred<void>() };
 const containerClicks = vi.fn();
-const created: Array<{
+const created: {
   id: string;
   render: ReturnType<typeof vi.fn>;
   destroy: ReturnType<typeof vi.fn>;
-}> = [];
+}[] = [];
 function fakeView(id: string) {
   return class {
     readonly viewId = id;

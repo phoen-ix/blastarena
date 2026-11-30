@@ -101,7 +101,7 @@ export class SoundGenerator {
   }
 
   /** Explosion — rumbling boom with noise burst. Intensity 1-3 scales volume/pitch for batched blasts. */
-  explosion(distance: number = 0, intensity: number = 1): void {
+  explosion(distance = 0, intensity = 1): void {
     const baseVol = Math.max(0.05, 0.4 - distance * 0.03);
     const vol = Math.min(0.6, baseVol * Math.sqrt(intensity));
     const pitchMod = 1 - (intensity - 1) * 0.15;

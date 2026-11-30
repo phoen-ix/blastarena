@@ -93,7 +93,7 @@ export function scaleConfig(): Phaser.Types.Core.ScaleConfig {
  */
 export function installHiDpi(game: Phaser.Game): void {
   patchTextResolution();
-  const reapply = () => apply(game);
+  const reapply = () => { apply(game); };
   window.addEventListener('resize', reapply);
   let mq: MediaQueryList | null = null;
   const watchDpr = () => {

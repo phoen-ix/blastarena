@@ -73,8 +73,8 @@ export class CollisionSystem {
     tiles: TileType[][],
     width: number,
     height: number,
-    reinforcedWalls: boolean = false,
-    wrapping: boolean = false,
+    reinforcedWalls = false,
+    wrapping = false,
   ) {
     this.tiles = tiles;
     this.width = width;

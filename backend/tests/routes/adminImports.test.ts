@@ -103,8 +103,8 @@ vi.mock('multer', () => {
 import adminRouter from '../../../backend/src/routes/admin';
 import { adminOnlyMiddleware } from '../../../backend/src/middleware/admin';
 
-type Layer = { handle: Function };
-type RouteLayer = { route?: { path: string; methods: Record<string, boolean>; stack: Layer[] } };
+interface Layer { handle: Function }
+interface RouteLayer { route?: { path: string; methods: Record<string, boolean>; stack: Layer[] } }
 
 function routeStack(method: string, path: string): Layer[] {
   const stack = (adminRouter as any).stack as RouteLayer[];

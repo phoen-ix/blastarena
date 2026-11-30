@@ -20,7 +20,7 @@ export class TileMapRenderer {
   // `ghostsByTile` indexes the live ones by `y * width + x` so a tile texture change can patch
   // its ghosts in O(1). (audit TILE-GHOST-1)
   private ghostPool: Phaser.GameObjects.Image[] = [];
-  private ghostsByTile: Map<number, Phaser.GameObjects.Image[]> = new Map();
+  private ghostsByTile = new Map<number, Phaser.GameObjects.Image[]>();
   /**
    * The camera's visible tile range when the ghosts were last laid out. The span layout is a
    * function of these four ints alone, so comparing them is the whole per-frame cost — no span
@@ -37,7 +37,7 @@ export class TileMapRenderer {
     width: number,
     height: number,
     theme?: string,
-    wrapping: boolean = false,
+    wrapping = false,
   ) {
     this.scene = scene;
     this.width = width;

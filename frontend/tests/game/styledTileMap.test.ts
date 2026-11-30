@@ -39,7 +39,7 @@ const N = 2;
 const NW = 4;
 
 function floorShadow(frame: string): number {
-  return Number(frame.match(/s(\d+)$/)![1]);
+  return Number(/s(\d+)$/.exec(frame)![1]);
 }
 
 describe('StyledTileMap', () => {

@@ -532,7 +532,7 @@ describe('partyHandlers', () => {
 
   describe('cleanupPartyLimiters', () => {
     it('does not throw', () => {
-      expect(() => cleanupPartyLimiters('socket-1')).not.toThrow();
+      expect(() => { cleanupPartyLimiters('socket-1'); }).not.toThrow();
     });
   });
 

@@ -16,7 +16,7 @@ export class BattleRoyaleZone {
   private centerY: number;
   private currentRadius: number;
   private targetRadius: number;
-  private shrinkRate: number = 0.1;
+  private shrinkRate = 0.1;
   private nextShrinkTick: number;
   private readonly shrinkIntervalTicks: number;
 
@@ -28,7 +28,7 @@ export class BattleRoyaleZone {
    * shrink one tile every 15 s regardless of round length: on the default 39x31 map the zone first
    * touched the playable corners around 4:30 of a 5:00 round.
    */
-  constructor(mapWidth: number, mapHeight: number, roundTimeSeconds: number = 300) {
+  constructor(mapWidth: number, mapHeight: number, roundTimeSeconds = 300) {
     this.centerX = Math.floor(mapWidth / 2);
     this.centerY = Math.floor(mapHeight / 2);
     this.currentRadius = Math.ceil(Math.hypot(mapWidth, mapHeight) / 2);

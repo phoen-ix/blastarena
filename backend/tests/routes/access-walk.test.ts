@@ -275,7 +275,7 @@ describe('access at the served routes', () => {
   }, 120_000);
 
   afterAll(async () => {
-    await new Promise<void>((resolve) => server.close(() => resolve()));
+    await new Promise<void>((resolve) => server.close(() => { resolve(); }));
   });
 
   const staffGated = () => ROUTES.filter((r) => seen.get(r)!.user === 'staff only');

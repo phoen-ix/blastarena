@@ -42,7 +42,7 @@ export class SimulationGame {
   private gameIndex: number;
   private logDir: string;
   private mapSeed: number;
-  private cancelled: boolean = false;
+  private cancelled = false;
   private onStateUpdate: ((state: ReturnType<GameStateManager['toState']>) => void) | null = null;
 
   constructor(config: SimulationConfig, gameIndex: number, logDir: string, mapSeed: number) {

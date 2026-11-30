@@ -301,7 +301,7 @@ export async function deleteAccount(userId: number, password: string): Promise<v
   logger.info(`User ${userId} deleted their own account`);
 }
 
-export async function getMatchHistory(userId: number, page: number = 1, limit: number = 20) {
+export async function getMatchHistory(userId: number, page = 1, limit = 20) {
   const offset = (page - 1) * limit;
   // Player count as a correlated subquery, evaluated only for the page's rows. The previous
   // derived table `(SELECT match_id, COUNT(*) … GROUP BY match_id)` aggregated ALL of

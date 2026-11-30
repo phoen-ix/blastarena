@@ -129,7 +129,7 @@ describe('BotAIRegistry', () => {
 
     it('should throw when compiled file does not exist', () => {
       mockExistsSync.mockReturnValue(false);
-      expect(() => registry.loadAI('missing')).toThrow('Compiled AI file not found');
+      expect(() => { registry.loadAI('missing'); }).toThrow('Compiled AI file not found');
     });
   });
 

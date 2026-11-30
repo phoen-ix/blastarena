@@ -12,8 +12,8 @@ const gunzip = promisify(zlib.gunzip);
 const REPLAY_DIR = process.env.REPLAY_DIR || '/app/replays';
 
 export async function listReplays(
-  page: number = 1,
-  limit: number = 20,
+  page = 1,
+  limit = 20,
 ): Promise<{ replays: ReplayListItem[]; total: number }> {
   // Previously this stat()ed EVERY file in the directory via Promise.all and built a
   // `WHERE m.id IN (?,?,…)` with one placeholder per replay before slicing to the requested page —
@@ -240,8 +240,8 @@ interface CampaignReplayRow extends RowDataPacket {
 }
 
 export async function listCampaignReplays(
-  page: number = 1,
-  limit: number = 20,
+  page = 1,
+  limit = 20,
   userId?: number,
   levelId?: number,
 ): Promise<{ replays: CampaignReplayListItem[]; total: number }> {

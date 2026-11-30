@@ -25,7 +25,7 @@ export class EmoteWheel {
     // Bind click handlers via delegation
     this.overlay.addEventListener('click', (e) => {
       const btn = (e.target as HTMLElement).closest('.emote-wheel-item') as HTMLElement;
-      if (btn && btn.dataset.id !== undefined) {
+      if (btn?.dataset.id !== undefined) {
         const id = parseInt(btn.dataset.id) as EmoteId;
         this.select(id);
       }

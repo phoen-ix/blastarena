@@ -65,5 +65,5 @@ export interface TotpSetupResponse {
 export function isTotpChallengeResponse(
   response: AuthResponse | TotpChallengeResponse,
 ): response is TotpChallengeResponse {
-  return 'totpRequired' in response && (response as TotpChallengeResponse).totpRequired === true;
+  return 'totpRequired' in response && (response as TotpChallengeResponse).totpRequired;
 }

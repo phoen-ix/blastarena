@@ -182,8 +182,8 @@ describe('privileged socket events, as each person', () => {
           };
     return new Promise((resolve) => {
       const s = connect(base, { auth, transports: ['websocket'], reconnection: false });
-      s.once('connect', () => resolve(s));
-      s.once('connect_error', (err) => resolve(err.message));
+      s.once('connect', () => { resolve(s); });
+      s.once('connect_error', (err) => { resolve(err.message); });
     });
   }
 

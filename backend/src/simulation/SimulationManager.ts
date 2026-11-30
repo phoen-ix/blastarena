@@ -76,8 +76,8 @@ function compareHistoryEntries(a: SimulationBatchStatus, b: SimulationBatchStatu
 }
 
 export class SimulationManager {
-  private runners: Map<string, SimulationRunner> = new Map();
-  private batchCounter: number = 0;
+  private runners = new Map<string, SimulationRunner>();
+  private batchCounter = 0;
   private queue: QueueEntry[] = [];
   /**
    * Cached scan of SIM_LOG_DIR. Every history page, result lookup, replay load and delete used to
@@ -152,7 +152,7 @@ export class SimulationManager {
     }
     // Cancel running batch
     const runner = this.runners.get(batchId);
-    if (!runner || !runner.isActive()) return false;
+    if (!runner?.isActive()) return false;
     runner.cancel();
     return true;
   }
@@ -183,8 +183,8 @@ export class SimulationManager {
   }
 
   async getHistory(
-    page: number = 1,
-    limit: number = 20,
+    page = 1,
+    limit = 20,
   ): Promise<{ batches: SimulationBatchStatus[]; total: number }> {
     const history: SimulationBatchStatus[] = [];
 
@@ -290,7 +290,7 @@ export class SimulationManager {
     if (runner) {
       if (runner.isActive()) {
         await new Promise<void>((resolve) => {
-          runner.once('completed', () => resolve());
+          runner.once('completed', () => { resolve(); });
           runner.cancel();
         });
       }

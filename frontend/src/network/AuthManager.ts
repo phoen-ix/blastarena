@@ -25,8 +25,8 @@ export class AuthManager {
   private accessToken: string | null = null;
   private currentUser: PublicUser | null = null;
   private listeners: AuthChangeCallback[] = [];
-  private _isGuest: boolean = false;
-  private _loggingOut: boolean = false;
+  private _isGuest = false;
+  private _loggingOut = false;
   private pendingTotpToken: string | null = null;
   private refreshing: Promise<boolean> | null = null;
 

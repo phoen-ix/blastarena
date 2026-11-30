@@ -103,8 +103,8 @@ export class ReplayLogPanel {
   private onSeek: (tick: number) => void;
   private container: HTMLElement | null = null;
   private logList: HTMLElement | null = null;
-  private isOpen: boolean = false;
-  private currentTick: number = 0;
+  private isOpen = false;
+  private currentTick = 0;
   private filters: FilterState;
 
   // Pre-indexed data
@@ -163,7 +163,7 @@ export class ReplayLogPanel {
     `;
     toggle.textContent = '\u25B6';
     toggle.title = t('ui:replay.toggleLog');
-    toggle.addEventListener('click', () => this.togglePanel());
+    toggle.addEventListener('click', () => { this.togglePanel(); });
     this.container.appendChild(toggle);
 
     // Header

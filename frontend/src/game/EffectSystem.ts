@@ -22,10 +22,10 @@ export class EffectSystem {
   private scene: Phaser.Scene;
   private socketClient: SocketClient;
   private localPlayerId: number;
-  private localPlayerAlive: boolean = true;
-  private pendingShakeIntensity: number = 0;
-  private pendingShakeDuration: number = 0;
-  private shakeScheduled: boolean = false;
+  private localPlayerAlive = true;
+  private pendingShakeIntensity = 0;
+  private pendingShakeDuration = 0;
+  private shakeScheduled = false;
   wrappingMapSize: { width: number; height: number } | null = null;
   /**
    * One pooled emitter for every tile-destruction burst. Previously each destroyed tile got its
@@ -97,7 +97,7 @@ export class EffectSystem {
   /** The shared debris emitter, created on first use (the emitter sits at the origin, so the
    * world position passed to emitParticleAt is the particle's local position). */
   private getDebrisEmitter(): Phaser.GameObjects.Particles.ParticleEmitter {
-    if (!this.debrisEmitter || !this.debrisEmitter.active) {
+    if (!this.debrisEmitter?.active) {
       this.debrisEmitter = this.scene.add.particles(0, 0, 'particle_debris', {
         speed: { min: 40, max: 120 },
         lifespan: 400,
@@ -218,7 +218,7 @@ export class EffectSystem {
         alpha: 0,
         duration: 800,
         ease: 'Power2',
-        onComplete: () => text.destroy(),
+        onComplete: () => { text.destroy(); },
       });
     }
   }

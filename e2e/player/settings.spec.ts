@@ -227,7 +227,7 @@ test('privacy: switches save and take effect for other players', async ({ page }
   const status = page.locator('#privacy-status');
   await accept.click();
   await expect(status).toContainText('Saved!');
-  await status.locator('span').evaluate((el) => el.setAttribute('data-first', ''));
+  await status.locator('span').evaluate((el) => { el.setAttribute('data-first', ''); });
   await page.clock.runFor(1_500);
   await page.getByRole('checkbox', { name: /Public Profile/ }).click();
   await expect(status.locator('span:not([data-first])')).toContainText('Saved!');

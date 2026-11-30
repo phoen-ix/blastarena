@@ -27,7 +27,7 @@ async function player(): Promise<{ account: Account; socket: Socket }> {
     transports: ['websocket'],
   });
   await new Promise<void>((resolve, reject) => {
-    socket.once('connect', () => resolve());
+    socket.once('connect', () => { resolve(); });
     socket.once('connect_error', reject);
   });
   return { account, socket };

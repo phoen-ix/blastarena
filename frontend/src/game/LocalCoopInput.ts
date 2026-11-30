@@ -153,8 +153,8 @@ export class LocalCoopInput {
   private gamepadManager: GamepadManager;
   private config: LocalCoopConfig;
 
-  private keysDown: Set<string> = new Set();
-  private trackedKeyCodes: Set<string> = new Set();
+  private keysDown = new Set<string>();
+  private trackedKeyCodes = new Set<string>();
 
   private p1PrevBomb = false;
   private p1PrevDetonate = false;
@@ -189,7 +189,7 @@ export class LocalCoopInput {
     };
     // A key held while the window loses focus never gets its keyup, and the player kept walking
     // until it was pressed again.
-    this.blurHandler = () => this.keysDown.clear();
+    this.blurHandler = () => { this.keysDown.clear(); };
     window.addEventListener('keydown', this.keyDownHandler);
     window.addEventListener('keyup', this.keyUpHandler);
     window.addEventListener('blur', this.blurHandler);

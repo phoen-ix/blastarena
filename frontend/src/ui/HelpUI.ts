@@ -84,7 +84,7 @@ export class HelpUI {
   private activeTabId: string;
   private contentEl: HTMLElement | null = null;
   private tabs: HelpTab[];
-  private markdownCache: Map<string, string> = new Map();
+  private markdownCache = new Map<string, string>();
   private displayGithub = false;
   private displayImprint = false;
   // A render still awaiting its settings after destroy() must stop: when views shared the lobby's
@@ -629,7 +629,7 @@ export class HelpUI {
   private async fetchRawDoc(url: string): Promise<string> {
     const token = this.authManager.getAccessToken();
     const headers: Record<string, string> = { Accept: 'text/plain' };
-    if (token) headers['Authorization'] = `Bearer ${token}`;
+    if (token) headers.Authorization = `Bearer ${token}`;
     const resp = await fetch(url, { headers });
     if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
     return resp.text();
@@ -684,7 +684,7 @@ export class HelpUI {
     });
 
     this.contentEl = this.container.querySelector('#help-tab-content');
-    this.contentEl?.addEventListener('click', (e) => this.onDocLinkClick(e));
+    this.contentEl?.addEventListener('click', (e) => { this.onDocLinkClick(e); });
     await this.renderActiveTab();
     // No gamepad context of its own: the lobby's covers .main-body, sidebar and Back.
   }
@@ -728,7 +728,7 @@ export class HelpUI {
   private async showImprintTab(): Promise<void> {
     if (!this.contentEl) return;
     // Deactivate all tabs, activate imprint
-    this.container.querySelectorAll('.admin-tab').forEach((el) => el.classList.remove('active'));
+    this.container.querySelectorAll('.admin-tab').forEach((el) => { el.classList.remove('active'); });
     this.container.querySelector('[data-tab="imprint"]')?.classList.add('active');
     this.activeTabId = '';
 

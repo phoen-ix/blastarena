@@ -35,7 +35,7 @@ vi.mock('../../src/network/ApiClient', () => ({
 
 /** Counts live listeners per event: +1 on on(), -1 on off() with the matching handler. */
 function countingSocket() {
-  const live = new Map<string, Array<(...args: unknown[]) => void>>();
+  const live = new Map<string, ((...args: unknown[]) => void)[]>();
   return {
     live,
     emit: vi.fn(),

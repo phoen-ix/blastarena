@@ -14,9 +14,11 @@
     "dev": "mkdir -p data-dev/gamelogs data-dev/simulations data-dev/replays data-dev/ai data-dev/enemy-ai && docker compose -p blast-arena-dev -f docker-compose.yml -f docker-compose.dev.yml up --build",
     "prod": "docker compose up --build -d",
     "down": "docker compose down",
+    "build": "npm run build --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present && tsc -p e2e/tsconfig.json",
     "test": "npm run test --workspaces --if-present",
-    "lint": "eslint shared/src backend/src frontend/src e2e && tsc -p e2e/tsconfig.json",
-    "lint:fix": "eslint --fix shared/src backend/src frontend/src e2e",
+    "lint": "eslint --max-warnings=0 .",
+    "lint:fix": "eslint --fix .",
     "format": "prettier --write \"**/*.ts\"",
     "format:check": "prettier --check \"**/*.ts\""
   },

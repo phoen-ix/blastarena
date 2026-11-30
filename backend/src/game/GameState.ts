@@ -158,12 +158,12 @@ export interface GameConfig {
 }
 
 export class GameStateManager {
-  public tick: number = 0;
+  public tick = 0;
   public status: 'countdown' | 'playing' | 'finished' = 'countdown';
-  public players: Map<number, Player> = new Map();
-  public bombs: Map<string, Bomb> = new Map();
-  public explosions: Map<string, Explosion> = new Map();
-  public powerUps: Map<string, PowerUp> = new Map();
+  public players = new Map<number, Player>();
+  public bombs = new Map<string, Bomb>();
+  public explosions = new Map<string, Explosion>();
+  public powerUps = new Map<string, PowerUp>();
   public map: ReturnType<typeof generateMap>;
   public collisionSystem: CollisionSystem;
   public inputBuffer: InputBuffer = new InputBuffer();
@@ -172,15 +172,15 @@ export class GameStateManager {
   public winnerTeam: number | null = null;
   public roundTime: number;
   /** Positions where random power-up drops are suppressed (campaign hidden power-ups) */
-  public reservedPowerUpTiles: Set<string> = new Set();
+  public reservedPowerUpTiles = new Set<string>();
 
   // KOTH properties
   public hillZone: { x: number; y: number; width: number; height: number } | null = null;
   public pendingHillZone: { x: number; y: number; width: number; height: number } | null = null;
-  public kothScores: Map<number, number> = new Map();
+  public kothScores = new Map<number, number>();
   /** Ticks of sole hill control per player; kothScores is derived from it. */
-  private kothControlTicks: Map<number, number> = new Map();
-  private nextHillMoveTick: number = 0;
+  private kothControlTicks = new Map<number, number>();
+  private nextHillMoveTick = 0;
 
   private rng: SeededRandom;
   private gameMode: string;
@@ -189,20 +189,20 @@ export class GameStateManager {
   private friendlyFire: boolean;
   private botDifficulty: 'easy' | 'normal' | 'hard';
   private botAiId: string;
-  private botAIs: Map<number, IBotAI> = new Map();
+  private botAIs = new Map<number, IBotAI>();
   private finishTick: number | null = null;
-  public finishReason: string = '';
+  public finishReason = '';
   public gameLogger: GameLogger | null = null;
   public campaignEnemyPositions: Set<string> | null = null;
   public reinforcedWalls: boolean;
   public enableMapEvents: boolean;
-  public isOpenWorld: boolean = false;
-  public openWorldRespawnTicks: number = 60;
+  public isOpenWorld = false;
+  public openWorldRespawnTicks = 60;
   private static readonly FINISH_DELAY_TICKS = 30; // 1.5s grace period to show final explosions
 
   // Cached per-tick data (invalidated at start of each processTick)
   private _alivePlayersCache: Player[] | null = null;
-  private _processingTick: boolean = false;
+  private _processingTick = false;
   private _hillControllingPlayerId: number | null = null;
 
   /** Deaths caused between ticks (killPlayer), merged into the next tick's events. (audit G5) */
@@ -211,7 +211,7 @@ export class GameStateManager {
    * Players gone for good (left, or disconnected past the grace period). In respawn modes they
    * used to keep respawning as idle bodies for the rest of the match. (audit G3)
    */
-  private departedPlayers: Set<number> = new Set();
+  private departedPlayers = new Set<number>();
 
   // Per-tick event buffers for discrete event emission
   public tickEvents: {
@@ -256,43 +256,43 @@ export class GameStateManager {
       }[]
     | undefined;
   private _mapEventsDirty = true;
-  private nextMeteorTick: number = 0;
-  private nextPowerupRainTick: number = 0;
-  private nextWallCollapseTick: number = 0;
-  private nextFreezeWaveTick: number = 0;
-  private nextBombSurgeTick: number = 0;
-  private nextUfoTick: number = 0;
+  private nextMeteorTick = 0;
+  private nextPowerupRainTick = 0;
+  private nextWallCollapseTick = 0;
+  private nextFreezeWaveTick = 0;
+  private nextBombSurgeTick = 0;
+  private nextUfoTick = 0;
   // Freeze wave state: stores original tiles to revert after duration
-  private frozenTiles: Map<string, TileType> = new Map();
-  private frozenTilesRevertTick: number = 0;
+  private frozenTiles = new Map<string, TileType>();
+  private frozenTilesRevertTick = 0;
   // Enabled map event types (granular control)
-  private enabledMapEventTypes: Set<string> = new Set();
+  private enabledMapEventTypes = new Set<string>();
 
   // Puzzle tile processor (switches, gates, crumbling floors)
   private puzzleProcessor: PuzzleTileProcessor | null = null;
 
   // Spectator Game Master state
-  public enableSpectatorActions: boolean = false;
+  public enableSpectatorActions = false;
   private spectatorActionBuffer: {
     playerId: number;
     type: SpectatorActionType;
     position: Position;
   }[] = [];
-  private spectatorEnergy: Map<number, number> = new Map();
-  private spectatorCooldowns: Map<number, number> = new Map();
-  private temporaryWalls: Map<string, { revertTick: number; originalType: TileType }> = new Map();
-  private temporarySpeedZones: Map<string, { expiryTick: number; boost: boolean }> = new Map();
+  private spectatorEnergy = new Map<number, number>();
+  private spectatorCooldowns = new Map<number, number>();
+  private temporaryWalls = new Map<string, { revertTick: number; originalType: TileType }>();
+  private temporarySpeedZones = new Map<string, { expiryTick: number; boost: boolean }>();
 
   // Hazard tile state
   private hazardTileTypes: string[] = [];
-  private quicksandTimers: Map<number, number> = new Map();
-  private iceSliding: Map<number, Direction> = new Map();
-  private prevPlayerPositions: Map<number, string> = new Map();
+  private quicksandTimers = new Map<number, number>();
+  private iceSliding = new Map<number, Direction>();
+  private prevPlayerPositions = new Map<number, string>();
   private spikePositions: Position[] = [];
-  private spikePhase: number = 0;
+  private spikePhase = 0;
 
   // Tile diff tracking for delta state broadcasts
-  private _dirtyTiles: Map<string, TileDiff> = new Map();
+  private _dirtyTiles = new Map<string, TileDiff>();
   /**
    * Append-only log of every tile mutation since the game started. Isolated (untrusted) bot AIs
    * keep the grid inside their isolate and consume this log from where they left off, instead of
@@ -316,7 +316,7 @@ export class GameStateManager {
   private _activeSnapshot: TileType[][] | null = null;
 
   // Bot AI tick throttling: cache last bot inputs to reuse on skipped ticks
-  private _lastBotInputs: Map<number, PlayerInput> = new Map();
+  private _lastBotInputs = new Map<number, PlayerInput>();
 
   constructor(config: GameConfig) {
     const {
@@ -466,8 +466,8 @@ export class GameStateManager {
     id: number,
     username: string,
     team: number | null = null,
-    isBot: boolean = false,
-    isBuddy: boolean = false,
+    isBot = false,
+    isBuddy = false,
     buddyOwnerId: number | null = null,
   ): Player {
     const spawnIndex =
@@ -644,7 +644,7 @@ export class GameStateManager {
       const runFullBotAI = this.tick % 2 === 0;
       for (const [botId, ai] of this.botAIs) {
         const botPlayer = this.players.get(botId);
-        if (botPlayer && botPlayer.alive) {
+        if (botPlayer?.alive) {
           if (runFullBotAI) {
             try {
               const input = ai.generateInput(botPlayer, this, this.gameLogger);
@@ -975,7 +975,7 @@ export class GameStateManager {
           // Buddy proxies power-ups to owner
           if (player.isBuddy && player.buddyOwnerId !== null) {
             const owner = this.players.get(player.buddyOwnerId);
-            if (owner && owner.alive) {
+            if (owner?.alive) {
               owner.applyPowerUp(powerUp.type);
             }
           } else {
@@ -1270,7 +1270,7 @@ export class GameStateManager {
         if (event.type === 'ufo_abduction' && this.tick >= event.tick) {
           if (event.targetPlayerId != null) {
             const player = this.players.get(event.targetPlayerId);
-            if (player && player.alive) {
+            if (player?.alive) {
               // Teleport to random walkable tile
               const walkableTiles: Position[] = [];
               for (let y = 1; y < this.map.height - 1; y++) {
@@ -1497,7 +1497,7 @@ export class GameStateManager {
     // Process player ice sliding
     for (const [playerId, direction] of this.iceSliding) {
       const player = this.players.get(playerId);
-      if (!player || !player.alive) {
+      if (!player?.alive) {
         this.iceSliding.delete(playerId);
         continue;
       }

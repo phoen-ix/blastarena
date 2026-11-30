@@ -22,9 +22,9 @@ export class AuthUI {
   private onAuthenticated: () => void;
   private onClose: (() => void) | null;
   private escHandler: ((e: KeyboardEvent) => void) | null = null;
-  private registrationEnabled: boolean = true;
-  private displayImprint: boolean = false;
-  private displayGithub: boolean = false;
+  private registrationEnabled = true;
+  private displayImprint = false;
+  private displayGithub = false;
 
   constructor(
     authManager: AuthManager,
@@ -173,7 +173,7 @@ export class AuthUI {
     btn.className = 'auth-close';
     btn.setAttribute('aria-label', t('common:actions.close'));
     setHtml(btn, '&times;');
-    btn.addEventListener('click', () => this.close());
+    btn.addEventListener('click', () => { this.close(); });
     form.appendChild(btn);
   }
 

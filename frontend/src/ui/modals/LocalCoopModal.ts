@@ -637,7 +637,7 @@ export function showLocalCoopModal(
       container.appendChild(error);
     }
 
-    if (!p2.loginLoading) requestAnimationFrame(() => codeInput.focus());
+    if (!p2.loginLoading) requestAnimationFrame(() => { codeInput.focus(); });
     return container;
   }
 
@@ -754,7 +754,7 @@ export function createControlsSection(
     chipLabel.textContent = presetLabels[preset];
     chip.appendChild(chipLabel);
 
-    chip.addEventListener('click', () => onSelect(preset));
+    chip.addEventListener('click', () => { onSelect(preset); });
     chips.appendChild(chip);
   }
 
@@ -792,7 +792,7 @@ export function createCameraModeSection(
     chipLabel.textContent = cameraLabels[mode];
     chip.appendChild(chipLabel);
 
-    chip.addEventListener('click', () => onSelect(mode));
+    chip.addEventListener('click', () => { onSelect(mode); });
     chips.appendChild(chip);
   }
 

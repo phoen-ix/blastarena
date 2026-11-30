@@ -106,13 +106,13 @@ import { Request, Response, NextFunction } from 'express';
 // Helpers
 // ---------------------------------------------------------------------------
 
-type RouteLayer = {
+interface RouteLayer {
   route: {
     path: string;
     methods: Record<string, boolean>;
-    stack: Array<{ handle: Function; name?: string }>;
+    stack: { handle: Function; name?: string }[];
   };
-};
+}
 
 /**
  * Extract the final handler (the actual route logic, after middleware) from

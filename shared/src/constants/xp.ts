@@ -45,7 +45,7 @@ export function getLevelForXp(totalXp: number): number {
 }
 
 /** Calculate XP gained from a single match */
-export function calculateXpGained(data: XpCalculationData, multiplier: number = 1): number {
+export function calculateXpGained(data: XpCalculationData, multiplier = 1): number {
   let xp = 0;
   // Kills go negative with self-kills (each one subtracts a kill); a match never costs XP.
   xp += Math.max(0, data.kills) * XP_PER_KILL;

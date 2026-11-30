@@ -72,7 +72,7 @@ export async function createUser(
   return { id: result.insertId, username };
 }
 
-export async function listUsers(page: number = 1, limit: number = 20, search?: string) {
+export async function listUsers(page = 1, limit = 20, search?: string) {
   const config = getConfig();
   const offset = (page - 1) * limit;
   let sql = `
@@ -328,7 +328,7 @@ export async function getServerStats() {
   };
 }
 
-export async function getMatchHistory(page: number = 1, limit: number = 20) {
+export async function getMatchHistory(page = 1, limit = 20) {
   const offset = (page - 1) * limit;
   // Player count as a correlated subquery, evaluated only for the page's rows. The previous
   // derived table `(SELECT match_id, COUNT(*) … GROUP BY match_id)` aggregated ALL of
@@ -410,7 +410,7 @@ export async function getMatchDetail(matchId: number) {
   };
 }
 
-export async function getAdminActions(page: number = 1, limit: number = 20, action?: string) {
+export async function getAdminActions(page = 1, limit = 20, action?: string) {
   const offset = (page - 1) * limit;
   let sql = `
     SELECT a.id, a.admin_id, u.username as admin_username, a.action,

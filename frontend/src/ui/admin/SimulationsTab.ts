@@ -36,10 +36,10 @@ export class SimulationsTab {
   private activeBatch: SimulationBatchStatus | null = null;
 
   // Pagination and sorting for detail view
-  private detailPage: number = 1;
-  private detailPageSize: number = 25;
-  private detailSortKey: string = 'gameIndex';
-  private detailSortAsc: boolean = true;
+  private detailPage = 1;
+  private detailPageSize = 25;
+  private detailSortKey = 'gameIndex';
+  private detailSortAsc = true;
 
   constructor(notifications: NotificationUI, socketClient: SocketClient) {
     this.notifications = notifications;
@@ -369,7 +369,7 @@ export class SimulationsTab {
         `/admin/simulations/${batchId}/replay/${gameIndex}`,
       );
 
-      if (!replayData || !replayData.frames || replayData.frames.length === 0) {
+      if (!replayData?.frames || replayData.frames.length === 0) {
         this.notifications.error(t('admin:simulations.errors.replayEmpty'));
         return;
       }

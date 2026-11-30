@@ -248,8 +248,7 @@ export function flameSprite(
   const d = piece === 'center' ? 'c' : dir;
   put(
     g,
-    spr(`fl:${piece}:${d}:${h}:${f}:${pierce ? 1 : 0}:${shift}`, 16, 16, (c) =>
-      flamePaint(c, piece, dir, h, f, pierce, shift),
+    spr(`fl:${piece}:${d}:${h}:${f}:${pierce ? 1 : 0}:${shift}`, 16, 16, (c) => { flamePaint(c, piece, dir, h, f, pierce, shift); },
     ),
     -8,
     -8,

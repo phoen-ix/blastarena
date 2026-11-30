@@ -49,24 +49,24 @@ interface TrackedUfo {
 
 export class MapEventRenderer {
   private scene: Phaser.Scene;
-  private tracked: Map<string, TrackedMeteor> = new Map();
-  private trackedWarnings: Map<string, TrackedWarning> = new Map();
-  private trackedUfos: Map<string, TrackedUfo> = new Map();
+  private tracked = new Map<string, TrackedMeteor>();
+  private trackedWarnings = new Map<string, TrackedWarning>();
+  private trackedUfos = new Map<string, TrackedUfo>();
   /**
    * Spectator action flashes, tracked apart from the meteors. They used to be stored as fake
    * TrackedMeteor entries padded with a dummy Graphics and a dummy Text — neither of which the
    * flash tween destroyed, so every spectator action leaked two game objects. (audit C5)
    */
-  private flashes: Map<string, Phaser.GameObjects.Graphics> = new Map();
+  private flashes = new Map<string, Phaser.GameObjects.Graphics>();
   /** Reusable set to detect removed events */
   private activeKeys = new Set<string>();
-  private lastBombSurgeTick: number = -1;
+  private lastBombSurgeTick = -1;
   /**
    * Map size in pixels, for effects that span a whole row/column. Set by the scene; falls back to
    * the viewport size when unknown. (audit C10)
    */
-  private worldWidth: number = 0;
-  private worldHeight: number = 0;
+  private worldWidth = 0;
+  private worldHeight = 0;
 
   /** Set for the drawn art styles (their meteor texture); null keeps the classic meteor. */
   private fx: StyledFx | null;
@@ -386,7 +386,7 @@ export class MapEventRenderer {
             alpha: 0,
             duration: 400,
             ease: 'Power2',
-            onComplete: () => flash.destroy(),
+            onComplete: () => { flash.destroy(); },
           });
 
           // Remove meteor sprite after brief linger
@@ -396,7 +396,7 @@ export class MapEventRenderer {
             scale: 0.3 * mb,
             duration: 200,
             delay: 100,
-            onComplete: () => meteorSprite.destroy(),
+            onComplete: () => { meteorSprite.destroy(); },
           });
         },
       });
@@ -566,7 +566,7 @@ export class MapEventRenderer {
       alpha: 0,
       duration: 400,
       ease: 'Power2',
-      onComplete: () => flash.destroy(),
+      onComplete: () => { flash.destroy(); },
     });
 
     if (settings.screenShake) {
@@ -693,7 +693,7 @@ export class MapEventRenderer {
         alpha: 0,
         duration: 500,
         ease: 'Power2',
-        onComplete: () => flash.destroy(),
+        onComplete: () => { flash.destroy(); },
       });
     }
   }

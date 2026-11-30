@@ -1,7 +1,7 @@
 import { type TileType } from '../types/game';
 import { getSwitchColor, getGateColor } from './puzzle';
 
-const ALLOWED_CUSTOM_MAP_TILES: Set<string> = new Set([
+const ALLOWED_CUSTOM_MAP_TILES = new Set<string>([
   'empty',
   'wall',
   'destructible',

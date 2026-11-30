@@ -242,7 +242,7 @@ export class MenuScene extends Phaser.Scene {
     // Bind events
     const guestBtn = this.landingContainer.querySelector('#menu-guest-btn');
     if (guestBtn) {
-      guestBtn.addEventListener('click', () => this.onGuestPlay());
+      guestBtn.addEventListener('click', () => { this.onGuestPlay(); });
     }
 
     this.landingContainer.querySelector('#menu-login-btn')!.addEventListener('click', () => {
@@ -281,7 +281,7 @@ export class MenuScene extends Phaser.Scene {
       // 'on' (not 'once'): a press while the arena is dead is ignored by dockLanding's
       // liveness guard and must not consume the only gamepad trigger. Cleared by the
       // scene's gamepad plugin on shutdown.
-      this.input.gamepad?.on('down', () => this.dockLanding());
+      this.input.gamepad?.on('down', () => { this.dockLanding(); });
     }
   }
 
@@ -321,7 +321,7 @@ export class MenuScene extends Phaser.Scene {
       // join ack its launch can still be queued (a slow frame): reveal once it has been created.
       // Falling through to the lobby flow joined the world a second time ("Already in open world").
       if (this.scene.isActive('GameScene')) this.revealArena();
-      else this.scene.get('GameScene').events.once('create', () => this.revealArena());
+      else this.scene.get('GameScene').events.once('create', () => { this.revealArena(); });
       return;
     }
     if (this.bgJoinInFlight) {
@@ -343,7 +343,7 @@ export class MenuScene extends Phaser.Scene {
       const socket = this.socketClient.getSocket();
       if (!socket) return;
       // Emit the join once the socket actually connects (connectAsGuest is async).
-      this.bgConnectHandler = () => this.joinBackgroundWorld();
+      this.bgConnectHandler = () => { this.joinBackgroundWorld(); };
       socket.once('connect', this.bgConnectHandler);
     }
   }

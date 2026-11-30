@@ -21,17 +21,17 @@ export class GameLoop {
   private onTick: (serialize: () => GameStateType) => void;
   private onGameOver: () => unknown;
   private tickRate: number;
-  private running: boolean = false;
+  private running = false;
   private countdownTicksRemaining: number = COUNTDOWN_TICKS;
-  private skipCountdown: boolean = false;
-  private consecutiveErrors: number = 0;
+  private skipCountdown = false;
+  private consecutiveErrors = 0;
 
   constructor(
     gameState: GameStateManager,
     onTick: (serialize: () => GameStateType) => void,
     onGameOver: () => unknown,
     tickRate: number = TICK_RATE,
-    skipCountdown: boolean = false,
+    skipCountdown = false,
   ) {
     this.gameState = gameState;
     this.onTick = onTick;
@@ -56,7 +56,7 @@ export class GameLoop {
 
   /** Arm the interval. start()/resume()/setTickRate() used to carry three identical copies of the tick body. */
   private schedule(): void {
-    this.interval = setInterval(() => this.runTick(), 1000 / this.tickRate);
+    this.interval = setInterval(() => { this.runTick(); }, 1000 / this.tickRate);
   }
 
   /** One tick: countdown or simulation step, then broadcast; trips the circuit breaker on repeated errors. */
@@ -100,8 +100,7 @@ export class GameLoop {
     try {
       const result = this.onGameOver();
       if (result && typeof (result as Promise<unknown>).then === 'function') {
-        (result as Promise<unknown>).catch((err) =>
-          logger.error({ err }, 'Game over handler failed'),
+        (result as Promise<unknown>).catch((err) => { logger.error({ err }, 'Game over handler failed'); },
         );
       }
     } catch (err) {

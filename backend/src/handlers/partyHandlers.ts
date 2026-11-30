@@ -68,7 +68,7 @@ export function setupPartyHandlers(socket: TypedSocket, io: TypedServer): void {
   socket.on('party:sync', async (callback) => {
     callback = ackOf(callback);
     if (!partyActionLimiter.isAllowed(socket.id))
-      return callback({ success: false, error: 'Rate limited' });
+      { callback({ success: false, error: 'Rate limited' }); return; }
     try {
       const partyId = await partyService.getPlayerParty(userId);
       const party = partyId ? await partyService.getParty(partyId) : null;
@@ -83,7 +83,7 @@ export function setupPartyHandlers(socket: TypedSocket, io: TypedServer): void {
   socket.on('party:create', async (callback) => {
     callback = ackOf(callback);
     if (!partyActionLimiter.isAllowed(socket.id))
-      return callback({ success: false, error: 'Rate limited' }); // audit B16
+      { callback({ success: false, error: 'Rate limited' }); return; } // audit B16
     try {
       const party = await partyService.createParty(userId, username);
       setUserPartyMembership(io, userId, party.id);
@@ -100,25 +100,25 @@ export function setupPartyHandlers(socket: TypedSocket, io: TypedServer): void {
     // Ack even when rate limited — the frontend has no ack timeout, so a bare return leaves
     // the caller waiting forever. (audit SOCKET-TRYCATCH-2)
     if (!inviteLimiter.isAllowed(socket.id))
-      return callback({ success: false, error: 'Rate limited' });
+      { callback({ success: false, error: 'Rate limited' }); return; }
     const parsed = validateSocket(userIdSchema, data, callback);
     if (!parsed) return;
     try {
       const partyId = socket.data.activePartyId;
-      if (!partyId) return callback({ success: false, error: 'Not in a party' });
+      if (!partyId) { callback({ success: false, error: 'Not in a party' }); return; }
 
       const party = await partyService.getParty(partyId);
-      if (!party) return callback({ success: false, error: 'Party not found' });
+      if (!party) { callback({ success: false, error: 'Party not found' }); return; }
       if (party.leaderId !== userId)
-        return callback({ success: false, error: 'Only the leader can invite' });
+        { callback({ success: false, error: 'Only the leader can invite' }); return; }
 
       // Check friendship
       const friends = await friendsService.areFriends(userId, parsed.userId);
-      if (!friends) return callback({ success: false, error: 'Can only invite friends' });
+      if (!friends) { callback({ success: false, error: 'Can only invite friends' }); return; }
 
       // Check if already in party
       if (party.members.some((m) => m.userId === parsed.userId)) {
-        return callback({ success: false, error: 'Already in your party' });
+        callback({ success: false, error: 'Already in your party' }); return;
       }
 
       const inviteId = await partyService.createInvite(parsed.userId, {
@@ -147,14 +147,14 @@ export function setupPartyHandlers(socket: TypedSocket, io: TypedServer): void {
   socket.on('party:acceptInvite', async (data, callback) => {
     callback = ackOf(callback);
     if (!partyActionLimiter.isAllowed(socket.id))
-      return callback({ success: false, error: 'Rate limited' }); // audit B16
+      { callback({ success: false, error: 'Rate limited' }); return; } // audit B16
     try {
       const parsed = validateSocket(inviteIdSchema, data, callback);
       if (!parsed) return;
 
       const invite = await partyService.getInvite(userId, parsed.inviteId);
       if (!invite || invite.type !== 'party') {
-        return callback({ success: false, error: 'Invite expired or not found' });
+        callback({ success: false, error: 'Invite expired or not found' }); return;
       }
 
       const party = await partyService.joinParty(invite.partyId, userId, username);
@@ -189,10 +189,10 @@ export function setupPartyHandlers(socket: TypedSocket, io: TypedServer): void {
   socket.on('party:leave', async (callback) => {
     callback = ackOf(callback);
     if (!partyActionLimiter.isAllowed(socket.id))
-      return callback({ success: false, error: 'Rate limited' }); // audit B16
+      { callback({ success: false, error: 'Rate limited' }); return; } // audit B16
     try {
       const partyId = socket.data.activePartyId;
-      if (!partyId) return callback({ success: false, error: 'Not in a party' });
+      if (!partyId) { callback({ success: false, error: 'Not in a party' }); return; }
 
       const result = await partyService.leaveParty(partyId, userId);
       setUserPartyMembership(io, userId, null);
@@ -225,10 +225,10 @@ export function setupPartyHandlers(socket: TypedSocket, io: TypedServer): void {
   socket.on('party:kick', async (data, callback) => {
     callback = ackOf(callback);
     if (!partyActionLimiter.isAllowed(socket.id))
-      return callback({ success: false, error: 'Rate limited' }); // audit B16
+      { callback({ success: false, error: 'Rate limited' }); return; } // audit B16
     try {
       const partyId = socket.data.activePartyId;
-      if (!partyId) return callback({ success: false, error: 'Not in a party' });
+      if (!partyId) { callback({ success: false, error: 'Not in a party' }); return; }
 
       const parsed = validateSocket(userIdSchema, data, callback);
       if (!parsed) return;
@@ -293,17 +293,17 @@ export function setupPartyHandlers(socket: TypedSocket, io: TypedServer): void {
     // Ack even when rate limited — the frontend has no ack timeout, so a bare return leaves
     // the caller waiting forever. (audit SOCKET-TRYCATCH-2)
     if (!inviteLimiter.isAllowed(socket.id))
-      return callback({ success: false, error: 'Rate limited' });
+      { callback({ success: false, error: 'Rate limited' }); return; }
     try {
       const roomCode = socket.data.activeRoomCode;
-      if (!roomCode) return callback({ success: false, error: 'Not in a room' });
+      if (!roomCode) { callback({ success: false, error: 'Not in a room' }); return; }
 
       const parsed = validateSocket(userIdSchema, data, callback);
       if (!parsed) return;
 
       // Check friendship
       const friends = await friendsService.areFriends(userId, parsed.userId);
-      if (!friends) return callback({ success: false, error: 'Can only invite friends' });
+      if (!friends) { callback({ success: false, error: 'Can only invite friends' }); return; }
 
       const inviteId = await partyService.createInvite(parsed.userId, {
         type: 'room',
@@ -331,14 +331,14 @@ export function setupPartyHandlers(socket: TypedSocket, io: TypedServer): void {
   socket.on('invite:acceptRoom', async (data, callback) => {
     callback = ackOf(callback);
     if (!partyActionLimiter.isAllowed(socket.id))
-      return callback({ success: false, error: 'Rate limited' }); // audit B16
+      { callback({ success: false, error: 'Rate limited' }); return; } // audit B16
     try {
       const parsed = validateSocket(inviteIdSchema, data, callback);
       if (!parsed) return;
 
       const invite = await partyService.getInvite(userId, parsed.inviteId);
       if (!invite || invite.type !== 'room') {
-        return callback({ success: false, error: 'Invite expired or not found' });
+        callback({ success: false, error: 'Invite expired or not found' }); return;
       }
 
       await partyService.removeInvite(userId, parsed.inviteId);

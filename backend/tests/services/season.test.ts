@@ -364,7 +364,7 @@ describe('Season Service', () => {
       expect(sqls[3]).toContain('INSERT IGNORE INTO season_elo');
       expect(connExecute.mock.calls[3][1]).toEqual([7]);
       // It no longer switches another season off behind the reset's back
-      expect(sqls.some((q) => /SET is_active = FALSE/.test(q))).toBe(false);
+      expect(sqls.some((q) => q.includes('SET is_active = FALSE'))).toBe(false);
     });
 
     it('refuses while another season is active (409), changing nothing', async () => {

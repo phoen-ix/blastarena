@@ -38,7 +38,7 @@ vi.mock('../../src/network/ApiClient', () => ({
 
 /** Fake SocketClient that records handlers so tests can feed server events back in. */
 function fakeSocket() {
-  const handlers = new Map<string, Array<(...args: unknown[]) => void>>();
+  const handlers = new Map<string, ((...args: unknown[]) => void)[]>();
   return {
     handlers,
     emit: vi.fn(),

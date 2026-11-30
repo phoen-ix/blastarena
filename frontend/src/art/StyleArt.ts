@@ -193,7 +193,7 @@ export class StyleArt {
             h: 48 + top,
             ox: 0,
             oy: top,
-            paint: (g) => P.wall(g, { world, mask, border, variant }),
+            paint: (g) => { P.wall(g, { world, mask, border, variant }); },
           });
         }
       }
@@ -206,7 +206,7 @@ export class StyleArt {
           h: 48 + top,
           ox: 0,
           oy: top,
-          paint: (g) => P.crate(g, { world, kind: cracked ? 'cracked' : 'crate', variant }),
+          paint: (g) => { P.crate(g, { world, kind: cracked ? 'cracked' : 'crate', variant }); },
         });
       }
     }
@@ -219,7 +219,7 @@ export class StyleArt {
           h: 48 + top,
           ox: 0,
           oy: top,
-          paint: (g) => P.special(g, { world, tile, phase: i / n }),
+          paint: (g) => { P.special(g, { world, tile, phase: i / n }); },
         });
       }
     }
@@ -306,7 +306,7 @@ export class StyleArt {
           frames.push({
             ...this.FLAME,
             name: StyleArt.flameFrame(piece, dir, pierce, i),
-            paint: (g) => P.flame(g, { piece, dir, frame: i, frames: nf, pierce }),
+            paint: (g) => { P.flame(g, { piece, dir, frame: i, frames: nf, pierce }); },
           });
         }
       }
@@ -318,8 +318,7 @@ export class StyleArt {
           frames.push({
             ...this.BOMB,
             name: StyleArt.bombFrame(type, i, spark),
-            paint: (g) =>
-              P.bomb(g, { type, fuse: fuse > 1 ? 1 - i / (fuse - 1) : 1, spark, hot: false }),
+            paint: (g) => { P.bomb(g, { type, fuse: fuse > 1 ? 1 - i / (fuse - 1) : 1, spark, hot: false }); },
           });
         }
       }
@@ -329,20 +328,20 @@ export class StyleArt {
         frames.push({
           ...this.BOMB,
           name: StyleArt.bombFrame(type, 'hot', spark),
-          paint: (g) => P.bomb(g, { type, fuse: 0.04, spark, hot: true }),
+          paint: (g) => { P.bomb(g, { type, fuse: 0.04, spark, hot: true }); },
         });
         if (type === 'remote') {
           frames.push({
             ...this.BOMB,
             name: StyleArt.bombFrame(type, 0, spark),
-            paint: (g) => P.bomb(g, { type, fuse: 1, spark, hot: false }),
+            paint: (g) => { P.bomb(g, { type, fuse: 1, spark, hot: false }); },
           });
         }
       }
       frames.push({
         ...this.BOMB,
         name: StyleArt.bandFrame(type),
-        paint: (g) => P.bombBand(g, { type }),
+        paint: (g) => { P.bombBand(g, { type }); },
       });
     }
     const np = Math.max(1, P.powerUpFrames);
@@ -351,7 +350,7 @@ export class StyleArt {
         frames.push({
           ...this.TOKEN,
           name: StyleArt.powerUpFrame(type, i),
-          paint: (g) => P.powerUp(g, { type, frame: i, frames: np }),
+          paint: (g) => { P.powerUp(g, { type, frame: i, frames: np }); },
         });
       }
     }
@@ -359,14 +358,14 @@ export class StyleArt {
       frames.push({
         ...this.ENTITY,
         name: StyleArt.shieldFrame(i),
-        paint: (g) => P.shield(g, { frame: i }),
+        paint: (g) => { P.shield(g, { frame: i }); },
       });
     }
     for (const kind of FX_KINDS) {
       frames.push({
         ...this.FX,
         name: StyleArt.fxFrame(kind),
-        paint: (g) => P.fx(g, { kind }),
+        paint: (g) => { P.fx(g, { kind }); },
       });
     }
     for (const world of WORLDS) {
@@ -375,8 +374,7 @@ export class StyleArt {
           frames.push({
             ...this.CHUNK,
             name: StyleArt.chunkFrame(world, cracked, v),
-            paint: (g) =>
-              P.chunk(g, { world, kind: cracked ? 'cracked' : 'crate', variant: v as 0 | 1 | 2 }),
+            paint: (g) => { P.chunk(g, { world, kind: cracked ? 'cracked' : 'crate', variant: v as 0 | 1 | 2 }); },
           });
         }
       }
@@ -385,10 +383,10 @@ export class StyleArt {
       frames.push({
         ...this.DECAL,
         name: StyleArt.scorchFrame(v),
-        paint: (g) => P.scorch(g, { variant: v as 0 | 1 | 2 | 3 }),
+        paint: (g) => { P.scorch(g, { variant: v as 0 | 1 | 2 | 3 }); },
       });
     }
-    frames.push({ ...this.DECAL, name: 'meteor', paint: (g) => P.meteor(g) });
+    frames.push({ ...this.DECAL, name: 'meteor', paint: (g) => { P.meteor(g); } });
 
     if (!bakeAtlas(scene, key, frames, this.scale, this.nearest)) return key;
     for (const { piece, dir } of FLAME_PIECES) {
@@ -448,22 +446,22 @@ export class StyleArt {
       frames.push({
         ...this.ENTITY,
         name: StyleArt.playerFrame(dir, 'i'),
-        paint: (g) => P.player(g, { color: css, eyes, dir, pose: { kind: 'idle', blink: false } }),
+        paint: (g) => { P.player(g, { color: css, eyes, dir, pose: { kind: 'idle', blink: false } }); },
       });
       frames.push({
         ...this.ENTITY,
         name: StyleArt.playerFrame(dir, 'b'),
-        paint: (g) => P.player(g, { color: css, eyes, dir, pose: { kind: 'idle', blink: true } }),
+        paint: (g) => { P.player(g, { color: css, eyes, dir, pose: { kind: 'idle', blink: true } }); },
       });
       for (const step of [0, 1, 2, 3] as const) {
         frames.push({
           ...this.ENTITY,
           name: StyleArt.playerFrame(dir, `w${step}`),
-          paint: (g) => P.player(g, { color: css, eyes, dir, pose: { kind: 'walk', step } }),
+          paint: (g) => { P.player(g, { color: css, eyes, dir, pose: { kind: 'walk', step } }); },
         });
       }
     }
-    frames.push({ ...this.ENTITY, name: 'ghost', paint: (g) => P.ghost(g, { color: css }) });
+    frames.push({ ...this.ENTITY, name: 'ghost', paint: (g) => { P.ghost(g, { color: css }); } });
     if (!bakeAtlas(scene, key, frames, this.scale, this.nearest)) return key;
     for (const dir of DIRECTIONS) {
       makeAnim(
@@ -498,7 +496,7 @@ export class StyleArt {
         frames.push({
           ...this.ENTITY,
           name: `${dir}:${frame}`,
-          paint: (g) => P.enemy(g, { sprite, dir, frame }),
+          paint: (g) => { P.enemy(g, { sprite, dir, frame }); },
         });
       }
     }

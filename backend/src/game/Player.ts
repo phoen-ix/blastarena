@@ -20,23 +20,23 @@ export class Player {
   public readonly id: number;
   public readonly username: string;
   public position: Position;
-  public alive: boolean = true;
-  public bombCount: number = 0;
+  public alive = true;
+  public bombCount = 0;
   public maxBombs: number = DEFAULT_MAX_BOMBS;
   public fireRange: number = DEFAULT_FIRE_RANGE;
   public speed: number = DEFAULT_SPEED;
-  public hasShield: boolean = false;
-  public hasKick: boolean = false;
-  public hasPierceBomb: boolean = false;
-  public hasRemoteBomb: boolean = false;
-  public hasLineBomb: boolean = false;
-  public hasBombThrow: boolean = false;
+  public hasShield = false;
+  public hasKick = false;
+  public hasPierceBomb = false;
+  public hasRemoteBomb = false;
+  public hasLineBomb = false;
+  public hasBombThrow = false;
   public remoteDetonateMode: 'all' | 'fifo' = 'all';
   public team: number | null = null;
   public direction: Direction = 'down';
   public invulnerableTicks: number = INVULNERABILITY_TICKS;
-  public moveCooldown: number = 0;
-  public movedThisTick: boolean = false;
+  public moveCooldown = 0;
+  public movedThisTick = false;
   public readonly isBot: boolean;
 
   // Buddy mode: invulnerable support character that proxies power-ups to owner
@@ -44,18 +44,18 @@ export class Player {
   public readonly buddyOwnerId: number | null;
 
   // Stats tracking
-  public kills: number = 0;
-  public deaths: number = 0;
-  public selfKills: number = 0;
-  public bombsPlaced: number = 0;
-  public powerupsCollected: number = 0;
+  public kills = 0;
+  public deaths = 0;
+  public selfKills = 0;
+  public bombsPlaced = 0;
+  public powerupsCollected = 0;
   public placement: number | null = null;
   /**
    * Ticks spent alive, counted by GameStateManager at the end of every processed tick. In respawn
    * modes this is the total across all lives (time dead waiting to respawn does not count), so a
    * player who survived the whole match has aliveTicks == the match's tick count.
    */
-  public aliveTicks: number = 0;
+  public aliveTicks = 0;
 
   // Cosmetics (set once at game start, not per-tick)
   public cosmetics?: PlayerCosmeticData;
@@ -66,15 +66,15 @@ export class Player {
   public respawnTick: number | null = null;
 
   // Co-op campaign: frozen on exit/goal tile (lock-in), excluded from collision
-  public frozen: boolean = false;
+  public frozen = false;
 
   constructor(
     id: number,
     username: string,
     spawnPosition: Position,
     team: number | null = null,
-    isBot: boolean = false,
-    isBuddy: boolean = false,
+    isBot = false,
+    isBuddy = false,
     buddyOwnerId: number | null = null,
   ) {
     this.id = id;

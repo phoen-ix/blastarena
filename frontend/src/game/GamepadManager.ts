@@ -30,9 +30,9 @@ export class GamepadManager {
   private prevRB = false;
 
   // Indexed gamepad state for local co-op
-  private prevIndexedBomb: Map<string, boolean> = new Map();
-  private prevIndexedDetonate: Map<string, boolean> = new Map();
-  private prevIndexedThrow: Map<string, boolean> = new Map();
+  private prevIndexedBomb = new Map<string, boolean>();
+  private prevIndexedDetonate = new Map<string, boolean>();
+  private prevIndexedThrow = new Map<string, boolean>();
 
   constructor(scene: Phaser.Scene) {
     this.scene = scene;

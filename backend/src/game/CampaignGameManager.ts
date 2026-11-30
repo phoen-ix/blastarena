@@ -3,8 +3,8 @@ import { CampaignGame, CampaignSessionCallbacks } from './CampaignGame';
 import { logger } from '../utils/logger';
 
 export class CampaignGameManager {
-  private sessions: Map<string, CampaignGame> = new Map();
-  private playerSessions: Map<number, string> = new Map();
+  private sessions = new Map<string, CampaignGame>();
+  private playerSessions = new Map<number, string>();
 
   startLevel(
     userIds: number[],

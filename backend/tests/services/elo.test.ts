@@ -341,8 +341,8 @@ describe('Elo Service', () => {
       const winners = results.filter((r) => r.userId <= 2);
       const losers = results.filter((r) => r.userId >= 3);
 
-      winners.forEach((w) => expect(w.delta).toBeGreaterThan(0));
-      losers.forEach((l) => expect(l.delta).toBeLessThan(0));
+      winners.forEach((w) => { expect(w.delta).toBeGreaterThan(0); });
+      losers.forEach((l) => { expect(l.delta).toBeLessThan(0); });
     });
 
     it('should floor elo at 0 for losers', () => {

@@ -117,8 +117,8 @@ import { OPENWORLD_MAX_AFK_TIMEOUT } from '@blast-arena/shared';
 import { getAchievementById } from '../../../backend/src/services/achievements';
 import { getCosmeticById } from '../../../backend/src/services/cosmetics';
 
-type Layer = { handle: Function };
-type RouteLayer = { route?: { path: string; methods: Record<string, boolean>; stack: Layer[] } };
+interface Layer { handle: Function }
+interface RouteLayer { route?: { path: string; methods: Record<string, boolean>; stack: Layer[] } }
 
 function routeStack(method: string, path: string): Layer[] {
   const stack = (adminRouter as any).stack as RouteLayer[];

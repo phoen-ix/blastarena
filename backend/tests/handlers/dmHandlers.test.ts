@@ -255,7 +255,7 @@ describe('dmHandlers', () => {
 
   describe('cleanupDMLimiters', () => {
     it('does not throw', () => {
-      expect(() => cleanupDMLimiters('socket-1')).not.toThrow();
+      expect(() => { cleanupDMLimiters('socket-1'); }).not.toThrow();
     });
   });
 });

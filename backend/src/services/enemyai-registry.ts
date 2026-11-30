@@ -44,7 +44,7 @@ function findAIClass(mod: unknown): EnemyAIConstructor | undefined {
 }
 
 export class EnemyAIRegistry {
-  private loaded: Map<string, LoadedEnemy> = new Map();
+  private loaded = new Map<string, LoadedEnemy>();
 
   async initialize(): Promise<void> {
     fs.mkdirSync(ENEMY_AI_BASE_DIR, { recursive: true });

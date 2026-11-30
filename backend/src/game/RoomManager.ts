@@ -19,7 +19,7 @@ type TypedServer = Server<
 >;
 
 export class RoomManager {
-  private rooms: Map<string, GameRoom> = new Map();
+  private rooms = new Map<string, GameRoom>();
   private io: TypedServer;
 
   constructor(io: TypedServer) {

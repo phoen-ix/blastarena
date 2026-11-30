@@ -314,7 +314,7 @@ describe('BotAI', () => {
   // ───────────────────────────────────────────────
   describe('Difficulty behavior differences', () => {
     it('should produce valid outputs at all difficulty levels', () => {
-      const difficulties: Array<'easy' | 'normal' | 'hard'> = ['easy', 'normal', 'hard'];
+      const difficulties: ('easy' | 'normal' | 'hard')[] = ['easy', 'normal', 'hard'];
 
       for (const diff of difficulties) {
         const gs = new GameStateManager(BASE_CONFIG);
@@ -751,7 +751,7 @@ describe('BotAI', () => {
 
       const bot = new BotAI('hard');
       // Run multiple ticks to establish hunting behavior
-      let huntedTowardAlly = false;
+      const huntedTowardAlly = false;
       for (let i = 0; i < 20; i++) {
         const input = bot.generateInput(p1, gs);
         // If the bot moves right toward the ally instead of toward enemy, that's bad

@@ -16,29 +16,29 @@ const SNAP_DISTANCE = TILE_SIZE * 3;
 
 export class EnemySpriteRenderer {
   private scene: Phaser.Scene;
-  private sprites: Map<number, Phaser.GameObjects.Sprite> = new Map();
-  private hpBars: Map<number, Phaser.GameObjects.Graphics> = new Map();
+  private sprites = new Map<number, Phaser.GameObjects.Sprite>();
+  private hpBars = new Map<number, Phaser.GameObjects.Graphics>();
   /**
    * Where each sprite is heading. frame() moves it there once per rendered frame, like players;
    * enemies used to be lerped only when a state arrived, so they stepped at 20 Hz.
    */
-  private targets: Map<number, { x: number; y: number }> = new Map();
+  private targets = new Map<number, { x: number; y: number }>();
   /** What each HP bar last showed; bars are drawn at their origin and only redrawn on change. */
-  private drawnHp: Map<number, string> = new Map();
+  private drawnHp = new Map<number, string>();
   /**
    * Enemies whose death animation has already been started. A dead enemy stays in the state for
    * several ticks while `sprite.visible` is still true (the tween hides it only on completion), so
    * without this guard every tick re-tinted the sprite and stacked another shrink/fade tween on
    * it — ~6 per death. Same idea as PlayerSprite's activeMoveAnim. (audit C5)
    */
-  private dying: Set<number> = new Set();
+  private dying = new Set<number>();
 
   /** Set for the drawn art styles; null keeps the classic enemy textures. */
   private fx: StyledFx | null;
   /** Size multiplier per enemy type (bosses), drawn styles only for now. */
-  private sizeByType: Map<number, number> = new Map();
+  private sizeByType = new Map<number, number>();
   /** Enemy types drawn with the ghost body, shown translucent. */
-  private ghostTypes: Set<number> = new Set();
+  private ghostTypes = new Set<number>();
 
   constructor(scene: Phaser.Scene, fx: StyledFx | null = null) {
     this.scene = scene;

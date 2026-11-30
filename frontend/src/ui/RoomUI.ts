@@ -121,7 +121,7 @@ export class RoomUI {
 
     // The server has rebroadcast the admin panel's "message room" to `room:{code}` all along, but
     // no client ever rendered it — the feature did nothing visible. (audit G7b)
-    this.onAdminRoomMessage = (data) => this.showAdminBanner(data);
+    this.onAdminRoomMessage = (data) => { this.showAdminBanner(data); };
     this.socketClient.on('admin:roomMessage', this.onAdminRoomMessage);
 
     // Delegated event handlers — set up once, survive innerHTML rebuilds

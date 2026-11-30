@@ -655,7 +655,7 @@ export function crate(g: CanvasRenderingContext2D, o: CrateOpts): void {
     }
   }
   // the strip's light on the crate face
-  additive(g, () => glow(g, 24, 24, 15, P.circuit, cracked ? 0.2 : 0.1));
+  additive(g, () => { glow(g, 24, 24, 15, P.circuit, cracked ? 0.2 : 0.1); });
   g.restore();
 }
 
