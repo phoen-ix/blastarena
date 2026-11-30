@@ -153,7 +153,7 @@ describe('socket.ts audit fixes', () => {
   it('E10: no dynamic import() inside the campaign:start handler; services resolved once up front', () => {
     const start = handlerSource('campaign:start');
     expect(start).not.toContain('await import(');
-    expect(start).toMatch(/Promise\.all\(\[\s*import\(['"]\.\/services\/campaign['"]\)/);
+    expect(start).toMatch(/Promise\.all\(\[\s*import\(['"]\.\/services\/campaign\.js['"]\)/);
     // getBuddySettings fetched at most once per start.
     expect(start.match(/getBuddySettings\(/g)?.length).toBe(1);
   });
