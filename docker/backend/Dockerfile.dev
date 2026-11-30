@@ -27,6 +27,10 @@ COPY backend/ ./backend/
 COPY docker/backend/entrypoint.sh /entrypoint.sh
 RUN chmod +x /entrypoint.sh
 
+# node (uid 1000), like the production image. The bind-mounted sources are only read; the five
+# ./data-dev directories it writes are created by `npm run dev`, so they belong to the host user.
+USER node
+
 EXPOSE 3000
 
 ENTRYPOINT ["/entrypoint.sh"]

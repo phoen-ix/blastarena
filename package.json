@@ -11,7 +11,7 @@
     "frontend"
   ],
   "scripts": {
-    "dev": "docker compose -p blast-arena-dev -f docker-compose.yml -f docker-compose.dev.yml up --build",
+    "dev": "mkdir -p data-dev/gamelogs data-dev/simulations data-dev/replays data-dev/ai data-dev/enemy-ai && docker compose -p blast-arena-dev -f docker-compose.yml -f docker-compose.dev.yml up --build",
     "prod": "docker compose up --build -d",
     "down": "docker compose down",
     "test": "npm run test --workspaces --if-present",

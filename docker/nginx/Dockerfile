@@ -26,15 +26,21 @@ RUN npm run build --workspace=frontend
 FROM node:26.13.1-alpine3.24 AS frontend-dev
 
 WORKDIR /app
+RUN chown node:node /app
+USER node
 
-COPY package.json package-lock.json* ./
-COPY shared/package.json ./shared/
-COPY frontend/package.json ./frontend/
+COPY --chown=node:node package.json package-lock.json* ./
+COPY --chown=node:node shared/package.json ./shared/
+COPY --chown=node:node frontend/package.json ./frontend/
 
 RUN npm ci --workspace=shared --workspace=frontend
 
-COPY shared/ ./shared/
-COPY frontend/ ./frontend/
+# docker-compose.dev.yml mounts anonymous volumes on these two; made here so they start out
+# node's (an empty mount point would be root's, and Vite could not write its .vite cache).
+RUN mkdir -p frontend/node_modules shared/node_modules
+
+COPY --chown=node:node shared/ ./shared/
+COPY --chown=node:node frontend/ ./frontend/
 
 EXPOSE 5173
 

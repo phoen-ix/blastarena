@@ -55,9 +55,6 @@ services:
     container_name: blast-arena-dev-backend
     build:
       dockerfile: docker/backend/Dockerfile.dev
-    # Root here (Dockerfile.dev), with every capability dropped by the base file. DAC_OVERRIDE
-    # is the one root needs back: the bind mounts belong to the host user, not to root.
-    cap_add: [DAC_OVERRIDE]
     environment:
       NODE_ENV: development
       DB_PASSWORD: ${DB_PASSWORD:-dev_pass}
@@ -84,11 +81,10 @@ services:
       target: frontend-dev
     container_name: blast-arena-dev-frontend
     restart: unless-stopped
-    # Vite runs as root in this stage and writes into the mounted ./frontend
-    # (public/locales): the same single capability as the dev backend.
     security_opt: ["no-new-privileges:true"]
+    # Vite runs as node (uid 1000) and writes only into the mounted ./frontend (public/locales),
+    # which belongs to the host user: nothing to add back.
     cap_drop: [ALL]
-    cap_add: [DAC_OVERRIDE]
     environment:
       # APP_URL is the public origin (from .env, e.g. https://www.blastarena.at). It drives the
       # backend socket.io CORS + cookie `secure` flag AND Vite's server.allowedHosts (vite.config.ts
