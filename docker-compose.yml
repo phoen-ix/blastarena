@@ -1,3 +1,5 @@
+name: blast-arena
+
 services:
   db:
     image: mariadb:12.3.4
