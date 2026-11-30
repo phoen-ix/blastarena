@@ -43,7 +43,7 @@ docker compose -p blast-arena-dev -f docker-compose.yml -f docker-compose.dev.ym
 ```
 
 - **Dev and production side by side:** the dev stack has its own Compose project, container names, host ports (nginx `8285`, Vite `5183`, DB `3317`, Valkey `6390`) and data directory (`./data-dev`).
-- **Production networking:** Nginx binds to `127.0.0.1:8280` (loopback only) and expects a host-level reverse proxy that terminates TLS. For local use, open the proxied port or forward `127.0.0.1:8280`.
+- **Production networking:** Nginx binds to `127.0.0.1:8280` (loopback; `BIND_ADDRESS` in `.env` picks the interface) and expects a host-level reverse proxy that terminates TLS. For local use, open the proxied port or forward `127.0.0.1:8280`.
 - **Configuration:** every option is listed in `.env.example`.
 
 ### First admin

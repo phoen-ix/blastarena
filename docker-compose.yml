@@ -159,8 +159,10 @@ services:
         limits:
           memory: 256M
           pids: 128
+    # Loopback by default: a host-level reverse proxy terminates TLS and forwards here.
+    # BIND_ADDRESS=0.0.0.0 publishes plain HTTP on every interface.
     ports:
-      - "127.0.0.1:8280:80"
+      - "${BIND_ADDRESS:-127.0.0.1}:8280:80"
     depends_on:
       backend:
         condition: service_healthy
