@@ -11,7 +11,7 @@ permissions:
 
 # A newer push to the same branch cancels the run it supersedes.
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
