@@ -8,12 +8,13 @@ FROM node:26.13.1-alpine3.24 AS frontend-builder
 
 WORKDIR /app
 
-COPY package.json package-lock.json* ./
+COPY package.json package-lock.json .npmrc ./
 COPY shared/package.json ./shared/
 COPY frontend/package.json ./frontend/
 
 RUN npm ci --workspace=shared --workspace=frontend
 
+COPY tsconfig.base.json ./
 COPY shared/ ./shared/
 COPY frontend/ ./frontend/
 
@@ -29,7 +30,7 @@ WORKDIR /app
 RUN chown node:node /app
 USER node
 
-COPY --chown=node:node package.json package-lock.json* ./
+COPY --chown=node:node package.json package-lock.json .npmrc ./
 COPY --chown=node:node shared/package.json ./shared/
 COPY --chown=node:node frontend/package.json ./frontend/
 
@@ -39,6 +40,7 @@ RUN npm ci --workspace=shared --workspace=frontend
 # node's (an empty mount point would be root's, and Vite could not write its .vite cache).
 RUN mkdir -p frontend/node_modules shared/node_modules
 
+COPY --chown=node:node tsconfig.base.json ./
 COPY --chown=node:node shared/ ./shared/
 COPY --chown=node:node frontend/ ./frontend/
 

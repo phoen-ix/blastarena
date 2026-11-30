@@ -11,11 +11,11 @@ import path from 'path';
  * stayed that way. All five Node stages install from the same root `package-lock.json`, so a
  * split major means one half resolves native prebuilds for an ABI the other half never sees.
  *
- * The specific failure this protects against is quiet, not loud. `isolated-vm` does not error
- * when the major moves: its install script is
- * `node-gyp-build || node-gyp rebuild`, so a missing prebuild for the new ABI falls through the
- * `||` to a source build — which cannot succeed, because the images carry no build toolchain
- * (the only `apk add` is wget). Pinning the majors together is what keeps the prebuild resolvable.
+ * The failure this protects against shows only at run time: no install script runs in the images
+ * (.npmrc ignore-scripts), so `isolated-vm` loads its prebuild through node-gyp-build when the
+ * backend starts, and a major it ships no prebuild for stops the backend there — the images carry
+ * no build toolchain (the only `apk add` is wget). Pinning the majors together is what keeps the
+ * prebuild resolvable.
  *
  * `engines.node` alone would not have caught the 20-vs-22 drift: without `engine-strict` it is
  * only an `EBADENGINE` warning in a build log. Asserting on the config text is what actually

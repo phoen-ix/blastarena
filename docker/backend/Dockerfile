@@ -2,9 +2,9 @@
 # native module must resolve to a prebuilt binary. isolated-vm needs
 # prebuilds/linux-x64/isolated-vm.abi147.musl.node, where abi147 is Node 26's NODE_MODULE_VERSION
 # (isolated-vm 7 is the first release that ships it).
-# Moving to a major that isolated-vm ships no prebuild for does NOT fail loudly: its install script
-# is `node-gyp-build || node-gyp rebuild`, and the `||` falls through to a source build that cannot
-# succeed here. Keep all five Node stages in lockstep (here, Dockerfile.dev, and the two in
+# .npmrc (ignore-scripts=true) is copied in, so no install script runs: isolated-vm's prebuild is
+# picked by node-gyp-build when the backend loads it, and a Node major it ships none for stops the
+# backend at startup. Keep all five Node stages in lockstep (here, Dockerfile.dev, and the two in
 # docker/nginx/Dockerfile); they install from one root package-lock.json and drifted apart once
 # already. Guarded by backend/tests/utils/nodeVersion.test.ts.
 #
@@ -16,7 +16,7 @@ FROM node:26.13.1-alpine3.24 AS builder
 WORKDIR /app
 
 # Copy workspace config
-COPY package.json package-lock.json* ./
+COPY package.json package-lock.json .npmrc ./
 COPY shared/package.json ./shared/
 COPY backend/package.json ./backend/
 
@@ -25,7 +25,8 @@ COPY backend/package.json ./backend/
 # builds of the same commit can ship different transitive dependencies. (audit NPM-CI-1)
 RUN npm ci --workspace=shared --workspace=backend
 
-# Copy source
+# Copy source (tsconfig.base.json: the strict base every package tsconfig extends)
+COPY tsconfig.base.json ./
 COPY shared/ ./shared/
 COPY backend/ ./backend/
 
@@ -38,7 +39,7 @@ WORKDIR /app
 
 RUN apk add --no-cache wget
 
-COPY package.json package-lock.json* ./
+COPY package.json package-lock.json .npmrc ./
 COPY shared/package.json ./shared/
 COPY backend/package.json ./backend/
 

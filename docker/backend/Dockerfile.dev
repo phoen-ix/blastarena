@@ -2,9 +2,8 @@
 # native module must resolve to a prebuilt binary. isolated-vm needs
 # prebuilds/linux-x64/isolated-vm.abi147.musl.node, where abi147 is Node 26's NODE_MODULE_VERSION
 # (isolated-vm 7 is the first release that ships it).
-# Moving to a major that isolated-vm ships no prebuild for does NOT fail loudly: its install script
-# is `node-gyp-build || node-gyp rebuild`, and the `||` falls through to a source build that cannot
-# succeed here. Keep this in lockstep with docker/backend/Dockerfile and docker/nginx/Dockerfile.
+# .npmrc (ignore-scripts=true) is copied in, so no install script runs: isolated-vm's prebuild is
+# picked by node-gyp-build when the backend loads it. Keep this in lockstep with docker/backend/Dockerfile and docker/nginx/Dockerfile.
 # Guarded by backend/tests/utils/nodeVersion.test.ts.
 FROM node:26.13.1-alpine3.24
 
@@ -13,7 +12,7 @@ WORKDIR /app
 RUN apk add --no-cache wget
 
 # Copy workspace config
-COPY package.json package-lock.json* ./
+COPY package.json package-lock.json .npmrc ./
 COPY shared/package.json ./shared/
 COPY backend/package.json ./backend/
 
