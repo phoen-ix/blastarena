@@ -22,7 +22,7 @@ jobs:
     # other backend suite mocks the database). REQUIRE_DB_TESTS on the Test step switches them on.
     services:
       mariadb:
-        image: mariadb:12.3.3
+        image: mariadb:12.3.4
         env:
           MARIADB_ROOT_PASSWORD: ci_root_pw
           MARIADB_DATABASE: blast_arena
