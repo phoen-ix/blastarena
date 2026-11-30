@@ -142,7 +142,6 @@ All data persists in `./data/` via bind mounts:
 
 ### Other
 - Nginx serves `no-cache` headers for `index.html` to prevent stale frontend after deploys
-- `prepare` script uses `husky || true` to avoid failures in Docker builds
 
 ---
 

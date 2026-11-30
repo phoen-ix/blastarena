@@ -18,20 +18,11 @@
     "lint": "eslint shared/src backend/src frontend/src e2e && tsc -p e2e/tsconfig.json",
     "lint:fix": "eslint --fix shared/src backend/src frontend/src e2e",
     "format": "prettier --write \"**/*.ts\"",
-    "format:check": "prettier --check \"**/*.ts\"",
-    "prepare": "husky || true"
-  },
-  "lint-staged": {
-    "*.ts": [
-      "eslint --fix",
-      "prettier --write"
-    ]
+    "format:check": "prettier --check \"**/*.ts\""
   },
   "devDependencies": {
     "eslint": "^10.13.0",
     "eslint-config-prettier": "^10.1.8",
-    "husky": "^9.1.7",
-    "lint-staged": "^17.6.0",
     "prettier": "^3.9.10",
     "typescript-eslint": "^8.72.0",
     "vitest": "^5.0.5"
