@@ -39,7 +39,7 @@ docker compose up --build -d
 
 # Development (hot reload) — or `npm run dev`
 # The `-p` is MANDATORY: without it this adopts and replaces the production containers.
-docker compose -p blast-arena-dev -f docker-compose.yml -f docker-compose.dev.yml up --build
+docker compose -p blast-arena-dev -f docker-compose.yml -f docker-compose.dev.yml up --build -V
 ```
 
 - **Dev and production side by side:** the dev stack has its own Compose project, container names, host ports (nginx `8285`, Vite `5183`, DB `3317`, Valkey `6390`) and data directory (`./data-dev`).

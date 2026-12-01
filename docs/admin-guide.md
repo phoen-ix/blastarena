@@ -281,3 +281,14 @@ These are server tasks, outside the app.
 - **Updating:** pull the new version and run `docker compose up --build -d`. Database migrations
   run by themselves when the backend starts ([Database Migrations](infrastructure.md#database-migrations)).
   Before a MariaDB major-version bump, dump first: [README → Upgrading MariaDB](../README.md#upgrading-mariadb).
+- **Updating from Redis (before 2026-11-30):** the `redis` service is now `valkey`. Run that update
+  as `docker compose up --build -d --remove-orphans`, or the old `blast-arena-redis` keeps running.
+  `data/valkey` starts empty (Valkey does not load Redis 8's files); lost are open rooms, parties and
+  invites, presence, rate-limit counts, and the marks of sessions ended in the last 15 minutes, whose
+  access tokens then work until they expire. Once the stack runs, `sudo rm -rf data/redis`.
+- **The dev stack from before 2026-11-30** ran its backend and Vite as root; they now run as uid 1000.
+  Hand over what they wrote once, then start it with `-V` (`npm run dev` passes it), so the
+  `node_modules` volumes are built anew instead of reused from the old root images:
+  `sudo chown -R 1000:1000 data-dev/gamelogs data-dev/simulations data-dev/replays data-dev/ai data-dev/enemy-ai frontend/public/locales`,
+  then `docker compose -p blast-arena-dev -f docker-compose.yml -f docker-compose.dev.yml up --build -d -V --remove-orphans`
+  and `sudo rm -rf data-dev/redis`.
