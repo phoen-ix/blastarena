@@ -104,7 +104,7 @@ describe('errorHandler middleware', () => {
 
     errorHandler(err, mockReq({ path: '/api/auth/totp' }), res, next);
 
-    expect(mockLogger.error).toHaveBeenCalledWith({ err, path: '/api/auth/totp', method: 'POST' }, 'Request failed');
+    expect(mockLogger.error).toHaveBeenCalledWith({ err, path: '/api/auth/totp', method: 'POST' }, 'Server error');
     expect(res.status).toHaveBeenCalledWith(500);
     expect(res.json).toHaveBeenCalledWith({
       error: 'Failed to decrypt 2FA secret',

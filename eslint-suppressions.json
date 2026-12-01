@@ -184,14 +184,6 @@
       "count": 1
     }
   },
-  "backend/src/middleware/errorHandler.ts": {
-    "@typescript-eslint/no-inferrable-types": {
-      "count": 1
-    },
-    "@typescript-eslint/no-unnecessary-condition": {
-      "count": 5
-    }
-  },
   "backend/src/middleware/locale.ts": {
     "@typescript-eslint/prefer-nullish-coalescing": {
       "count": 2

@@ -29,7 +29,7 @@ npm test --prefix e2e -- [playwright args]      # Playwright alone, against a st
 - All Node pins share major 26: the Docker stages, `.nvmrc`, `engines.node` and the esbuild target in `botai-compiler.ts` (`backend/tests/utils/nodeVersion.test.ts`). Keep the five Docker stages (`docker/backend/Dockerfile`, `Dockerfile.dev`, two in `docker/nginx/Dockerfile`) on the same exact `node:26.x.y-alpine` tag; isolated-vm needs a prebuilt binary for that ABI.
 
 **Files you must not edit in place**
-- `backend/src/db/{connection,redis}.ts`, `backend/src/db/migrations/runner.ts`, `backend/src/middleware/validation.ts`, `backend/src/utils/{logger,params}.ts` (from reclaim) and `backend/src/utils/passwords.ts` (from keyB) carry `fleet-copy:` markers; lines marked `// app-specific: <why>` are blastarena's own. Report needed changes instead. `backend/src/middleware/locale.ts` is the source of the copies in openGCP and QUantumOverlaP.
+- `backend/src/db/{connection,redis}.ts`, `backend/src/db/migrations/runner.ts`, `backend/src/middleware/{validation,errorHandler}.ts`, `backend/src/utils/{logger,params}.ts` (from reclaim) and `backend/src/utils/passwords.ts` (from keyB) carry `fleet-copy:` markers; lines marked `// app-specific: <why>` are blastarena's own. Report needed changes instead. `backend/src/middleware/locale.ts` is the source of the copies in openGCP and QUantumOverlaP.
 - `docs/*.md` are rendered by the in-game Help (`backend/src/routes/docs.ts` allow-lists all but `socket-events.md`): no images there. Screenshots live only in `README.md` and `docs/screenshots/README.md`.
 
 **Frontend**
