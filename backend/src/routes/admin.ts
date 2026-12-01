@@ -49,7 +49,8 @@ import {
 import multer from 'multer';
 import { AppError } from '../middleware/errorHandler';
 import { scrubEmailError } from '../utils/crypto';
-import { param, pageParams } from '../utils/params';
+import { pageParams } from '../utils/pageParams';
+import { param } from '../utils/params';
 
 const router = Router();
 

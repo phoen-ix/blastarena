@@ -3,7 +3,8 @@ import { authMiddleware } from '../middleware/auth';
 import { emailVerifiedMiddleware } from '../middleware/emailVerified';
 import * as leaderboardService from '../services/leaderboard';
 import * as seasonService from '../services/season';
-import { param, pageParams } from '../utils/params';
+import { pageParams } from '../utils/pageParams';
+import { param } from '../utils/params';
 
 const router = Router();
 

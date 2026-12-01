@@ -18,7 +18,8 @@ import {
   validatePassword,
   SUPPORTED_LANGUAGES,
 } from '@blast-arena/shared';
-import { param, pageParams } from '../utils/params';
+import { pageParams } from '../utils/pageParams';
+import { param } from '../utils/params';
 import { AppError } from '../middleware/errorHandler';
 
 const router = Router();

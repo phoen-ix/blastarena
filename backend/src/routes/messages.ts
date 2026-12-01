@@ -2,7 +2,8 @@ import { Router } from 'express';
 import { authMiddleware } from '../middleware/auth';
 import { emailVerifiedMiddleware } from '../middleware/emailVerified';
 import * as messageService from '../services/messages';
-import { param, pageParams } from '../utils/params';
+import { pageParams } from '../utils/pageParams';
+import { param } from '../utils/params';
 
 const router = Router();
 
