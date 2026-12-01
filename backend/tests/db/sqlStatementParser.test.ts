@@ -44,16 +44,16 @@ ALTER TABLE matches ADD INDEX idx_matches_finished_at (finished_at);
   });
 
   describe('comments', () => {
-    it('handles `--` line comments', () => {
-      expect(parseSqlStatements('-- a; b\nSELECT 1;')).toEqual(['-- a; b\nSELECT 1']);
+    it('strips `--` line comments', () => {
+      expect(parseSqlStatements('-- a; b\nSELECT 1;')).toEqual(['SELECT 1']);
     });
 
-    it('handles `#` line comments', () => {
-      expect(parseSqlStatements('# a; b\nSELECT 1;')).toEqual(['# a; b\nSELECT 1']);
+    it('strips `#` line comments', () => {
+      expect(parseSqlStatements('# a; b\nSELECT 1;')).toEqual(['SELECT 1']);
     });
 
-    it('handles block comments', () => {
-      expect(parseSqlStatements('/* a; b */ SELECT 1;')).toEqual(['/* a; b */ SELECT 1']);
+    it('strips block comments', () => {
+      expect(parseSqlStatements('/* a; b */ SELECT 1;')).toEqual(['SELECT 1']);
     });
 
     it('treats `--` without following whitespace as arithmetic, not a comment', () => {
