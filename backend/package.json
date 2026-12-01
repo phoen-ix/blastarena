@@ -5,11 +5,9 @@
   "main": "dist/index.js",
   "scripts": {
     "copy-locales": "node scripts/copy-locales.cjs",
-    "prebuild": "npm run copy-locales",
-    "build": "npm run build --workspace=@blast-arena/shared && tsc",
+    "build": "npm run copy-locales && npm run build --workspace=@blast-arena/shared && tsc",
     "start": "node dist/index.js",
-    "predev": "npm run copy-locales",
-    "dev": "tsx watch --conditions=source src/index.ts",
+    "dev": "npm run copy-locales && tsx watch --conditions=source src/index.ts",
     "typecheck": "tsc --noEmit && tsc -p tests/tsconfig.json",
     "test": "vitest run"
   },

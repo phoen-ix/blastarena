@@ -5,10 +5,8 @@
   "type": "module",
   "scripts": {
     "copy-locales": "node scripts/copy-locales.cjs",
-    "predev": "npm run copy-locales",
-    "dev": "vite",
-    "prebuild": "npm run copy-locales",
-    "build": "vite build",
+    "dev": "npm run copy-locales && vite",
+    "build": "npm run copy-locales && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit && tsc -p tests/tsconfig.json",
     "test": "vitest run"
