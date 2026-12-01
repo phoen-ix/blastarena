@@ -1,147 +1,129 @@
+// fleet-copy: reclaim@16044e8 backend/src/db/migrations/runner.ts
 import fs from 'fs';
 import path from 'path';
-import type { RowDataPacket } from 'mysql2';
-import type { Pool } from 'mysql2/promise';
+import type { Pool, RowDataPacket } from 'mysql2/promise';
 import { getPool } from '../connection';
 import { getConfig } from '../../config';
 import { logger } from '../../utils/logger';
 
-/** Row shape returned by `SELECT name FROM _migrations` queries */
-interface MigrationRow extends RowDataPacket {
-  name: string;
-}
-
 /**
- * How long to wait for another process to finish migrating before giving up. Generous: the whole
- * set applies in seconds on an empty database, so anything approaching this means the other side
- * is wedged, not slow.
+ * How long to wait for another process to finish migrating before giving up. Generous:
+ * a full set of schema migrations applies in well under a second on an empty database, so
+ * anything approaching this means the other side is wedged, not slow.
  */
 const MIGRATION_LOCK_TIMEOUT_SEC = 60;
 
 /**
- * MariaDB advisory locks are namespaced per *server*, not per database, so include the database
- * name — otherwise two schemas on one server (a dev stack and a test database, say) would
- * serialise against each other for no reason. Lock names are capped at 64 characters.
+ * MariaDB advisory locks are namespaced per *server*, not per database, so include the
+ * database name — otherwise two schemas on one server (say a dev stack and a test
+ * database) would serialise against each other for no reason. Lock names are capped at
+ * 64 characters.
  */
 function migrationLockName(): string {
+  // app-specific: the app's own lock name (advisory locks are per server, not per database)
   return `blast_arena_migrations_${getConfig().DB_NAME}`.slice(0, 64);
 }
 
-/** Resolve to source directory since SQL files aren't compiled */
 function getMigrationsDir(): string {
+  // SQL files aren't compiled — resolve to the source directory for both dev and prod.
   return path.resolve(__dirname, '..', '..', '..', 'src', 'db', 'migrations');
 }
 
 /**
- * Parse a SQL file into individual executable statements.
- *
- * A statement ends at a top-level `;`. Semicolons inside comments, string literals or quoted
- * identifiers are content, not separators.
- *
- * This used to be `sql.split(';')`. Migration 039 carried a semicolon inside a `--` comment, so
- * the comment was cut in half and the fragment executed as SQL — `ER_PARSE_ERROR`, a failed
- * migration and a crash-looping backend on deploy. The old implementation also did not do what its
- * own doc comment claimed: it filtered empty fragments but not comment-only ones, so a trailing
- * comment after the final `;` would have been sent to the server as a statement.
- *
- * Comments are preserved in the returned text rather than stripped, so MySQL's version-gated
- * executable comments — the `slash-star-bang` form — still reach the server.
- * (audit MIGRATION-PARSER-1)
+ * Split a migration file into individual statements. A small character scanner (not a
+ * naive `split(';')`) so a `;` inside a comment or string literal can't fragment a
+ * statement — a naive split breaks on a `;` in a `--` comment. Line (`-- …`, `# …`) and
+ * block (`/* … *​/`) comments are stripped (each leaves whitespace behind, as the server reads
+ * it), EXCEPT MySQL executable comments (`/*! … *​/`), which are kept whole. String/identifier
+ * quoting (`'`, `"`, backtick) is respected, including `''`/`""` doubling and backslash escapes
+ * inside `'`/`"`.
  */
 export function parseSqlStatements(sql: string): string[] {
+  // No DELIMITER support: a stored procedure or trigger body (`;` inside BEGIN … END) would
+  // be split apart. Upgrade the scanner before writing one.
   const statements: string[] = [];
-  let current = '';
-  /** Does the fragment hold anything the server would act on, as opposed to only comments? */
-  let hasExecutable = false;
+  let buf = '';
+  const n = sql.length;
   let i = 0;
 
-  const pushCurrent = (): void => {
-    if (hasExecutable) statements.push(current.trim());
-    current = '';
-    hasExecutable = false;
-  };
-
-  while (i < sql.length) {
+  while (i < n) {
     const ch = sql[i];
-    const next = sql[i + 1];
+    const next = i + 1 < n ? sql[i + 1] : '';
 
-    // Line comment: `#` anywhere, or `--` followed by whitespace or end of input. MySQL requires
-    // that whitespace, so `1--2` is arithmetic rather than a comment.
-    const isDashComment = ch === '-' && next === '-' && (i + 2 >= sql.length || /\s/.test(sql[i + 2]));
-    if (ch === '#' || isDashComment) {
-      const newline = sql.indexOf('\n', i);
-      const stop = newline === -1 ? sql.length : newline;
-      current += sql.slice(i, stop);
-      i = stop;
+    // Line comment: `#`, or `--` followed by whitespace or end-of-input (MySQL rule). Strip to
+    // EOL; the newline stays.
+    if (ch === '#' || (ch === '-' && next === '-' && (i + 2 >= n || /\s/.test(sql[i + 2])))) {
+      const nl = sql.indexOf('\n', i);
+      i = nl === -1 ? n : nl;
       continue;
     }
-
-    // Block comment. `/*!` is an executable comment — MySQL runs its contents — so it counts as
-    // something the server acts on.
+    // Block comment `/* … */`: a space in its place. An executable `/*! … */` (a server
+    // directive) is copied whole, so a `;` inside it does not split the statement.
     if (ch === '/' && next === '*') {
-      const close = sql.indexOf('*/', i + 2);
-      const stop = close === -1 ? sql.length : close + 2;
-      if (sql[i + 2] === '!') hasExecutable = true;
-      current += sql.slice(i, stop);
+      const end = sql.indexOf('*/', i + 2);
+      const stop = end === -1 ? n : end + 2;
+      buf += sql[i + 2] === '!' ? sql.slice(i, stop) : ' ';
       i = stop;
       continue;
     }
-
-    // String literal or quoted identifier. Backticks take no backslash escapes; '' and "" and ``
-    // all self-escape by doubling.
+    // String literal / quoted identifier: copy through to the matching close quote.
     if (ch === "'" || ch === '"' || ch === '`') {
       const quote = ch;
-      let j = i + 1;
-      while (j < sql.length) {
-        if (quote !== '`' && sql[j] === '\\') {
-          j += 2;
+      buf += ch;
+      i++;
+      while (i < n) {
+        const c = sql[i];
+        if (c === '\\' && quote !== '`') {
+          buf += c + (i + 1 < n ? sql[i + 1] : '');
+          i += 2;
           continue;
         }
-        if (sql[j] === quote) {
-          if (sql[j + 1] === quote) {
-            j += 2;
+        if (c === quote) {
+          if (i + 1 < n && sql[i + 1] === quote) {
+            buf += c + quote; // doubled quote = escaped quote, stay in the string
+            i += 2;
             continue;
           }
-          j += 1;
-          break;
+          buf += c;
+          i++;
+          break; // closing quote
         }
-        j += 1;
+        buf += c;
+        i++;
       }
-      current += sql.slice(i, j);
-      hasExecutable = true;
-      i = j;
       continue;
     }
-
+    // Statement separator.
     if (ch === ';') {
-      pushCurrent();
-      i += 1;
+      const t = buf.trim();
+      if (t.length > 0) statements.push(t);
+      buf = '';
+      i++;
       continue;
     }
 
-    current += ch;
-    if (!/\s/.test(ch)) hasExecutable = true;
-    i += 1;
+    buf += ch;
+    i++;
   }
 
-  // Trailing statement with no closing semicolon.
-  pushCurrent();
+  const tail = buf.trim();
+  if (tail.length > 0) statements.push(tail);
   return statements;
 }
 
 /**
  * Apply every migration that has not been recorded in `_migrations` yet.
  *
- * Serialised across processes by a MariaDB advisory lock (same approach as reclaim's runner).
- * Without it, two backends that start together — a rolling restart, a second replica — both read
- * the applied-set below, both conclude the same file is pending, and both run it. The visible
- * symptom is one of them dying on `Duplicate entry '0NN_….sql' for key 'name'` (and crash-looping
- * on restart), but the real damage is the migration BODY executing twice: guarded DDL survives
- * that, the data migrations (e.g. 030's email hashing) do not.
+ * Serialised across processes by a MariaDB advisory lock. Without it, two processes that
+ * start together — parallel test workers, or two backend containers in a rolling restart —
+ * both read the applied-set below, both conclude the same file is pending, and both run it.
+ * The visible symptom is one of them dying on `Duplicate entry '00X_….sql' for key 'name'`,
+ * but the real damage is the migration BODY executing twice: the schema DDL is idempotent
+ * and survives it, a data migration (an UPDATE or a backfill) generally does not.
  *
- * The applied-set is deliberately read INSIDE the lock. Reading it outside would hand the waiter a
- * snapshot taken before the holder's work, so it would wake up and redo everything it had just
- * waited for — the same race with extra steps.
+ * The applied-set is deliberately read INSIDE the lock. Reading it outside would hand the
+ * waiter a snapshot taken before the holder's work, so it would wake up and redo everything
+ * it just waited for — the same race with extra steps.
  */
 export async function runMigrations(): Promise<void> {
   const pool = getPool();
@@ -154,7 +136,7 @@ export async function runMigrations(): Promise<void> {
       MIGRATION_LOCK_TIMEOUT_SEC,
     ]);
     // GET_LOCK: 1 = acquired, 0 = timed out, NULL = error (e.g. killed session).
-    const acquired = rows[0]?.acquired;
+    const acquired: unknown = rows[0]?.acquired;
     if (acquired === null || acquired === undefined) {
       throw new Error(`Could not acquire migration lock "${lockName}": GET_LOCK returned an error`);
     }
@@ -167,8 +149,8 @@ export async function runMigrations(): Promise<void> {
 
     await applyPendingMigrations(pool);
   } finally {
-    // Release BEFORE returning the connection to the pool. A pooled connection that goes back
-    // still holding the lock would block every later migration run in this process.
+    // Release BEFORE returning the connection to the pool. A pooled connection that goes
+    // back still holding the lock would block every later migration run in this process.
     try {
       await lock.query('SELECT RELEASE_LOCK(?)', [lockName]);
       lock.release();
@@ -180,7 +162,6 @@ export async function runMigrations(): Promise<void> {
 }
 
 async function applyPendingMigrations(pool: Pool): Promise<void> {
-  // Create migrations tracking table
   await pool.execute(`
     CREATE TABLE IF NOT EXISTS _migrations (
       id INT AUTO_INCREMENT PRIMARY KEY,
@@ -189,11 +170,9 @@ async function applyPendingMigrations(pool: Pool): Promise<void> {
     )
   `);
 
-  // Get already-executed migrations
-  const [executed] = await pool.execute<MigrationRow[]>('SELECT name FROM _migrations ORDER BY name');
-  const executedNames = new Set(executed.map((r) => r.name));
+  const [executed] = await pool.execute<RowDataPacket[]>('SELECT name FROM _migrations ORDER BY name');
+  const executedNames = new Set(executed.map((r) => (r as { name: string }).name));
 
-  // Find migration files
   const migrationsDir = getMigrationsDir();
   const files = fs
     .readdirSync(migrationsDir)
@@ -207,22 +186,39 @@ async function applyPendingMigrations(pool: Pool): Promise<void> {
     }
 
     const sql = fs.readFileSync(path.join(migrationsDir, file), 'utf-8');
+    const statements = parseSqlStatements(sql);
     const conn = await pool.getConnection();
 
+    let stmtIndex = 0;
     try {
+      // NOTE: the transaction only protects DML. MariaDB implicitly COMMITs on DDL, so a
+      // CREATE/ALTER that already ran is NOT undone by the rollback below — while the
+      // _migrations row is never written, meaning the next boot re-runs the file from
+      // statement 1. That is why migrations must use idempotent DDL
+      // (CREATE TABLE IF NOT EXISTS / ADD COLUMN IF NOT EXISTS / INSERT IGNORE).
       await conn.beginTransaction();
-
-      const statements = parseSqlStatements(sql);
       for (const statement of statements) {
+        stmtIndex++;
         await conn.execute(statement);
       }
-
       await conn.execute('INSERT INTO _migrations (name) VALUES (?)', [file]);
       await conn.commit();
       logger.info(`Migration ${file} applied successfully`);
     } catch (err) {
       await conn.rollback();
-      logger.error({ err, file }, `Migration ${file} failed`);
+      logger.error(
+        {
+          err,
+          file,
+          failedStatement: stmtIndex,
+          totalStatements: statements.length,
+          hint:
+            stmtIndex > 1
+              ? 'Earlier DDL in this file may already be applied (DDL auto-commits in MariaDB) and was NOT rolled back. Make the statements idempotent or repair the schema by hand before restarting.'
+              : undefined,
+        },
+        `Migration ${file} failed at statement ${stmtIndex}/${statements.length}`,
+      );
       throw err;
     } finally {
       conn.release();
