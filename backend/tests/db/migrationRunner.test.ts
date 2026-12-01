@@ -8,7 +8,7 @@ vi.mock('../../../backend/src/db/connection', () => ({
   getPool: () => ({ execute: mockExecute }),
 }));
 
-import { rollbackMigration } from '../../../backend/src/db/migrations/runner';
+import { rollbackMigration } from '../../../backend/src/db/migrations/rollback';
 
 describe('rollbackMigration irreversible guard (audit DMIG-1)', () => {
   beforeEach(() => {
