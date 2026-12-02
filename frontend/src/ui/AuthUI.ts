@@ -505,7 +505,7 @@ export class AuthUI {
     // Same rules the server enforces; its answer to a bad field is only a generic code.
     const invalid = validateUsernameI18n(username) ?? validateEmailI18n(email) ?? validatePasswordI18n(password);
     if (invalid) {
-      errorEl.textContent = t(invalid.key, invalid.params);
+      errorEl.textContent = t(invalid.key, invalid.params ?? {});
       return;
     }
 
@@ -640,7 +640,7 @@ export class AuthUI {
     // Same rules the server enforces (PASSWORD_MIN/MAX_LENGTH), surfaced before the round trip.
     const invalid = validatePasswordI18n(password);
     if (invalid) {
-      errorEl.textContent = t(invalid.key, invalid.params);
+      errorEl.textContent = t(invalid.key, invalid.params ?? {});
       return;
     }
     if (password !== confirm) {
