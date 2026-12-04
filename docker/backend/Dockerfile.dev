@@ -1,4 +1,4 @@
-# Node 26 (LTS from 2026-10-28). This image has no build toolchain — the only apk is wget — so every
+# Node 26 (LTS from 2026-10-28). This image has no build toolchain (the only apk is wget), so every
 # native module must resolve to a prebuilt binary. isolated-vm needs
 # prebuilds/linux-x64/isolated-vm.abi147.musl.node, where abi147 is Node 26's NODE_MODULE_VERSION
 # (isolated-vm 7 is the first release that ships it).
