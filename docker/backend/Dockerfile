@@ -11,7 +11,7 @@
 # The tag is pinned to an exact patch, not the floating `node:26-alpine`, because the tag also
 # decides the npm major: a floating tag would import an npm change silently on a future rebuild.
 # Bump this deliberately for Node patches.
-FROM node:26.14.0-alpine3.24 AS builder
+FROM node:26.14.0-alpine3.25 AS builder
 
 WORKDIR /app
 
@@ -33,7 +33,7 @@ COPY backend/ ./backend/
 # Build shared first, then backend
 RUN npm run build --workspace=shared && npm run build --workspace=backend
 
-FROM node:26.14.0-alpine3.24
+FROM node:26.14.0-alpine3.25
 
 WORKDIR /app
 
@@ -60,7 +60,7 @@ RUN chmod +x /entrypoint.sh
 # Drop root. This process executes untrusted, admin-uploaded bot and enemy AI (in isolated-vm
 # isolates) and writes to five bind-mounted host directories; running it as uid 0 removed the
 # second layer of defence behind the isolate boundary and left root-owned files on the host.
-# The node:26.14.0-alpine3.24 image already provides the `node` user (uid 1000). (audit CONTAINER-ROOT-1)
+# The node:26.14.0-alpine3.25 image already provides the `node` user (uid 1000). (audit CONTAINER-ROOT-1)
 # Only those five directories belong to `node`; the code, node_modules, locales and docs stay
 # root-owned and read-only to the process. (In the stack the bind mounts replace these dirs, so
 # their host side must be uid 1000 too: see README.)

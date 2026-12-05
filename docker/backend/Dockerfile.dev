@@ -5,7 +5,7 @@
 # .npmrc (ignore-scripts=true) is copied in, so no install script runs: isolated-vm's prebuild is
 # picked by node-gyp-build when the backend loads it. Keep this in lockstep with docker/backend/Dockerfile and docker/nginx/Dockerfile.
 # Guarded by backend/tests/utils/nodeVersion.test.ts.
-FROM node:26.14.0-alpine3.24
+FROM node:26.14.0-alpine3.25
 
 WORKDIR /app
 
