@@ -4,7 +4,7 @@
 # docker/backend/Dockerfile*: all five install from the same root package-lock.json. This file is
 # the half that drifted: it sat on Node 20 while the backend moved to 22, and nothing caught it
 # because the Dockerfile tags were the only pin. Guarded by backend/tests/utils/nodeVersion.test.ts.
-FROM node:26.14.0-alpine3.25 AS frontend-builder
+FROM node:26.15.0-alpine3.25 AS frontend-builder
 
 WORKDIR /app
 
@@ -24,7 +24,7 @@ ENV VITE_E2E_HOOKS=$VITE_E2E_HOOKS
 RUN npm run build --workspace=frontend
 
 # Stage 2: Dev frontend (for docker-compose.dev.yml)
-FROM node:26.14.0-alpine3.25 AS frontend-dev
+FROM node:26.15.0-alpine3.25 AS frontend-dev
 
 WORKDIR /app
 RUN chown node:node /app
@@ -51,7 +51,10 @@ EXPOSE 5173
 CMD ["sh", "-c", "node frontend/scripts/copy-locales.cjs && npx --workspace=frontend vite --host 0.0.0.0"]
 
 # Stage 3: Dev nginx (proxies to Vite dev server)
-FROM nginx:1.31.10-alpine3.24 AS nginx-dev
+FROM nginx:1.31.11-alpine3.24 AS nginx-dev
+# nginx's image trails its Alpine 3.24 repository (zlib CVE-2026-4738 on 2026-12-12): the packages are
+# upgraded at build. Drop the line once the upstream tag ships them.
+RUN apk upgrade --no-cache
 
 COPY docker/nginx/nginx.dev.conf /etc/nginx/nginx.conf
 COPY docker/nginx/security-headers.conf /etc/nginx/security-headers.conf
@@ -64,7 +67,10 @@ EXPOSE 80
 CMD ["nginx", "-g", "daemon off;"]
 
 # Stage 4: Production nginx (default target)
-FROM nginx:1.31.10-alpine3.24
+FROM nginx:1.31.11-alpine3.24
+# nginx's image trails its Alpine 3.24 repository (zlib CVE-2026-4738 on 2026-12-12): the packages are
+# upgraded at build. Drop the line once the upstream tag ships them.
+RUN apk upgrade --no-cache
 
 COPY --from=frontend-builder /app/frontend/dist /usr/share/nginx/html
 COPY docker/nginx/nginx.conf /etc/nginx/nginx.conf

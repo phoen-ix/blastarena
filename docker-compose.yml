@@ -47,7 +47,7 @@ services:
     logging: *logging
 
   valkey:
-    image: valkey/valkey:9.2.1-alpine3.24
+    image: valkey/valkey:9.2.2-alpine3.25
     container_name: ${COMPOSE_PROJECT_NAME:-blast-arena}-valkey
     restart: unless-stopped
     security_opt: ["no-new-privileges:true"]
