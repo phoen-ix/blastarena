@@ -25,7 +25,7 @@
     "isolated-vm": "^7.0.1",
     "jsonwebtoken": "^9.0.3",
     "multer": "^2.5.0",
-    "mysql2": "^3.24.6",
+    "mysql2": "^3.25.0",
     "nodemailer": "^10.2.1",
     "otpauth": "^9.5.2",
     "pino": "^10.4.0",
