@@ -15,6 +15,9 @@ async function asAdmin(page: Page, tab: string): Promise<void> {
   await adminTab(page, tab);
 }
 
+/** A day relative to today: an ended season cannot be activated, so a fixed date expires. */
+const day = (offset: number) => new Date(Date.now() + offset * 86_400_000).toISOString().slice(0, 10);
+
 test('seasons: create, activate, end with a soft reset, delete', { tag: '@global' }, async ({ page }) => {
   await asAdmin(page, 'Seasons');
   await page.getByRole('button', { name: 'Create Season' }).click();
@@ -22,11 +25,11 @@ test('seasons: create, activate, end with a soft reset, delete', { tag: '@global
   await toast(page, 'Season name is required');
   const name = `Autumn ${uid()}`;
   await page.getByLabel('Name', { exact: true }).fill(name);
-  await page.getByLabel('Start Date').fill('2026-11-01');
-  await page.getByLabel('End Date').fill('2026-10-01');
+  await page.getByLabel('Start Date').fill(day(-30));
+  await page.getByLabel('End Date').fill(day(-60));
   await page.getByRole('button', { name: 'Create', exact: true }).click();
   await toast(page, 'End date must be after start date');
-  await page.getByLabel('End Date').fill('2026-12-31');
+  await page.getByLabel('End Date').fill(day(30));
   await page.getByRole('button', { name: 'Create', exact: true }).click();
   await toast(page, 'Season created');
 
