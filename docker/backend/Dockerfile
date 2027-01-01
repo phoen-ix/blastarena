@@ -43,7 +43,9 @@ COPY package.json package-lock.json .npmrc ./
 COPY shared/package.json ./shared/
 COPY backend/package.json ./backend/
 
-RUN npm ci --workspace=shared --workspace=backend --omit=dev
+# npm is not needed at run time; its bundled tar has open advisories (GHSA-7c32-79xj-j3jp, 2027-01-01).
+RUN npm ci --workspace=shared --workspace=backend --omit=dev \
+    && rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
 
 COPY --from=builder /app/shared/dist ./shared/dist
 COPY shared/package.json ./shared/
