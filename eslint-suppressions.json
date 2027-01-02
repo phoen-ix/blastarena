@@ -2306,9 +2306,6 @@
     }
   },
   "e2e/player/stats.spec.ts": {
-    "@typescript-eslint/no-non-null-assertion": {
-      "count": 1
-    },
     "@typescript-eslint/restrict-template-expressions": {
       "count": 14
     }
