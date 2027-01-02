@@ -125,14 +125,27 @@ export async function admin(): Promise<User> {
   return adminCache.user;
 }
 
-/** A verified account through Admin > Users (role user unless given). */
-export async function createUser(prefix = 'p', role: 'user' | 'moderator' | 'admin' = 'user'): Promise<User> {
+type Role = 'user' | 'moderator' | 'admin';
+
+/** An account that exists but never signs in, so has no token. For many at once: nginx allows 5
+ * auth requests/s per IP (burst 10), a budget every test of the run shares. */
+export async function createAccount(prefix = 'p', role: Role = 'user'): Promise<Omit<User, 'token'>> {
   const a = await admin();
   const username = uniq(prefix);
   const email = `${username.toLowerCase()}@blast-e2e.example`;
-  await ok('POST', '/admin/users', a.token, { username, email, password: PASSWORD, role });
-  const u = await login(username);
-  return { ...u, email };
+  const { id } = await ok<{ id: number }>('POST', '/admin/users', a.token, {
+    username,
+    email,
+    password: PASSWORD,
+    role,
+  });
+  return { id, username, email };
+}
+
+/** A verified account through Admin > Users (role user unless given), signed in. */
+export async function createUser(prefix = 'p', role: Role = 'user'): Promise<User> {
+  const account = await createAccount(prefix, role);
+  return { ...account, token: (await login(account.username)).token };
 }
 
 // ---- Mailpit -------------------------------------------------------------------------------

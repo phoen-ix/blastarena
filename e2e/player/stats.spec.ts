@@ -1,10 +1,10 @@
-import { test, expect, admin, createUser, ok, openLobby, openView, sql, uniq, type User } from './lib';
+import { test, expect, admin, createAccount, createUser, ok, openLobby, openView, sql, uniq, type User } from './lib';
 
 /* Progress views: leaderboard (seasons, paging, profile links), another player's profile (add
  * friend, private profiles), own profile with achievements, match history paging. Stats and
  * matches are backdated through SQL - only finished matches write them. */
 
-function seedStats(u: User, elo: number, wins = 7): void {
+function seedStats(u: Pick<User, 'id'>, elo: number, wins = 7): void {
   sql(
     `INSERT INTO user_stats (user_id, total_matches, total_wins, total_kills, total_deaths,
        total_bombs, total_powerups, total_playtime, win_streak, best_win_streak, elo_rating,
@@ -36,10 +36,10 @@ test('leaderboard links to profiles; add friend from a profile', async ({ page }
 
 test('leaderboard pages through the ranking', async ({ page }) => {
   // More ranked players than one page holds (25), whatever else the run has seeded.
-  const ranked: User[] = [];
-  for (let i = 0; i < 26; i++) ranked.push(await createUser('lbp'));
-  for (const [i, u] of ranked.entries()) seedStats(u, 500 + i);
-  await openLobby(page, ranked[0]!);
+  const me = await createUser('lbp');
+  seedStats(me, 500);
+  for (let i = 1; i < 26; i++) seedStats(await createAccount('lbp'), 500 + i);
+  await openLobby(page, me);
   await openView(page, 'leaderboard');
   const info = page.locator('#lb-pagination .page-info');
   await expect(info).toHaveText(/^Page 1 of \d+$/);
