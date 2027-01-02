@@ -201,6 +201,7 @@
       "reactivate": "Yeniden Etkinleştirme",
       "delete": "Kullanıcı Silme",
       "bulk_delete": "Hesap Temizliği",
+      "auto_delete_inactive": "Etkin Olmayan Hesap Silindi",
       "reset_password": "Şifre Sıfırlama",
       "reset_totp": "2FA Sıfırlama",
       "revoke_sessions": "Oturumları İptal Etme",
@@ -270,7 +271,8 @@
     "nextPage": "Sonraki",
     "pageInfo": "Sayfa {{page}} / {{totalPages}} ({{total}} işlem)",
     "failedToLoad": "Yönetici işlemleri yüklenemedi",
-    "deletedAdmin": "(silinmiş hesap)"
+    "deletedAdmin": "(silinmiş hesap)",
+    "system": "(sistem)"
   },
   "ai": {
     "botManagement": "Bot Yapay Zeka Yönetimi",
@@ -574,6 +576,12 @@
     "xpMultiplierRange": "Çarpan 0 ile 10 arasında olmalıdır",
     "xpMultiplierSet": "DP çarpanı {{value}} olarak ayarlandı",
     "failedUpdateXpMultiplier": "DP çarpanı güncellenemedi",
+    "inactiveDays": "Etkin Olmayan Hesapları Sil (gün)",
+    "inactiveDaysDesc": "Bu süre boyunca etkin olmayan oyuncular, e-posta uyarısından 14 gün sonra silinir. 0 = hiçbir zaman. Yöneticiler ve moderatörler asla silinmez.",
+    "inactiveDaysRange": "0 (hiçbir zaman) veya {{min}} ile {{max}} arasında bir gün sayısı girin",
+    "inactiveDaysSet": "Etkin olmayan hesaplar {{days}} gün sonra silinir",
+    "inactiveDaysOff": "Etkin olmayan hesaplar artık silinmiyor",
+    "failedUpdateInactiveDays": "Etkin olmayan hesap süresi güncellenemedi",
     "defaultThemeSet": "Varsayılan tema {{theme}} olarak ayarlandı",
     "failedUpdateDefaultTheme": "Varsayılan tema güncellenemedi",
     "defaultArtStyleSet": "Varsayılan grafik stili {{style}} olarak ayarlandı",

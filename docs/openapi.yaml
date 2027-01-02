@@ -5023,6 +5023,58 @@ paths:
         '403':
           $ref: '#/components/responses/Forbidden'
 
+  /admin/settings/inactive_account_days:
+    get:
+      tags: [Settings]
+      summary: Get the inactive-account timeout (admin only)
+      operationId: getInactiveAccountDays
+      responses:
+        '200':
+          description: Days without activity after which a player's account is deleted, 0 = never
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  days:
+                    type: integer
+                    example: 365
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    put:
+      tags: [Settings]
+      summary: Set the inactive-account timeout (admin only)
+      description: Players are warned by email 14 days ahead. Admins and moderators are never deleted.
+      operationId: setInactiveAccountDays
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [days]
+              properties:
+                days:
+                  type: integer
+                  description: 0 (never) or 30 to 3650
+                  minimum: 0
+                  maximum: 3650
+      responses:
+        '200':
+          description: Timeout updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
   /admin/settings/default_theme:
     get:
       tags: [Settings]

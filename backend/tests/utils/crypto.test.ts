@@ -6,6 +6,8 @@ import {
   needsRehash,
   generateToken,
   hashToken,
+  encryptEmail,
+  decryptEmail,
   scrubEmailError,
 } from '../../../backend/src/utils/crypto';
 import { argon2SelfTest } from '../../../backend/src/utils/passwords';
@@ -74,6 +76,28 @@ describe('Crypto Utils', () => {
       const hash2 = hashToken('token-b');
       expect(hash1).not.toBe(hash2);
     });
+  });
+});
+
+describe('encryptEmail', () => {
+  const PEPPER = 'test-pepper-minimum-32-characters-long';
+
+  it('comes back normalised, and differs on every call', () => {
+    const a = encryptEmail(' Jane.Doe@Example.com ', PEPPER);
+    expect(a).not.toContain('jane');
+    expect(encryptEmail('jane.doe@example.com', PEPPER)).not.toBe(a);
+    expect(decryptEmail(a, PEPPER)).toBe('jane.doe@example.com');
+  });
+
+  it('fits users.email_enc at the longest address accepted', () => {
+    expect(encryptEmail(`${'a'.repeat(243)}@example.com`, PEPPER).length).toBeLessThanOrEqual(600);
+  });
+
+  it('throws under another pepper or when tampered with', () => {
+    const a = encryptEmail('jane@example.com', PEPPER);
+    expect(() => decryptEmail(a, `${PEPPER}x`)).toThrow();
+    expect(() => decryptEmail(a.slice(0, -2) + (a.endsWith('00') ? '11' : '00'), PEPPER)).toThrow();
+    expect(() => decryptEmail('garbage', PEPPER)).toThrow();
   });
 });
 

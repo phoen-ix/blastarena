@@ -16,6 +16,7 @@ import {
   OPENWORLD_MAX_AFK_TIMEOUT,
   OPENWORLD_RESPAWN_TICKS,
   TICK_RATE,
+  INACTIVE_ACCOUNT_DAYS_DEFAULT,
 } from '@blast-arena/shared';
 
 /**
@@ -72,6 +73,12 @@ export async function isRegistrationEnabled(): Promise<boolean> {
 export async function isSpectatorActionsEnabled(): Promise<boolean> {
   const value = await getSetting('spectator_actions_enabled');
   return value !== 'false';
+}
+
+/** Days without activity after which a player's account is deleted; 0 = never. */
+export async function getInactiveAccountDays(): Promise<number> {
+  const value = await getSetting('inactive_account_days');
+  return value === null ? INACTIVE_ACCOUNT_DAYS_DEFAULT : Number(value);
 }
 
 export async function getGameDefaults(): Promise<GameDefaults> {

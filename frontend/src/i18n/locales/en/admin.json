@@ -201,6 +201,7 @@
       "reactivate": "Reactivate",
       "delete": "Delete User",
       "bulk_delete": "Account Cleanup",
+      "auto_delete_inactive": "Inactive Account Deleted",
       "reset_password": "Reset Password",
       "reset_totp": "Reset 2FA",
       "revoke_sessions": "Revoke Sessions",
@@ -270,7 +271,8 @@
     "nextPage": "Next",
     "pageInfo": "Page {{page}} of {{totalPages}} ({{total}} actions)",
     "failedToLoad": "Failed to load admin actions",
-    "deletedAdmin": "(deleted account)"
+    "deletedAdmin": "(deleted account)",
+    "system": "(system)"
   },
   "ai": {
     "botManagement": "Bot AI Management",
@@ -574,6 +576,12 @@
     "xpMultiplierRange": "Multiplier must be between 0 and 10",
     "xpMultiplierSet": "XP multiplier set to {{value}}",
     "failedUpdateXpMultiplier": "Failed to update XP multiplier",
+    "inactiveDays": "Delete Inactive Accounts (days)",
+    "inactiveDaysDesc": "Players who have not been active for this long are deleted, 14 days after a warning by email. 0 = never. Admins and moderators are never deleted.",
+    "inactiveDaysRange": "Enter 0 (never) or a number of days from {{min}} to {{max}}",
+    "inactiveDaysSet": "Inactive accounts are deleted after {{days}} days",
+    "inactiveDaysOff": "Inactive accounts are no longer deleted",
+    "failedUpdateInactiveDays": "Failed to update the inactive account timeout",
     "defaultThemeSet": "Default theme set to {{theme}}",
     "failedUpdateDefaultTheme": "Failed to update default theme",
     "defaultArtStyleSet": "Default art style set to {{style}}",

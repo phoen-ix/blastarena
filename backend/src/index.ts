@@ -66,6 +66,16 @@ async function main(): Promise<void> {
   reapRefreshTokens();
   const refreshTokenReaper = setInterval(reapRefreshTokens, 24 * 60 * 60 * 1000);
 
+  // Warn and delete inactive accounts (admin setting inactive_account_days).
+  const { runInactivityJob } = await import('./services/inactivity.js');
+  const checkInactiveAccounts = () => {
+    runInactivityJob().catch((err: unknown) => {
+      logger.error({ err }, 'Inactive account job failed');
+    });
+  };
+  checkInactiveAccounts();
+  const inactivityTimer = setInterval(checkInactiveAccounts, 24 * 60 * 60 * 1000);
+
   // Graceful shutdown. Order matters: the open world flushes its pending stats BEFORE the sockets
   // are closed (so per-player leave flushes have nothing left to do), and the DB pool is drained
   // before exit so in-flight match persistence completes. This used to call process.exit() in the
@@ -77,6 +87,7 @@ async function main(): Promise<void> {
     shuttingDown = true;
     logger.info('Shutting down...');
     clearInterval(refreshTokenReaper);
+    clearInterval(inactivityTimer);
     const forceExit = setTimeout(() => {
       logger.warn('Shutdown timed out, exiting');
       process.exit(1);

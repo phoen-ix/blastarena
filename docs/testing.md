@@ -207,7 +207,7 @@ Socket.io event handler tests — handlers tested with mock socket/io objects an
 
 ### Database
 
-Migration tooling — the SQL statement splitter and the migration files themselves, checked without a database, and against a real MariaDB the runner's advisory lock and the default-cosmetic unlocks. `migrationLock.test.ts` and `defaultCosmetics.test.ts` are the backend suites that are not mocked: they run when `REQUIRE_DB_TESTS=1` (CI and fleet set it, with a MariaDB service and the `DB_*` settings) and are skipped otherwise; `db/globalSetup.ts` then runs the real migrations once before any suite.
+Migration tooling — the SQL statement splitter and the migration files themselves, checked without a database, and against a real MariaDB the runner's advisory lock, the default-cosmetic unlocks and the inactive-account job. `migrationLock.test.ts`, `defaultCosmetics.test.ts` and `inactivity.test.ts` are the backend suites that are not mocked: they run when `REQUIRE_DB_TESTS=1` (CI and fleet set it, with a MariaDB service and the `DB_*` settings) and are skipped otherwise; `db/globalSetup.ts` then runs the real migrations once before any suite.
 
 | File | Coverage |
 |------|----------|
@@ -216,6 +216,7 @@ Migration tooling — the SQL statement splitter and the migration files themsel
 | `db/migrationRunner.test.ts` | rollbackMigration refuses to roll back the irreversible email migration without force |
 | `db/migrationLock.test.ts` | Two concurrent runMigrations() calls apply each (throwaway, non-idempotent) migration exactly once; a run waits while another session holds the lock; the lock is released before its connection goes back to the pool |
 | `db/defaultCosmetics.test.ts` | A cosmetic created as, imported as or switched to unlock type `default` is unlocked for every account that already exists; migration 049 gives existing accounts the ones they were missing, and can run again |
+| `db/inactivity.test.ts` | Who is warned and deleted for inactivity: staff never, one warning 14 days ahead, deletion on day 14 and not 13, sign-in and session refresh keep the account, failed or missing mail, raised/off/deactivated withdraw the notice; Account Cleanup by activity; migration 050's backfill |
 
 ### Simulation
 

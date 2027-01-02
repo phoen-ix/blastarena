@@ -33,6 +33,14 @@
     "body": "Someone tried to change their BlastArena account email to your address.",
     "ignore": "If this wasn't you, no action is needed — your account is unaffected."
   },
+  "inactivityWarning": {
+    "subject": "Your BlastArena account will be deleted soon",
+    "heading": "We miss you!",
+    "body": "Nobody has signed in to your BlastArena account \"{{username}}\" for a long time.",
+    "deletion": "It will be deleted on {{date}}, with all its statistics and progress. To keep it, sign in before then:",
+    "resetHint": "Forgotten your password? You can reset it from the sign-in form.",
+    "ignore": "If you no longer need the account, you don't have to do anything."
+  },
   "test": {
     "subject": "BlastArena — Test Email",
     "heading": "Test Email",

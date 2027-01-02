@@ -10,6 +10,7 @@ export const ADMIN_AUDIT_ACTIONS = [
   'reactivate',
   'delete',
   'bulk_delete',
+  'auto_delete_inactive',
   'reset_password',
   'reset_totp',
   'revoke_sessions',

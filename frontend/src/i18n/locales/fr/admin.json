@@ -201,6 +201,7 @@
       "reactivate": "Réactivation",
       "delete": "Suppression d'utilisateur",
       "bulk_delete": "Nettoyage des comptes",
+      "auto_delete_inactive": "Compte inactif supprimé",
       "reset_password": "Réinitialisation du mot de passe",
       "reset_totp": "Réinitialisation de l'A2F",
       "revoke_sessions": "Révocation des sessions",
@@ -270,7 +271,8 @@
     "nextPage": "Suiv.",
     "pageInfo": "Page {{page}} sur {{totalPages}} ({{total}} actions)",
     "failedToLoad": "Échec du chargement des actions admin",
-    "deletedAdmin": "(compte supprimé)"
+    "deletedAdmin": "(compte supprimé)",
+    "system": "(système)"
   },
   "ai": {
     "botManagement": "Gestion de l'IA des bots",
@@ -574,6 +576,12 @@
     "xpMultiplierRange": "Le multiplicateur doit être entre 0 et 10",
     "xpMultiplierSet": "Multiplicateur d'XP défini à {{value}}",
     "failedUpdateXpMultiplier": "Échec de la mise à jour du multiplicateur d'XP",
+    "inactiveDays": "Supprimer les comptes inactifs (jours)",
+    "inactiveDaysDesc": "Les joueurs inactifs depuis cette durée sont supprimés 14 jours après un avertissement par e-mail. 0 = jamais. Les administrateurs et modérateurs ne sont jamais supprimés.",
+    "inactiveDaysRange": "Saisissez 0 (jamais) ou un nombre de jours entre {{min}} et {{max}}",
+    "inactiveDaysSet": "Les comptes inactifs sont supprimés après {{days}} jours",
+    "inactiveDaysOff": "Les comptes inactifs ne sont plus supprimés",
+    "failedUpdateInactiveDays": "Échec de la mise à jour du délai des comptes inactifs",
     "defaultThemeSet": "Thème par défaut défini sur {{theme}}",
     "failedUpdateDefaultTheme": "Échec de la mise à jour du thème par défaut",
     "defaultArtStyleSet": "Style graphique par défaut défini sur {{style}}",

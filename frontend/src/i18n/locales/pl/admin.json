@@ -201,6 +201,7 @@
       "reactivate": "Reaktywacja",
       "delete": "Usunięcie użytkownika",
       "bulk_delete": "Czyszczenie kont",
+      "auto_delete_inactive": "Usunięto nieaktywne konto",
       "reset_password": "Reset hasła",
       "reset_totp": "Reset 2FA",
       "revoke_sessions": "Unieważnienie sesji",
@@ -270,7 +271,8 @@
     "nextPage": "Nast.",
     "pageInfo": "Strona {{page}} z {{totalPages}} ({{total}} akcji)",
     "failedToLoad": "Nie udało się załadować akcji administratora",
-    "deletedAdmin": "(usunięte konto)"
+    "deletedAdmin": "(usunięte konto)",
+    "system": "(system)"
   },
   "ai": {
     "botManagement": "Zarządzanie AI botów",
@@ -578,6 +580,12 @@
     "xpMultiplierRange": "Mnożnik musi być między 0 a 10",
     "xpMultiplierSet": "Mnożnik PD ustawiony na {{value}}",
     "failedUpdateXpMultiplier": "Nie udało się zaktualizować mnożnika PD",
+    "inactiveDays": "Usuwaj nieaktywne konta (dni)",
+    "inactiveDaysDesc": "Gracze nieaktywni przez ten czas są usuwani 14 dni po ostrzeżeniu e-mailem. 0 = nigdy. Administratorzy i moderatorzy nigdy nie są usuwani.",
+    "inactiveDaysRange": "Wpisz 0 (nigdy) lub liczbę dni od {{min}} do {{max}}",
+    "inactiveDaysSet": "Nieaktywne konta są usuwane po {{days}} dniach",
+    "inactiveDaysOff": "Nieaktywne konta nie są już usuwane",
+    "failedUpdateInactiveDays": "Nie udało się zaktualizować limitu dla nieaktywnych kont",
     "defaultThemeSet": "Domyślny motyw ustawiony na {{theme}}",
     "failedUpdateDefaultTheme": "Nie udało się zaktualizować domyślnego motywu",
     "defaultArtStyleSet": "Domyślny styl graficzny ustawiony na {{style}}",

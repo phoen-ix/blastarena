@@ -17,6 +17,7 @@ const mockHashPassword = vi.hoisted(() => vi.fn<AnyFn>());
 const mockHashEmail = vi.hoisted(() => vi.fn<AnyFn>());
 const mockGenerateEmailHint = vi.hoisted(() => vi.fn<AnyFn>());
 vi.mock('../../../backend/src/utils/crypto', async () => ({
+  encryptEmail: (email: string) => `enc(${email})`,
   hashPassword: mockHashPassword,
   hashEmail: mockHashEmail,
   generateEmailHint: mockGenerateEmailHint,
@@ -116,7 +117,14 @@ describe('admin service', () => {
       // Same default cosmetics as self-registration
       expect(mockUnlockDefaultCosmetics).toHaveBeenCalledWith(42);
       // Verify user insert includes default 'user' role
-      expect(mockExecute.mock.calls[0][1]).toEqual(['newuser', 'hashed-email', 'n***@e***.com', 'hashed_pw', 'user']);
+      expect(mockExecute.mock.calls[0][1]).toEqual([
+        'newuser',
+        'hashed-email',
+        'n***@e***.com',
+        'enc(new@example.com)',
+        'hashed_pw',
+        'user',
+      ]);
     });
 
     // (audit B13) — the SELECT saw no row, but a concurrent registration won the race to INSERT.
@@ -150,6 +158,7 @@ describe('admin service', () => {
         'moduser',
         'hashed-email',
         'n***@e***.com',
+        'enc(mod@example.com)',
         'hashed_pw',
         'moderator',
       ]);
@@ -910,9 +919,9 @@ describe('admin service', () => {
 
       expect(result).toEqual({ count: 5 });
       const sql = mockQuery.mock.calls[0][0] as string;
-      expect(sql).toContain('last_login');
-      // days param appears twice (for last_login and created_at fallback)
-      expect(mockQuery.mock.calls[0][1]).toEqual([90, 90]);
+      // Not last_login: a remembered session plays on without ever signing in again
+      expect(sql).toContain('COALESCE(last_active_at, created_at)');
+      expect(mockQuery.mock.calls[0][1]).toEqual([90]);
     });
 
     it('returns count of deactivated users without days param', async () => {

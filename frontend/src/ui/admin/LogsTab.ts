@@ -100,7 +100,7 @@ export class LogsTab {
                 (a: AdminActionEntry, i: number) => `
               <tr class="log-row" data-log-index="${i}" style="cursor:pointer;">
                 <td>${new Date(a.created_at).toLocaleString()}</td>
-                <td>${escapeHtml(a.admin_username ?? t('admin:logs.deletedAdmin'))}</td>
+                <td>${escapeHtml(a.admin_username ?? t(a.action === 'auto_delete_inactive' ? 'admin:logs.system' : 'admin:logs.deletedAdmin'))}</td>
                 <td><span class="badge badge-${this.actionBadgeClass(a.action)}">${escapeHtml(a.action)}</span></td>
                 <td>${escapeHtml(a.target_type)}</td>
                 <td>${a.target_id}</td>

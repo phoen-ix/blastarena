@@ -9,6 +9,7 @@ import {
   generateToken,
   hashToken,
   hashEmail,
+  encryptEmail,
   generateEmailHint,
   scrubEmailError,
 } from '../utils/crypto';
@@ -214,8 +215,17 @@ export async function register(
   let result: ResultSetHeader;
   try {
     result = await execute(
-      `INSERT INTO users (username, email_hash, email_hint, password_hash, email_verify_token, email_verify_expires, language) VALUES (?, ?, ?, ?, ?, ?, ?)`,
-      [username, emailHash, emailHint, passwordHash, hashToken(verifyToken), verifyExpires, language],
+      `INSERT INTO users (username, email_hash, email_hint, email_enc, password_hash, email_verify_token, email_verify_expires, language) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        username,
+        emailHash,
+        emailHint,
+        encryptEmail(normalizedEmail, config.EMAIL_PEPPER),
+        passwordHash,
+        hashToken(verifyToken),
+        verifyExpires,
+        language,
+      ],
     );
   } catch (err) {
     // A concurrent registration took the name (or the email) between the checks above and this
@@ -300,9 +310,20 @@ export async function login(
   return completeLogin(publicUser);
 }
 
+/**
+ * The account is in use: restarts its inactivity period and withdraws a deletion notice
+ * (services/inactivity.ts). For every sign-in and session refresh: a remembered session never
+ * signs in again, so last_login alone made a daily player look inactive.
+ */
+export async function touchActivity(userId: number): Promise<void> {
+  await execute(TOUCH_ACTIVITY_SQL, [userId]);
+}
+const TOUCH_ACTIVITY_SQL = 'UPDATE users SET last_active_at = NOW(), inactivity_notice_at = NULL WHERE id = ?';
+
 async function completeLogin(publicUser: PublicUser): Promise<{ auth: AuthResponse; refreshToken: string }> {
   // Update last login
   await execute('UPDATE users SET last_login = NOW() WHERE id = ?', [publicUser.id]);
+  await touchActivity(publicUser.id);
 
   const accessToken = generateAccessToken({
     userId: publicUser.id,
@@ -420,6 +441,7 @@ export async function refreshAccessToken(
       newHash,
       expiresAt,
     ]);
+    await conn.execute(TOUCH_ACTIVITY_SQL, [row.user_id]);
   });
   if (reuseDetected) {
     // Another concurrent request already revoked this token — treat as reuse
@@ -486,9 +508,11 @@ export async function resendVerificationEmail(userId: number, email: string): Pr
 
   const newToken = generateToken();
   const verifyExpires = new Date(Date.now() + EMAIL_VERIFY_TTL_MS);
-  await execute('UPDATE users SET email_verify_token = ?, email_verify_expires = ? WHERE id = ?', [
+  // email_enc: fills it in for an account from before the address was kept.
+  await execute('UPDATE users SET email_verify_token = ?, email_verify_expires = ?, email_enc = ? WHERE id = ?', [
     hashToken(newToken),
     verifyExpires,
+    encryptEmail(normalizedEmail, config.EMAIL_PEPPER),
     userId,
   ]);
 
@@ -515,11 +539,11 @@ export async function forgotPassword(email: string): Promise<void> {
   const resetToken = generateToken();
   const expires = new Date(Date.now() + 60 * 60 * 1000); // 1 hour
 
-  await execute('UPDATE users SET password_reset_token = ?, password_reset_expires = ? WHERE email_hash = ?', [
-    hashToken(resetToken),
-    expires,
-    emailHash,
-  ]);
+  // email_enc: fills it in for an account from before the address was kept.
+  await execute(
+    'UPDATE users SET password_reset_token = ?, password_reset_expires = ?, email_enc = ? WHERE email_hash = ?',
+    [hashToken(resetToken), expires, encryptEmail(email, config.EMAIL_PEPPER), emailHash],
+  );
 
   // Fire and forget. Awaiting the SMTP round-trip made the response measurably slower for a
   // registered address than for an unknown one — and an SMTP outage turned a known address into a

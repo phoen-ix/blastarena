@@ -4,7 +4,7 @@ import { AppError } from '../middleware/errorHandler';
 import { UserRole, AdminRoomListItem, ReplayData, getErrorMessage } from '@blast-arena/shared';
 import { logger } from '../utils/logger';
 import { getRoomManager, getIO } from '../game/registry';
-import { hashPassword, hashEmail, generateEmailHint } from '../utils/crypto';
+import { hashPassword, hashEmail, encryptEmail, generateEmailHint } from '../utils/crypto';
 import { getConfig } from '../config';
 import { hasReplay, getReplayPlacements } from './replay';
 import * as lobbyService from './lobby';
@@ -38,8 +38,8 @@ export async function createUser(
   let result;
   try {
     result = await execute(
-      'INSERT INTO users (username, email_hash, email_hint, password_hash, role, email_verified) VALUES (?, ?, ?, ?, ?, TRUE)',
-      [username, emailHash, emailHint, passwordHash, userRole],
+      'INSERT INTO users (username, email_hash, email_hint, email_enc, password_hash, role, email_verified) VALUES (?, ?, ?, ?, ?, ?, TRUE)',
+      [username, emailHash, emailHint, encryptEmail(normalizedEmail, config.EMAIL_PEPPER), passwordHash, userRole],
     );
   } catch (err) {
     // A concurrent registration/create won the race after the SELECT above. (audit B13)
@@ -516,10 +516,9 @@ function buildCleanupWhere(
       params.push(days!);
       break;
     case 'inactive':
-      conditions.push(
-        '((last_login IS NOT NULL AND last_login < NOW() - INTERVAL ? DAY) OR (last_login IS NULL AND created_at < NOW() - INTERVAL ? DAY))',
-      );
-      params.push(days!, days!);
+      // Not last_login: it stands still while a remembered session keeps playing.
+      conditions.push('COALESCE(last_active_at, created_at) < NOW() - INTERVAL ? DAY');
+      params.push(days!);
       break;
     case 'deactivated':
       conditions.push('is_deactivated = TRUE');

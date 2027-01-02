@@ -67,6 +67,7 @@ import {
   sendVerificationEmail,
   sendEmailChangeEmail,
   sendPasswordResetEmail,
+  sendInactivityWarning,
   sendTestEmail,
 } from '../../../backend/src/services/email';
 
@@ -640,6 +641,40 @@ describe('email service', () => {
         }),
         'Email sent',
       );
+    });
+  });
+
+  // ══════════════════════════════════════════════════════════════════════════
+  // sendInactivityWarning
+  // ══════════════════════════════════════════════════════════════════════════
+
+  describe('sendInactivityWarning', () => {
+    const deleteAt = new Date('2027-01-16T22:00:00Z');
+
+    it('goes to the player with a sign-in link, in text and HTML', async () => {
+      await sendInactivityWarning('player@example.com', 'player1', deleteAt, 'en');
+
+      expect(mockSendMail).toHaveBeenCalledWith(
+        expect.objectContaining({
+          to: 'player@example.com',
+          subject: 'Your BlastArena account will be deleted soon',
+          html: expect.stringContaining('<a href="https://blast.example.com">') as string,
+          text: expect.stringContaining('https://blast.example.com') as string,
+        }),
+      );
+    });
+
+    it('rejects without SMTP: the account must not count as warned', async () => {
+      setupConfig(EMPTY_SMTP_CONFIG);
+      await expect(sendInactivityWarning('player@example.com', 'player1', deleteAt)).rejects.toThrow(
+        'SMTP not configured',
+      );
+      expect(mockSendMail).not.toHaveBeenCalled();
+    });
+
+    it('rejects when the server refuses the mail', async () => {
+      mockSendMail.mockRejectedValueOnce(new Error('550'));
+      await expect(sendInactivityWarning('player@example.com', 'player1', deleteAt)).rejects.toThrow('550');
     });
   });
 

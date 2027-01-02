@@ -33,6 +33,14 @@
     "body": "Jemand hat versucht, die E-Mail-Adresse seines BlastArena-Kontos auf deine Adresse zu ändern.",
     "ignore": "Falls du es nicht warst, ist keine Aktion erforderlich — dein Konto ist nicht betroffen."
   },
+  "inactivityWarning": {
+    "subject": "Dein BlastArena-Konto wird bald gelöscht",
+    "heading": "Wir vermissen dich!",
+    "body": "Bei deinem BlastArena-Konto „{{username}}“ hat sich lange niemand mehr angemeldet.",
+    "deletion": "Es wird am {{date}} mit allen Statistiken und dem gesamten Fortschritt gelöscht. Wenn du es behalten möchtest, melde dich vorher an:",
+    "resetHint": "Passwort vergessen? Du kannst es über das Anmeldeformular zurücksetzen.",
+    "ignore": "Falls du das Konto nicht mehr brauchst, musst du nichts tun."
+  },
   "test": {
     "subject": "BlastArena — Test-E-Mail",
     "heading": "Test-E-Mail",

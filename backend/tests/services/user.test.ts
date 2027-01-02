@@ -22,6 +22,7 @@ const mockHashToken = vi.hoisted(() => vi.fn<AnyFn>());
 const mockHashEmail = vi.hoisted(() => vi.fn<AnyFn>());
 const mockGenerateEmailHint = vi.hoisted(() => vi.fn<AnyFn>());
 vi.mock('../../../backend/src/utils/crypto', async () => ({
+  encryptEmail: (email: string) => `enc(${email})`,
   comparePassword: mockComparePassword,
   hashPassword: mockHashPassword,
   generateToken: mockGenerateToken,
@@ -298,8 +299,8 @@ describe('user service', () => {
       expect(mockGenerateToken).toHaveBeenCalled();
       expect(mockHashToken).toHaveBeenCalledWith('raw-token-123');
       expect(mockExecute).toHaveBeenCalledWith(
-        'UPDATE users SET pending_email_hash = ?, pending_email_hint = ?, email_change_token = ?, email_change_expires = ? WHERE id = ?',
-        ['hashed-email', 'n***@e***.com', 'hashed-token-abc', expect.any(Date), 1],
+        'UPDATE users SET pending_email_hash = ?, pending_email_hint = ?, pending_email_enc = ?, email_change_token = ?, email_change_expires = ? WHERE id = ?',
+        ['hashed-email', 'n***@e***.com', 'enc(newemail@example.com)', 'hashed-token-abc', expect.any(Date), 1],
       );
       expect(mockSendEmailChangeEmail).toHaveBeenCalledWith('newemail@example.com', 'raw-token-123', 'fr');
     });
@@ -356,6 +357,7 @@ describe('user service', () => {
             id: 5,
             pending_email_hash: 'hashed-new-email',
             pending_email_hint: 'n***@e***.com',
+            pending_email_enc: 'enc(new)',
             email_change_expires: futureDate,
           },
         ],
@@ -367,8 +369,8 @@ describe('user service', () => {
 
       expect(mockHashToken).toHaveBeenCalledWith('some-token');
       expect(mockConnExecute).toHaveBeenCalledWith(
-        'UPDATE users SET email_hash = ?, email_hint = ?, email_verified = TRUE, pending_email_hash = NULL, pending_email_hint = NULL, email_change_token = NULL, email_change_expires = NULL WHERE id = ?',
-        ['hashed-new-email', 'n***@e***.com', 5],
+        'UPDATE users SET email_hash = ?, email_hint = ?, email_enc = ?, email_verified = TRUE, pending_email_hash = NULL, pending_email_hint = NULL, pending_email_enc = NULL, email_change_token = NULL, email_change_expires = NULL WHERE id = ?',
+        ['hashed-new-email', 'n***@e***.com', 'enc(new)', 5],
       );
     });
 
@@ -510,7 +512,7 @@ describe('user service', () => {
       await cancelEmailChange(1);
 
       expect(mockExecute).toHaveBeenCalledWith(
-        'UPDATE users SET pending_email_hash = NULL, pending_email_hint = NULL, email_change_token = NULL, email_change_expires = NULL WHERE id = ?',
+        'UPDATE users SET pending_email_hash = NULL, pending_email_hint = NULL, pending_email_enc = NULL, email_change_token = NULL, email_change_expires = NULL WHERE id = ?',
         [1],
       );
     });

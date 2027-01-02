@@ -201,6 +201,7 @@
       "reactivate": "Reaktivierung",
       "delete": "Benutzer löschen",
       "bulk_delete": "Kontenbereinigung",
+      "auto_delete_inactive": "Inaktives Konto gelöscht",
       "reset_password": "Passwort zurücksetzen",
       "reset_totp": "2FA zurücksetzen",
       "revoke_sessions": "Sitzungen widerrufen",
@@ -270,7 +271,8 @@
     "nextPage": "Weiter",
     "pageInfo": "Seite {{page}} von {{totalPages}} ({{total}} Aktionen)",
     "failedToLoad": "Admin-Aktionen konnten nicht geladen werden",
-    "deletedAdmin": "(gelöschtes Konto)"
+    "deletedAdmin": "(gelöschtes Konto)",
+    "system": "(System)"
   },
   "ai": {
     "botManagement": "Bot-AI-Verwaltung",
@@ -574,6 +576,12 @@
     "xpMultiplierRange": "Multiplikator muss zwischen 0 und 10 liegen",
     "xpMultiplierSet": "XP-Multiplikator auf {{value}} gesetzt",
     "failedUpdateXpMultiplier": "XP-Multiplikator konnte nicht aktualisiert werden",
+    "inactiveDays": "Inaktive Konten löschen (Tage)",
+    "inactiveDaysDesc": "Spieler, die so lange nicht aktiv waren, werden 14 Tage nach einer Warnung per E-Mail gelöscht. 0 = nie. Admins und Moderatoren werden nie gelöscht.",
+    "inactiveDaysRange": "Gib 0 (nie) oder eine Anzahl Tage von {{min}} bis {{max}} ein",
+    "inactiveDaysSet": "Inaktive Konten werden nach {{days}} Tagen gelöscht",
+    "inactiveDaysOff": "Inaktive Konten werden nicht mehr gelöscht",
+    "failedUpdateInactiveDays": "Frist für inaktive Konten konnte nicht aktualisiert werden",
     "defaultThemeSet": "Standard-Theme auf {{theme}} gesetzt",
     "failedUpdateDefaultTheme": "Standard-Theme konnte nicht aktualisiert werden",
     "defaultArtStyleSet": "Standard-Grafikstil auf {{style}} gesetzt",

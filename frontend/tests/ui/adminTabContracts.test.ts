@@ -77,6 +77,7 @@ const FIXTURES: Record<string, unknown> = {
   '/admin/settings/emote_mode': { mode: 'admin_only' },
   '/admin/settings/spectator_chat_mode': { mode: 'disabled' },
   '/admin/settings/xp_multiplier': { multiplier: 1.5 },
+  '/admin/settings/inactive_account_days': { days: 90 },
   '/admin/settings/default_theme': { theme: 'inferno' },
   '/admin/settings/default_art_style': { style: 'classic' },
   '/admin/settings/game_defaults': { defaults: { gameMode: 'teams', roundTime: 240 } },

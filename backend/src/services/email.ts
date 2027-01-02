@@ -197,6 +197,37 @@ export async function sendEmailTakenChangeWarning(email: string, language = 'en'
   );
 }
 
+/**
+ * Rejects unless the mail was handed to an SMTP server: the account is only deleted after a
+ * warning that went out, and sendEmail() resolves when SMTP is not configured.
+ */
+export async function sendInactivityWarning(
+  email: string,
+  username: string,
+  deleteAt: Date,
+  language = 'en',
+): Promise<void> {
+  if (!(await getTransporter())) throw new Error('SMTP not configured');
+  const t = getFixedT(language);
+  const url = getConfig().APP_URL;
+  const date = new Intl.DateTimeFormat(language, { dateStyle: 'long', timeZone: 'UTC' }).format(deleteAt);
+  const body = t('email:inactivityWarning.body', { username });
+  const deletion = t('email:inactivityWarning.deletion', { date });
+  await sendEmail(
+    email,
+    t('email:inactivityWarning.subject'),
+    `
+    <h1>${t('email:inactivityWarning.heading')}</h1>
+    <p>${body}</p>
+    <p>${deletion}</p>
+    <p><a href="${url}">${url}</a></p>
+    <p>${t('email:inactivityWarning.resetHint')}</p>
+    <p>${t('email:inactivityWarning.ignore')}</p>
+  `,
+    `${t('email:inactivityWarning.heading')}\n\n${body}\n\n${deletion}\n${url}\n\n${t('email:inactivityWarning.resetHint')}\n\n${t('email:inactivityWarning.ignore')}\n`,
+  );
+}
+
 export async function sendTestEmail(to: string, language = 'en'): Promise<void> {
   const t = getFixedT(language);
   await sendEmail(

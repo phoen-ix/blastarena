@@ -17,6 +17,9 @@ import {
   ROOM_MAP_SIZES,
   OPENWORLD_MAX_AFK_TIMEOUT,
   SMTP_SECURITY_MODES,
+  INACTIVE_ACCOUNT_DAYS_DEFAULT,
+  INACTIVE_ACCOUNT_DAYS_MIN,
+  INACTIVE_ACCOUNT_DAYS_MAX,
 } from '@blast-arena/shared';
 import type { ThemeId, ArtStyleId, SmtpSecurity } from '@blast-arena/shared';
 import { DEFAULT_ART_STYLE, isArtStyleId } from '@blast-arena/shared';
@@ -39,6 +42,10 @@ const SETTINGS = {
   xp: {
     label: 'admin:dashboard.xpMultiplier',
     controls: ['#input-xp-multiplier', '#btn-save-xp-multiplier'],
+  },
+  inactiveDays: {
+    label: 'admin:dashboard.inactiveDays',
+    controls: ['#input-inactive-days', '#btn-save-inactive-days'],
   },
   theme: { label: 'admin:dashboard.defaultTheme', controls: ['#select-default-theme'] },
   artStyle: { label: 'admin:dashboard.defaultArtStyle', controls: ['#select-default-art-style'] },
@@ -77,6 +84,7 @@ export class DashboardTab {
   private emoteMode: ChatMode = 'everyone';
   private spectatorChatMode: ChatMode = 'everyone';
   private xpMultiplier = 1;
+  private inactiveDays = INACTIVE_ACCOUNT_DAYS_DEFAULT;
   private defaultTheme: ThemeId = 'inferno';
   private defaultArtStyle: ArtStyleId = DEFAULT_ART_STYLE;
   private displayImprint = false;
@@ -167,6 +175,9 @@ export class DashboardTab {
       }),
       load<{ multiplier: number }>('xp', '/admin/settings/xp_multiplier', (r) => {
         this.xpMultiplier = r.multiplier ?? 1;
+      }),
+      load<{ days: number }>('inactiveDays', '/admin/settings/inactive_account_days', (r) => {
+        this.inactiveDays = r.days;
       }),
       load<{ theme: string }>('theme', '/admin/settings/default_theme', (r) => {
         this.defaultTheme = (r.theme as ThemeId) || 'inferno';
@@ -317,6 +328,13 @@ export class DashboardTab {
             class="admin-select" style="width:60px;" aria-label="${t('admin:dashboard.xpMultiplier')}">
           <button id="btn-save-xp-multiplier" class="btn btn-primary btn-sm">${t('admin:dashboard.save')}</button>
           <span class="setting-item-desc">${t('admin:dashboard.xpMultiplierDesc')}</span>
+        </div>
+        <div class="setting-item">
+          <span class="setting-item-label">${t('admin:dashboard.inactiveDays')}</span>
+          <input id="input-inactive-days" type="number" min="0" max="${String(INACTIVE_ACCOUNT_DAYS_MAX)}" step="1" value="${String(this.inactiveDays)}"
+            class="admin-select" style="width:80px;" aria-label="${escapeAttr(t('admin:dashboard.inactiveDays'))}">
+          <button id="btn-save-inactive-days" class="btn btn-primary btn-sm">${t('admin:dashboard.save')}</button>
+          <span class="setting-item-desc">${t('admin:dashboard.inactiveDaysDesc')}</span>
         </div>
         <div class="setting-item">
           <span class="setting-item-label">${t('admin:dashboard.defaultTheme')}</span>
@@ -570,6 +588,28 @@ export class DashboardTab {
         this.notifications.success(t('admin:dashboard.xpMultiplierSet', { value: val }));
       } catch {
         this.notifications.error(t('admin:dashboard.failedUpdateXpMultiplier'));
+      }
+    });
+
+    const inactiveInput = card.querySelector<HTMLInputElement>('#input-inactive-days');
+    card.querySelector('#btn-save-inactive-days')?.addEventListener('click', async () => {
+      // An emptied field is not 0: that would switch the deletion off.
+      const days = inactiveInput?.value ? Number(inactiveInput.value) : NaN;
+      const inRange = days >= INACTIVE_ACCOUNT_DAYS_MIN && days <= INACTIVE_ACCOUNT_DAYS_MAX;
+      if (!Number.isInteger(days) || (days !== 0 && !inRange)) {
+        this.notifications.error(
+          t('admin:dashboard.inactiveDaysRange', { min: INACTIVE_ACCOUNT_DAYS_MIN, max: INACTIVE_ACCOUNT_DAYS_MAX }),
+        );
+        return;
+      }
+      try {
+        await ApiClient.put('/admin/settings/inactive_account_days', { days });
+        this.inactiveDays = days;
+        this.notifications.success(
+          days === 0 ? t('admin:dashboard.inactiveDaysOff') : t('admin:dashboard.inactiveDaysSet', { days }),
+        );
+      } catch {
+        this.notifications.error(t('admin:dashboard.failedUpdateInactiveDays'));
       }
     });
 

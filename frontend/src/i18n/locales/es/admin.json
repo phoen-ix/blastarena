@@ -201,6 +201,7 @@
       "reactivate": "Reactivar",
       "delete": "Eliminar Usuario",
       "bulk_delete": "Limpieza de Cuentas",
+      "auto_delete_inactive": "Cuenta inactiva eliminada",
       "reset_password": "Restablecer Contraseña",
       "reset_totp": "Restablecer 2FA",
       "revoke_sessions": "Revocar Sesiones",
@@ -270,7 +271,8 @@
     "nextPage": "Siguiente",
     "pageInfo": "Página {{page}} de {{totalPages}} ({{total}} acciones)",
     "failedToLoad": "Error al cargar acciones de administración",
-    "deletedAdmin": "(cuenta eliminada)"
+    "deletedAdmin": "(cuenta eliminada)",
+    "system": "(sistema)"
   },
   "ai": {
     "botManagement": "Gestión de IA de Bots",
@@ -574,6 +576,12 @@
     "xpMultiplierRange": "El multiplicador debe estar entre 0 y 10",
     "xpMultiplierSet": "Multiplicador de XP establecido a {{value}}",
     "failedUpdateXpMultiplier": "Error al actualizar multiplicador de XP",
+    "inactiveDays": "Eliminar cuentas inactivas (días)",
+    "inactiveDaysDesc": "Los jugadores que lleven este tiempo sin actividad se eliminan 14 días después de un aviso por correo. 0 = nunca. Los administradores y moderadores nunca se eliminan.",
+    "inactiveDaysRange": "Introduce 0 (nunca) o un número de días entre {{min}} y {{max}}",
+    "inactiveDaysSet": "Las cuentas inactivas se eliminan después de {{days}} días",
+    "inactiveDaysOff": "Las cuentas inactivas ya no se eliminan",
+    "failedUpdateInactiveDays": "Error al actualizar el plazo de las cuentas inactivas",
     "defaultThemeSet": "Tema predeterminado establecido a {{theme}}",
     "failedUpdateDefaultTheme": "Error al actualizar tema predeterminado",
     "defaultArtStyleSet": "Estilo gráfico predeterminado cambiado a {{style}}",

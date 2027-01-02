@@ -10,10 +10,11 @@ import type { AdminAuditAction } from '@blast-arena/shared';
  * awaited at the same point in each caller. (audit G12)
  *
  * `targetId` is `INT NOT NULL` in the schema — pass 0 for bulk or system-wide actions.
+ * `adminId` is null for what the server does on its own (`auto_delete_inactive`).
  * `details` is a free-form string (often JSON), or null.
  */
 export async function logAdminAction(
-  adminId: number,
+  adminId: number | null,
   action: AdminAuditAction,
   targetType: string,
   targetId: number,

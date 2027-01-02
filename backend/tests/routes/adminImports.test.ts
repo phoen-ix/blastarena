@@ -361,6 +361,20 @@ describe('PUT /admin/settings/xp_multiplier', () => {
   });
 });
 
+describe('PUT /admin/settings/inactive_account_days', () => {
+  it.each([[1], [29], [3651], [-1], [30.5], ['30'], [null], [undefined]])('rejects %j', async (days) => {
+    const result = await run('put', '/admin/settings/inactive_account_days', { body: { days } });
+    expect(result).toHaveProperty('res.statusCode', 400);
+    expect(settings.setSetting).not.toHaveBeenCalled();
+  });
+
+  it.each([[0], [30], [3650]])('stores %j', async (days) => {
+    const result = await run('put', '/admin/settings/inactive_account_days', { body: { days } });
+    expect(result).toHaveProperty('res.statusCode', 200);
+    expect(settings.setSetting).toHaveBeenCalledWith('inactive_account_days', String(days));
+  });
+});
+
 describe('admin-set passwords follow the registration rules', () => {
   it('PUT /admin/users/:id/password rejects a 7-character password', async () => {
     const { res } = await run('put', '/admin/users/:id/password', {

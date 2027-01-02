@@ -11,8 +11,8 @@ Part a (player side: landing, lobby views, rooms, matches, open world, social, s
   socket event in `frontend/src/ui/admin/*.ts`; editor tools and actions from `LevelEditorScene.ts`
   plus the campaign Theme Hazards (`HAZARD_TILE_NAMES`) and their "Show all themes" toggle; the
   `/auth/*` and `/user/*` account routes; `SUPPORTED_LANGUAGES`; `THEME_IDS`). `backend/tests/utils/coverageInventory.test.ts` runs it and checks this file against it.
-- **Date:** 2026-11-22 · **Items:** 220 (+ 26 cross-cutting rows below)
-- **Status:** ✅ 220 · ❌ 0
+- **Date:** 2026-11-22 · **Items:** 222 (+ 26 cross-cutting rows below)
+- **Status:** ✅ 222 · ❌ 0
 - Tests tagged `@global` change server-wide settings (registration, chat modes, defaults, seasons,
   challenges, announcements, revoke-all, delete-all) or hold the server's one simulation slot:
   `scripts/e2e.sh` runs them after the rest with one worker, so they cannot pull the rug from under
@@ -91,6 +91,7 @@ Part a (player side: landing, lobby views, rooms, matches, open world, social, s
 | `get /admin/settings/emote_mode` | ✅ | admin-dashboard.spec.ts › toggles and chat modes save and survive a reload (the Dashboard loads it; reload re-reads it) |
 | `get /admin/settings/game_defaults` | ✅ | admin-dashboard.spec.ts › toggles and chat modes save and survive a reload (the Dashboard loads it; reload re-reads it) |
 | `get /admin/settings/imprint/raw` | ✅ | admin-dashboard.spec.ts › toggles and chat modes save and survive a reload (the Dashboard loads it; reload re-reads it) |
+| `get /admin/settings/inactive_account_days` | ✅ | admin-dashboard.spec.ts › inactive-account timeout is range-checked, saved and survives a reload |
 | `get /admin/settings/lobby_chat_mode` | ✅ | admin-dashboard.spec.ts › toggles and chat modes save and survive a reload (the Dashboard loads it; reload re-reads it) |
 | `get /admin/settings/open_world` | ✅ | admin-dashboard.spec.ts › open world settings save |
 | `get /admin/settings/party_chat_mode` | ✅ | admin-dashboard.spec.ts › toggles and chat modes save and survive a reload (the Dashboard loads it; reload re-reads it) |
@@ -149,6 +150,7 @@ Part a (player side: landing, lobby views, rooms, matches, open world, social, s
 | `put /admin/settings/email_settings` | ✅ | admin-dashboard.spec.ts › email settings: save, send a test mail, reset |
 | `put /admin/settings/game_defaults` | ✅ | admin-dashboard.spec.ts › game creation defaults save and reset |
 | `put /admin/settings/imprint` | ✅ | admin-dashboard.spec.ts › imprint and GitHub link appear on the sign-in form |
+| `put /admin/settings/inactive_account_days` | ✅ | admin-dashboard.spec.ts › inactive-account timeout is range-checked, saved and survives a reload |
 | `put /admin/settings/open_world` | ✅ | admin-dashboard.spec.ts › open world settings save |
 | `put /admin/settings/party_chat_mode` | ✅ | admin-dashboard.spec.ts › toggles and chat modes save and survive a reload |
 | `put /admin/settings/rank_tiers` | ✅ | admin-content.spec.ts › rank tiers: add a tier, validate, save |

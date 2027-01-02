@@ -101,6 +101,23 @@ cannot be undone. Players can also delete their own account in Settings → Acco
 
 Only accounts with the **user** role are ever included, and never your own.
 
+### Automatic deletion of inactive accounts
+
+Players who have not been active for the number of days set in **Dashboard > Delete Inactive Accounts
+(days)** are deleted with all their data. The server checks once a day and at every start:
+
+- **14 days before**, the player gets an email in their language with the date and a sign-in link.
+  Signing in, or just opening the game while still signed in, keeps the account.
+- **Nobody is deleted less than 14 days after the warning**, also when you lower the number.
+- **Admins and moderators are never deleted.** Deactivated accounts are skipped too: use
+  **Account Cleanup** for them.
+- **If the email cannot be sent** (no SMTP, server refuses it), the account stays and the server tries
+  again the next day.
+- **Older accounts** (from before this feature) may have no readable address. They get the same 14 days, but no
+  email. A password reset or an email change stores the address.
+
+Each deletion is in **Logs** as `auto_delete_inactive`, by "(system)", with the username.
+
 ## Moderating live rooms
 
 **Admin** → **Rooms** lists every open room with **Code**, **Name**, **Mode**, **Players** and
@@ -152,6 +169,7 @@ most changes live.
 | **Spectator Game Master (global)** | Lets dead players spend energy on the live match (rooms can still turn it off). |
 | **Party Chat**, **Lobby Chat**, **Direct Messages**, **In-Game Emotes**, **Spectator Chat** | Who may use each: **Everyone**, **Staff Only (Admin + Mod)**, **Admin Only** or **Disabled**. |
 | **XP Multiplier** | 0 to 10, click **Save**. |
+| **Delete Inactive Accounts (days)** | 365 by default, 30 to 3650, or 0 for never; click **Save**. See [Automatic deletion](#automatic-deletion-of-inactive-accounts). |
 | **Default Theme**, **Default Art Style** | What players see until they pick their own in Settings. |
 | **Display GitHub Link**, **Display Imprint** | Links in the login footer and on the Help tab bar; edit the text in **Imprint Text** and click **Save Imprint**. |
 | **Open World** | **Enabled**, **Guest Access**, **Max Players**, **Round Time (s)**, **Map Width**/**Map Height** (odd numbers), **Wall Density**, **Respawn Delay (s)**, **AFK Timeout (s)** (0–600, 0 = disabled); click **Save Open World Settings**. |

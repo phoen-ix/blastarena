@@ -33,6 +33,14 @@
     "body": "Iemand heeft geprobeerd het e-mailadres van hun BlastArena-account te wijzigen naar uw adres.",
     "ignore": "Als u dit niet was, hoeft u niets te doen — uw account is onaangetast."
   },
+  "inactivityWarning": {
+    "subject": "Uw BlastArena-account wordt binnenkort verwijderd",
+    "heading": "We missen u!",
+    "body": "Er heeft al lange tijd niemand ingelogd op uw BlastArena-account \"{{username}}\".",
+    "deletion": "Het wordt op {{date}} verwijderd, met alle statistieken en voortgang. Log vóór die datum in om het te behouden:",
+    "resetHint": "Wachtwoord vergeten? U kunt het via het inlogformulier opnieuw instellen.",
+    "ignore": "Als u het account niet meer nodig heeft, hoeft u niets te doen."
+  },
   "test": {
     "subject": "BlastArena — Test E-mail",
     "heading": "Test E-mail",

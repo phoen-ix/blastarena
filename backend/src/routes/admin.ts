@@ -45,6 +45,8 @@ import {
   USERNAME_REGEX,
   PASSWORD_MIN_LENGTH,
   PASSWORD_MAX_LENGTH,
+  INACTIVE_ACCOUNT_DAYS_MIN,
+  INACTIVE_ACCOUNT_DAYS_MAX,
 } from '@blast-arena/shared';
 import multer from 'multer';
 import { AppError } from '../middleware/errorHandler';
@@ -589,6 +591,40 @@ router.put(
         value: multiplier,
       });
       res.json({ message: 'XP multiplier updated' });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+const inactiveAccountDaysSchema = z.object({
+  days: z.union([z.literal(0), z.number().int().min(INACTIVE_ACCOUNT_DAYS_MIN).max(INACTIVE_ACCOUNT_DAYS_MAX)]),
+});
+
+router.get('/admin/settings/inactive_account_days', adminOnlyMiddleware, async (_req, res, next) => {
+  try {
+    res.json({ days: await settingsService.getInactiveAccountDays() });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.put(
+  '/admin/settings/inactive_account_days',
+  adminOnlyMiddleware,
+  validate(inactiveAccountDaysSchema),
+  async (req, res, next) => {
+    try {
+      const { days } = inactiveAccountDaysSchema.parse(req.body);
+      await settingsService.setSetting('inactive_account_days', String(days));
+      await logAdminAction(
+        req.user?.userId ?? null,
+        'update_setting',
+        'setting',
+        0,
+        JSON.stringify({ key: 'inactive_account_days', value: days }),
+      );
+      res.json({ message: 'Inactive account timeout updated' });
     } catch (err) {
       next(err);
     }

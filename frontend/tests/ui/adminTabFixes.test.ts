@@ -71,6 +71,7 @@ const DASHBOARD: Record<string, unknown> = {
   '/admin/settings/emote_mode': { mode: 'everyone' },
   '/admin/settings/spectator_chat_mode': { mode: 'everyone' },
   '/admin/settings/xp_multiplier': { multiplier: 2.5 },
+  '/admin/settings/inactive_account_days': { days: 90 },
   '/admin/settings/default_theme': { theme: 'inferno' },
   '/admin/settings/default_art_style': { style: 'classic' },
   '/admin/settings/game_defaults': { defaults: { gameMode: 'teams' } },
@@ -131,6 +132,31 @@ describe('DashboardTab', () => {
 
     expect(apiPut).toHaveBeenCalledWith('/admin/settings/imprint', { enabled: true });
     expect($<HTMLTextAreaElement>('#input-imprint-text')!.value).toBe('Stored imprint');
+    tab.destroy();
+  });
+
+  it('the inactive-account timeout takes 0 or 30 to 3650 days; an empty field does not switch it off', async () => {
+    useDashboardRoutes();
+    const tab = new DashboardTab(notes());
+    await tab.render(parent);
+
+    const input = $<HTMLInputElement>('#input-inactive-days');
+    expect(input?.value).toBe('90');
+    const save = async (value: string) => {
+      if (input) input.value = value;
+      $('#btn-save-inactive-days')?.click();
+      await flush();
+    };
+    for (const bad of ['', '1', '29', '3651', '-5', '30.5']) await save(bad);
+    expect(apiPut).not.toHaveBeenCalled();
+    expect(notifications.error).toHaveBeenCalledTimes(6);
+
+    await save('30');
+    await save('0');
+    expect(apiPut.mock.calls).toEqual([
+      ['/admin/settings/inactive_account_days', { days: 30 }],
+      ['/admin/settings/inactive_account_days', { days: 0 }],
+    ]);
     tab.destroy();
   });
 

@@ -21,7 +21,9 @@ const mockVerifyLocalCoopTotpToken = vi.hoisted(() => vi.fn<AnyFn>());
 const mockCompleteTotpLogin = vi.hoisted(() => vi.fn<AnyFn>());
 const mockRefreshTokenLifetimeMs = vi.hoisted(() => vi.fn<AnyFn>());
 
+const mockTouchActivity = vi.hoisted(() => vi.fn<(userId: number) => Promise<void>>());
 vi.mock('../../../backend/src/services/auth', () => ({
+  touchActivity: mockTouchActivity,
   register: mockRegister,
   login: mockLogin,
   logout: mockLogout,
@@ -771,6 +773,8 @@ describe('POST /local-coop/login', () => {
       user: { id: 2, username: 'p2' },
       cosmetics: { colorHex: 0xff0000 },
     });
+    // Playing as P2 keeps the account from being deleted as inactive
+    expect(mockTouchActivity).toHaveBeenCalledWith(2);
   });
 
   // (audit B8) — every other entry into a game requires a verified email; this one did not.

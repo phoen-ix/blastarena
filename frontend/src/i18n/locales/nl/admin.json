@@ -201,6 +201,7 @@
       "reactivate": "Heractiveren",
       "delete": "Gebruiker verwijderen",
       "bulk_delete": "Accounts opschonen",
+      "auto_delete_inactive": "Inactief account verwijderd",
       "reset_password": "Wachtwoord resetten",
       "reset_totp": "2FA opnieuw instellen",
       "revoke_sessions": "Sessies intrekken",
@@ -270,7 +271,8 @@
     "nextPage": "Volgende",
     "pageInfo": "Pagina {{page}} van {{totalPages}} ({{total}} acties)",
     "failedToLoad": "Beheerdersacties laden mislukt",
-    "deletedAdmin": "(verwijderd account)"
+    "deletedAdmin": "(verwijderd account)",
+    "system": "(systeem)"
   },
   "ai": {
     "botManagement": "Bot-AI-beheer",
@@ -574,6 +576,12 @@
     "xpMultiplierRange": "Vermenigvuldiger moet tussen 0 en 10 liggen",
     "xpMultiplierSet": "XP-vermenigvuldiger ingesteld op {{value}}",
     "failedUpdateXpMultiplier": "XP-vermenigvuldiger bijwerken mislukt",
+    "inactiveDays": "Inactieve accounts verwijderen (dagen)",
+    "inactiveDaysDesc": "Spelers die zo lang niet actief zijn geweest, worden 14 dagen na een waarschuwing per e-mail verwijderd. 0 = nooit. Beheerders en moderators worden nooit verwijderd.",
+    "inactiveDaysRange": "Voer 0 (nooit) of een aantal dagen van {{min}} tot {{max}} in",
+    "inactiveDaysSet": "Inactieve accounts worden na {{days}} dagen verwijderd",
+    "inactiveDaysOff": "Inactieve accounts worden niet meer verwijderd",
+    "failedUpdateInactiveDays": "Termijn voor inactieve accounts bijwerken mislukt",
     "defaultThemeSet": "Standaardthema ingesteld op {{theme}}",
     "failedUpdateDefaultTheme": "Standaardthema bijwerken mislukt",
     "defaultArtStyleSet": "Standaard grafische stijl ingesteld op {{style}}",

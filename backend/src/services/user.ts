@@ -6,6 +6,7 @@ import {
   generateToken,
   hashToken,
   hashEmail,
+  encryptEmail,
   generateEmailHint,
   scrubEmailError,
 } from '../utils/crypto';
@@ -94,8 +95,8 @@ export async function updateEmailDirect(userId: number, newEmail: string): Promi
 
   try {
     await execute(
-      'UPDATE users SET email_hash = ?, email_hint = ?, email_verified = TRUE, pending_email_hash = NULL, pending_email_hint = NULL, email_change_token = NULL, email_change_expires = NULL WHERE id = ?',
-      [emailHash, emailHint, userId],
+      'UPDATE users SET email_hash = ?, email_hint = ?, email_enc = ?, email_verified = TRUE, pending_email_hash = NULL, pending_email_hint = NULL, pending_email_enc = NULL, email_change_token = NULL, email_change_expires = NULL WHERE id = ?',
+      [emailHash, emailHint, encryptEmail(normalizedEmail, config.EMAIL_PEPPER), userId],
     );
   } catch (err) {
     // Lost the race against a concurrent change to the same address. (audit B13)
@@ -139,8 +140,8 @@ export async function requestEmailChange(userId: number, newEmail: string, langu
   const expires = new Date(Date.now() + 24 * 60 * 60 * 1000); // 24 hours
 
   await execute(
-    'UPDATE users SET pending_email_hash = ?, pending_email_hint = ?, email_change_token = ?, email_change_expires = ? WHERE id = ?',
-    [emailHash, emailHint, hashToken(token), expires, userId],
+    'UPDATE users SET pending_email_hash = ?, pending_email_hint = ?, pending_email_enc = ?, email_change_token = ?, email_change_expires = ? WHERE id = ?',
+    [emailHash, emailHint, encryptEmail(normalizedEmail, config.EMAIL_PEPPER), hashToken(token), expires, userId],
   );
 
   // Send confirmation to the NEW email address
@@ -154,7 +155,7 @@ export async function confirmEmailChange(token: string): Promise<void> {
 
   await withTransaction(async (conn) => {
     const [rows] = await conn.execute(
-      'SELECT id, pending_email_hash, pending_email_hint, email_change_expires FROM users WHERE email_change_token = ? FOR UPDATE',
+      'SELECT id, pending_email_hash, pending_email_hint, pending_email_enc, email_change_expires FROM users WHERE email_change_token = ? FOR UPDATE',
       [tokenHash],
     );
 
@@ -167,7 +168,7 @@ export async function confirmEmailChange(token: string): Promise<void> {
 
     if (new Date(row.email_change_expires) < new Date()) {
       await conn.execute(
-        'UPDATE users SET pending_email_hash = NULL, pending_email_hint = NULL, email_change_token = NULL, email_change_expires = NULL WHERE id = ?',
+        'UPDATE users SET pending_email_hash = NULL, pending_email_hint = NULL, pending_email_enc = NULL, email_change_token = NULL, email_change_expires = NULL WHERE id = ?',
         [row.id],
       );
       throw new AppError('Confirmation link has expired', 400, 'TOKEN_EXPIRED');
@@ -180,15 +181,15 @@ export async function confirmEmailChange(token: string): Promise<void> {
     ]);
     if ((conflict as IdRow[]).length > 0) {
       await conn.execute(
-        'UPDATE users SET pending_email_hash = NULL, pending_email_hint = NULL, email_change_token = NULL, email_change_expires = NULL WHERE id = ?',
+        'UPDATE users SET pending_email_hash = NULL, pending_email_hint = NULL, pending_email_enc = NULL, email_change_token = NULL, email_change_expires = NULL WHERE id = ?',
         [row.id],
       );
       throw new AppError('Email is already in use by another account', 409, 'CONFLICT');
     }
 
     await conn.execute(
-      'UPDATE users SET email_hash = ?, email_hint = ?, email_verified = TRUE, pending_email_hash = NULL, pending_email_hint = NULL, email_change_token = NULL, email_change_expires = NULL WHERE id = ?',
-      [row.pending_email_hash, row.pending_email_hint, row.id],
+      'UPDATE users SET email_hash = ?, email_hint = ?, email_enc = ?, email_verified = TRUE, pending_email_hash = NULL, pending_email_hint = NULL, pending_email_enc = NULL, email_change_token = NULL, email_change_expires = NULL WHERE id = ?',
+      [row.pending_email_hash, row.pending_email_hint, row.pending_email_enc, row.id],
     );
   });
 }
@@ -221,7 +222,7 @@ export async function changePassword(userId: number, currentPassword: string, ne
 
 export async function cancelEmailChange(userId: number): Promise<void> {
   await execute(
-    'UPDATE users SET pending_email_hash = NULL, pending_email_hint = NULL, email_change_token = NULL, email_change_expires = NULL WHERE id = ?',
+    'UPDATE users SET pending_email_hash = NULL, pending_email_hint = NULL, pending_email_enc = NULL, email_change_token = NULL, email_change_expires = NULL WHERE id = ?',
     [userId],
   );
 }

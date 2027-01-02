@@ -41,6 +41,15 @@ export interface UserRow extends RowDataPacket {
   totp_backup_codes: string | null;
 }
 
+/** Inactive account that is due a deletion notice (services/inactivity.ts) */
+export interface InactiveUserRow extends RowDataPacket {
+  id: number;
+  username: string;
+  language: string;
+  email_enc: string | null;
+  delete_at: Date;
+}
+
 /** Refresh token joined with user */
 export interface RefreshTokenJoinRow extends RowDataPacket {
   id: number;
@@ -87,6 +96,8 @@ export interface UserEmailChangeRow extends RowDataPacket {
   id: number;
   pending_email_hash: string;
   pending_email_hint: string;
+  /** NULL for a change requested before migration 050 */
+  pending_email_enc: string | null;
   email_change_expires: Date;
 }
 

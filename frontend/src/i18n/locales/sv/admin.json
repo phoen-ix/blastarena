@@ -201,6 +201,7 @@
       "reactivate": "Återaktivera",
       "delete": "Ta bort användare",
       "bulk_delete": "Kontorensning",
+      "auto_delete_inactive": "Inaktivt konto raderat",
       "reset_password": "Återställ lösenord",
       "reset_totp": "Återställ 2FA",
       "revoke_sessions": "Återkalla sessioner",
@@ -270,7 +271,8 @@
     "nextPage": "Nästa",
     "pageInfo": "Sida {{page}} av {{totalPages}} ({{total}} åtgärder)",
     "failedToLoad": "Kunde inte ladda adminåtgärder",
-    "deletedAdmin": "(raderat konto)"
+    "deletedAdmin": "(raderat konto)",
+    "system": "(system)"
   },
   "ai": {
     "botManagement": "Bot-AI-hantering",
@@ -574,6 +576,12 @@
     "xpMultiplierRange": "Multiplikator måste vara mellan 0 och 10",
     "xpMultiplierSet": "XP-multiplikator satt till {{value}}",
     "failedUpdateXpMultiplier": "Kunde inte uppdatera XP-multiplikator",
+    "inactiveDays": "Radera inaktiva konton (dagar)",
+    "inactiveDaysDesc": "Spelare som inte har varit aktiva på så länge raderas 14 dagar efter en varning via e-post. 0 = aldrig. Administratörer och moderatorer raderas aldrig.",
+    "inactiveDaysRange": "Ange 0 (aldrig) eller ett antal dagar från {{min}} till {{max}}",
+    "inactiveDaysSet": "Inaktiva konton raderas efter {{days}} dagar",
+    "inactiveDaysOff": "Inaktiva konton raderas inte längre",
+    "failedUpdateInactiveDays": "Kunde inte uppdatera tidsgränsen för inaktiva konton",
     "defaultThemeSet": "Standardtema satt till {{theme}}",
     "failedUpdateDefaultTheme": "Kunde inte uppdatera standardtema",
     "defaultArtStyleSet": "Standardgrafikstilen är nu {{style}}",

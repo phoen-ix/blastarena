@@ -108,6 +108,30 @@ test('XP multiplier is range-checked and saved', { tag: '@global' }, async ({ pa
   }
 });
 
+test('inactive-account timeout is range-checked, saved and survives a reload', { tag: '@global' }, async ({ page }) => {
+  const { token } = await adminSession();
+  const path = '/admin/settings/inactive_account_days';
+  const before = (await api<{ days: number }>('GET', path, token)).data.days;
+  try {
+    await dashboard(page);
+    const days = page.getByRole('spinbutton', { name: 'Delete Inactive Accounts (days)' });
+    await expect(days).toHaveValue(String(before));
+    const save = page.locator('#btn-save-inactive-days');
+    await days.fill('29');
+    await save.click();
+    await toast(page, 'Enter 0 (never) or a number of days from 30 to 3650');
+    await days.fill('30');
+    await save.click();
+    await toast(page, 'Inactive accounts are deleted after 30 days');
+    await page.reload();
+    await leaveWorld(page);
+    await adminTab(page, 'Dashboard');
+    await expect(days).toHaveValue('30');
+  } finally {
+    await ok('PUT', path, token, { days: before });
+  }
+});
+
 test('imprint and GitHub link appear on the sign-in form', { tag: '@global' }, async ({ page, browser }) => {
   const { token } = await adminSession();
   await dashboard(page);

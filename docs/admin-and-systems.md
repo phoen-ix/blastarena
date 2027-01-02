@@ -10,7 +10,7 @@ A lobby view (sidebar → Admin, shown to admin and moderator roles). Tabs a mod
 
 | Tab | Access | Features |
 |-----|--------|----------|
-| Dashboard | Admin | 5 stat cards (users, active 24h, matches, rooms, online) with 30s auto-refresh. Server Settings: recordings, registration and spectator game master toggles, chat modes (party, lobby, DMs, emotes, spectator), XP multiplier, default theme, default art style, GitHub link and imprint, open world, email/SMTP config, game defaults, simulation defaults; Danger Zone: revoke all sessions |
+| Dashboard | Admin | 5 stat cards (users, active 24h, matches, rooms, online) with 30s auto-refresh. Server Settings: recordings, registration and spectator game master toggles, chat modes (party, lobby, DMs, emotes, spectator), XP multiplier, deletion of inactive accounts (days), default theme, default art style, GitHub link and imprint, open world, email/SMTP config, game defaults, simulation defaults; Danger Zone: revoke all sessions |
 | Users | Admin + Mod | Search and paginated table for both roles. Every change is admin only: role change, deactivate/reactivate, delete (confirmation dialog), create user, password reset, 2FA reset, session revocation, bulk cleanup of unverified/inactive/deactivated accounts. Role changes, deactivation and session revocation ask for confirmation |
 | Matches | Admin + Mod | Paginated history, per-player stats modal. Admin delete per row / delete all (cleans up replay files) |
 | Rooms | Admin + Mod | Active rooms, updated live by the `room:list` broadcast (60s safety refresh). Spectate opens a spectator view of the match (Escape or gamepad Start goes back to the Rooms tab); send message (any room, waiting or running), kick a player (each room lists its players by name and id, each with a Kick; `GET /admin/rooms` adds `players`, the public `room:list` broadcast only triggers the reload), force close (admin only) |
@@ -156,6 +156,9 @@ Users manage their account from the lobby Account modal:
 
 ### Admin Password Reset
 `PUT /admin/users/:id/password` (admin-only) — sets new password, ends every refresh token, access token and socket of the account at once (forces re-login), audit-logged as `reset_password`. Frontend: "Reset PW" button with new password + confirm fields (min 8 chars).
+
+### Inactive Accounts
+`services/inactivity.ts`, run at startup and every 24 h (`index.ts`). Setting `inactive_account_days` (`GET`/`PUT /admin/settings/inactive_account_days`, default 365, 0 = off, else 30-3650). Activity is `users.last_active_at`, set by every sign-in, session refresh and local co-op sign-in (`touchActivity()`, which also withdraws a notice); `last_login` stands still while a remembered session keeps playing. Only role `user` that is not deactivated. Each run withdraws notices that no longer apply, warns accounts idle for the timeout minus 14 days (`inactivity_notice_at`, set only after the mail went out; without a stored address set without a mail), then deletes those idle for the whole timeout whose notice is 14 days old. The conditions are repeated in the `DELETE`. Audit action `auto_delete_inactive`, `admin_id` NULL.
 
 ### Forgot Password
 `POST /api/auth/forgot-password` sends reset link (rate limited: 3/15min); response intentionally vague ("If the email exists...") to prevent enumeration. `POST /api/auth/reset-password` accepts token + new password. Tokens stored in `users.password_reset_token`/`users.password_reset_expires`. AuthUI `forgot` mode: email input -> POST -> returns to login with success message.

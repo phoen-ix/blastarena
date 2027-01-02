@@ -33,6 +33,14 @@
     "body": "Noen forsøkte å endre BlastArena-e-postadressen sin til din adresse.",
     "ignore": "Hvis det ikke var deg, trenger du ikke å gjøre noe — kontoen din er ikke berørt."
   },
+  "inactivityWarning": {
+    "subject": "BlastArena-kontoen din blir snart slettet",
+    "heading": "Vi savner deg!",
+    "body": "Ingen har logget inn på BlastArena-kontoen din «{{username}}» på lenge.",
+    "deletion": "Den blir slettet {{date}} med all statistikk og fremgang. Logg inn før det for å beholde den:",
+    "resetHint": "Har du glemt passordet? Du kan tilbakestille det fra innloggingsskjemaet.",
+    "ignore": "Hvis du ikke lenger trenger kontoen, trenger du ikke å gjøre noe."
+  },
   "test": {
     "subject": "BlastArena — Test-e-post",
     "heading": "Test-e-post",

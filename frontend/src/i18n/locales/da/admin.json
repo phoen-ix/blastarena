@@ -201,6 +201,7 @@
       "reactivate": "Genaktivér",
       "delete": "Slet bruger",
       "bulk_delete": "Kontooprydning",
+      "auto_delete_inactive": "Inaktiv konto slettet",
       "reset_password": "Nulstil adgangskode",
       "reset_totp": "Nulstil 2FA",
       "revoke_sessions": "Tilbagekald sessioner",
@@ -270,7 +271,8 @@
     "nextPage": "Næste",
     "pageInfo": "Side {{page}} af {{totalPages}} ({{total}} handlinger)",
     "failedToLoad": "Kunne ikke indlæse admin-handlinger",
-    "deletedAdmin": "(slettet konto)"
+    "deletedAdmin": "(slettet konto)",
+    "system": "(system)"
   },
   "ai": {
     "botManagement": "Bot AI-administration",
@@ -574,6 +576,12 @@
     "xpMultiplierRange": "Multiplikator skal være mellem 0 og 10",
     "xpMultiplierSet": "XP-multiplikator sat til {{value}}",
     "failedUpdateXpMultiplier": "Kunne ikke opdatere XP-multiplikator",
+    "inactiveDays": "Slet inaktive konti (dage)",
+    "inactiveDaysDesc": "Spillere, der ikke har været aktive så længe, slettes 14 dage efter en advarsel via e-mail. 0 = aldrig. Administratorer og moderatorer slettes aldrig.",
+    "inactiveDaysRange": "Angiv 0 (aldrig) eller et antal dage fra {{min}} til {{max}}",
+    "inactiveDaysSet": "Inaktive konti slettes efter {{days}} dage",
+    "inactiveDaysOff": "Inaktive konti slettes ikke længere",
+    "failedUpdateInactiveDays": "Kunne ikke opdatere fristen for inaktive konti",
     "defaultThemeSet": "Standardtema sat til {{theme}}",
     "failedUpdateDefaultTheme": "Kunne ikke opdatere standardtema",
     "defaultArtStyleSet": "Standardgrafikstil sat til {{style}}",

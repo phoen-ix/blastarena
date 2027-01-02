@@ -33,6 +33,14 @@
     "body": "Birisi BlastArena hesabının e-posta adresini sizin adresinize değiştirmeye çalıştı.",
     "ignore": "Bu siz değildiyseniz herhangi bir işlem yapmanıza gerek yoktur — hesabınız etkilenmemiştir."
   },
+  "inactivityWarning": {
+    "subject": "BlastArena hesabınız yakında silinecek",
+    "heading": "Sizi özledik!",
+    "body": "\"{{username}}\" adlı BlastArena hesabınıza uzun süredir giriş yapılmadı.",
+    "deletion": "Hesabınız tüm istatistikleri ve ilerlemesiyle birlikte {{date}} tarihinde silinecek. Hesabınızı korumak için bu tarihten önce giriş yapın:",
+    "resetHint": "Şifrenizi mi unuttunuz? Giriş formundan sıfırlayabilirsiniz.",
+    "ignore": "Hesaba artık ihtiyacınız yoksa bir şey yapmanız gerekmez."
+  },
   "test": {
     "subject": "BlastArena — Test E-postası",
     "heading": "Test E-postası",

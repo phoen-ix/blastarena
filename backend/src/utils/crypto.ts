@@ -25,28 +25,49 @@ export function hashEmail(email: string, pepper: string): string {
   return crypto.createHmac('sha256', pepper).update(email.toLowerCase().trim()).digest('hex');
 }
 
-export function encryptTotpSecret(secret: string, keyHex: string): string {
-  const key = Buffer.from(keyHex, 'hex');
+function encryptAesGcm(plain: string, key: Buffer): string {
   const iv = crypto.randomBytes(12);
   const cipher = crypto.createCipheriv('aes-256-gcm', key, iv, { authTagLength: 16 });
-  const encrypted = Buffer.concat([cipher.update(secret, 'utf8'), cipher.final()]);
+  const encrypted = Buffer.concat([cipher.update(plain, 'utf8'), cipher.final()]);
   const authTag = cipher.getAuthTag();
   return `${iv.toString('hex')}:${authTag.toString('hex')}:${encrypted.toString('hex')}`;
+}
+
+function decryptAesGcm(encrypted: string, key: Buffer): string {
+  const [ivHex, authTagHex, ciphertextHex] = encrypted.split(':');
+  const iv = Buffer.from(ivHex, 'hex');
+  const authTag = Buffer.from(authTagHex, 'hex');
+  const ciphertext = Buffer.from(ciphertextHex, 'hex');
+  if (authTag.length !== 16) throw new Error('auth tag must be 16 bytes');
+  const decipher = crypto.createDecipheriv('aes-256-gcm', key, iv, { authTagLength: 16 });
+  decipher.setAuthTag(authTag);
+  return decipher.update(ciphertext, undefined, 'utf8') + decipher.final('utf8');
+}
+
+/** The address key: its own HKDF output, so EMAIL_PEPPER is not used directly for two purposes. */
+function emailKey(pepper: string): Buffer {
+  return Buffer.from(crypto.hkdfSync('sha256', pepper, '', 'blastarena:users.email_enc', 32));
+}
+
+/** The address as stored in `users.email_enc`, for mail the server starts itself (inactivity warning). */
+export function encryptEmail(email: string, pepper: string): string {
+  return encryptAesGcm(email.toLowerCase().trim(), emailKey(pepper));
+}
+
+/** Throws when the value is corrupt or EMAIL_PEPPER has changed. */
+export function decryptEmail(encrypted: string, pepper: string): string {
+  return decryptAesGcm(encrypted, emailKey(pepper));
+}
+
+export function encryptTotpSecret(secret: string, keyHex: string): string {
+  return encryptAesGcm(secret, Buffer.from(keyHex, 'hex'));
 }
 
 export function decryptTotpSecret(encrypted: string, keyHex: string): string {
   // Wrap so a tampered/corrupt secret or auth-tag failure surfaces as a clean error instead of an
   // unhandled native crypto exception (which otherwise yields an opaque 500). (audit TOTP-3)
   try {
-    const [ivHex, authTagHex, ciphertextHex] = encrypted.split(':');
-    const key = Buffer.from(keyHex, 'hex');
-    const iv = Buffer.from(ivHex, 'hex');
-    const authTag = Buffer.from(authTagHex, 'hex');
-    const ciphertext = Buffer.from(ciphertextHex, 'hex');
-    if (authTag.length !== 16) throw new Error('auth tag must be 16 bytes');
-    const decipher = crypto.createDecipheriv('aes-256-gcm', key, iv, { authTagLength: 16 });
-    decipher.setAuthTag(authTag);
-    return decipher.update(ciphertext, undefined, 'utf8') + decipher.final('utf8');
+    return decryptAesGcm(encrypted, Buffer.from(keyHex, 'hex'));
   } catch {
     throw new AppError('Failed to decrypt 2FA secret', 500, 'TOTP_DECRYPT_FAILED');
   }

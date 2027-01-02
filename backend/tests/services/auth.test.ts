@@ -23,6 +23,7 @@ const mockHashToken = vi.hoisted(() => vi.fn<(token: string) => string>());
 const mockHashEmail = vi.hoisted(() => vi.fn<(email: string, pepper: string) => string>());
 const mockGenerateEmailHint = vi.hoisted(() => vi.fn<(email: string) => string>());
 vi.mock('../../../backend/src/utils/crypto', async () => ({
+  encryptEmail: (email: string) => `enc(${email})`,
   hashPassword: mockHashPassword,
   comparePassword: mockComparePassword,
   needsRehash: mockNeedsRehash,
@@ -348,7 +349,7 @@ describe('Auth Service', () => {
       // Revoke-old and insert-new run on the SAME transaction connection, so an INSERT failure
       // cannot leave the user with no valid refresh token. (audit B12)
       expect(mockWithTransaction).toHaveBeenCalledTimes(1);
-      expect(mockConnExecute).toHaveBeenCalledTimes(2);
+      expect(mockConnExecute).toHaveBeenCalledTimes(3);
       expect(mockConnExecute).toHaveBeenNthCalledWith(
         1,
         expect.stringContaining('SET revoked = TRUE WHERE id = ? AND revoked = FALSE'),
@@ -359,6 +360,8 @@ describe('Auth Service', () => {
         'hashed-token',
         expect.any(Date),
       ]);
+      // A remembered session counts as activity.
+      expect(mockConnExecute).toHaveBeenNthCalledWith(3, expect.stringContaining('SET last_active_at = NOW()'), [10]);
       // Nothing written outside the transaction.
       expect(mockExecute).not.toHaveBeenCalled();
     });
@@ -535,6 +538,19 @@ describe('Auth Service', () => {
 
       await expect(authService.forgotPassword('unknown@test.com')).resolves.toBeUndefined();
       expect(mockSendPasswordResetEmail).not.toHaveBeenCalled();
+    });
+
+    it('stores the encrypted address, which an account from before it was kept does not have', async () => {
+      mockQuery.mockResolvedValue([{ id: 10, language: 'en' }]);
+      mockExecute.mockResolvedValue({ affectedRows: 1 });
+      mockSendPasswordResetEmail.mockResolvedValue(undefined);
+
+      await authService.forgotPassword('known@test.com');
+
+      expect(mockExecute).toHaveBeenCalledWith(
+        expect.stringContaining('email_enc = ?'),
+        expect.arrayContaining(['enc(known@test.com)']),
+      );
     });
   });
 

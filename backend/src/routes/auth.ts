@@ -331,6 +331,7 @@ router.post(
 
 /** Set the P2 cookie and answer with P2's identity and cosmetics. */
 async function startLocalCoopSession(res: Response, userId: number, username: string, duration: number): Promise<void> {
+  await authService.touchActivity(userId);
   const token = authService.generateLocalCoopToken(userId, username, duration);
   const config = getConfig();
 

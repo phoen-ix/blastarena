@@ -201,6 +201,7 @@
       "reactivate": "Reaktiver",
       "delete": "Slett bruker",
       "bulk_delete": "Kontoopprydding",
+      "auto_delete_inactive": "Inaktiv konto slettet",
       "reset_password": "Tilbakestill passord",
       "reset_totp": "Tilbakestill 2FA",
       "revoke_sessions": "Opphev økter",
@@ -270,7 +271,8 @@
     "nextPage": "Neste",
     "pageInfo": "Side {{page}} av {{totalPages}} ({{total}} handlinger)",
     "failedToLoad": "Kunne ikke laste adminhandlinger",
-    "deletedAdmin": "(slettet konto)"
+    "deletedAdmin": "(slettet konto)",
+    "system": "(system)"
   },
   "ai": {
     "botManagement": "Robot-KI-administrasjon",
@@ -574,6 +576,12 @@
     "xpMultiplierRange": "Multiplikator må være mellom 0 og 10",
     "xpMultiplierSet": "EP-multiplikator satt til {{value}}",
     "failedUpdateXpMultiplier": "Kunne ikke oppdatere EP-multiplikator",
+    "inactiveDays": "Slett inaktive kontoer (dager)",
+    "inactiveDaysDesc": "Spillere som ikke har vært aktive så lenge, slettes 14 dager etter et varsel på e-post. 0 = aldri. Administratorer og moderatorer slettes aldri.",
+    "inactiveDaysRange": "Skriv inn 0 (aldri) eller et antall dager fra {{min}} til {{max}}",
+    "inactiveDaysSet": "Inaktive kontoer slettes etter {{days}} dager",
+    "inactiveDaysOff": "Inaktive kontoer slettes ikke lenger",
+    "failedUpdateInactiveDays": "Kunne ikke oppdatere fristen for inaktive kontoer",
     "defaultThemeSet": "Standardtema satt til {{theme}}",
     "failedUpdateDefaultTheme": "Kunne ikke oppdatere standardtema",
     "defaultArtStyleSet": "Standard grafikkstil satt til {{style}}",
